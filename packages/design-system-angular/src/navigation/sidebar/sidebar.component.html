@@ -1,0 +1,27 @@
+<aside class="jip-sidebar" [class]="sidebarClasses()" [attr.dir]="dir()" [attr.aria-expanded]="isExpanded()">
+  <div class="jip-sidebar-header">
+    <button class="jip-sidebar-toggle" (click)="toggleCollapse()" [attr.aria-label]="collapsed() ? 'باز کردن ناوبری' : 'بستن ناوبری'" aria-controls="jip-sidebar-nav">
+      <span class="jip-sidebar-toggle-icon" aria-hidden="true">☰</span>
+    </button>
+  </div>
+  <nav class="jip-sidebar-nav" id="jip-sidebar-nav">
+    <ul class="jip-sidebar-list">
+      <li *ngFor="let item of items()" class="jip-sidebar-item">
+        <a *ngIf="!item.children?.length && item.link" class="jip-sidebar-link" [attr.href]="item.link" [attr.dir]="'ltr'">
+          <span *ngIf="item.icon" class="jip-sidebar-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span class="jip-sidebar-label" [attr.dir]="'ltr'">{{ item.label }}</span>
+        </a>
+        <button *ngIf="item.children?.length" class="jip-sidebar-group-btn" [attr.aria-expanded]="false">
+          <span *ngIf="item.icon" class="jip-sidebar-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span class="jip-sidebar-label" [attr.dir]="'ltr'">{{ item.label }}</span>
+          <span class="jip-sidebar-group-arrow" aria-hidden="true">▾</span>
+        </button>
+        <ul *ngIf="item.children?.length" class="jip-sidebar-sub">
+          <li *ngFor="let child of item.children" class="jip-sidebar-sub-item">
+            <a class="jip-sidebar-sub-link" [attr.href]="child.link || '#'" [attr.dir]="'ltr'">{{ child.label }}</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+</aside>

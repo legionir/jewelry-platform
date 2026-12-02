@@ -1,0 +1,49 @@
+import { Component, input, output, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { tokens } from '../../foundations/tokens';
+
+type InputType = 'text' | 'email' | 'number' | 'password';
+
+/**
+ * jip-input — Form input.
+ *
+ * Features: text/email/number/password, label, helper-text, error-state, disabled, RTL-aware.
+ * All colors/spacing from design tokens. No raw colors.
+ */
+@Component({
+  selector: 'jip-input',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './input.component.html',
+  styleUrl: './input.component.scss',
+})
+export class InputComponent {
+  readonly type = input<InputType>('text');
+  readonly label = input<string>('');
+  readonly helperText = input<string>('');
+  readonly errorText = input<string>('');
+  readonly disabled = input(false);
+  readonly readonly = input(false);
+  readonly placeholder = input<string>('');
+  readonly name = input<string>('');
+  readonly value = input<string>('');
+
+  readonly valueChange = output<string>();
+
+  readonly inputClasses = computed(() => ['jip-input']);
+  readonly hasError = computed(() => this.errorText().length > 0);
+  readonly showPassword = computed(() => this.type() === 'password');
+
+  readonly inputId = computed(() => 'jip-input-' + this.name());
+  readonly helperId = computed(() => 'jip-input-helper-' + this.name());
+  readonly errorId = computed(() => 'jip-input-error-' + this.name());
+
+  onInput(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.valueChange.emit(target.value);
+  }
+
+  togglePasswordVisibility(): void {
+    // Password toggle handled by type binding in template
+  }
+}

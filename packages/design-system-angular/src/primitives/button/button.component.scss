@@ -1,0 +1,84 @@
+// @jip/design-system-angular — Button styles
+// All colors/spacing come from design tokens (CSS custom properties).
+// No raw colors.
+
+.jip-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  inline-size: fit-content;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard),
+    border-color var(--motion-duration-fast) var(--motion-easing-standard);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:disabled,
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  // Variants
+  &--primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-md);
+  }
+
+  &--secondary {
+    background-color: var(--color-secondary);
+    color: var(--color-on-secondary);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-md);
+  }
+
+  &--danger {
+    background-color: var(--color-danger);
+    color: var(--color-on-danger);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-md);
+  }
+
+  &--ghost {
+    background-color: transparent;
+    color: var(--color-on-surface);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-md);
+    border: var(--border-width-thin) solid var(--color-border);
+  }
+
+  // Sizes
+  &--sm {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+    border-radius: var(--radius-sm);
+  }
+
+  &--md {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-md);
+    border-radius: var(--radius-md);
+  }
+
+  &--lg {
+    padding: var(--space-3) var(--space-6);
+    font-size: var(--font-size-lg);
+    border-radius: var(--radius-lg);
+  }
+}

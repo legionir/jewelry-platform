@@ -1,0 +1,92 @@
+<div class="jip-light-page">
+  <header class="jip-light-header">
+    <h1 class="jip-light-title">تم Light — نمایشگاه کامپوننت‌ها</h1>
+    <p class="jip-light-subtitle">تمام کامپوننت‌ها با متغیرهای CSS تم روشن (default :root)</p>
+    <a routerLink="" class="jip-light-back">بازگشت به صفحه اصلی</a>
+  </header>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">دکمه (Button)</h2>
+    <div class="jip-light-button-group">
+      <jip-button variant="primary" size="md">دکمه اصلی</jip-button>
+      <jip-button variant="secondary" size="md">دکمه ثانویه</jip-button>
+      <jip-button variant="danger" size="md">حذف</jip-button>
+      <jip-button variant="ghost" size="md">بدون پس‌زمینه</jip-button>
+      <jip-button variant="primary" size="md" disabled>غیرفعال</jip-button>
+    </div>
+  </section>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">ورودی (Input)</h2>
+    <jip-input label="نام کالا" placeholder="مثلاً انگشتر طلا" helperText="نام کالا را وارد کنید"></jip-input>
+    <jip-input label="قیمت" type="number" placeholder="0" errorText="مبلغ معتبر وارد کنید"></jip-input>
+    <jip-input label="ایمیل" type="email" placeholder="example@domain.com"></jip-input>
+  </section>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">جدول (Table)</h2>
+    <jip-table
+      [caption]="'لیست کالاها'"
+      [columns]="tableColumns"
+      [rows]="tableRows"
+      [striped]="true"
+      emptyMessage="کالایی ثبت نشده است"
+    ></jip-table>
+  </section>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">کارت (Card)</h2>
+    <jip-card padding="md" radius="md">
+      <div class="jip-light-card-content">
+        <h3 class="jip-light-card-title">کارت نمونه</h3>
+        <p class="jip-light-card-text">محتوای کارت با توکن‌های طراحی.</p>
+      </div>
+    </jip-card>
+  </section>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">هشدار (Alert)</h2>
+    <jip-alert variant="success" message="عملیات با موفقیت انجام شد." dismissible></jip-alert>
+    <jip-alert variant="warning" message="توجه: مقدار ورودی را بررسی کنید." dismissible></jip-alert>
+    <jip-alert variant="danger" message="خطا در ذخیره‌سازی اطلاعات." dismissible></jip-alert>
+    <jip-alert variant="info" message="اطلاعاتی برای شما داریم." dismissible></jip-alert>
+  </section>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">پنجره-modal (Dialog)</h2>
+    <jip-button variant="primary" (click)="openDialog()">باز کردن پنجره</jip-button>
+    <jip-dialog [title]="'تأیید حذف'" [open]="dialogOpen()" (close)="closeDialog()">
+      <p class="jip-light-dialog-text">آیا از حذف این مورد اطمینان دارید؟</p>
+    </jip-dialog>
+  </section>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">نمایش پول (MoneyDisplay)</h2>
+    <div class="jip-light-money-group">
+      <jip-money-display [amount]="1234567" unit="rial"></jip-money-display>
+      <jip-money-display [amount]="123456" unit="toman"></jip-money-display>
+    </div>
+  </section>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">نمایش وزن (WeightDisplay)</h2>
+    <jip-weight-display [grams]="15375" [decimals]="3"></jip-weight-display>
+  </section>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">نمایش عیار (PurityDisplay)</h2>
+    <div class="jip-light-purity-group">
+      <jip-purity-display [value]="750" scale="fineness"></jip-purity-display>
+      <jip-purity-display [value]="18" scale="karat"></jip-purity-display>
+    </div>
+  </section>
+
+  <section class="jip-light-section">
+    <h2 class="jip-light-section-title">جدول قیمت (PriceBreakdown)</h2>
+    <jip-price-breakdown
+      [rows]="priceBreakdownRows"
+      [finalAmount]="18500000"
+      [finalLabel]="'مبلغ نهایی'">
+    </jip-price-breakdown>
+  </section>
+</div>

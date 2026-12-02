@@ -1,0 +1,48 @@
+// @jip/design-system-angular — jip-card styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-card {
+  display: block;
+  background-color: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-base);
+  text-align: start;
+}
+
+.jip-card--pad-none {
+  padding: 0;
+}
+
+.jip-card--pad-sm {
+  padding: var(--space-2);
+}
+
+.jip-card--pad-md {
+  padding: var(--space-3);
+}
+
+.jip-card--pad-lg {
+  padding: var(--space-5);
+}
+
+.jip-card--elev-none {
+  box-shadow: none;
+}
+
+.jip-card--elev-sm {
+  box-shadow: var(--shadow-sm);
+}
+
+.jip-card--elev-md {
+  box-shadow: var(--shadow-md);
+}
+
+.jip-card--elev-lg {
+  box-shadow: var(--shadow-lg);
+}
+
+[dir="rtl"] .jip-card {
+  text-align: start;
+}

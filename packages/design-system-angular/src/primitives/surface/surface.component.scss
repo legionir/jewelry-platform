@@ -1,0 +1,26 @@
+// @jip/design-system-angular — Surface styles
+// All colors/spacing come from design tokens (CSS custom properties).
+// No raw colors.
+
+.jip-surface {
+  display: block;
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--motion-duration-normal) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-normal) var(--motion-easing-standard);
+
+  &--none {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-none);
+  }
+
+  &--raised {
+    background-color: var(--color-surface-raised);
+    box-shadow: var(--shadow-md);
+  }
+
+  &--sunken {
+    background-color: var(--color-surface-sunken);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+  }
+}

@@ -1,0 +1,48 @@
+<div class="jip-input-wrapper" [class]="inputClasses()" [attr.dir]="dir()">
+  <label *ngIf="label()" class="jip-input-label" [attr.for]="inputId()" [attr.dir]="'ltr'">{{ label() }}</label>
+  <div class="jip-input-control" [class.jip-input-control--error]="hasError()" [class.jip-input-control--disabled]="disabled()">
+    <input
+      *ngIf="type() !== 'password' || !showPasswordToggle()"
+      class="jip-input-field"
+      [attr.type]="type()"
+      [attr.id]="inputId()"
+      [attr.name]="name() || null"
+      [attr.placeholder]="placeholder() || null"
+      [attr.aria-label]="label() || null"
+      [attr.aria-describedby]="helperText() ? helperId() : null"
+      [attr.aria-invalid]="hasError() || null"
+      [attr.aria-errormessage]="hasError() ? errorId() : null"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [value]="value()"
+      (input)="onInput($event)"
+    />
+    <input
+      *ngIf="type() === 'password' && showPasswordToggle()"
+      class="jip-input-field"
+      type="text"
+      [attr.id]="inputId()"
+      [attr.name]="name() || null"
+      [attr.placeholder]="placeholder() || null"
+      [attr.aria-label]="label() || null"
+      [attr.aria-describedby]="helperText() ? helperId() : null"
+      [attr.aria-invalid]="hasError() || null"
+      [attr.aria-errormessage]="hasError() ? errorId() : null"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [value]="value()"
+      (input)="onInput($event)"
+    />
+    <button
+      *ngIf="type() === 'password'"
+      class="jip-input-password-toggle"
+      (click)="togglePasswordVisibility()"
+      [attr.aria-label]="'نمایش/مخفی کردن رمز عبور'"
+      [disabled]="disabled()"
+    >
+      <span class="jip-input-password-icon" aria-hidden="true">👁</span>
+    </button>
+  </div>
+  <span *ngIf="helperText()" class="jip-input-helper-text" [attr.id]="helperId()" [attr.dir]="'ltr'">{{ helperText() }}</span>
+  <span *ngIf="hasError()" class="jip-input-error-text" [attr.id]="errorId()" role="alert" [attr.dir]="'ltr'">{{ errorText() }}</span>
+</div>

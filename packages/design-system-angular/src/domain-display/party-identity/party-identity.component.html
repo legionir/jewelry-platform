@@ -1,0 +1,4 @@
+<div class="jip-party-identity" [class]="partyClasses()" [attr.dir]="dir()">
+  <span *ngIf="name()" class="jip-party-name" [attr.dir]="dir()">{{ name() }}</span>
+  <span *ngIf="identifier()" class="jip-party-identifier" [attr.dir]="'ltr'">{{ identifierLabel() }}: {{ identifier() }}</span>
+</div>

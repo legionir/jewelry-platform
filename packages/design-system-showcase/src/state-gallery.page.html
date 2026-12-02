@@ -1,0 +1,77 @@
+<div class="jip-state-page">
+  <header class="jip-state-header">
+    <h1 class="jip-state-title">گالری حالت‌ها</h1>
+    <p class="jip-state-subtitle">loading, empty, error, success, warning, danger, unauthorized, skeleton</p>
+    <a routerLink="" class="jip-state-back">بازگشت به صفحه اصلی</a>
+  </header>
+
+  <div class="jip-state-grid">
+    <!-- Loading state -->
+    <section class="jip-state-card jip-state--loading">
+      <div class="jip-state-icon">⏳</div>
+      <h3 class="jip-state-title">بارگذاری</h3>
+      <jip-spinner size="lg" label="در حال بارگذاری محتوای صفحه..."></jip-spinner>
+      <p class="jip-state-desc">در حال بارگذاری محتوای صفحه...</p>
+    </section>
+
+    <!-- Empty state -->
+    <section class="jip-state-card jip-state--empty">
+      <div class="jip-state-icon">📭</div>
+      <h3 class="jip-state-title">خالی</h3>
+      <p class="jip-state-desc">هیچ رکوردی یافت نشد.</p>
+    </section>
+
+    <!-- Error state -->
+    <section class="jip-state-card jip-state--error">
+      <div class="jip-state-icon">❌</div>
+      <h3 class="jip-state-title">خطا</h3>
+      <jip-alert variant="danger" message="خطا در برقراری ارتباط با سرور." dismissible></jip-alert>
+      <p class="jip-state-desc">خطا در برقراری ارتباط با سرور.</p>
+    </section>
+
+    <!-- Success state -->
+    <section class="jip-state-card jip-state--success">
+      <div class="jip-state-icon">✅</div>
+      <h3 class="jip-state-title">موفق</h3>
+      <jip-alert variant="success" message="عملیات با موفقیت انجام شد." dismissible></jip-alert>
+      <p class="jip-state-desc">عملیات با موفقیت انجام شد.</p>
+    </section>
+
+    <!-- Warning state -->
+    <section class="jip-state-card jip-state--warning">
+      <div class="jip-state-icon">⚠️</div>
+      <h3 class="jip-state-title">هشدار</h3>
+      <jip-alert variant="warning" message="توجه: مقدار ورودی را بررسی کنید." dismissible></jip-alert>
+      <p class="jip-state-desc">توجه: مقدار ورودی را بررسی کنید.</p>
+    </section>
+
+    <!-- Danger state -->
+    <section class="jip-state-card jip-state--danger">
+      <div class="jip-state-icon">🚫</div>
+      <h3 class="jip-state-title">خطر</h3>
+      <jip-alert variant="danger" message="دسترسی به این منبع مسدود است." dismissible></jip-alert>
+      <p class="jip-state-desc">دسترسی به این منبع مسدود است.</p>
+    </section>
+
+    <!-- Unauthorized state -->
+    <section class="jip-state-card jip-state--unauthorized">
+      <div class="jip-state-icon">🔒</div>
+      <h3 class="jip-state-title">دسترسی-free</h3>
+      <jip-alert variant="warning" message="شما مجاز به مشاهده این صفحه نیستید." dismissible></jip-alert>
+      <p class="jip-state-desc">شما مجاز به مشاهده این صفحه نیستید.</p>
+    </section>
+
+    <!-- Skeleton state -->
+    <section class="jip-state-card jip-state--skeleton">
+      <div class="jip-state-icon">🦴</div>
+      <h3 class="jip-state-title">اسکلت</h3>
+      <div class="jip-state-skeleton-group">
+        <jip-skeleton shape="line" width="60%" height="16px"></jip-skeleton>
+        <jip-skeleton shape="line" width="80%" height="16px"></jip-skeleton>
+        <jip-skeleton shape="line" width="100%" height="16px"></jip-skeleton>
+        <jip-skeleton shape="circle" width="48px" height="48px"></jip-skeleton>
+      </div>
+      <p class="jip-state-desc">نمایش placeholder در حال بارگذاری.</p>
+    </section>
+  </div>
+</div>

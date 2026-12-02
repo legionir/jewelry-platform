@@ -1,0 +1,81 @@
+// @jip/design-system-angular — jip-tabs styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-tabs {
+  display: block;
+  font-family: var(--font-family-base);
+  text-align: start;
+}
+
+.jip-tabs-list {
+  display: inline-flex;
+  gap: 0;
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jip-tabs-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-on-surface-muted);
+  background: none;
+  border: none;
+  border-block-end: var(--border-width-thin) solid transparent;
+  cursor: pointer;
+  transition:
+    color var(--motion-duration-fast) var(--motion-easing-standard),
+    border-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.jip-tabs-tab:hover:not(:disabled) {
+  color: var(--color-on-surface);
+  background-color: var(--color-surface-sunken);
+}
+
+.jip-tabs-tab--active {
+  color: var(--color-primary);
+  border-block-end-color: var(--color-primary);
+}
+
+.jip-tabs-tab--disabled {
+  color: var(--color-on-surface-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.jip-tabs-tab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+.jip-tabs-panels {
+  padding: var(--space-3);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-block-start: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.jip-tabs-panel--active {
+  display: block;
+  animation: jipTabsFade var(--motion-duration-normal) var(--motion-easing-standard);
+}
+
+@keyframes jipTabsFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+[dir="rtl"] .jip-tabs {
+  text-align: start;
+}

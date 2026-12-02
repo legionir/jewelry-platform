@@ -1,0 +1,91 @@
+// @jip/design-system-showcase — index page styles
+// All colors/spacing from design tokens. No raw colors.
+
+.jip-index-page {
+  max-width: var(--layout-content-max-width);
+  margin-inline: auto;
+  padding: var(--space-8);
+  font-family: var(--font-family-base);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  text-align: start;
+}
+
+.jip-index-header {
+  margin-block-end: var(--space-8);
+}
+
+.jip-index-title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-2);
+}
+
+.jip-index-subtitle {
+  font-size: var(--font-size-md);
+  color: var(--color-on-surface-muted);
+  margin: 0;
+}
+
+.jip-index-nav {
+  margin-block-end: var(--space-8);
+}
+
+.jip-index-page-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.jip-index-page-item {
+  margin: 0;
+}
+
+.jip-index-page-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-6);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface);
+  text-decoration: none;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    border-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.jip-index-page-link:hover {
+  background: var(--color-surface-sunken);
+  border-color: var(--color-primary);
+}
+
+.jip-index-page-label {
+  font-weight: var(--font-weight-semibold);
+}
+
+.jip-index-page-desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-muted);
+  margin-inline-start: var(--space-4);
+}
+
+.jip-index-page-arrow {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
+.jip-index-footer {
+  padding-block: var(--space-6);
+  border-block-start: var(--border-width-thin) solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-muted);
+  text-align: center;
+}

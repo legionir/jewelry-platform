@@ -1,0 +1,43 @@
+<div class="jip-rtl-page" dir="rtl">
+  <header class="jip-rtl-header">
+    <h1 class="jip-rtl-title">صفحه RTL — چک تراز‌بندی</h1>
+    <p class="jip-rtl-subtitle">dir="rtl" روی ریشه، خصوصیات منطقی CSS، breadcrumb، navbar، جدول RTL</p>
+    <a routerLink="" class="jip-rtl-back">بازگشت به صفحه اصلی</a>
+  </header>
+
+  <jip-navbar
+    logo="assets/logo.svg"
+    orgLabel="سازمان / شاخه"
+    searchPlaceholder="جستجو..."
+    [notificationsCount]="3"
+    accountLabel="حساب کاربری">
+  </jip-navbar>
+
+  <section class="jip-rtl-section">
+    <h2 class="jip-rtl-section-title">نشان‌مر (Breadcrumb)</h2>
+    <jip-breadcrumb
+      [items]="breadcrumbItems"
+      separator="›"
+      ariaLabel="مسیر ناوبری">
+    </jip-breadcrumb>
+  </section>
+
+  <section class="jip-rtl-section">
+    <h2 class="jip-rtl-section-title">جدول RTL (Table)</h2>
+    <jip-table
+      [caption]="'جدول راست‌به‌چپ'"
+      [columns]="tableColumns"
+      [rows]="tableRows"
+      [striped]="true">
+    </jip-table>
+  </section>
+
+  <section class="jip-rtl-section">
+    <h2 class="jip-rtl-section-title">متن مخلوط (LTR داخل RTL)</h2>
+    <div class="jip-rtl-mixed">
+      <span class="jip-rtl-latin-wrap" dir="ltr">ID: JIP-2024-001</span>
+      <span class="jip-rtl-latin-wrap" dir="ltr">https://jip.example.com</span>
+      <span class="jip-rtl-bidi"><bdi>12345</bdi> عدد ASCII</span>
+    </div>
+  </section>
+</div>

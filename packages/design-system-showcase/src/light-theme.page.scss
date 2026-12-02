@@ -1,0 +1,93 @@
+// @jip/design-system-showcase — light theme page styles
+// All colors/spacing from design tokens. No raw colors.
+
+.jip-light-page {
+  max-width: var(--layout-content-max-width);
+  margin-inline: auto;
+  padding: var(--space-6);
+  font-family: var(--font-family-base);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  text-align: start;
+}
+
+.jip-light-header {
+  margin-block-end: var(--space-8);
+  padding-block-end: var(--space-4);
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+}
+
+.jip-light-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-2);
+}
+
+.jip-light-subtitle {
+  font-size: var(--font-size-md);
+  color: var(--color-on-surface-muted);
+  margin: 0;
+}
+
+.jip-light-back {
+  display: inline-block;
+  margin-block-start: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.jip-light-back:hover {
+  text-decoration: underline;
+}
+
+.jip-light-section {
+  margin-block-end: var(--space-8);
+}
+
+.jip-light-section-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-3);
+  padding-block-start: var(--space-2);
+  border-inline-start: var(--border-width-thick) solid var(--color-primary);
+  padding-inline-start: var(--space-3);
+}
+
+.jip-light-button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.jip-light-card-content {
+  text-align: start;
+}
+
+.jip-light-card-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-2);
+}
+
+.jip-light-card-text {
+  font-size: var(--font-size-md);
+  color: var(--color-on-surface-muted);
+  margin: 0;
+}
+
+.jip-light-money-group,
+.jip-light-purity-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.jip-light-dialog-text {
+  font-size: var(--font-size-md);
+  color: var(--color-on-surface);
+  margin: 0;
+}

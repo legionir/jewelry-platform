@@ -1,0 +1,72 @@
+// @jip/design-system-angular — jip-table styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  font-family: var(--font-family-base);
+  text-align: start;
+}
+
+.jip-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface);
+  background-color: var(--color-surface);
+}
+
+.jip-table-caption {
+  caption-side: top;
+  text-align: start;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-1);
+}
+
+.jip-table-header-row {
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+}
+
+.jip-table-header-cell {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-on-surface-muted);
+  text-align: start;
+  background-color: var(--color-surface-sunken);
+}
+
+.jip-table-row {
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+}
+
+.jip-table-row:last-child {
+  border-block-end: none;
+}
+
+.jip-table--striped .jip-table-row:nth-child(even) {
+  background-color: var(--color-surface-sunken);
+}
+
+.jip-table-cell {
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+}
+
+.jip-table-empty-cell {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-on-surface-muted);
+}
+
+[dir="rtl"] .jip-table-wrapper {
+  text-align: start;
+}
+
+[dir="rtl"] .jip-table-header-cell,
+[dir="rtl"] .jip-table-cell {
+  text-align: start;
+}

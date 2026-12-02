@@ -1,0 +1,53 @@
+// @jip/design-system-angular — jip-breadcrumb styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-breadcrumb {
+  display: block;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  text-align: start;
+}
+
+.jip-breadcrumb-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: center;
+}
+
+.jip-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.jip-breadcrumb-link {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.jip-breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+.jip-breadcrumb-text {
+  color: var(--color-on-surface);
+}
+
+.jip-breadcrumb-item--current .jip-breadcrumb-text {
+  color: var(--color-on-surface-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.jip-breadcrumb-separator {
+  color: var(--color-on-surface-muted);
+  user-select: none;
+}
+
+[dir="rtl"] .jip-breadcrumb {
+  text-align: start;
+}

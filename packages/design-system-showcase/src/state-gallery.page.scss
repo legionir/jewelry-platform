@@ -1,0 +1,110 @@
+// @jip/design-system-showcase — state gallery styles
+// All colors/spacing from design tokens. No raw colors.
+
+.jip-state-page {
+  max-width: var(--layout-content-max-width);
+  margin-inline: auto;
+  padding: var(--space-6);
+  font-family: var(--font-family-base);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  text-align: start;
+}
+
+.jip-state-header {
+  margin-block-end: var(--space-8);
+  padding-block-end: var(--space-4);
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+}
+
+.jip-state-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-2);
+}
+
+.jip-state-subtitle {
+  font-size: var(--font-size-md);
+  color: var(--color-on-surface-muted);
+  margin: 0;
+}
+
+.jip-state-back {
+  display: inline-block;
+  margin-block-start: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.jip-state-back:hover {
+  text-decoration: underline;
+}
+
+.jip-state-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.jip-state-card {
+  padding: var(--space-6);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: start;
+}
+
+.jip-state-icon {
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-none);
+}
+
+.jip-state-card h3 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-surface);
+  margin: 0;
+}
+
+.jip-state-desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-muted);
+  margin: 0;
+}
+
+.jip-state-skeleton-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.jip-state--loading .jip-state-icon {
+  color: var(--color-info);
+}
+
+.jip-state--empty .jip-state-icon {
+  color: var(--color-muted);
+}
+
+.jip-state--error .jip-state-icon,
+.jip-state--danger .jip-state-icon {
+  color: var(--color-danger);
+}
+
+.jip-state--success .jip-state-icon {
+  color: var(--color-success);
+}
+
+.jip-state--warning .jip-state-icon,
+.jip-state--unauthorized .jip-state-icon {
+  color: var(--color-warning);
+}
+
+.jip-state--skeleton .jip-state-icon {
+  color: var(--color-muted);
+}

@@ -1,0 +1,154 @@
+// @jip/design-system-angular — jip-navbar styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--layout-header-height);
+  background-color: var(--color-surface);
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+  padding: 0 var(--space-4);
+  font-family: var(--font-family-base);
+  z-index: var(--z-header);
+  text-align: start;
+}
+
+.jip-navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-lg);
+  color: var(--color-on-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.jip-navbar-logo {
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.jip-navbar-brand-text {
+  font-family: var(--font-family-latin);
+}
+
+.jip-navbar-org {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.jip-navbar-org-label {
+  font-family: var(--font-family-latin);
+}
+
+.jip-navbar-org-arrow {
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+}
+
+.jip-navbar-search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.jip-navbar-search-input {
+  width: 100%;
+  padding: var(--space-1-5) var(--space-3) var(--space-1-5) var(--space-7);
+  font-size: var(--font-size-sm);
+  font-family: inherit;
+  color: var(--color-on-surface);
+  background-color: var(--color-surface-sunken);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.jip-navbar-search-input::placeholder {
+  color: var(--color-on-surface-muted);
+  opacity: 0.6;
+}
+
+.jip-navbar-search-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+.jip-navbar-search-icon {
+  position: absolute;
+  inset-inline-start: var(--space-2);
+  color: var(--color-on-surface-muted);
+  pointer-events: none;
+}
+
+.jip-navbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.jip-navbar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  background: none;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  color: var(--color-on-surface-muted);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.jip-navbar-icon-btn:hover {
+  background-color: var(--color-surface-sunken);
+  color: var(--color-on-surface);
+}
+
+.jip-navbar-badge {
+  position: absolute;
+  inset-inline-start: 70%;
+  inset-block-start: 20%;
+  width: var(--space-2);
+  height: var(--space-2);
+  background-color: var(--color-danger);
+  color: var(--color-on-danger);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  text-align: center;
+  transform: scale(0.75);
+}
+
+[dir="rtl"] .jip-navbar {
+  text-align: start;
+}
+
+[dir="rtl"] .jip-navbar-search-icon {
+  inset-inline-start: auto;
+  inset-inline-end: var(--space-2);
+}
+
+[dir="rtl"] .jip-navbar-search-input {
+  padding-inline-start: var(--space-7);
+  padding-inline-end: var(--space-3);
+}

@@ -1,0 +1,42 @@
+<header class="topbar" role="banner">
+  <div class="topbar-brand">JIP Keifi</div>
+  <div class="topbar-org">
+    <select class="org-select" aria-label="انتخاب سازمان/شاخه">
+      <option>مرکز کیفی تهران</option>
+      <option>شاخه اصفهان</option>
+      <option>شاخه شیراز</option>
+    </select>
+  </div>
+  <div class="topbar-search">
+    <input type="search" placeholder="جستجوی سراسری..." aria-label="جستجو" />
+  </div>
+  <button class="icon-btn" aria-label="اعلان‌ها">🔔</button>
+  <button class="icon-btn" aria-label="راهنما">❓</button>
+  <button class="icon-btn account" aria-label="حساب کاربری">👤</button>
+</header>
+
+<aside class="sidebar" [class.open]="sidebarOpen()" role="complementary" aria-label="نوار کناری">
+  <button class="sidebar-close" (click)="toggleSidebar()" aria-label="بستن منو">✕</button>
+  <nav>
+    <a routerLink="dashboard">داشبورد</a>
+    <a>معاملات وزنی</a>
+    <a>عیار و وزن</a>
+  </nav>
+</aside>
+
+<main class="shell-main">
+  <nav class="breadcrumb" aria-label="نشان‌مر">
+    <ol>
+      <li><a>خانه</a></li>
+      <li>داشبورد</li>
+    </ol>
+  </nav>
+  <h1 class="page-title">داشبورد کیفی</h1>
+  <div class="action-bar">
+    <button class="btn-primary">جدید</button>
+    <button class="btn-outline">برون‌بری</button>
+  </div>
+  <div class="page-content">
+    <router-outlet></router-outlet>
+  </div>
+</main>

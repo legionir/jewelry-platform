@@ -1,0 +1,37 @@
+// @jip/design-system-angular — jip-document-status styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-document-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  padding: 0 var(--space-1-5);
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.jip-document-status--draft {
+  background-color: var(--color-warning);
+  color: var(--color-on-warning);
+}
+
+.jip-document-status--posted {
+  background-color: var(--color-success);
+  color: var(--color-on-success);
+}
+
+.jip-document-status--reversed {
+  background-color: var(--color-danger);
+  color: var(--color-on-danger);
+}
+
+[dir="rtl"] .jip-document-status {
+  text-align: start;
+}

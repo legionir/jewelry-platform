@@ -1,0 +1,79 @@
+// @jip/design-system-angular — jip-list styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-list {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-family-base);
+  text-align: start;
+}
+
+.jip-list-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.jip-list--dense .jip-list-item {
+  padding: var(--space-1) var(--space-3);
+  gap: var(--space-2);
+}
+
+.jip-list-item:hover {
+  background-color: var(--color-surface-sunken);
+}
+
+.jip-list-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+.jip-list-leading,
+.jip-list-trailing {
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-muted);
+  flex-shrink: 0;
+}
+
+.jip-list-avatar {
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.jip-list-content {
+  min-inline-size: 0;
+}
+
+.jip-list-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jip-list-sublabel {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[dir="rtl"] .jip-list {
+  text-align: start;
+}

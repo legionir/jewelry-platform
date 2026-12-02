@@ -1,0 +1,94 @@
+// @jip/design-system-showcase — dark theme page styles
+// All colors/spacing from design tokens. No raw colors.
+// Contrast is provided by semantic token pairs in tokens.css [data-theme="dark"].
+
+.jip-dark-page {
+  max-width: var(--layout-content-max-width);
+  margin-inline: auto;
+  padding: var(--space-6);
+  font-family: var(--font-family-base);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  text-align: start;
+}
+
+.jip-dark-header {
+  margin-block-end: var(--space-8);
+  padding-block-end: var(--space-4);
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+}
+
+.jip-dark-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-2);
+}
+
+.jip-dark-subtitle {
+  font-size: var(--font-size-md);
+  color: var(--color-on-surface-muted);
+  margin: 0;
+}
+
+.jip-dark-back {
+  display: inline-block;
+  margin-block-start: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.jip-dark-back:hover {
+  text-decoration: underline;
+}
+
+.jip-dark-section {
+  margin-block-end: var(--space-8);
+}
+
+.jip-dark-section-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-3);
+  padding-block-start: var(--space-2);
+  border-inline-start: var(--border-width-thick) solid var(--color-primary);
+  padding-inline-start: var(--space-3);
+}
+
+.jip-dark-button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.jip-dark-card-content {
+  text-align: start;
+}
+
+.jip-dark-card-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-2);
+}
+
+.jip-dark-card-text {
+  font-size: var(--font-size-md);
+  color: var(--color-on-surface-muted);
+  margin: 0;
+}
+
+.jip-dark-money-group,
+.jip-dark-purity-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.jip-dark-dialog-text {
+  font-size: var(--font-size-md);
+  color: var(--color-on-surface);
+  margin: 0;
+}

@@ -1,0 +1,46 @@
+// @jip/design-system-angular — jip-badge styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  padding: 0 var(--space-1-5);
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.jip-badge--success {
+  background-color: var(--color-success);
+  color: var(--color-on-success);
+}
+
+.jip-badge--warning {
+  background-color: var(--color-warning);
+  color: var(--color-on-warning);
+}
+
+.jip-badge--danger {
+  background-color: var(--color-danger);
+  color: var(--color-on-danger);
+}
+
+.jip-badge--info {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.jip-badge--pill {
+  border-radius: var(--radius-full);
+}
+
+[dir="rtl"] .jip-badge {
+  text-align: start;
+}

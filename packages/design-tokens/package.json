@@ -1,0 +1,23 @@
+{
+  "name": "@jip/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JIP design tokens: semantic CSS custom properties (light/dark), Persian typography, spacing, radius, shadow, z-index, motion and layout tokens. Framework-agnostic (CSS + JSON + pure TS).",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./tokens.css": "./src/tokens.css",
+    "./tokens.json": "./src/tokens.json",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "README.md"],
+  "keywords": ["design-tokens", "css-variables", "rtl", "persian", "vazirmatn", "jip"],
+  "license": "UNLICENSED"
+}

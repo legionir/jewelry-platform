@@ -1,0 +1,22 @@
+<div class="jip-textarea-wrapper" [class]="textareaClasses()" [attr.dir]="dir()">
+  <label *ngIf="label()" class="jip-textarea-label" [attr.for]="textareaId()" [attr.dir]="'ltr'">{{ label() }}</label>
+  <div class="jip-textarea-control" [class.jip-textarea-control--error]="hasError()" [class.jip-textarea-control--disabled]="disabled()">
+    <textarea
+      class="jip-textarea-field"
+      [attr.id]="textareaId()"
+      [attr.name]="name() || null"
+      [attr.placeholder]="placeholder() || null"
+      [attr.aria-label]="label() || null"
+      [attr.aria-describedby]="helperText() ? helperId() : null"
+      [attr.aria-invalid]="hasError() || null"
+      [attr.aria-errormessage]="hasError() ? errorId() : null"
+      [attr.rows]="rows()"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [value]="value()"
+      (input)="onInput($event)"
+    ></textarea>
+  </div>
+  <span *ngIf="helperText()" class="jip-textarea-helper-text" [attr.id]="helperId()" [attr.dir]="'ltr'">{{ helperText() }}</span>
+  <span *ngIf="hasError()" class="jip-textarea-error-text" [attr.id]="errorId()" role="alert" [attr.dir]="'ltr'">{{ errorText() }}</span>
+</div>

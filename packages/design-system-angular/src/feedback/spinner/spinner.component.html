@@ -1,0 +1,4 @@
+<div class="jip-spinner" [class]="spinnerClasses()" [attr.dir]="dir()" role="status" [attr.aria-busy]="busy()" [attr.aria-label]="label()">
+  <span class="jip-spinner-ring" aria-hidden="true"></span>
+  <span *ngIf="label()" class="jip-spinner-label" [attr.dir]="dir()">{{ label() }}</span>
+</div>

@@ -1,0 +1,87 @@
+// @jip/design-system-angular — Icon button styles
+// All colors/spacing come from design tokens (CSS custom properties).
+// No raw colors.
+
+.jip-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-medium);
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:disabled,
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  &--primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    padding: var(--space-2);
+  }
+
+  &--secondary {
+    background-color: var(--color-secondary);
+    color: var(--color-on-secondary);
+    padding: var(--space-2);
+  }
+
+  &--danger {
+    background-color: var(--color-danger);
+    color: var(--color-on-danger);
+    padding: var(--space-2);
+  }
+
+  &--ghost {
+    background-color: transparent;
+    color: var(--color-on-surface);
+    padding: var(--space-2);
+    border: var(--border-width-thin) solid var(--color-border);
+  }
+
+  &--sm {
+    padding: var(--space-1);
+    font-size: var(--font-size-sm);
+    border-radius: var(--radius-sm);
+  }
+
+  &--md {
+    padding: var(--space-2);
+    font-size: var(--font-size-md);
+    border-radius: var(--radius-md);
+  }
+
+  &--lg {
+    padding: var(--space-3);
+    font-size: var(--font-size-lg);
+    border-radius: var(--radius-lg);
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  &__label {
+    display: inline-flex;
+    align-items: center;
+  }
+}

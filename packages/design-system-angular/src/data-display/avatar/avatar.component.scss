@@ -1,0 +1,58 @@
+// @jip/design-system-angular — jip-avatar styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-surface);
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.jip-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.jip-avatar-initials,
+.jip-avatar-fallback {
+  font-size: var(--font-size-sm);
+  line-height: 1;
+}
+
+.jip-avatar--sm {
+  width: var(--space-5);
+  height: var(--space-5);
+  font-size: var(--font-size-xs);
+}
+
+.jip-avatar--md {
+  width: var(--space-7);
+  height: var(--space-7);
+  font-size: var(--font-size-sm);
+}
+
+.jip-avatar--lg {
+  width: var(--space-9);
+  height: var(--space-9);
+  font-size: var(--font-size-md);
+}
+
+.jip-avatar--xl {
+  width: var(--space-12);
+  height: var(--space-12);
+  font-size: var(--font-size-lg);
+}
+
+[dir="rtl"] .jip-avatar {
+  text-align: start;
+}

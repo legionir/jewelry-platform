@@ -1,0 +1,6 @@
+<div class="jip-alert" [class]="alertClasses()" [attr.dir]="dir()" role="alert" [attr.aria-live]="'polite'">
+  <span class="jip-alert-message" [attr.dir]="dir()">{{ message() }}</span>
+  <button *ngIf="dismissible()" class="jip-alert-dismiss" (click)="onDismiss()" [attr.aria-label]="'بستن اعلان'" aria-hidden="false">
+    <span class="jip-alert-dismiss-icon" aria-hidden="true">✕</span>
+  </button>
+</div>

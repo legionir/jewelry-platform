@@ -1,0 +1,28 @@
+{
+  "name": "@jip/design-system-showcase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "JIP Design System showcase / storybook: light/dark/RTL pages and state gallery.",
+  "main": "src/main.ts",
+  "types": "src/main.ts",
+  "dependencies": {
+    "@angular/core": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/router": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/platform-browser-dynamic": "^22.0.0",
+    "@jip/design-system-angular": "workspace:*",
+    "@jip/formatting": "workspace:*"
+  },
+  "devDependencies": {
+    "lite-server": "^3.2.1",
+    "typescript": "^5.6.0",
+    "sass": "^1.80.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.app.json",
+    "serve": "lite-server --baseDir=src --port=8080",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit"
+  }
+}

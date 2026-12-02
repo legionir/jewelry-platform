@@ -1,0 +1,95 @@
+// @jip/design-system-angular — jip-radio styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-radio {
+  display: block;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface);
+  text-align: start;
+}
+
+.jip-radio--inline .jip-radio-group {
+  display: inline-flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.jip-radio-label {
+  display: block;
+  font-weight: var(--font-weight-medium);
+  margin-block-end: var(--space-1);
+}
+
+.jip-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.jip-radio-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface);
+}
+
+.jip-radio-item--disabled {
+  color: var(--color-on-surface-muted);
+  cursor: not-allowed;
+}
+
+.jip-radio-input {
+  position: absolute;
+  opacity: 0;
+  margin: 0;
+  width: 0;
+  height: 0;
+}
+
+.jip-radio-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-easing-standard),
+    background-color var(--motion-duration-fast) var(--motion-easing-standard);
+  flex-shrink: 0;
+}
+
+.jip-radio-input:checked + .jip-radio-circle {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+}
+
+.jip-radio-input:checked + .jip-radio-circle::before {
+  content: '';
+  display: inline-block;
+  width: 40%;
+  height: 40%;
+  background-color: var(--color-on-primary);
+  border-radius: var(--radius-full);
+}
+
+.jip-radio-input:disabled + .jip-radio-circle,
+.jip-radio-item--disabled .jip-radio-circle {
+  border-color: var(--color-border);
+  background-color: var(--color-surface-sunken);
+  cursor: not-allowed;
+}
+
+.jip-radio-label {
+  user-select: none;
+}
+
+[dir="rtl"] .jip-radio {
+  text-align: start;
+}

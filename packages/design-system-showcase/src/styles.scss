@@ -1,0 +1,24 @@
+@import '@jip/design-tokens/tokens';
+
+html, body {
+  direction: rtl;
+  font-family: var(--font-family-base);
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+}
+
+* { box-sizing: border-box; }
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  src: url('assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+}
+
+[dir="rtl"] {
+  text-align: start;
+}

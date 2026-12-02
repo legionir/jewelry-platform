@@ -1,0 +1,20 @@
+// @jip/design-system-angular — Divider styles
+// All colors/spacing come from design tokens (CSS custom properties).
+// No raw colors.
+
+.jip-divider {
+  background-color: var(--color-border);
+  border: none;
+
+  &--horizontal {
+    block-size: var(--border-width-thin);
+    inline-size: 100%;
+    margin-block: var(--space-2);
+  }
+
+  &--vertical {
+    inline-size: var(--border-width-thin);
+    block-size: 100%;
+    margin-inline: var(--space-2);
+  }
+}

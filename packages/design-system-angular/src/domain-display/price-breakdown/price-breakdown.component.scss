@@ -1,0 +1,42 @@
+// @jip/design-system-angular — jip-price-breakdown styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-price-breakdown {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  text-align: start;
+}
+
+.jip-price-breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.jip-price-breakdown-row {
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+}
+
+.jip-price-breakdown-row--final {
+  border-block-end: none;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-surface);
+  background-color: var(--color-surface-sunken);
+}
+
+.jip-price-breakdown-label {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-on-surface-muted);
+  text-align: start;
+}
+
+.jip-price-breakdown-value {
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-on-surface);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .jip-price-breakdown {
+  text-align: start;
+}

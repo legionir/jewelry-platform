@@ -1,0 +1,36 @@
+// @jip/design-system-angular — Text styles
+// All colors/spacing come from design tokens (CSS custom properties).
+// No raw colors.
+
+.jip-text {
+  display: inline;
+  font-family: var(--font-family-base);
+  color: var(--color-on-surface);
+
+  &--muted {
+    color: var(--color-on-surface-muted);
+  }
+
+  // Sizes
+  &--xs { font-size: var(--font-size-xs); }
+  &--sm { font-size: var(--font-size-sm); }
+  &--md { font-size: var(--font-size-md); }
+  &--lg { font-size: var(--font-size-lg); }
+  &--xl { font-size: var(--font-size-xl); }
+  &--2xl { font-size: var(--font-size-2xl); }
+  &--3xl { font-size: var(--font-size-3xl); }
+  &--4xl { font-size: var(--font-size-4xl); }
+
+  // Weights
+  &--w-regular { font-weight: var(--font-weight-regular); }
+  &--w-medium { font-weight: var(--font-weight-medium); }
+  &--w-semibold { font-weight: var(--font-weight-semibold); }
+  &--w-bold { font-weight: var(--font-weight-bold); }
+
+  // Line heights
+  &--lh-none { line-height: var(--line-height-none); }
+  &--lh-tight { line-height: var(--line-height-tight); }
+  &--lh-heading { line-height: var(--line-height-heading); }
+  &--lh-body { line-height: var(--line-height-body); }
+  &--lh-relaxed { line-height: var(--line-height-relaxed); }
+}

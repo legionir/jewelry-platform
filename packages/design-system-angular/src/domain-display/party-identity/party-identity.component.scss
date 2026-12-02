@@ -1,0 +1,27 @@
+// @jip/design-system-angular — jip-party-identity styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-party-identity {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface);
+  text-align: start;
+}
+
+.jip-party-name {
+  font-weight: var(--font-weight-medium);
+}
+
+.jip-party-identifier {
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .jip-party-identity {
+  text-align: start;
+}

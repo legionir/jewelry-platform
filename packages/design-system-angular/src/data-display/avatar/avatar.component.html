@@ -1,0 +1,5 @@
+<span class="jip-avatar" [class]="avatarClasses()" [attr.dir]="dir()" [attr.aria-label]="label() || null">
+  <img *ngIf="showImage()" class="jip-avatar-img" [src]="src()" [attr.alt]="label() || 'آواتار'" />
+  <span *ngIf="showInitials()" class="jip-avatar-initials" [attr.dir]="'ltr'">{{ initials() }}</span>
+  <span *ngIf="!showImage() && !showInitials()" class="jip-avatar-fallback" aria-hidden="true">👤</span>
+</span>

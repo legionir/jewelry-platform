@@ -1,0 +1,28 @@
+{
+  "name": "@jip/design-system-angular",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JIP Angular design system: Foundations + Primitives component library.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "peerDependencies": {
+    "@angular/core": "^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/common": "^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0"
+  },
+  "dependencies": {
+    "@jip/design-tokens": "workspace:*",
+    "@jip/formatting": "workspace:*"
+  },
+  "files": ["src", "README.md"],
+  "keywords": ["design-system", "angular", "rtl", "primitives", "jip"],
+  "license": "UNLICENSED"
+}

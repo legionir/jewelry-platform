@@ -1,0 +1,14 @@
+<button
+  type="button"
+  class="jip-icon-button {{ variantClass() }} {{ sizeClass() }}"
+  [attr.disabled]="disabled() || null"
+  [class.disabled]="disabled()"
+  (click)="onClick($event)"
+>
+  <span class="jip-icon-button__icon" aria-hidden="true">
+    <ng-content select="[icon]"></ng-content>
+  </span>
+  <span class="jip-icon-button__label">
+    <ng-content select="[label]"></ng-content>
+  </span>
+</button>

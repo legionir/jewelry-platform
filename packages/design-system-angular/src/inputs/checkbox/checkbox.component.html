@@ -1,0 +1,21 @@
+<label class="jip-checkbox-wrapper" [class.jip-checkbox-wrapper--disabled]="disabled()" [attr.dir]="dir()">
+  <input
+    type="checkbox"
+    class="jip-checkbox-input"
+    [attr.id]="checkboxId()"
+    [attr.name]="name() || null"
+    [attr.value]="value() || null"
+    [checked]="checked()"
+    [indeterminate]="indeterminate()"
+    [disabled]="disabled()"
+    (change)="onChange($event)"
+  />
+  <span
+    class="jip-checkbox-box"
+    [class.jip-checkbox-box--checked]="checked()"
+    [class.jip-checkbox-box--indeterminate]="indeterminate()"
+    [class.jip-checkbox-box--disabled]="disabled()"
+    aria-hidden="true"
+  ></span>
+  <span *ngIf="label()" class="jip-checkbox-label">{{ label() }}</span>
+</label>

@@ -1,0 +1,22 @@
+<div class="jip-index-page">
+  <header class="jip-index-header">
+    <h1 class="jip-index-title">Showcase سیستم طراحی JIP</h1>
+    <p class="jip-index-subtitle">نمایشگاه کامپوننت‌ها، تم light/dark، RTL و گالری حالت‌ها</p>
+  </header>
+
+  <nav class="jip-index-nav" aria-label="صفحات showcase">
+    <ul class="jip-index-page-list">
+      <li *ngFor="let page of pages" class="jip-index-page-item">
+        <a class="jip-index-page-link" [routerLink]="[page.link]">
+          <span class="jip-index-page-label">{{ page.label }}</span>
+          <span class="jip-index-page-desc">{{ page.description }}</span>
+          <span class="jip-index-page-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="jip-index-footer">
+    <p>JIP Design System — نسخه 0.1.0</p>
+  </div>
+</div>

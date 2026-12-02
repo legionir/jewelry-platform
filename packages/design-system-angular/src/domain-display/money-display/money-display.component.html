@@ -1,0 +1,4 @@
+<span class="jip-money-display" [class]="moneyClasses()" [attr.dir]="dir()" [attr.aria-label]="formatted() + ' ' + unit()">
+  <span class="jip-money-amount" [attr.dir]="'ltr'">{{ formatted() }}</span>
+  <span *ngIf="showUnit()" class="jip-money-unit" [attr.dir]="'ltr'">{{ unit() === 'toman' ? 'تومان' : 'ریال' }}</span>
+</span>

@@ -1,0 +1,9 @@
+<button
+  type="button"
+  class="jip-button {{ variantClass() }} {{ sizeClass() }}"
+  [attr.disabled]="disabled() || null"
+  [class.disabled]="disabled()"
+  (click)="onClick($event)"
+>
+  <ng-content></ng-content>
+</button>

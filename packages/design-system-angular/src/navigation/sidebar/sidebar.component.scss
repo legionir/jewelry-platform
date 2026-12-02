@@ -1,0 +1,140 @@
+// @jip/design-system-angular — jip-sidebar styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: var(--layout-sidebar-width);
+  background-color: var(--color-surface);
+  border-inline-end: var(--border-width-thin) solid var(--color-border);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface);
+  z-index: var(--z-drawer);
+  text-align: start;
+  transition:
+    width var(--motion-duration-normal) var(--motion-easing-standard);
+}
+
+.jip-sidebar--collapsed {
+  width: var(--space-8);
+}
+
+.jip-sidebar--drawer {
+  position: fixed;
+  inset-block-start: 0;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  transform: translatex(100%);
+  transition:
+    transform var(--motion-duration-normal) var(--motion-easing-standard);
+  box-shadow: var(--shadow-lg);
+}
+
+.jip-sidebar-header {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+}
+
+.jip-sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--color-on-surface-muted);
+}
+
+.jip-sidebar-toggle:hover {
+  background-color: var(--color-surface-sunken);
+  color: var(--color-on-surface);
+}
+
+.jip-sidebar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jip-sidebar-item {
+  display: block;
+}
+
+.jip-sidebar-link,
+.jip-sidebar-group-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-muted);
+  text-decoration: none;
+  background: none;
+  border: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.jip-sidebar-link:hover,
+.jip-sidebar-group-btn:hover {
+  background-color: var(--color-surface-sunken);
+  color: var(--color-on-surface);
+}
+
+.jip-sidebar-icon {
+  font-size: var(--font-size-md);
+  flex-shrink: 0;
+}
+
+.jip-sidebar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jip-sidebar-group-arrow {
+  margin-inline-start: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  flex-shrink: 0;
+}
+
+.jip-sidebar-sub {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  padding-inline-start: var(--space-4);
+}
+
+.jip-sidebar-sub-link {
+  display: block;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  text-decoration: none;
+}
+
+.jip-sidebar-sub-link:hover {
+  background-color: var(--color-surface-sunken);
+  color: var(--color-on-surface);
+}
+
+[dir="rtl"] .jip-sidebar {
+  border-inline-end: none;
+  border-inline-start: var(--border-width-thin) solid var(--color-border);
+  text-align: start;
+}
+
+[dir="rtl"] .jip-sidebar-group-arrow {
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+}

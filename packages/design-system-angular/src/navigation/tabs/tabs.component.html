@@ -1,0 +1,37 @@
+<div class="jip-tabs" [class]="tabsClasses()" [attr.dir]="dir()">
+  <tablist class="jip-tabs-list" role="tablist" [attr.aria-orientation]="'horizontal'">
+    <button
+      *ngFor="let tab of tabs()"
+      class="jip-tabs-tab"
+      [class.jip-tabs-tab--active]="activeId() === tab.id"
+      [class.jip-tabs-tab--disabled]="tab.disabled"
+      role="tab"
+      [attr.id]="'jip-tab-' + tab.id"
+      [attr.aria-controls]="'jip-panel-' + tab.id"
+      [attr.aria-selected]="activeId() === tab.id"
+      [disabled]="tab.disabled"
+      (click)="selectTab(tab.id)"
+      (keydown)="onKeydown($event, tab.id)"
+      [attr.dir]="'ltr'"
+    >
+      {{ tab.label }}
+    </button>
+  </tablist>
+  <div class="jip-tabs-panels">
+    <div
+      *ngFor="let tab of tabs()"
+      class="jip-tabs-panel"
+      [class.jip-tabs-panel--active]="activeId() === tab.id"
+      role="tabpanel"
+      [attr.id]="'jip-panel-' + tab.id"
+      [attr.aria-labelledby]="'jip-tab-' + tab.id"
+      [hidden]="activeId() !== tab.id"
+      [attr.dir]="dir()"
+    >
+      <ng-container *ngTemplateOutlet="tabContent"></ng-container>
+    </div>
+  </div>
+  <ng-template #tabContent>
+    <ng-content></ng-content>
+  </ng-template>
+</div>

@@ -1,0 +1,89 @@
+// @jip/design-system-angular — jip-checkbox styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-checkbox-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface);
+  cursor: pointer;
+  text-align: start;
+}
+
+.jip-checkbox-wrapper--disabled {
+  color: var(--color-on-surface-muted);
+  cursor: not-allowed;
+}
+
+.jip-checkbox-input {
+  position: absolute;
+  opacity: 0;
+  margin: 0;
+  width: 0;
+  height: 0;
+}
+
+.jip-checkbox-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-easing-standard),
+    background-color var(--motion-duration-fast) var(--motion-easing-standard);
+  flex-shrink: 0;
+}
+
+.jip-checkbox-input:checked + .jip-checkbox-box,
+.jip-checkbox-box--checked {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.jip-checkbox-box--checked::before {
+  content: '\\u2713';
+  color: var(--color-on-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.jip-checkbox-box--indeterminate {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.jip-checkbox-box--indeterminate::before {
+  content: '';
+  display: inline-block;
+  width: 60%;
+  height: var(--border-width-thick);
+  background-color: var(--color-on-primary);
+}
+
+.jip-checkbox-box--disabled,
+.jip-checkbox-input:disabled + .jip-checkbox-box {
+  background-color: var(--color-surface-sunken);
+  border-color: var(--color-border);
+  cursor: not-allowed;
+}
+
+.jip-checkbox-box--disabled::before,
+.jip-checkbox-input:disabled:checked + .jip-checkbox-box--checked::before {
+  color: var(--color-on-surface-muted);
+}
+
+.jip-checkbox-label {
+  user-select: none;
+}
+
+[dir="rtl"] .jip-checkbox-wrapper {
+  text-align: start;
+}
