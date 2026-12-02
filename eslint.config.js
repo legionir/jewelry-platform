@@ -1,0 +1,31 @@
+// @ts-check
+import { existsSync } from 'node:fs';
+
+// Minimal, valid flat ESLint config. TypeScript-aware rules are enabled only
+// when the typescript-eslint packages are installed (added in P1.2).
+const typescriptEslintAvailable =
+  existsSync(new URL('./node_modules/typescript-eslint/dist/index.js', import.meta.url)) ||
+  existsSync(new URL('./node_modules/typescript-eslint/lib/index.js', import.meta.url));
+
+let typescriptConfig = [];
+if (typescriptEslintAvailable) {
+  const { default: tseslint } = await import('typescript-eslint');
+  typescriptConfig = tseslint.config({
+    extends: [tseslint.configs.recommended],
+  });
+}
+
+export default [
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/build/**', '**/coverage/**'] },
+  ...typescriptConfig,
+  {
+    files: ['**/*.{js,mjs,cjs,ts,tsx}'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+    },
+    rules: {
+      'no-console': 'off',
+    },
+  },
+];

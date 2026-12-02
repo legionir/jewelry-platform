@@ -1,0 +1,19 @@
+{
+  "name": "jewelry-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "pnpm install --frozen-lockfile",
+    "lint": "eslint .",
+    "typecheck": "tsc -b tsconfig.base.json",
+    "test": "vitest run",
+    "build": "pnpm -r run build",
+    "check:lines": "node tools/check-file-lines.mjs .",
+    "check:env": "node tools/validate-env.mjs"
+  }
+}

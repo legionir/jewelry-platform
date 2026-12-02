@@ -1,0 +1,81 @@
+# JIP — Local Development Stack (PostgreSQL + Redis + MinIO)
+#
+# Usage (cmd.exe):
+#   docker compose -f infra/docker-compose.yml --env-file env.example up -d
+#
+# NOTE: local development only. Credentials come from env variables with
+# dev-only defaults. Never use these values in production.
+
+name: jip-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: jip-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-jip}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-jip_dev_password}
+      POSTGRES_DB: ${DB_NAME:-jip}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-jip} -d ${DB_NAME:-jip}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - jip-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: jip-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - jip-net
+
+  minio:
+    image: minio/minio:latest
+    container_name: jip-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-jip_dev_access}
+      MINIO_ROOT_SECRET: ${S3_SECRET_KEY:-jip_dev_secret}
+    ports:
+      - "${S3_API_PORT:-9000}:9000"
+      - "${S3_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - jip-net
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+
+networks:
+  jip-net:
+    driver: bridge
