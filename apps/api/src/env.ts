@@ -1,0 +1,82 @@
+import { z } from 'zod';
+
+/**
+ * Schema محیط اجرایی سرویس API.
+ * اعتبارسنجی fail-fast: در صورت نبود/نادرستی هر متغیر، پروسه با پیام واضح متوقف می‌شود.
+ */
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  LOG_LEVEL: z
+    .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace'])
+    .default('info'),
+
+  DATABASE_URL: z
+    .string()
+    .url()
+    .refine((value) => value.startsWith('postgres://') || value.startsWith('postgresql://'), {
+      message: 'DATABASE_URL must start with postgres:// or postgresql://',
+    }),
+  REDIS_URL: z
+    .string()
+    .url()
+    .refine((value) => value.startsWith('redis://') || value.startsWith('rediss://'), {
+      message: 'REDIS_URL must start with redis:// or rediss://',
+    }),
+
+  S3_ENDPOINT: z.string().url(),
+  S3_REGION: z.string().min(1),
+  S3_ACCESS_KEY: z.string().min(1),
+  S3_SECRET_KEY: z.string().min(1),
+  S3_BUCKET: z.string().min(1),
+  S3_FORCE_PATH_STYLE: z
+    .string()
+    .default('true')
+    .transform((value) => value === 'true'),
+
+  JWT_SECRET: z
+    .string()
+    .min(32, { message: 'JWT_SECRET must be at least 32 characters long' }),
+
+  CORS_ORIGINS: z
+    .string()
+    .default('http://localhost:4200')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter((origin) => origin.length > 0),
+    ),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const result = envSchema.safeParse(source);
+
+  if (!result.success) {
+    const details = result.error.issues
+      .map((issue) => `- ${issue.path.join('.') || '(root)'}: ${issue.message}`)
+      .join('\n');
+    throw new Error(
+      `Environment validation failed. Fix the following and restart:\n${details}`,
+    );
+  }
+
+  return result.data;
+}
+
+let cached: Env | null = null;
+
+/** اعتبارسنجی یک‌باره و کش‌کردن نتیجه برای دسترسی‌های بعدی. */
+export function getEnv(): Env {
+  if (cached === null) {
+    cached = parseEnv();
+  }
+  return cached;
+}
+
+/** فقط برای تست‌ها: پاک‌کردن کش env. */
+export function resetEnvCache(): void {
+  cached = null;
+}

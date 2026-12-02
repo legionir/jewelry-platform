@@ -2,3 +2,11 @@ packages:
   - 'packages/*'
   - 'apps/*'
   - 'packages/design-system-showcase'
+
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - esbuild
