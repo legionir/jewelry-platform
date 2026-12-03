@@ -73,7 +73,7 @@ export class InMemoryNotificationRepository implements NotificationRepository {
   ): Promise<number> {
     const matched = this.match(organizationId, {
       unreadOnly: true,
-      ...(userId !== undefined ? { userId } : {}),
+      ...(userId !== undefined && userId !== null ? { userId } : {}),
     });
     return matched.length;
   }

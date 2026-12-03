@@ -12,7 +12,7 @@
 
 import { createNotification } from '../domain/notification.js';
 import type { NotificationType } from '../domain/notification.js';
-import { renderTemplate, getTemplate } from '../domain/notification-template.js';
+import { renderTemplate, getTemplate, DEFAULT_NOTIFICATION_TEMPLATES } from '../domain/notification-template.js';
 import type { TemplateRegistry } from './ports.js';
 import type {
   Clock,
@@ -74,7 +74,10 @@ export async function sendNotification(
   const rendered =
     input.title !== undefined && input.body !== undefined
       ? { title: input.title, body: input.body }
-      : renderTemplate(getTemplate(input.type, deps.templates ?? {}), data);
+      : renderTemplate(
+          getTemplate(input.type, deps.templates ?? DEFAULT_NOTIFICATION_TEMPLATES),
+          data,
+        );
 
   const notification = createNotification({
     id: deps.idGenerator.generate(),
