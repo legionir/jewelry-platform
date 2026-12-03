@@ -1,0 +1,163 @@
+/**
+ * Catalog context — پیاده‌سازی in-memory پورت‌های repository.
+ *
+ * برای تست‌های واحد (بدون PostgreSQL واقعی) استفاده می‌شود و دقیقاً همان
+ * قرارداد پورت‌های application را پیاده می‌کند. یکتایی skuCode در همین لایه
+ * اعمال می‌شود.
+ */
+
+import type { Family } from '../domain/family.js';
+import type { Design } from '../domain/design.js';
+import type { Sku } from '../domain/sku.js';
+import type { Variant } from '../domain/variant.js';
+import { DuplicateSkuCodeError } from '../domain/errors.js';
+import type {
+  DesignRepository,
+  FamilyRepository,
+  SkuRepository,
+  VariantRepository,
+} from '../application/ports.js';
+
+/** repository خانواده‌های محصول در حافظه. */
+export class InMemoryFamilyRepository implements FamilyRepository {
+  private readonly families = new Map<string, Family>();
+
+  async create(family: Family): Promise<Family> {
+    this.families.set(family.id, family);
+    return family;
+  }
+
+  async findById(organizationId: string, id: string): Promise<Family | null> {
+    const family = this.families.get(id);
+    return family !== undefined && family.organizationId === organizationId ? family : null;
+  }
+
+  async findByCode(organizationId: string, code: string): Promise<Family | null> {
+    for (const family of this.families.values()) {
+      if (family.organizationId === organizationId && family.code === code) {
+        return family;
+      }
+    }
+    return null;
+  }
+
+  async listByOrganization(organizationId: string): Promise<Family[]> {
+    return [...this.families.values()]
+      .filter((family) => family.organizationId === organizationId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  async listAll(): Promise<Family[]> {
+    return [...this.families.values()].sort(
+      (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+    );
+  }
+
+  /** فقط تست: دسترسی مستقیم. */
+  get(id: string): Family | undefined {
+    return this.families.get(id);
+  }
+}
+
+/** repository طرح‌ها در حافظه. */
+export class InMemoryDesignRepository implements DesignRepository {
+  private readonly designs = new Map<string, Design>();
+
+  async create(design: Design): Promise<Design> {
+    this.designs.set(design.id, design);
+    return design;
+  }
+
+  async findById(organizationId: string, id: string): Promise<Design | null> {
+    const design = this.designs.get(id);
+    return design !== undefined && design.organizationId === organizationId ? design : null;
+  }
+
+  async listByOrganization(organizationId: string, familyId?: string): Promise<Design[]> {
+    return [...this.designs.values()]
+      .filter(
+        (design) =>
+          design.organizationId === organizationId &&
+          (familyId === undefined || design.familyId === familyId),
+      )
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  async listAll(familyId?: string): Promise<Design[]> {
+    return [...this.designs.values()]
+      .filter((design) => familyId === undefined || design.familyId === familyId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  /** فقط تست. */
+  get(id: string): Design | undefined {
+    return this.designs.get(id);
+  }
+}
+
+/** repository واحدهای فروش در حافظه. */
+export class InMemorySkuRepository implements SkuRepository {
+  private readonly skus = new Map<string, Sku>();
+
+  async create(sku: Sku): Promise<Sku> {
+    if ((await this.findBySkuCode(sku.organizationId, sku.skuCode)) !== null) {
+      throw new DuplicateSkuCodeError(sku.skuCode);
+    }
+    this.skus.set(sku.id, sku);
+    return sku;
+  }
+
+  async findById(organizationId: string, id: string): Promise<Sku | null> {
+    const sku = this.skus.get(id);
+    return sku !== undefined && sku.organizationId === organizationId ? sku : null;
+  }
+
+  async findBySkuCode(organizationId: string, skuCode: string): Promise<Sku | null> {
+    for (const sku of this.skus.values()) {
+      if (sku.organizationId === organizationId && sku.skuCode === skuCode) {
+        return sku;
+      }
+    }
+    return null;
+  }
+
+  async listByOrganization(organizationId: string, designId?: string): Promise<Sku[]> {
+    return [...this.skus.values()]
+      .filter(
+        (sku) =>
+          sku.organizationId === organizationId &&
+          (designId === undefined || sku.designId === designId),
+      )
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  async listAll(designId?: string): Promise<Sku[]> {
+    return [...this.skus.values()]
+      .filter((sku) => designId === undefined || sku.designId === designId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  /** فقط تست. */
+  get(id: string): Sku | undefined {
+    return this.skus.get(id);
+  }
+}
+
+/** repository واریانت‌ها در حافظه. */
+export class InMemoryVariantRepository implements VariantRepository {
+  private readonly variants = new Map<string, Variant>();
+
+  async add(variant: Variant): Promise<Variant> {
+    this.variants.set(variant.id, variant);
+    return variant;
+  }
+
+  async listBySku(skuId: string): Promise<Variant[]> {
+    return [...this.variants.values()].filter((variant) => variant.skuId === skuId);
+  }
+
+  /** فقط تست. */
+  get(id: string): Variant | undefined {
+    return this.variants.get(id);
+  }
+}

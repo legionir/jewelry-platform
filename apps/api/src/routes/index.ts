@@ -21,12 +21,32 @@ import {
   type BillingRoutesDeps,
 } from '../contexts/billing/presentation/billing.routes.js';
 import {
+  registerCatalogRoutes,
+  type CatalogRoutesDeps,
+} from '../contexts/catalog/presentation/catalog.routes.js';
+import {
+  InMemoryFamilyRepository,
+  InMemoryDesignRepository,
+  InMemorySkuRepository,
+  InMemoryVariantRepository,
+} from '../contexts/catalog/infrastructure/in-memory.repositories.js';
+import {
   InMemoryPlanRepository,
   InMemorySubscriptionRepository,
   InMemoryInvoiceRepository,
   InMemoryPaymentRepository,
   FakePaymentGateway,
 } from '../contexts/billing/infrastructure/in-memory.repositories.js';
+import {
+  registerPartyRoutes,
+  type PartyRoutesDeps,
+} from '../contexts/parties/presentation/party.routes.js';
+import {
+  InMemoryPartyRepository,
+  InMemoryContactRepository,
+  InMemoryDocumentRepository,
+  InMemoryDocumentStorage,
+} from '../contexts/parties/infrastructure/in-memory.repositories.js';
 
 /**
  * ثبت همه routeهای سرویس API.
@@ -66,4 +86,24 @@ export function registerRoutes(app: FastifyInstance): void {
     idGenerator: uuidGenerator,
   };
   registerBillingRoutes(app, billingDeps);
+
+  const catalogDeps: CatalogRoutesDeps = {
+    familyRepository: new InMemoryFamilyRepository(),
+    designRepository: new InMemoryDesignRepository(),
+    skuRepository: new InMemorySkuRepository(),
+    variantRepository: new InMemoryVariantRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerCatalogRoutes(app, catalogDeps);
+
+  const partyDeps: PartyRoutesDeps = {
+    partyRepository: new InMemoryPartyRepository(),
+    contactRepository: new InMemoryContactRepository(),
+    documentRepository: new InMemoryDocumentRepository(),
+    storage: new InMemoryDocumentStorage(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerPartyRoutes(app, partyDeps);
 }

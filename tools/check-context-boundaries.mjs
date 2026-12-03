@@ -21,7 +21,7 @@ const ignoredDirectories = new Set(['node_modules', 'dist', 'build', 'coverage']
 
 /** Match a relative import specifier that points into another context's internals. */
 const crossContextInternalImport = new RegExp(
-  String.raw`(?:\.\.\/)+contexts\/(identity|organizations|memberships|audit|outbox|shared)\/(infrastructure|presentation)\/`,
+  String.raw`(?:\.\.\/)+contexts\/(identity|organizations|memberships|audit|outbox|shared|catalog|billing)\/(infrastructure|presentation)\/`,
 );
 
 const violations = [];
