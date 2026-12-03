@@ -26,6 +26,8 @@ import type {
   MembershipRepository,
   UserDirectory,
 } from './ports.js';
+import { enforceLimit } from '../../billing/index.js';
+import type { PlanRepository, SubscriptionRepository } from '../../billing/index.js';
 
 /** وابستگی‌های use case دعوت عضو. */
 export interface InviteMemberDeps {
@@ -35,6 +37,9 @@ export interface InviteMemberDeps {
   smsSender: InvitationSmsSender;
   clock: Clock;
   idGenerator: IdGenerator;
+  /** وابستگی‌های enforce حق دسترسی (اختیاری؛ اگر wiring نشده باشد enforce انجام نمی‌شود). */
+  planRepository?: PlanRepository;
+  subscriptionRepository?: SubscriptionRepository;
 }
 
 /** ورودی use case. */
@@ -100,6 +105,23 @@ export async function inviteMember(
   });
 
   await deps.invitationRepository.create(invitation);
+
+  // enforce حق دسترسی: اگر سازمان اشتراک فعال دارد و پلن آن maxUsers را محدود کرده,
+  // دعوت عضو جدید نباید حد مجاز را عبور کند.
+  if (deps.planRepository && deps.subscriptionRepository) {
+    const currentMembers = await deps.membershipRepository.listByOrganization(
+      input.organizationId,
+    );
+    await enforceLimit(
+      {
+        planRepository: deps.planRepository,
+        subscriptionRepository: deps.subscriptionRepository,
+      },
+      input.organizationId,
+      'maxUsers',
+      currentMembers.length,
+    );
+  }
 
   // ارسال توکن خام فقط از طریق provider پیامک.
   await deps.smsSender.sendInvitation(input.phone, token, input.organizationId);

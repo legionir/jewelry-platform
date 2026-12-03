@@ -1,0 +1,37 @@
+<div class="page">
+  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+
+  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+
+  <div *ngIf="!loading()" class="stats-grid">
+    <jip-card class="stat-card" padding="md">
+      <div class="stat-value">{{ activeCount() }}</div>
+      <div class="stat-label">اشتراک فعال</div>
+    </jip-card>
+    <jip-card class="stat-card" padding="md">
+      <div class="stat-value">{{ trialCount() }}</div>
+      <div class="stat-label">در دوره آزمایشی</div>
+    </jip-card>
+    <jip-card class="stat-card" padding="md">
+      <div class="stat-value">{{ overdueCount() }}</div>
+      <div class="stat-label">معوق / معلق</div>
+    </jip-card>
+    <jip-card class="stat-card" padding="md">
+      <div class="stat-value">{{ canceledCount() }}</div>
+      <div class="stat-label">لغو شده</div>
+    </jip-card>
+  </div>
+
+  <div *ngIf="!loading()" class="reports-grid">
+    <jip-card class="report-card" padding="md">
+      <h3>درآمد ماهانه</h3>
+      <div class="report-value">{{ monthlyRevenue() | number:'fa-IR' }} ریال</div>
+      <p class="report-note">جمع فاکتور‌های پرداخت شده (محاسبه سمت کلاینت)</p>
+    </jip-card>
+    <jip-card class="report-card" padding="md">
+      <h3>نرخ لغو</h3>
+      <div class="report-value">{{ churnRate() | number:'1.1-2' }}%</div>
+      <p class="report-note">اشتراک‌های لغو شده به کل اشتراک‌ها</p>
+    </jip-card>
+  </div>
+</div>

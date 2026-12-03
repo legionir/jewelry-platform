@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  direction: rtl;
+}
+.page {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 1rem;
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.page-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.loading {
+  padding: 2rem;
+  text-align: center;
+  color: var(--jip-text-muted, #64748b);
+}
+.actions {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}

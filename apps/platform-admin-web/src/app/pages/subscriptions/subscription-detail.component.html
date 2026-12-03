@@ -1,0 +1,35 @@
+<div class="page">
+  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+
+  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+
+  <jip-card *ngIf="!loading() && subscription()" class="detail-card" padding="lg">
+    <div class="detail-header">
+      <h2>جزئیات اشتراک</h2>
+      <a routerLink="/subscriptions" class="btn-link">بازگشت به لیست</a>
+    </div>
+
+    <dl class="detail-list">
+      <dt>سازمان</dt><dd>{{ subscription().organizationId }}</dd>
+      <dt>پلن</dt><dd>{{ subscription().planId }}</dd>
+      <dt>وضعیت</dt><dd><jip-badge [variant]="statusVariant(statusLabel())" [label]="statusLabel()"></jip-badge></dd>
+      <dt>شروع از</dt><dd>{{ subscription().startedAt | date:'short':'':'fa-IR' }}</dd>
+      <dt>انتها دوره فعلی</dt><dd>{{ periodEndLabel() }}</dd>
+      <dt>پایان دوره آزمایشی</dt><dd>{{ subscription().trialEndsAt | date:'short':'':'fa-IR' }}</dd>
+      <dt>تاریخ لغو</dt><dd>{{ subscription().canceledAt | date:'short':'':'fa-IR' }}</dd>
+    </dl>
+
+    <div class="timeline">
+      <h3>تایم‌لاین وضعیت</h3>
+      <div class="timeline-item">ایجاد: {{ subscription().createdAt | date:'short':'':'fa-IR' }}</div>
+      <div class="timeline-item">آخرین به‌روزرسانی: {{ subscription().updatedAt | date:'short':'':'fa-IR' }}</div>
+    </div>
+
+    <div class="actions">
+      <jip-button variant="danger" [disabled]="!canCancel() || saving()" (clicked)="onCancel()">لغو اشتراک</jip-button>
+      <jip-button variant="secondary" [disabled]="!canReactivate() || saving()" (clicked)="onReactivate()">فعال‌سازی مجدد</jip-button>
+      <jip-button variant="ghost" (clicked)="onApplyEvent('PAYMENT_SUCCEEDED')">پرداخت موفق</jip-button>
+      <jip-button variant="ghost" (clicked)="onApplyEvent('PAYMENT_FAILED')">پرداخت ناموفق</jip-button>
+    </div>
+  </jip-card>
+</div>

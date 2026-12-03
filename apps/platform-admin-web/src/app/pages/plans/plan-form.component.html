@@ -1,0 +1,23 @@
+<div class="page">
+  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+
+  <div class="page-header">
+    <h2>{{ isEdit() ? 'ویرایش پلن' : 'ایجاد پلن جدید' }}</h2>
+    <a routerLink="/plans" class="btn-link">بازگشت به لیست</a>
+  </div>
+
+  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+
+  <form *ngIf="!loading()" class="form" (submit)="onSubmit($event)">
+    <jip-input label="کد پلن" name="code" [value]="form().code" (valueChange)="onCodeChange($event)" required></jip-input>
+    <jip-input label="نام پلن" name="name" [value]="form().name" (valueChange)="onNameChange($event)" required></jip-input>
+    <jip-input label="قیمت (ریال)" type="number" name="priceRial" [value]="String(form().priceRial)" (valueChange)="onPriceChange($event)" required></jip-input>
+    <jip-select label="دوره صورتحساب" name="billingCycle" [value]="form().billingCycle" (valueChange)="onCycleChange($event)" [options]="billingCycles"></jip-select>
+    <jip-input label="تعداد روز آزمایشی" type="number" name="trialDays" [value]="String(form().trialDays)" (valueChange)="onTrialDaysChange($event)"></jip-input>
+    <jip-input label="ویژگی‌ها (با کاما جدا شده)" name="features" [value]="form().features.join(', ')" (valueChange)="onFeaturesChange($event)" helperText="مثال: تخفیف،پشتیبانی ۲۴/۷"></jip-input>
+    <div class="actions">
+      <jip-button variant="primary" [disabled]="saving()">{{ saving() ? 'در حال ذخیره...' : 'ذخیره' }}</jip-button>
+      <button type="button" class="btn-cancel" (click)="onCancel()">لغو</button>
+    </div>
+  </form>
+</div>

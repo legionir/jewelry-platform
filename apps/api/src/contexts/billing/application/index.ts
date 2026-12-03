@@ -1,0 +1,55 @@
+/**
+ * Billing context — application barrel.
+ */
+
+export {
+  createPlanUseCase,
+} from './create-plan.js';
+export {
+  getPlan,
+} from './get-plan.js';
+export {
+  listPlans,
+} from './list-plans.js';
+export {
+  createSubscriptionUseCase,
+} from './create-subscription.js';
+export {
+  getSubscriptionByOrganization,
+} from './get-subscription.js';
+export {
+  handleSubscriptionEvent,
+} from './handle-subscription-event.js';
+export {
+  cancelSubscription,
+} from './cancel-subscription.js';
+export {
+  reactivateSubscription,
+} from './reactivate-subscription.js';
+export {
+  renewSubscription,
+} from './renew-subscription.js';
+export {
+  issueInvoiceUseCase,
+} from './issue-invoice.js';
+export {
+  initiatePaymentUseCase,
+} from './initiate-payment.js';
+export {
+  handlePaymentCallbackUseCase,
+} from './handle-payment-callback.js';
+export {
+  voidInvoiceUseCase,
+} from './void-invoice.js';
+export {
+  getInvoice,
+} from './get-invoice.js';
+export {
+  listInvoices,
+} from './list-invoices.js';
+
+export {
+  enforceFeature,
+  enforceLimit,
+} from './entitlement-enforcement.js';
+export type { EntitlementEnforcementDeps } from './entitlement-enforcement.js';

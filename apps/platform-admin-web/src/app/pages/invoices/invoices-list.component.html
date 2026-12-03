@@ -1,0 +1,22 @@
+<div class="page">
+  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+
+  <div class="page-header">
+    <h2>مدیریت فاکتورها</h2>
+  </div>
+
+  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+
+  <jip-table
+    *ngIf="!loading()"
+    [columns]="columns"
+    [rows]="tableRows()"
+    caption="فهرست فاکتورها"
+    emptyMessage="فاکتوری یافت نشد"
+  ></jip-table>
+
+  <div class="actions" *ngIf="!loading() && invoices().length > 0">
+    <jip-button variant="primary" (clicked)="onPay(invoices()[0].id)">پرداخت</jip-button>
+    <jip-button variant="danger" (clicked)="onVoid(invoices()[0].id)">لغو فاکتور</jip-button>
+  </div>
+</div>

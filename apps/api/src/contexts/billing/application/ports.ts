@@ -1,0 +1,76 @@
+/**
+ * Billing context — پورت‌های repository و سرویس‌های پایه.
+ *
+ * لایه application فقط به این interfaceها وابسته است؛ پیاده‌سازی واقعی
+ * (in-memory برای تست، Kysely برای production) در infrastructure قرار دارد.
+ */
+
+import type { Plan } from '../domain/plan.js';
+import type { Subscription } from '../domain/subscription.js';
+import type { Invoice } from '../domain/invoice.js';
+import type { Payment } from '../domain/payment.js';
+
+/** repository پلن‌ها. */
+export interface PlanRepository {
+  findById(id: string): Promise<Plan | null>;
+  findByCode(code: string): Promise<Plan | null>;
+  list(): Promise<Plan[]>;
+  create(plan: Plan): Promise<Plan>;
+  update(plan: Plan): Promise<Plan>;
+}
+
+/** repository اشتراک‌ها. */
+export interface SubscriptionRepository {
+  findById(id: string): Promise<Subscription | null>;
+  findByOrganization(organizationId: string): Promise<Subscription | null>;
+  create(subscription: Subscription): Promise<Subscription>;
+  update(subscription: Subscription): Promise<Subscription>;
+}
+
+/** تولید شناسه یکتا (تزریق‌شده تا تست‌ها قابل پیش‌بینی باشند). */
+export interface IdGenerator {
+  generate(): string;
+}
+
+/** ساعت سیستم (تزریق‌شده تا تست‌ها زمان‌محور باشند). */
+export interface Clock {
+  now(): Date;
+}
+
+/** درگاه پرداخت — قرارداد adapter واقعی. */
+export interface PaymentGateway {
+  createPaymentIntent(invoice: {
+    id: string;
+    number: string;
+    amountRial: number;
+  }): Promise<{ gatewayRef: string; redirectUrl?: string }>;
+  verifyPayment(gatewayRef: string): Promise<{
+    succeeded: boolean;
+    paymentId: string;
+    amountRial: number;
+  }>;
+  refund(paymentId: string): Promise<void>;
+}
+
+/** repository فاکتور‌ها. */
+export interface InvoiceRepository {
+  findById(id: string): Promise<Invoice | null>;
+  findByNumber(number: string): Promise<Invoice | null>;
+  findByOrganization(organizationId: string): Promise<Invoice[]>;
+  findBySubscription(subscriptionId: string): Promise<Invoice[]>;
+  create(invoice: Invoice): Promise<Invoice>;
+  update(invoice: Invoice): Promise<Invoice>;
+}
+
+/** repository پرداخت‌ها. */
+export interface PaymentRepository {
+  findById(id: string): Promise<Payment | null>;
+  findByInvoice(invoiceId: string): Promise<Payment[]>;
+  findByGatewayRef(gatewayRef: string): Promise<Payment | null>;
+  create(payment: Payment): Promise<Payment>;
+  update(payment: Payment): Promise<Payment>;
+}
+
+/** پیاده‌سازی پیش‌فرض ساعت و شناسه برای production. */
+export const systemClock: Clock = { now: () => new Date() };
+export const uuidGenerator: IdGenerator = { generate: () => crypto.randomUUID() };

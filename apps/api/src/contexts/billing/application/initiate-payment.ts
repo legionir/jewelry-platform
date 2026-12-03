@@ -1,0 +1,77 @@
+/**
+ * Billing context — use case «شروع پرداخت» (createPaymentIntent در درگاه).
+ *
+ * مبلغ فقط integer ریال است؛ هرگز float.
+ */
+
+import { InvoiceNotFoundError } from '../domain/errors.js';
+import { createPayment } from '../domain/payment.js';
+import type {
+  InvoiceRepository,
+  PaymentRepository,
+  PaymentGateway,
+  Clock,
+  IdGenerator,
+} from './ports.js';
+
+/** وابستگی‌های use case شروع پرداخت. */
+export interface InitiatePaymentDeps {
+  invoiceRepository: InvoiceRepository;
+  paymentRepository: PaymentRepository;
+  paymentGateway: PaymentGateway;
+  idGenerator: IdGenerator;
+  clock: Clock;
+}
+
+/** ورودی use case. */
+export interface InitiatePaymentInput {
+  invoiceId: string;
+}
+
+/** خروجی use case. */
+export interface InitiatePaymentOutput {
+  gatewayRef: string;
+  paymentId: string;
+  redirectUrl?: string;
+}
+
+/** اجرای use case شروع پرداخت. */
+export async function initiatePaymentUseCase(
+  deps: InitiatePaymentDeps,
+  input: InitiatePaymentInput,
+): Promise<InitiatePaymentOutput> {
+  const invoice = await deps.invoiceRepository.findById(input.invoiceId);
+  if (invoice === null) {
+    throw new InvoiceNotFoundError(input.invoiceId);
+  }
+  if (invoice.status !== 'issued') {
+    throw new Error(
+      `فاکتور در وضعیت قابل پرداخت نیست: ${invoice.status}`,
+    );
+  }
+
+  // Create payment intent in gateway
+  const intent = await deps.paymentGateway.createPaymentIntent({
+    id: invoice.id,
+    number: invoice.number,
+    amountRial: invoice.amountRial,
+  });
+
+  // Create payment record (initiated)
+  const now = deps.clock.now();
+  const payment = createPayment({
+    id: deps.idGenerator.generate(),
+    invoiceId: invoice.id,
+    amountRial: invoice.amountRial,
+    gatewayRef: intent.gatewayRef,
+    createdAt: now,
+  });
+
+  await deps.paymentRepository.create(payment);
+
+  return {
+    gatewayRef: intent.gatewayRef,
+    paymentId: payment.id,
+    ...(intent.redirectUrl !== undefined ? { redirectUrl: intent.redirectUrl } : {}),
+  };
+}

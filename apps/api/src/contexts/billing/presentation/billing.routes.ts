@@ -1,0 +1,334 @@
+/**
+ * Billing context — routeهای پلن و اشتراک (Fastify).
+ *
+ * routeها نازک هستند: اعتبارسنجی ورودی با zod، فراخوانی use case، و نگاشت خطا
+ * به پاسخ استاندارد {error:{code,message}} (که error handler سراسری انجام می‌دهد).
+ *
+ * توجه: از گزینه schema در routeها استفاده نمی‌کنیم چون zod object به‌عنوان
+ * JSON Schema معتبر نیست و باعث خطای "data/required must be array" در Fastify
+ * می‌شود. اعتبارسنجی کامل داخل handler با zod.parse انجام می‌شود.
+ *
+ * routeها به‌صورت factory ساخته می‌شوند تا در تست‌ها با وابستگی‌های in-memory
+ * تزریق شوند و نیازی به PostgreSQL نباشد.
+ */
+
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { createPlanUseCase, type CreatePlanInput } from '../application/create-plan.js';
+import { getPlan } from '../application/get-plan.js';
+import { listPlans } from '../application/list-plans.js';
+import { createSubscriptionUseCase, type CreateSubscriptionInput } from '../application/create-subscription.js';
+import { getSubscriptionByOrganization } from '../application/get-subscription.js';
+import { handleSubscriptionEvent } from '../application/handle-subscription-event.js';
+import { cancelSubscription } from '../application/cancel-subscription.js';
+import { reactivateSubscription, type ReactivateSubscriptionInput } from '../application/reactivate-subscription.js';
+import { issueInvoiceUseCase } from '../application/issue-invoice.js';
+import { listInvoices } from '../application/list-invoices.js';
+import { getInvoice } from '../application/get-invoice.js';
+import { initiatePaymentUseCase } from '../application/initiate-payment.js';
+import { handlePaymentCallbackUseCase } from '../application/handle-payment-callback.js';
+import { voidInvoiceUseCase } from '../application/void-invoice.js';
+import type {
+  Clock,
+  IdGenerator,
+  PlanRepository,
+  SubscriptionRepository,
+  InvoiceRepository,
+  PaymentRepository,
+  PaymentGateway,
+} from '../application/ports.js';
+
+/** وابستگی‌های routeهای billing. */
+export interface BillingRoutesDeps {
+  planRepository: PlanRepository;
+  subscriptionRepository: SubscriptionRepository;
+  invoiceRepository: InvoiceRepository;
+  paymentRepository: PaymentRepository;
+  paymentGateway: PaymentGateway;
+  clock: Clock;
+  idGenerator: IdGenerator;
+}
+
+/** schema ایجاد پلن. */
+const createPlanSchema = z.object({
+  code: z.string().min(2).max(64),
+  name: z.string().min(2).max(200),
+  priceRial: z.coerce.number().int().nonnegative(),
+  billingCycle: z.enum(['monthly', 'yearly']),
+  trialDays: z.coerce.number().int().nonnegative().optional(),
+  features: z.array(z.string()).optional(),
+  limits: z
+    .object({
+      maxUsers: z.coerce.number().int().nonnegative().optional(),
+      maxLocations: z.coerce.number().int().nonnegative().optional(),
+      maxSkus: z.coerce.number().int().nonnegative().optional(),
+      maxMonthlyOrders: z.coerce.number().int().nonnegative().optional(),
+    })
+    .optional(),
+});
+
+/** schema ساخت اشتراک. */
+const createSubscriptionSchema = z.object({
+  planId: z.string().uuid(),
+  startAsTrial: z.coerce.boolean().optional(),
+});
+
+/** schema اعمال رویداد. */
+const subscriptionEventSchema = z.object({
+  event: z.enum([
+    'PAYMENT_SUCCEEDED',
+    'PAYMENT_FAILED',
+    'TRIAL_ENDED',
+    'GRACE_ENDED',
+    'CANCEL_REQUESTED',
+    'REACTIVATE_REQUESTED',
+    'PERIOD_RENEWED',
+  ]),
+  billingCycle: z.enum(['monthly', 'yearly']).optional(),
+});
+
+/** schema پارامترهای مسیر سازمان. */
+const organizationParamsSchema = z.object({
+  organizationId: z.string(),
+});
+
+/** schema پارامترهای مسیر پلن/فاکتور. */
+const idParamsSchema = z.object({
+  id: z.string(),
+});
+
+/** schema بدنه صدور فاکتور. */
+const issueInvoiceSchema = z.object({
+  organizationId: z.string(),
+  subscriptionId: z.string(),
+  amountRial: z.coerce.number().int().nonnegative(),
+  dueAt: z.coerce.string().datetime().optional(),
+});
+
+/** schema بدنه callback پرداخت. */
+const paymentCallbackSchema = z.object({
+  gatewayRef: z.string(),
+});
+
+/** schema بدنه reactivate. */
+const reactivateSchema = z.object({
+  billingCycle: z.enum(['monthly', 'yearly']).optional(),
+});
+
+/** ثبت routeهای billing. */
+export function registerBillingRoutes(
+  app: FastifyInstance,
+  deps: BillingRoutesDeps,
+): void {
+  // --- پلن‌ها ---
+
+  app.post('/plans', async (request, reply) => {
+    const body = createPlanSchema.parse(request.body);
+    const planInput: CreatePlanInput = {
+      code: body.code,
+      name: body.name,
+      priceRial: body.priceRial,
+      billingCycle: body.billingCycle,
+    };
+    if (body.trialDays !== undefined) planInput.trialDays = body.trialDays;
+    if (body.features !== undefined) planInput.features = body.features;
+    if (body.limits !== undefined) {
+      planInput.limits = {
+        ...(body.limits.maxUsers !== undefined && { maxUsers: body.limits.maxUsers }),
+        ...(body.limits.maxLocations !== undefined && { maxLocations: body.limits.maxLocations }),
+        ...(body.limits.maxSkus !== undefined && { maxSkus: body.limits.maxSkus }),
+        ...(body.limits.maxMonthlyOrders !== undefined && { maxMonthlyOrders: body.limits.maxMonthlyOrders }),
+      };
+    }
+    const plan = await createPlanUseCase(
+      {
+        planRepository: deps.planRepository,
+        idGenerator: deps.idGenerator,
+        clock: deps.clock,
+      },
+      planInput,
+    );
+    return reply.status(201).send(plan);
+  });
+
+  app.get('/plans', async () => {
+    return listPlans({ planRepository: deps.planRepository });
+  });
+
+  app.get('/plans/:id', async (request) => {
+    const params = idParamsSchema.parse(request.params);
+    return getPlan({ planRepository: deps.planRepository }, params.id);
+  });
+
+  // --- اشتراک سازمان ---
+
+  app.post('/organizations/:organizationId/subscription', async (request) => {
+    const params = organizationParamsSchema.parse(request.params);
+    const body = createSubscriptionSchema.parse(request.body);
+    const subInput: CreateSubscriptionInput = {
+      organizationId: params.organizationId,
+      planId: body.planId,
+    };
+    if (body.startAsTrial !== undefined) subInput.startAsTrial = body.startAsTrial;
+    return createSubscriptionUseCase(
+      {
+        planRepository: deps.planRepository,
+        subscriptionRepository: deps.subscriptionRepository,
+        idGenerator: deps.idGenerator,
+        clock: deps.clock,
+      },
+      subInput,
+    );
+  });
+
+  app.get('/organizations/:organizationId/subscription', async (request) => {
+    const params = organizationParamsSchema.parse(request.params);
+    return getSubscriptionByOrganization(
+      { subscriptionRepository: deps.subscriptionRepository },
+      params.organizationId,
+    );
+  });
+
+  app.post('/organizations/:organizationId/subscription/events', async (request, reply) => {
+    const params = organizationParamsSchema.parse(request.params);
+    const body = subscriptionEventSchema.parse(request.body);
+    const subscription = await deps.subscriptionRepository.findByOrganization(
+      params.organizationId,
+    );
+    if (subscription === null) {
+      return reply.status(404).send({ error: { code: 'SUBSCRIPTION_NOT_FOUND', message: 'اشتراک یافت نشد.' } });
+    }
+    const eventInput: {
+      subscriptionId: string;
+      event: typeof body.event;
+      billingCycle?: 'monthly' | 'yearly';
+    } = {
+      subscriptionId: subscription.id,
+      event: body.event,
+    };
+    if (body.billingCycle !== undefined) eventInput.billingCycle = body.billingCycle;
+    const result = await handleSubscriptionEvent(
+      {
+        subscriptionRepository: deps.subscriptionRepository,
+        clock: deps.clock,
+      },
+      eventInput,
+    );
+    return reply.status(200).send(result);
+  });
+
+  app.post('/organizations/:organizationId/subscription/cancel', async (request, reply) => {
+    const params = organizationParamsSchema.parse(request.params);
+    const subscription = await deps.subscriptionRepository.findByOrganization(
+      params.organizationId,
+    );
+    if (subscription === null) {
+      return reply.status(404).send({ error: { code: 'SUBSCRIPTION_NOT_FOUND', message: 'اشتراک یافت نشد.' } });
+    }
+    const result = await cancelSubscription(
+      {
+        subscriptionRepository: deps.subscriptionRepository,
+        clock: deps.clock,
+      },
+      { subscriptionId: subscription.id },
+    );
+    return reply.status(200).send(result);
+  });
+
+  app.post('/organizations/:organizationId/subscription/reactivate', async (request, reply) => {
+    const params = organizationParamsSchema.parse(request.params);
+    const body = reactivateSchema.parse(request.body);
+    const subscription = await deps.subscriptionRepository.findByOrganization(
+      params.organizationId,
+    );
+    if (subscription === null) {
+      return reply.status(404).send({ error: { code: 'SUBSCRIPTION_NOT_FOUND', message: 'اشتراک یافت نشد.' } });
+    }
+    const reactivateInput: ReactivateSubscriptionInput = {
+      subscriptionId: subscription.id,
+    };
+    if (body.billingCycle !== undefined) reactivateInput.billingCycle = body.billingCycle;
+    const result = await reactivateSubscription(
+      {
+        subscriptionRepository: deps.subscriptionRepository,
+        clock: deps.clock,
+      },
+      reactivateInput,
+    );
+    return reply.status(200).send(result);
+  });
+
+  // --- فاکتور‌ها ---
+
+  app.post('/invoices', async (request) => {
+    const body = issueInvoiceSchema.parse(request.body);
+    return issueInvoiceUseCase(
+      {
+        invoiceRepository: deps.invoiceRepository,
+        subscriptionRepository: deps.subscriptionRepository,
+        idGenerator: deps.idGenerator,
+        clock: deps.clock,
+      },
+      {
+        organizationId: body.organizationId,
+        subscriptionId: body.subscriptionId,
+        amountRial: body.amountRial,
+        dueAt: body.dueAt ? new Date(body.dueAt) : null,
+      },
+    );
+  });
+
+  app.get('/invoices', async (request) => {
+    const query = z.object({ organizationId: z.string() }).parse(request.query);
+    return listInvoices({ invoiceRepository: deps.invoiceRepository }, query.organizationId);
+  });
+
+  app.get('/invoices/:id', async (request) => {
+    const params = idParamsSchema.parse(request.params);
+    return getInvoice({ invoiceRepository: deps.invoiceRepository }, params.id);
+  });
+
+  app.post('/invoices/:id/pay', async (request, reply) => {
+    const params = idParamsSchema.parse(request.params);
+    const invoice = await deps.invoiceRepository.findById(params.id);
+    if (invoice === null) {
+      return reply.status(404).send({ error: { code: 'INVOICE_NOT_FOUND', message: 'فاکتور یافت نشد.' } });
+    }
+    return initiatePaymentUseCase(
+      {
+        invoiceRepository: deps.invoiceRepository,
+        paymentRepository: deps.paymentRepository,
+        paymentGateway: deps.paymentGateway,
+        idGenerator: deps.idGenerator,
+        clock: deps.clock,
+      },
+      { invoiceId: params.id },
+    );
+  });
+
+  app.post('/payments/callback', async (request) => {
+    const body = paymentCallbackSchema.parse(request.body);
+    return handlePaymentCallbackUseCase(
+      {
+        invoiceRepository: deps.invoiceRepository,
+        paymentRepository: deps.paymentRepository,
+        subscriptionRepository: deps.subscriptionRepository,
+        paymentGateway: deps.paymentGateway,
+        clock: deps.clock,
+      },
+      { gatewayRef: body.gatewayRef },
+    );
+  });
+
+  app.post('/invoices/:id/void', async (request, reply) => {
+    const params = idParamsSchema.parse(request.params);
+    const invoice = await deps.invoiceRepository.findById(params.id);
+    if (invoice === null) {
+      return reply.status(404).send({ error: { code: 'INVOICE_NOT_FOUND', message: 'فاکتور یافت نشد.' } });
+    }
+    return voidInvoiceUseCase(
+      { invoiceRepository: deps.invoiceRepository },
+      { id: params.id },
+    );
+  });
+}
