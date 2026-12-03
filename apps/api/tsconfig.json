@@ -3,10 +3,11 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "dist",
-    "rootDir": "src",
     "noEmit": false,
+    "rootDir": "../..",
+    "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["dist", "node_modules"]
+  "include": ["src/**/*.ts", "../../packages/database/src/**/*.ts"],
+  "exclude": ["dist", "node_modules", "src/contexts/identity/infrastructure/otp.repository.ts", "src/contexts/identity/infrastructure/user.repository.ts", "src/contexts/identity/infrastructure/session.repository.ts"]
 }

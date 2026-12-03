@@ -19,17 +19,18 @@ export type UserStatus = 'pending_verification' | 'active' | 'suspended' | 'dele
 export type OtpPurpose = 'login' | 'invite_accept' | 'phone_change';
 
 /** نوع شخصیت حقوقی سازمان. */
-export type OrganizationType = 'manufacturer' | 'wholesaler' | 'retailer' | 'keifi' | 'platform';
+export type OrganizationType = 'manufacturer' | 'wholesaler' | 'retailer' | 'keifi' | 'consumer' | 'platform';
 
 /** وضعیت سازمان. */
-export type OrganizationStatus = 'pending' | 'active' | 'suspended' | 'archived';
+export type OrganizationStatus = 'pending' | 'active' | 'suspended' | 'closed';
 
 /** نقش کاربر در یک سازمان. */
 export type MembershipRole =
   | 'owner'
   | 'admin'
   | 'manager'
-  | 'operator'
+  | 'accountant'
+  | 'warehouse'
   | 'viewer';
 
 /** وضعیت عضویت کاربر در سازمان. */

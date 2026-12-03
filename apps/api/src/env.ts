@@ -38,6 +38,11 @@ const envSchema = z.object({
     .string()
     .min(32, { message: 'JWT_SECRET must be at least 32 characters long' }),
 
+  /** secret (pepper) برای هش کردن کد OTP؛ هرگز در DB ذخیره نمی‌شود. */
+  OTP_SECRET: z
+    .string()
+    .min(32, { message: 'OTP_SECRET must be at least 32 characters long' }),
+
   CORS_ORIGINS: z
     .string()
     .default('http://localhost:4200')

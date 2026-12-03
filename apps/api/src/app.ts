@@ -2,14 +2,13 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
-import swagger from '@fastify/swagger';
-import swaggerUi from '@fastify/swagger-ui';
 
 import type { Env } from './env.js';
 import { registerErrorHandler } from './plugins/error-handler.js';
 import { registerRequestContext } from './plugins/request-context.js';
+import { registerTenantContext } from './plugins/tenant-context.js';
 import { registerTracing } from './plugins/tracing.js';
-import { registerHealthRoutes } from './routes/health.js';
+import { registerSwagger } from './plugins/swagger.js';
 import { registerRoutes } from './routes/index.js';
 
 export interface BuildAppOptions {
@@ -50,27 +49,13 @@ export async function buildApp(options: BuildAppOptions) {
     timeWindow: '1 minute',
   });
 
-  await app.register(swagger, {
-    openapi: {
-      info: {
-        title: 'Jewelry Industry Platform API',
-        description: 'سرویس API پلتفرم صنعت طلا و جواهر',
-        version: '0.1.0',
-      },
-      servers: [{ url: `http://localhost:${env.PORT}` }],
-      tags: [{ name: 'health', description: 'سلامت سرویس' }],
-    },
-  });
-
-  await app.register(swaggerUi, {
-    routePrefix: '/docs',
-  });
+  await registerSwagger(app);
 
   registerErrorHandler(app);
   registerRequestContext(app);
+  registerTenantContext(app);
   registerTracing(app);
 
-  registerHealthRoutes(app);
   registerRoutes(app);
 
   return app;

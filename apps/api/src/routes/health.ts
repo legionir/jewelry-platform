@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifySchema } from 'fastify';
 
 export interface DependencyCheck {
   status: 'up' | 'down';
@@ -39,14 +39,39 @@ async function runCheck(name: DependencyName): Promise<DependencyCheck> {
   }
 }
 
+const healthzSchema: FastifySchema = {
+  operationId: 'getHealthz',
+  summary: 'بررسی سلامت سرویس',
+  description: 'بررسی اینکه سرویس API در دسترس است یا خیر.',
+  tags: ['health'],
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', const: 'ok' },
+        service: { type: 'string' },
+        version: { type: 'string' },
+        uptimeSeconds: { type: 'number' },
+        timestamp: { type: 'string', format: 'date-time' },
+      },
+    },
+  },
+};
+
 export function registerHealthRoutes(app: FastifyInstance): void {
-  app.get('/healthz', async () => ({
-    status: 'ok',
-    service: 'jip-api',
-    version: '0.1.0',
-    uptimeSeconds: Math.floor(process.uptime()),
-    timestamp: new Date().toISOString(),
-  }));
+  app.get(
+    '/healthz',
+    {
+      schema: healthzSchema,
+    },
+    async () => ({
+      status: 'ok',
+      service: 'jip-api',
+      version: '0.1.0',
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    }),
+  );
 
   app.get('/readyz', async (_request, reply) => {
     const names: DependencyName[] = ['db', 'redis', 's3'];

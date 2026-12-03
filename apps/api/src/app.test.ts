@@ -16,6 +16,7 @@ const testEnv: Env = {
   S3_BUCKET: 'jip-dev',
   S3_FORCE_PATH_STYLE: true,
   JWT_SECRET: 'test-secret-that-is-at-least-32-chars-long!!',
+  OTP_SECRET: 'test-otp-secret-that-is-at-least-32-chars!!',
   CORS_ORIGINS: ['http://localhost:4200'],
 };
 
