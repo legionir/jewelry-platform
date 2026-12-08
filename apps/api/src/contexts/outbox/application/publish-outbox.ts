@@ -23,7 +23,14 @@ export interface PublishOutboxDeps {
 export interface PublishOutboxInput {
   organizationId?: string | null;
   topic: string;
+  eventType: string;
+  schemaVersion?: number | undefined;
   payload: unknown;
+  occurredAt?: Date | undefined;
+  actorId?: string | null | undefined;
+  correlationId?: string | null | undefined;
+  causationId?: string | null | undefined;
+  aggregateVersion?: number | null | undefined;
   availableAt?: Date | undefined;
 }
 
@@ -44,7 +51,14 @@ export async function publishOutbox(
     id: deps.idGenerator.generate(),
     organizationId: input.organizationId ?? null,
     topic: input.topic,
+    eventType: input.eventType,
+    schemaVersion: input.schemaVersion ?? 1,
     payload: input.payload,
+    occurredAt: input.occurredAt ?? now,
+    actorId: input.actorId ?? null,
+    correlationId: input.correlationId ?? null,
+    causationId: input.causationId ?? null,
+    aggregateVersion: input.aggregateVersion ?? null,
     availableAt: input.availableAt ?? now,
     createdAt: now,
   });

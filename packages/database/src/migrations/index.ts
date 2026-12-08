@@ -35,6 +35,7 @@ import { migration as authorization } from './020_authorization.ts';
 import { migration as importCtx } from './021_import.ts';
 import { migration as compliance } from './022_compliance.ts';
 import { migration as opsNotifications } from './023_ops_notifications.ts';
+import { migration as outboxEnvelope } from './024_outbox_envelope.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -59,6 +60,7 @@ export const migrations: readonly Migration[] = [
   importCtx,
   compliance,
   opsNotifications,
+  outboxEnvelope,
 ];
 
 export { runMigrations } from './runner.ts';

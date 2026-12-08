@@ -218,7 +218,14 @@ export interface OutboxMessagesTable {
   id: Generated<string>;
   organization_id: string | null;
   topic: string;
+  event_type: string;
+  schema_version: Generated<number>;
   payload: unknown;
+  occurred_at: Date;
+  actor_id: string | null;
+  correlation_id: string | null;
+  causation_id: string | null;
+  aggregate_version: number | null;
   status: OutboxStatus;
   attempts: number;
   available_at: Date;

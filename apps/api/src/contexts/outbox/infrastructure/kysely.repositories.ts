@@ -16,12 +16,19 @@ import type {
   OutboxRepository,
 } from '../application/ports.js';
 
-/** نگاشت رکورد DB به entity پیام خارج. */
+/** نگاشت رکورد DB به entity پیام خارج (با envelope). */
 function outboxMessageToDomain(row: {
   id: string;
   organization_id: string | null;
   topic: string;
+  event_type: string | null;
+  schema_version: number;
   payload: unknown;
+  occurred_at: Date | null;
+  actor_id: string | null;
+  correlation_id: string | null;
+  causation_id: string | null;
+  aggregate_version: number | null;
   status: string;
   attempts: number;
   available_at: Date;
@@ -32,7 +39,14 @@ function outboxMessageToDomain(row: {
     id: row.id,
     organizationId: row.organization_id,
     topic: row.topic,
+    eventType: row.event_type ?? row.topic,
+    schemaVersion: row.schema_version ?? 1,
     payload: row.payload,
+    occurredAt: row.occurred_at ?? row.created_at,
+    actorId: row.actor_id,
+    correlationId: row.correlation_id,
+    causationId: row.causation_id,
+    aggregateVersion: row.aggregate_version,
     status: row.status as OutboxMessage['status'],
     attempts: row.attempts,
     availableAt: row.available_at,
@@ -73,7 +87,14 @@ export function createKyselyOutboxRepository(
             id: message.id,
             organization_id: message.organizationId,
             topic: message.topic,
+            event_type: message.eventType,
+            schema_version: message.schemaVersion,
             payload: message.payload,
+            occurred_at: message.occurredAt,
+            actor_id: message.actorId,
+            correlation_id: message.correlationId,
+            causation_id: message.causationId,
+            aggregate_version: message.aggregateVersion,
             status: message.status as unknown as DbOutboxStatus,
             attempts: message.attempts,
             available_at: message.availableAt,
@@ -128,6 +149,7 @@ export function createKyselyOutboxRepository(
           .set({
             status: message.status as unknown as DbOutboxStatus,
             attempts: message.attempts,
+            available_at: message.availableAt,
             processed_at: message.processedAt,
           })
           .where('id', '=', message.id)

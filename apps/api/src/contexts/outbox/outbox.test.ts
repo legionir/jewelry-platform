@@ -59,6 +59,7 @@ describe('outbox — پیام خارج', () => {
       {
         organizationId: ORG,
         topic: 'order.created',
+        eventType: 'order.created',
         payload: { orderId: 'ord-1' },
       },
     );
@@ -78,11 +79,11 @@ describe('outbox — پیام خارج', () => {
   it('فقط پیام‌های pending در listPending ظاهر می‌شوند', async () => {
     await publishOutbox(
       { outboxRepository: repo, clock, idGenerator },
-      { organizationId: ORG, topic: 'a', payload: {} },
+      { organizationId: ORG, topic: 'a', eventType: 'a.happened', payload: {} },
     );
     await publishOutbox(
       { outboxRepository: repo, clock, idGenerator },
-      { organizationId: ORG, topic: 'b', payload: {} },
+      { organizationId: ORG, topic: 'b', eventType: 'b.happened', payload: {} },
     );
 
     const list = await repo.listPending();
@@ -95,6 +96,7 @@ describe('outbox — پیام خارج', () => {
       id: 'msg-1',
       organizationId: ORG,
       topic: 't',
+      eventType: 't.happened',
       payload: {},
     });
     await repo.create(message);
@@ -116,6 +118,7 @@ describe('outbox — پیام خارج', () => {
       id: 'msg-1',
       organizationId: ORG,
       topic: 't',
+      eventType: 't.happened',
       payload: {},
     });
     await repo.create(message);
@@ -133,14 +136,14 @@ describe('outbox — پیام خارج', () => {
     // پیام قابل پردازش (available_at در حال حاضر).
     await publishOutbox(
       { outboxRepository: repo, clock, idGenerator },
-      { organizationId: ORG, topic: 'ready', payload: {} },
+      { organizationId: ORG, topic: 'ready', eventType: 'ready.happened', payload: {} },
     );
 
     // پیام در آینده (available_at بعد از now) — نباید پردازش شود.
     clock.advance(60000);
     await publishOutbox(
       { outboxRepository: repo, clock, idGenerator },
-      { organizationId: ORG, topic: 'future', payload: {}, availableAt: new Date(clock.now().getTime() + 60000) },
+      { organizationId: ORG, topic: 'future', eventType: 'future.happened', payload: {}, availableAt: new Date(clock.now().getTime() + 60000) },
     );
 
     const sentMessages: string[] = [];
@@ -148,8 +151,8 @@ describe('outbox — پیام خارج', () => {
       {
         outboxRepository: repo,
         clock,
-        sendMessage: async (topic) => {
-          sentMessages.push(topic);
+        sendMessage: async (message) => {
+          sentMessages.push(message.topic);
         },
       },
     );
@@ -157,16 +160,17 @@ describe('outbox — پیام خارج', () => {
     expect(result.processed).toBe(1);
     expect(result.sent).toBe(1);
     expect(result.failed).toBe(0);
+    expect(result.retried).toBe(0);
     expect(sentMessages).toEqual(['ready']);
 
     const future = await repo.listPending();
     expect(future.items.find((m) => m.topic === 'future')).not.toBeUndefined();
   });
 
-  it('process-outbox markFailed هنگام خطا در ارسال', async () => {
+  it('process-outbox خطا یعنی retry (نه failed نهایی)', async () => {
     const published = await publishOutbox(
       { outboxRepository: repo, clock, idGenerator },
-      { organizationId: ORG, topic: 'fail', payload: {} },
+      { organizationId: ORG, topic: 'fail', eventType: 'fail.happened', payload: {} },
     );
 
     const result = await processOutbox(
@@ -179,9 +183,38 @@ describe('outbox — پیام خارج', () => {
       },
     );
 
+    expect(result.processed).toBe(0);
+    expect(result.sent).toBe(0);
+    expect(result.failed).toBe(0);
+    expect(result.retried).toBe(1);
+
+    const stored = await repo.findById(published.messageId);
+    expect(stored?.status).toBe(OutboxStatus.Pending);
+    expect(stored?.attempts).toBe(1);
+    expect(stored!.availableAt.getTime()).toBeGreaterThan(clock.now().getTime());
+  });
+
+  it('process-outbox بعد از اتمام تلاش‌ها failed نهایی می‌شود', async () => {
+    const published = await publishOutbox(
+      { outboxRepository: repo, clock, idGenerator },
+      { organizationId: ORG, topic: 'fail', eventType: 'fail.happened', payload: {} },
+    );
+
+    const result = await processOutbox(
+      {
+        outboxRepository: repo,
+        clock,
+        maxAttempts: 1,
+        sendMessage: async () => {
+          throw new Error('bus down');
+        },
+      },
+    );
+
     expect(result.processed).toBe(1);
     expect(result.sent).toBe(0);
     expect(result.failed).toBe(1);
+    expect(result.retried).toBe(0);
 
     const stored = await repo.findById(published.messageId);
     expect(stored?.status).toBe(OutboxStatus.Failed);

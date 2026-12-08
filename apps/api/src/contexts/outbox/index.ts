@@ -15,6 +15,10 @@ export {
   createOutboxMessage,
   markSent,
   markFailed,
+  computeBackoffDelayMs,
+  scheduleRetry,
+  RETRY_BASE_DELAY_MS,
+  RETRY_MAX_DELAY_MS,
 } from './domain/outbox-message.js';
 export type { InboxMessage, CreateInboxMessageInput } from './domain/inbox-message.js';
 export {
@@ -45,6 +49,12 @@ export type {
   ConsumeInboxDeps,
   ConsumeInboxOutput,
 } from './application/consume-inbox.js';
+export { receiveInbox } from './application/receive-inbox.js';
+export type {
+  ReceiveInboxDeps,
+  ReceiveInboxInput,
+  ReceiveInboxOutput,
+} from './application/receive-inbox.js';
 
 // application — پورت‌ها
 export type {

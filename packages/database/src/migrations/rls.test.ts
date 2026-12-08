@@ -6,7 +6,7 @@
  *  2. runner روی دیتابیس خالی همه را applied می‌کند (ترتیب ثبت‌شده).
  *  3. enableOrgRls سیاست fail-closed با tenant_isolation و app.current_organization_id می‌سازد.
  *  4. enableChildRls سیاست مبتنی بر EXISTS روی جدول والد می‌سازد.
- *  5. نام migrationها یکتا و مرتب‌اند و همه فایل‌های 001 تا 023 رجیستر شده‌اند.
+ *  5. نام migrationها یکتا و مرتب‌اند و همه فایل‌های 001 تا 024 رجیستر شده‌اند.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -100,10 +100,11 @@ const EXPECTED_MIGRATIONS = [
   '021_import',
   '022_compliance',
   '023_ops_notifications',
+  '024_outbox_envelope',
 ];
 
 describe('migrations registry', () => {
-  it('همه فایل‌های 001 تا 023 رجیستر شده‌اند، یکتا و مرتب‌اند', () => {
+  it('همه فایل‌های 001 تا 024 رجیستر شده‌اند، یکتا و مرتب‌اند', () => {
     const names = migrations.map((migration) => migration.name);
     expect(names).toEqual(EXPECTED_MIGRATIONS);
     expect(new Set(names).size).toBe(names.length);
