@@ -182,6 +182,7 @@ export interface PriceSnapshotsTable {
   sku_id: string;
   unit_price_rial: string;
   snapshot_at: Generated<Date>;
+  rate_observation_id: string | null;
 }
 
 /** جدول قالب‌های معامله کیفی. */
@@ -255,4 +256,63 @@ export interface RepairOrdersTable {
   customer_id: string;
   created_at: Generated<Date>;
   updated_at: Generated<Date>;
+}
+
+/** جدول شناسه انطباق محصول (028). صرف ثبت به معنی تأیید رسمی نیست. */
+export interface ProductComplianceDataTable {
+  id: Generated<string>;
+  organization_id: string;
+  sku_id: string;
+  manufacturer_code: string;
+  standard_mark: string | null;
+  assay_reference: string | null;
+  certificate_document_id: string | null;
+  verified_source: string | null;
+  verified_at: Date | null;
+  status: Generated<string>;
+}
+
+/** جدول آگهی‌های عمومی انتشار (028). انتشار نیازمند consent مالک داده است. */
+export interface PublicListingsTable {
+  id: Generated<string>;
+  organization_id: string;
+  sku_id: string;
+  visibility: Generated<string>;
+  published_at: Date | null;
+  unpublished_at: Date | null;
+  public_description: string | null;
+  display_price_snapshot_id: string | null;
+  stock_visibility: Generated<string>;
+  contact_mode: Generated<string>;
+  consent_given_by: string | null;
+  consent_given_at: Date | null;
+}
+
+/** جدول مشاهدات نرخ (029). مبلغ numeric؛ نرخ عمومی organization_id تهی دارد. */
+export interface RateObservationsTable {
+  id: Generated<string>;
+  organization_id: string | null;
+  metal_code: string;
+  fineness_basis: number;
+  price_per_gram_rial: string;
+  source_code: string;
+  observed_at: Generated<Date>;
+  valid_from: Generated<Date>;
+  valid_until: Date | null;
+  approved_by: string | null;
+  status: Generated<string>;
+}
+
+/** جدول ارجاع‌های تجاری (030). فقط ارجاع و وضعیت تطبیق. */
+export interface TradeReferencesTable {
+  id: Generated<string>;
+  organization_id: string;
+  seller_organization_id: string;
+  buyer_organization_id: string;
+  source_document_type: string;
+  source_document_id: string;
+  counter_document_ref: string | null;
+  correlation_id: string;
+  status: Generated<string>;
+  created_at: Generated<Date>;
 }

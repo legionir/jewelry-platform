@@ -134,6 +134,7 @@ import {
   InMemoryRuleRepository,
   InMemorySnapshotRepository as InMemoryPricingSnapshotRepository,
 } from '../contexts/pricing/infrastructure/in-memory.repositories.js';
+import { InMemoryRateObservationRepository } from '../contexts/pricing/infrastructure/observation.repository.js';
 import {
   InMemoryShipmentRepository,
   InMemoryReturnRepository,
@@ -209,6 +210,7 @@ import { registerInventoryRoutes, type InventoryRoutesDeps } from '../contexts/i
 import { InMemoryWarehouseRepository, InMemoryLocationRepository as InMemoryInventoryLocationRepository, InMemoryLotRepository, InMemoryReservationRepository, InMemoryStockMovementRepository } from '../contexts/inventory/infrastructure/in-memory.repositories.js';
 import { registerNetworkRoutes, type NetworkRoutesDeps } from '../contexts/network/presentation/network.routes.js';
 import { InMemoryRelationshipRepository, InMemoryConsentRepository } from '../contexts/network/infrastructure/in-memory.repositories.js';
+import { InMemoryTradeReferenceRepository } from '../contexts/network/infrastructure/trade-reference.repository.js';
 import { registerNotificationRoutes, type NotificationRoutesDeps } from '../contexts/notifications/presentation/notification.routes.js';
 import { InMemoryNotificationRepository } from '../contexts/notifications/infrastructure/in-memory.repositories.js';
 
@@ -315,6 +317,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     priceLists: new InMemoryPriceListRepository(),
     rules: new InMemoryRuleRepository(),
     snapshots: new InMemoryPricingSnapshotRepository(),
+    observations: new InMemoryRateObservationRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
@@ -560,6 +563,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   const networkDeps: NetworkRoutesDeps = {
     relationshipRepository: new InMemoryRelationshipRepository(),
     consentRepository: new InMemoryConsentRepository(),
+    tradeReferences: new InMemoryTradeReferenceRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };

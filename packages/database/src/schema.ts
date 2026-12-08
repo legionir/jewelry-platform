@@ -42,7 +42,12 @@ import type {
   MaterialTransactionsTable,
   MetalAccountsTable,
   MetalMovementsTable,
+  MembershipRolesTable,
   ModerationReportsTable,
+  ProductComplianceDataTable,
+  PublicListingsTable,
+  RateObservationsTable,
+  RolePermissionsTable,
   NotificationsTable,
   OpsSnapshotsTable,
   PartyLedgerEntriesTable,
@@ -75,6 +80,7 @@ import type {
   StoredFilesTable,
   SubscriptionsTable,
   SupportTicketsTable,
+  TradeReferencesTable,
   TenantRecordsTable,
   TradeTemplatesTable,
   TradesTable,
@@ -143,6 +149,18 @@ export interface SessionsTable {
   expires_at: Date;
   revoked_at: Date | null;
   created_at: Generated<Date>;
+}
+
+export interface CredentialsTable {
+  id: Generated<string>;
+  user_id: string;
+  type: string;
+  secret_hash: string;
+  label: string | null;
+  created_at: Generated<Date>;
+  rotated_at: Date | null;
+  revoked_at: Date | null;
+  revoked_reason: string | null;
 }
 
 export interface OrganizationsTable {
@@ -380,6 +398,8 @@ export interface Database {
   organizations: OrganizationsTable;
   organization_locations: OrganizationLocationsTable;
   organization_capabilities: OrganizationCapabilitiesTable;
+  credentials: CredentialsTable;
+  membership_roles: MembershipRolesTable;
   memberships: MembershipsTable;
   invitations: InvitationsTable;
   audit_events: AuditEventsTable;
@@ -450,8 +470,13 @@ export interface Database {
   inquiries: InquiriesTable;
   favorites: FavoritesTable;
   moderation_reports: ModerationReportsTable;
+  product_compliance_data: ProductComplianceDataTable;
+  public_listings: PublicListingsTable;
+  rate_observations: RateObservationsTable;
+  role_permissions: RolePermissionsTable;
   tenant_records: TenantRecordsTable;
   support_tickets: SupportTicketsTable;
+  trade_references: TradeReferencesTable;
   provider_records: ProviderRecordsTable;
   admin_audit_entries: AdminAuditEntriesTable;
   sensitive_approvals: SensitiveApprovalsTable;
@@ -469,6 +494,8 @@ export interface Database {
 export const TENANT_SCOPED_TABLES = [
   'organization_locations',
   'organization_capabilities',
+  'membership_roles',
+  'role_permissions',
   'memberships',
   'invitations',
   'audit_events',
@@ -477,6 +504,8 @@ export const TENANT_SCOPED_TABLES = [
   'designs',
   'skus',
   'variants',
+  'product_compliance_data',
+  'public_listings',
   'parties',
   'contacts',
   'documents',
@@ -524,6 +553,7 @@ export const TENANT_SCOPED_TABLES = [
   'price_lists',
   'pricing_rules',
   'price_snapshots',
+  'rate_observations',
   'trade_templates',
   'trades',
   'deliveries',
@@ -536,6 +566,7 @@ export const TENANT_SCOPED_TABLES = [
   'seller_profiles',
   'tenant_records',
   'support_tickets',
+  'trade_references',
   'sensitive_approvals',
   'import_batches',
   'import_mappings',

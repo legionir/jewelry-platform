@@ -60,6 +60,8 @@ const PROBES = [
   '/accounts',
   '/warehouses',
   '/network/relationships',
+  '/network/trade-references',
+  '/pricing/observations/latest',
   '/notifications',
 ];
 

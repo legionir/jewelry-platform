@@ -23,6 +23,12 @@ import { grantConsentUseCase } from '../application/grant-consent.js';
 import { revokeConsentUseCase } from '../application/revoke-consent.js';
 import { listConsents } from '../application/list-consents.js';
 import { checkAccess } from '../application/check-access.js';
+import { listTradeReferencesUseCase } from '../application/trade-references.js';
+import { recordTradeReferenceUseCase } from '../application/trade-references.js';
+import { transitionTradeReferenceUseCase } from '../application/trade-references.js';
+import type { TradeReferenceRepository } from '../application/trade-references.js';
+import { TRADE_REFERENCE_STATUSES } from '../domain/trade-reference.js';
+import { InMemoryTradeReferenceRepository } from '../infrastructure/trade-reference.repository.js';
 import { RELATIONSHIP_TYPES, RELATIONSHIP_STATUSES } from '../domain/relationship.js';
 import { CONSENT_SCOPES } from '../domain/consent.js';
 import type {
@@ -36,6 +42,7 @@ import type {
 export interface NetworkRoutesDeps {
   relationshipRepository: RelationshipRepository;
   consentRepository: ConsentRepository;
+  tradeReferences?: TradeReferenceRepository;
   clock: Clock;
   idGenerator: IdGenerator;
 }
@@ -79,6 +86,26 @@ const checkAccessSchema = z.object({
   relationshipId: z.string().min(1),
   consumerOrganizationId: z.string().min(1),
   scope: z.enum(CONSENT_SCOPES),
+});
+
+/** schema ثبت ارجاع تجاری. */
+const recordTradeReferenceSchema = z.object({
+  sellerOrganizationId: z.string().min(1),
+  buyerOrganizationId: z.string().min(1),
+  sourceDocumentType: z.string().min(1).max(64),
+  sourceDocumentId: z.string().min(1).max(128),
+  counterDocumentRef: z.string().min(1).max(128).nullable().optional(),
+  correlationId: z.string().min(1).max(128),
+});
+
+/** schema پارامتر شناسه ارجاع تجاری. */
+const tradeReferenceParamsSchema = z.object({
+  id: z.string().min(1),
+});
+
+/** schema گذار وضعیت ارجاع تجاری. */
+const transitionTradeReferenceSchema = z.object({
+  status: z.enum(TRADE_REFERENCE_STATUSES),
 });
 
 /** استخراج شناسه سازمان جاری از هدر (تا P3.10). */
@@ -139,6 +166,35 @@ function serializeConsent(consent: {
     grantedAt: consent.grantedAt.toISOString(),
     revokedAt: consent.revokedAt === null ? null : consent.revokedAt.toISOString(),
     expiresAt: consent.expiresAt === null ? null : consent.expiresAt.toISOString(),
+  };
+}
+
+/** سریال‌سازی ارجاع تجاری برای پاسخ HTTP. */
+function serializeTradeReference(reference: {
+  id: string;
+  organizationId: string;
+  sellerOrganizationId: string;
+  buyerOrganizationId: string;
+  sourceDocumentType: string;
+  sourceDocumentId: string;
+  counterDocumentRef: string | null;
+  correlationId: string;
+  status: string;
+  createdAt: Date;
+  updatedAt: Date;
+}): Record<string, unknown> {
+  return {
+    id: reference.id,
+    organizationId: reference.organizationId,
+    sellerOrganizationId: reference.sellerOrganizationId,
+    buyerOrganizationId: reference.buyerOrganizationId,
+    sourceDocumentType: reference.sourceDocumentType,
+    sourceDocumentId: reference.sourceDocumentId,
+    counterDocumentRef: reference.counterDocumentRef,
+    correlationId: reference.correlationId,
+    status: reference.status,
+    createdAt: reference.createdAt.toISOString(),
+    updatedAt: reference.updatedAt.toISOString(),
   };
 }
 
@@ -294,5 +350,65 @@ export function registerNetworkRoutes(
       },
     );
     return reply.status(200).send(result);
+  });
+
+  // مخزن ارجاع‌ها (fallback برای تست‌های قدیمی بدون تزریق).
+  const tradeReferencesOf = (): TradeReferenceRepository =>
+    deps.tradeReferences ?? new InMemoryTradeReferenceRepository();
+
+  // POST /network/trade-references — ثبت ارجاع تجاری (یکی از دو طرف).
+  app.post('/network/trade-references', async (request, reply) => {
+    const body = recordTradeReferenceSchema.parse(request.body);
+    const created = await recordTradeReferenceUseCase(
+      {
+        tradeReferenceRepository: tradeReferencesOf(),
+        idGenerator: deps.idGenerator,
+        clock: deps.clock,
+      },
+      {
+        organizationId: currentOrganizationId(request),
+        sellerOrganizationId: body.sellerOrganizationId,
+        buyerOrganizationId: body.buyerOrganizationId,
+        sourceDocumentType: body.sourceDocumentType,
+        sourceDocumentId: body.sourceDocumentId,
+        ...(body.counterDocumentRef !== undefined && body.counterDocumentRef !== null
+          ? { counterDocumentRef: body.counterDocumentRef }
+          : {}),
+        correlationId: body.correlationId,
+      },
+    );
+    return reply.status(201).send(serializeTradeReference(created));
+  });
+
+  // GET /network/trade-references — فهرست ارجاع‌های سازمان جاری.
+  app.get('/network/trade-references', async (request, reply) => {
+    const items = await listTradeReferencesUseCase(
+      {
+        tradeReferenceRepository: tradeReferencesOf(),
+        idGenerator: deps.idGenerator,
+        clock: deps.clock,
+      },
+      { organizationId: currentOrganizationId(request) },
+    );
+    return reply.status(200).send({ items: items.map(serializeTradeReference) });
+  });
+
+  // POST /network/trade-references/:id/transition — گذار وضعیت تطبیق.
+  app.post('/network/trade-references/:id/transition', async (request, reply) => {
+    const params = tradeReferenceParamsSchema.parse(request.params);
+    const body = transitionTradeReferenceSchema.parse(request.body);
+    const updated = await transitionTradeReferenceUseCase(
+      {
+        tradeReferenceRepository: tradeReferencesOf(),
+        idGenerator: deps.idGenerator,
+        clock: deps.clock,
+      },
+      {
+        id: params.id,
+        organizationId: currentOrganizationId(request),
+        status: body.status,
+      },
+    );
+    return reply.status(200).send(serializeTradeReference(updated));
   });
 }

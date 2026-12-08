@@ -41,6 +41,8 @@ export interface PriceSnapshot {
   readonly skuId: string;
   readonly unitPriceRial: string;
   readonly snapshotAt: Date;
+  /** شناسه مشاهده نرخ مبنا (اختیاری؛ DATA_MODEL section 7). */
+  readonly rateObservationId: string | null;
 }
 
 export function createPriceList(input: {
@@ -73,10 +75,11 @@ export function createPricingRule(input: {
   };
 }
 
-export function snapshotRule(rule: PricingRule, input: { id: string; now: Date }): PriceSnapshot {
+export function snapshotRule(rule: PricingRule, input: { id: string; now: Date; rateObservationId?: string | null }): PriceSnapshot {
   return {
     id: input.id, organizationId: rule.organizationId, priceListId: rule.priceListId,
     ruleId: rule.id, ruleVersion: rule.ruleVersion, skuId: rule.skuId,
     unitPriceRial: rule.unitPriceRial, snapshotAt: input.now,
+    rateObservationId: input.rateObservationId ?? null,
   };
 }

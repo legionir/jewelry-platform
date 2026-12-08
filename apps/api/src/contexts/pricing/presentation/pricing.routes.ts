@@ -1,14 +1,19 @@
 /** Pricing routes. */
 import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
 import { PricingError } from '../domain/errors.js';
 import type { Clock, IdGenerator, PriceListRepository, RuleRepository, SnapshotRepository } from '../application/ports.js';
 import { addPricingRuleUseCase, createPriceListUseCase, snapshotPriceUseCase } from '../application/pricing.js';
-import { addRuleSchema, createListSchema, snapshotQuerySchema } from './pricing.schemas.js';
+import { addRuleSchema, createListSchema, decimalSchema, snapshotQuerySchema } from './pricing.schemas.js';
+import { recordRateObservationUseCase, approveRateObservationUseCase, rejectRateObservationUseCase, latestValidObservationUseCase } from '../application/observations.js';
+import type { RateObservationRepository } from '../application/observations.js';
+import { InMemoryRateObservationRepository } from '../infrastructure/observation.repository.js';
 
 export interface PricingRoutesDeps {
   priceLists: PriceListRepository;
   rules: RuleRepository;
   snapshots: SnapshotRepository;
+  observations?: RateObservationRepository;
   clock: Clock;
   idGenerator: IdGenerator;
 }
@@ -21,6 +26,29 @@ function orgOf(request: { headers: Record<string, unknown> }): string {
   return h;
 }
 
+/** schema ثبت مشاهده نرخ. */
+const recordObservationSchema = z.object({
+  organizationId: z.string().min(1).nullable().optional(),
+  metalCode: z.string().min(1).max(16),
+  finenessBasis: z.number().int().min(1).max(1000),
+  pricePerGramRial: decimalSchema,
+  sourceCode: z.string().min(1).max(64),
+  validUntil: z.string().datetime().nullable().optional(),
+});
+
+/** schema جدیدترین مشاهده معتبر. */
+const latestObservationQuerySchema = z.object({
+  organizationId: z.string().min(1).nullable().optional(),
+  metalCode: z.string().min(1).max(16),
+  at: z.string().datetime().optional(),
+});
+
+/** تأییدکننده از هدر موقت x-user-id. */
+function approvedByOf(request: { headers: Record<string, unknown> }): string {
+  const h = request.headers['x-user-id'];
+  if (typeof h !== 'string' || h.length === 0) throw new PricingError('APPROVER_REQUIRED', 'شناسه تأییدکننده الزامی است.', 401);
+  return h;
+}
 export function registerPricingRoutes(app: FastifyInstance, deps: PricingRoutesDeps): void {
   app.post('/pricing/lists', async (request, reply) => {
     const body = createListSchema.parse(request.body);
@@ -55,7 +83,64 @@ export function registerPricingRoutes(app: FastifyInstance, deps: PricingRoutesD
     const snap = await snapshotPriceUseCase(deps, {
       organizationId: orgOf(request), priceListId: q.priceListId, skuId: q.skuId,
       at: q.at === undefined ? deps.clock.now() : new Date(q.at),
+      rateObservationId: q.rateObservationId,
     });
     return { data: snap };
+  });
+
+  // fallback مخزن مشاهدات.
+  const observationsOf = (): RateObservationRepository =>
+    deps.observations ?? new InMemoryRateObservationRepository();
+
+  // POST /pricing/observations — ثبت مشاهده نرخ.
+  app.post('/pricing/observations', async (request, reply) => {
+    const body = recordObservationSchema.parse(request.body);
+    const observation = await recordRateObservationUseCase(
+      { observationRepository: observationsOf(), idGenerator: deps.idGenerator },
+      {
+        organizationId: body.organizationId ?? orgOf(request),
+        metalCode: body.metalCode,
+        finenessBasis: body.finenessBasis,
+        pricePerGramRial: body.pricePerGramRial,
+        sourceCode: body.sourceCode,
+        validUntil: body.validUntil === undefined || body.validUntil === null ? null : new Date(body.validUntil),
+      },
+    );
+    reply.code(201);
+    return { data: observation };
+  });
+
+  // GET /pricing/observations/latest — جدیدترین مشاهده معتبر.
+  app.get('/pricing/observations/latest', async (request) => {
+    const q = latestObservationQuerySchema.parse(request.query);
+    const observation = await latestValidObservationUseCase(
+      { observationRepository: observationsOf(), idGenerator: deps.idGenerator },
+      {
+        organizationId: q.organizationId ?? orgOf(request),
+        metalCode: q.metalCode,
+        at: q.at === undefined ? deps.clock.now() : new Date(q.at),
+      },
+    );
+    return { data: observation };
+  });
+
+  // POST /pricing/observations/:id/approve — تأیید مشاهده نرخ.
+  app.post('/pricing/observations/:id/approve', async (request) => {
+    const { id } = request.params as { id: string };
+    const observation = await approveRateObservationUseCase(
+      { observationRepository: observationsOf(), idGenerator: deps.idGenerator },
+      { id, approvedBy: approvedByOf(request) },
+    );
+    return { data: observation };
+  });
+
+  // POST /pricing/observations/:id/reject — رد مشاهده نرخ.
+  app.post('/pricing/observations/:id/reject', async (request) => {
+    const { id } = request.params as { id: string };
+    const observation = await rejectRateObservationUseCase(
+      { observationRepository: observationsOf(), idGenerator: deps.idGenerator },
+      { id },
+    );
+    return { data: observation };
   });
 }

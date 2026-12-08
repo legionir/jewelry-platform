@@ -42,10 +42,10 @@ export async function addPricingRuleUseCase(deps: PricingDeps, input: {
 }
 
 export async function snapshotPriceUseCase(deps: PricingDeps, input: {
-  organizationId: string; priceListId: string; skuId: string; at: Date;
+  organizationId: string; priceListId: string; skuId: string; at: Date; rateObservationId?: string | null | undefined;
 }) {
   const rule = await deps.rules.activeAt(input.organizationId, input.priceListId, input.skuId, input.at);
   if (rule === null) throw new DocumentNotFoundError('PricingRule', `${input.priceListId}:${input.skuId}`);
-  const snap = snapshotRule(rule, { id: deps.idGenerator.generate(), now: deps.clock.now() });
+  const snap = snapshotRule(rule, { id: deps.idGenerator.generate(), now: deps.clock.now(), rateObservationId: input.rateObservationId ?? null });
   return deps.snapshots.create(snap);
 }

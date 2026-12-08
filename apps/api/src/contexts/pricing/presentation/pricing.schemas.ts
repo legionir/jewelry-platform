@@ -16,4 +16,5 @@ export const snapshotQuerySchema = z.object({
   priceListId: z.string().min(1),
   skuId: z.string().min(1),
   at: z.string().datetime().optional(),
+  rateObservationId: z.string().min(1).nullable().optional(),
 });

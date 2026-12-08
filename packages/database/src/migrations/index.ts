@@ -36,6 +36,12 @@ import { migration as importCtx } from './021_import.ts';
 import { migration as compliance } from './022_compliance.ts';
 import { migration as opsNotifications } from './023_ops_notifications.ts';
 import { migration as outboxEnvelope } from './024_outbox_envelope.ts';
+import { migration as identityCredentials } from './025_identity_credentials.ts';
+import { migration as membershipRoles } from './026_membership_roles.ts';
+import { migration as rolePermissions } from './027_role_permissions.ts';
+import { migration as catalogComplianceListings } from './028_catalog_compliance_listings.ts';
+import { migration as pricingObservations } from './029_pricing_observations.ts';
+import { migration as networkTradeRefs } from './030_network_trade_refs.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -61,6 +67,12 @@ export const migrations: readonly Migration[] = [
   compliance,
   opsNotifications,
   outboxEnvelope,
+  identityCredentials,
+  membershipRoles,
+  rolePermissions,
+  catalogComplianceListings,
+  pricingObservations,
+  networkTradeRefs,
 ];
 
 export { runMigrations } from './runner.ts';
