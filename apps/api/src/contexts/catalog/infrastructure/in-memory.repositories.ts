@@ -57,6 +57,19 @@ export class InMemoryFamilyRepository implements FamilyRepository {
   get(id: string): Family | undefined {
     return this.families.get(id);
   }
+
+  /** فقط عملیات DR: برون‌دهی کامل داده برای snapshot. */
+  snapshotData(): unknown[] {
+    return [...this.families.values()];
+  }
+
+  /** فقط عملیات DR: بازگرداندن داده از snapshot. */
+  restoreData(items: unknown[]): void {
+    this.families.clear();
+    for (const item of items as Family[]) {
+      this.families.set(item.id, item);
+    }
+  }
 }
 
 /** repository طرح‌ها در حافظه. */
@@ -92,6 +105,19 @@ export class InMemoryDesignRepository implements DesignRepository {
   /** فقط تست. */
   get(id: string): Design | undefined {
     return this.designs.get(id);
+  }
+
+  /** فقط عملیات DR: برون‌دهی کامل داده برای snapshot. */
+  snapshotData(): unknown[] {
+    return [...this.designs.values()];
+  }
+
+  /** فقط عملیات DR: بازگرداندن داده از snapshot. */
+  restoreData(items: unknown[]): void {
+    this.designs.clear();
+    for (const item of items as Design[]) {
+      this.designs.set(item.id, item);
+    }
   }
 }
 
@@ -141,6 +167,19 @@ export class InMemorySkuRepository implements SkuRepository {
   get(id: string): Sku | undefined {
     return this.skus.get(id);
   }
+
+  /** فقط عملیات DR: برون‌دهی کامل داده برای snapshot. */
+  snapshotData(): unknown[] {
+    return [...this.skus.values()];
+  }
+
+  /** فقط عملیات DR: بازگرداندن داده از snapshot. */
+  restoreData(items: unknown[]): void {
+    this.skus.clear();
+    for (const item of items as Sku[]) {
+      this.skus.set(item.id, item);
+    }
+  }
 }
 
 /** repository واریانت‌ها در حافظه. */
@@ -159,5 +198,18 @@ export class InMemoryVariantRepository implements VariantRepository {
   /** فقط تست. */
   get(id: string): Variant | undefined {
     return this.variants.get(id);
+  }
+
+  /** فقط عملیات DR: برون‌دهی کامل داده برای snapshot. */
+  snapshotData(): unknown[] {
+    return [...this.variants.values()];
+  }
+
+  /** فقط عملیات DR: بازگرداندن داده از snapshot. */
+  restoreData(items: unknown[]): void {
+    this.variants.clear();
+    for (const item of items as Variant[]) {
+      this.variants.set(item.id, item);
+    }
   }
 }
