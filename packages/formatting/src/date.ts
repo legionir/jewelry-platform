@@ -5,6 +5,9 @@
 
 export const FA_LOCALE = 'fa-IR';
 
+/** JIP business timezone (single source of truth for display; storage stays UTC). */
+export const JIP_TIME_ZONE = 'Asia/Tehran';
+
 function toDate(input: Date | string): Date {
   const d = input instanceof Date ? input : new Date(input);
   if (Number.isNaN(d.getTime())) {
@@ -17,6 +20,7 @@ function toDate(input: Date | string): Date {
 export function formatDate(input: Date | string, opts?: Intl.DateTimeFormatOptions): string {
   const d = toDate(input);
   return new Intl.DateTimeFormat(FA_LOCALE, {
+    timeZone: JIP_TIME_ZONE,
     ...opts,
     year: 'numeric',
     month: 'numeric',
@@ -28,6 +32,7 @@ export function formatDate(input: Date | string, opts?: Intl.DateTimeFormatOptio
 export function formatDateTime(input: Date | string, opts?: Intl.DateTimeFormatOptions): string {
   const d = toDate(input);
   return new Intl.DateTimeFormat(FA_LOCALE, {
+    timeZone: JIP_TIME_ZONE,
     ...opts,
     year: 'numeric',
     month: 'numeric',
@@ -42,6 +47,7 @@ export function formatDateTime(input: Date | string, opts?: Intl.DateTimeFormatO
 export function formatDateJalali(input: Date | string, opts?: Intl.DateTimeFormatOptions): string {
   const d = toDate(input);
   return new Intl.DateTimeFormat(FA_LOCALE, {
+    timeZone: JIP_TIME_ZONE,
     ...opts,
     calendar: 'persian',
     year: 'numeric',

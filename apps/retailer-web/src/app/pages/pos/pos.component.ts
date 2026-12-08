@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
+import { formatMoneyPair } from '@jip/formatting';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
 
@@ -36,12 +37,12 @@ import type { PosTransaction } from '../../core/retailer-api.service';
         <p class="muted">فروشی ثبت نشده است.</p>
       } @else {
         <table class="tbl">
-          <thead><tr><th>شناسه</th><th>مبلغ (ریال)</th><th>نرخ</th></tr></thead>
+          <thead><tr><th>شناسه</th><th>مبلغ (تومان / ریال)</th><th>نرخ</th></tr></thead>
           <tbody>
             @for (t of sales(); track t.id) {
               <tr>
                 <td class="mono">{{ t.id }}</td>
-                <td>{{ t.total_amount }}</td>
+                <td>{{ formatAmount(t.total_amount) }}</td>
                 <td>{{ t.rate_snapshot ?? '—' }}</td>
               </tr>
             }
@@ -84,6 +85,11 @@ export class PosComponent implements OnInit {
     return this.items().filter(function (t) {
       return t.type === 'sale';
     });
+  }
+
+  formatAmount(totalRial: string): string {
+    const pair = formatMoneyPair(totalRial);
+    return pair.toman + ' / ' + pair.rial;
   }
 
   async refresh(): Promise<void> {

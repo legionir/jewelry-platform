@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
+import { formatMoneyPair } from '@jip/formatting';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.service';
 
@@ -38,7 +39,7 @@ import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.se
       @if (lines().length > 0) {
         <ul class="lines">
           @for (l of lines(); track l.skuId) {
-            <li>{{ l.skuId }} — {{ l.quantity }} × {{ l.unitPriceRial }} ریال
+            <li>{{ l.skuId }} — {{ l.quantity }} × {{ formatPrice(l.unitPriceRial) }}
               <button type="button" class="btn-link" (click)="removeLine(l.skuId)">حذف</button>
             </li>
           }
@@ -108,6 +109,10 @@ export class QuotationsComponent implements OnInit {
   readonly items = signal<Quotation[]>([]);
   readonly rfqs = signal<Rfq[]>([]);
   readonly lines = signal<QuotationLine[]>([]);
+
+  formatPrice(unitPriceRial: string): string {
+    return formatMoneyPair(unitPriceRial).toman;
+  }
   readonly loading = signal(false);
   readonly issuing = signal(false);
   readonly error = signal<string | null>(null);

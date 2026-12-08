@@ -1,12 +1,12 @@
-<div class="jip-price-breakdown" [class]="breakdownClasses()" [attr.dir]="dir()">
+<div class="jip-price-breakdown" [class]="breakdownClasses()" dir="rtl">
   <table class="jip-price-breakdown-table">
     <tbody>
-      <tr *ngFor="let row of rows()" class="jip-price-breakdown-row">
-        <td class="jip-price-breakdown-label" [attr.dir]="dir()">{{ row.label }}</td>
-        <td class="jip-price-breakdown-value" [attr.dir]="'ltr'">{{ formatRial(row.amount) }}</td>
+      <tr *ngFor="let row of displayRows()" class="jip-price-breakdown-row">
+        <td class="jip-price-breakdown-label">{{ row.label }}</td>
+        <td class="jip-price-breakdown-value" [attr.dir]="'ltr'">{{ formatAmount(row.amount) }}</td>
       </tr>
       <tr class="jip-price-breakdown-row--final">
-        <td class="jip-price-breakdown-label" [attr.dir]="dir()">{{ finalLabel() }}</td>
+        <td class="jip-price-breakdown-label">{{ finalLabel() }}</td>
         <td class="jip-price-breakdown-value" [attr.dir]="'ltr'">{{ formattedFinal() }}</td>
       </tr>
     </tbody>

@@ -1,0 +1,75 @@
+// @jip/design-system-angular — jip-money-field styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-money-field-wrapper {
+  display: block;
+  font-family: var(--font-family-base);
+  text-align: start;
+}
+
+.jip-money-field-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-1);
+}
+
+.jip-money-field-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.jip-money-field-control--error {
+  border-color: var(--color-danger);
+}
+
+.jip-money-field-control--disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.jip-money-field-input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-family: inherit;
+  color: var(--color-on-surface);
+  background-color: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.jip-money-field-input::placeholder {
+  color: var(--color-on-surface-muted);
+  opacity: 0.6;
+}
+
+.jip-money-field-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+.jip-money-field-error-text {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-medium);
+  margin-block-start: var(--space-1);
+}
+
+[dir="rtl"] .jip-money-field-wrapper {
+  text-align: start;
+}
+
+[dir="rtl"] .jip-money-field-input {
+  text-align: start;
+}

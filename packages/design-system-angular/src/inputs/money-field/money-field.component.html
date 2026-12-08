@@ -1,0 +1,20 @@
+<div class="jip-money-field-wrapper" [class]="moneyClasses()" [attr.dir]="dir()">
+  <label *ngIf="label()" class="jip-money-field-label" [attr.for]="fieldId()" [attr.dir]="'ltr'">{{ label() }}</label>
+  <div class="jip-money-field-control" [class.jip-money-field-control--error]="hasError()" [class.jip-money-field-control--disabled]="disabled()">
+    <input
+      class="jip-money-field-input"
+      [attr.id]="fieldId()"
+      [attr.name]="name() || null"
+      [attr.placeholder]="placeholder() || null"
+      [attr.aria-label]="label() || null"
+      [attr.aria-invalid]="hasError() || null"
+      [attr.aria-describedby]="hasError() ? errorId() : null"
+      [attr.inputmode]="'numeric'"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [value]="displayValue()"
+      (input)="onInput($event)"
+    />
+  </div>
+  <span *ngIf="hasError()" class="jip-money-field-error-text" [attr.id]="errorId()" role="alert" [attr.dir]="'ltr'">{{ error() }}</span>
+</div>

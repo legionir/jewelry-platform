@@ -1,0 +1,80 @@
+// @jip/design-system-angular — jip-weight-field styles
+// All colors/spacing from design tokens. No raw colors.
+// RTL-aware: logical properties used throughout.
+
+.jip-weight-field {
+  display: block;
+  font-family: var(--font-family-base);
+  text-align: start;
+}
+
+.jip-weight-field__label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-on-surface);
+  margin-block-end: var(--space-1);
+}
+
+.jip-weight-field__control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding-inline: var(--space-3);
+  background-color: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.jip-weight-field__control:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+.jip-weight-field__control--error {
+  border-color: var(--color-danger);
+}
+
+.jip-weight-field__control--disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.jip-weight-field__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding-block: var(--space-2);
+  padding-inline: 0;
+  font-size: var(--font-size-sm);
+  font-family: inherit;
+  color: var(--color-on-surface);
+  background: none;
+  border: none;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.jip-weight-field__input::placeholder {
+  color: var(--color-on-surface-muted);
+  opacity: 0.6;
+}
+
+.jip-weight-field__unit {
+  flex: 0 0 auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  white-space: nowrap;
+}
+
+.jip-weight-field__error {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-danger);
+  margin-block-start: var(--space-1);
+}

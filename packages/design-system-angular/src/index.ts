@@ -9,10 +9,7 @@ export * from './foundations/theme';
 export * from './foundations/rtl';
 export * from './foundations/tokens';
 export type { Theme, SemanticColorToken } from './foundations/theme';
-export type { DIR_RTL, DIR_LTR } from './foundations/rtl';
 export {
-  DIR_RTL,
-  DIR_LTR,
   rtlProp,
   rtlAlign,
   rtlDir,
@@ -53,6 +50,8 @@ export { SelectComponent } from './inputs/select/select.component';
 export { CheckboxComponent } from './inputs/checkbox/checkbox.component';
 export { RadioComponent } from './inputs/radio/radio.component';
 export { TextareaComponent } from './inputs/textarea/textarea.component';
+export { WeightFieldComponent } from './inputs/weight-field/weight-field.component';
+export { MoneyFieldComponent } from './inputs/money-field/money-field.component';
 
 // Navigation
 export { BreadcrumbComponent } from './navigation/breadcrumb/breadcrumb.component';
@@ -79,5 +78,6 @@ export { MoneyDisplayComponent } from './domain-display/money-display/money-disp
 export { WeightDisplayComponent } from './domain-display/weight-display/weight-display.component';
 export { PurityDisplayComponent } from './domain-display/purity-display/purity-display.component';
 export { PriceBreakdownComponent } from './domain-display/price-breakdown/price-breakdown.component';
+export type { PriceBreakdownComponents, PriceRow } from './domain-display/price-breakdown/price-breakdown.component';
 export { DocumentStatusComponent } from './domain-display/document-status/document-status.component';
 export { PartyIdentityComponent } from './domain-display/party-identity/party-identity.component';

@@ -1,0 +1,27 @@
+<div class="jip-weight-field" [class]="weightClasses()">
+  <label *ngIf="label()" class="jip-weight-field__label" [attr.for]="fieldId()">{{ label() }}</label>
+  <div
+    class="jip-weight-field__control"
+    [class.jip-weight-field__control--error]="hasError()"
+    [class.jip-weight-field__control--disabled]="disabled()"
+  >
+    <input
+      class="jip-weight-field__input"
+      type="text"
+      dir="ltr"
+      [attr.id]="fieldId()"
+      [attr.name]="name() || null"
+      [attr.inputmode]="'decimal'"
+      [attr.step]="step()"
+      [attr.aria-label]="label() || null"
+      [attr.aria-invalid]="hasError() || null"
+      [attr.aria-describedby]="hasError() ? errorId() : null"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [value]="displayValue()"
+      (input)="onInput($any($event.target).value)"
+    />
+    <span class="jip-weight-field__unit" aria-hidden="true">{{ unitLabel() }}</span>
+  </div>
+  <span *ngIf="hasError()" class="jip-weight-field__error" [attr.id]="errorId()" role="alert">{{ error() }}</span>
+</div>

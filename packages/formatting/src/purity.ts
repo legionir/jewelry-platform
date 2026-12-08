@@ -20,6 +20,14 @@ export function formatFineness(fineness: number, opts?: Intl.NumberFormatOptions
   return `${formatted}${FINENESS_LABEL}`;
 }
 
+/** تبدیل عیار ۲۴ قسمتی به مبنای ۱۰۰۰ (مثلاً ۱۸ → ۹۰۰). */
+export function finenessFromKarat(karat: number): number {
+  if (!Number.isFinite(karat) || karat < 0 || karat > 24) {
+    throw new RangeError(`عیار قسمتی نامعتبر (باید ۰ تا ۲۴ باشد): ${String(karat)}`);
+  }
+  return (karat / 24) * 1000;
+}
+
 /** تبدیل fineness (بر مبنای ۱۰۰۰) به عیار ۲۴ قسمتی و قالب‌بندی (مثل «۱۸ عیار»). */
 export function formatKarat(fineness: number, opts?: Intl.NumberFormatOptions): string {
   if (!Number.isFinite(fineness) || fineness < 0 || fineness > 1000) {

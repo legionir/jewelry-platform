@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
+import { formatFineness, formatWeight } from '@jip/formatting';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { Trade, TradeTemplate } from '../../core/keifi-api.service';
 
@@ -50,8 +51,8 @@ import type { Trade, TradeTemplate } from '../../core/keifi-api.service';
             @for (t of items(); track t.id) {
               <tr>
                 <td>{{ t.title }}</td>
-                <td>{{ t.declared_weight_g }}</td>
-                <td>{{ t.declared_fineness }}</td>
+                <td>{{ formatWeightGram(t.declared_weight_g) }}</td>
+                <td>{{ formatFinenessValue(t.declared_fineness) }}</td>
                 <td>{{ t.status }}</td>
                 <td class="actions">
                   <button type="button" class="btn-outline" (click)="confirm(t.id)">تأیید معامله</button>
@@ -105,6 +106,15 @@ export class TradesComponent implements OnInit {
   readonly loading = signal(false);
   readonly creating = signal(false);
   readonly error = signal<string | null>(null);
+
+  formatWeightGram(weightG: string): string {
+    const value = Number(weightG);
+    return Number.isFinite(value) ? formatWeight(value) : weightG;
+  }
+
+  formatFinenessValue(fineness: number): string {
+    return formatFineness(fineness);
+  }
 
   ngOnInit(): void {
     void this.refresh();
