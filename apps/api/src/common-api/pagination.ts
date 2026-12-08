@@ -30,3 +30,113 @@ export function paginate<T>(items: readonly T[], page: number, pageSize: number)
     totalPages,
   };
 }
+
+/** پیش‌فرض و سقف حد صفحه کرسری. */
+export const CURSOR_DEFAULT_LIMIT = 50;
+export const CURSOR_MAX_LIMIT = 200;
+
+/** ورودی صفحه‌بندی کرسری؛ هر دو اختیاری‌اند. بدون هیچ‌کدام، همه آیتم‌ها برمی‌گردد. */
+export interface CursorPagingInput {
+  cursor?: string | undefined;
+  limit?: number | undefined;
+}
+
+/** خروجی صفحه‌بندی کرسری؛ nextCursor تهی یعنی پایان فهرست. */
+export interface CursorPage<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+/** خطای کرسر نامعتبر (قالب/مقادیر خراب). */
+export class InvalidCursorError extends Error {
+  readonly code = 'INVALID_CURSOR';
+  constructor(message = 'cursor نامعتبر است.') {
+    super(message);
+    this.name = 'InvalidCursorError';
+  }
+}
+
+/** موقعیت یک آیتم در ترتیب keyset: createdAt صعودی، سپس id. */
+interface CursorPayload {
+  c: string;
+  i: string;
+}
+
+/** رمزگذاری موقعیت (createdAt, id) در کرسر opaque از جنس base64url. */
+export function encodeCursor(createdAt: Date, id: string): string {
+  const payload: CursorPayload = { c: createdAt.toISOString(), i: id };
+  return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+}
+
+/** رمزگشایی کرسر؛ روی قالب خراب InvalidCursorError می‌دهد. */
+export function decodeCursor(cursor: string): { createdAt: string; id: string } {
+  try {
+    const json = Buffer.from(cursor, 'base64url').toString('utf8');
+    const parsed: unknown = JSON.parse(json);
+    if (typeof parsed !== 'object' || parsed === null) {
+      throw new Error('bad shape');
+    }
+    const { c, i } = parsed as { c?: unknown; i?: unknown };
+    if (typeof c !== 'string' || typeof i !== 'string' || Number.isNaN(Date.parse(c))) {
+      throw new Error('bad shape');
+    }
+    return { createdAt: c, id: i };
+  } catch {
+    throw new InvalidCursorError('cursor نامعتبر است.');
+  }
+}
+
+/** مقایسه tuple keyset: true یعنی آیتم بعد از کرسر قرار می‌گیرد. */
+function isAfterCursor(createdAt: Date, id: string, cursorTime: number, cursorId: string): boolean {
+  const time = createdAt.getTime();
+  if (time !== cursorTime) {
+    return time > cursorTime;
+  }
+  return id > cursorId;
+}
+
+/**
+ * صفحه‌بندی کرسری (keyset) روی آرایه.
+ *
+ * ترتیب پایدار (createdAt صعودی، سپس id) داخل تابع اعمال و آیتم‌های بعد از
+ * کرسر برگردانده می‌شوند. بدون ورودی paging رفتار سازگار با قبل حفظ می‌شود:
+ * همه آیتم‌ها (مرتب‌شده) با nextCursor برابر null.
+ */
+export function paginateCursor<T extends { id: string; createdAt: Date }>(
+  items: readonly T[],
+  paging?: CursorPagingInput | undefined,
+): CursorPage<T> {
+  const sorted = [...items].sort((a, b) => {
+    const timeDiff = a.createdAt.getTime() - b.createdAt.getTime();
+    if (timeDiff !== 0) {
+      return timeDiff;
+    }
+    if (a.id === b.id) {
+      return 0;
+    }
+    return a.id < b.id ? -1 : 1;
+  });
+  if (paging?.cursor === undefined && paging?.limit === undefined) {
+    return { items: sorted, nextCursor: null };
+  }
+  const rawLimit = paging?.limit ?? CURSOR_DEFAULT_LIMIT;
+  const safeLimit = Number.isFinite(rawLimit) ? Math.trunc(rawLimit) : CURSOR_DEFAULT_LIMIT;
+  const limit = Math.min(Math.max(safeLimit, 1), CURSOR_MAX_LIMIT);
+  let start = 0;
+  if (paging?.cursor !== undefined) {
+    const decoded = decodeCursor(paging.cursor);
+    const cursorTime = Date.parse(decoded.createdAt);
+    const index = sorted.findIndex((item) => isAfterCursor(item.createdAt, item.id, cursorTime, decoded.id));
+    if (index === -1) {
+      return { items: [], nextCursor: null };
+    }
+    start = index;
+  }
+  const slice = sorted.slice(start, start + limit);
+  const last = slice[slice.length - 1];
+  const hasMore = last !== undefined && start + slice.length < sorted.length;
+  return {
+    items: slice,
+    nextCursor: hasMore && last !== undefined ? encodeCursor(last.createdAt, last.id) : null,
+  };
+}

@@ -121,17 +121,34 @@ export function registerCatalogRoutes(
     });
   });
 
-  // GET /catalog/families — فهرست خانواده‌های سازمان.
+  // GET /catalog/families — فهرست خانواده‌های سازمان (صفحه‌بندی کرسری اختیاری).
   app.get('/catalog/families', async (request, reply) => {
+    const query = z
+      .object({
+        cursor: z.string().min(1).optional(),
+        limit: z.coerce.number().int().min(1).max(200).optional(),
+      })
+      .parse(request.query);
     const result = await listFamilies(
       { familyRepository: deps.familyRepository },
-      { organizationId: currentOrganizationId(request) },
+      {
+        organizationId: currentOrganizationId(request),
+        ...(query.cursor !== undefined || query.limit !== undefined
+          ? {
+              paging: {
+                ...(query.cursor !== undefined ? { cursor: query.cursor } : {}),
+                ...(query.limit !== undefined ? { limit: query.limit } : {}),
+              },
+            }
+          : {}),
+      },
     );
     return reply.status(200).send({
       items: result.items.map((item) => ({
         ...item,
         createdAt: item.createdAt.toISOString(),
       })),
+      nextCursor: result.nextCursor,
     });
   });
 
@@ -169,10 +186,14 @@ export function registerCatalogRoutes(
     });
   });
 
-  // GET /catalog/designs — فهرست طرح‌ها (فیلتر اختیاری familyId).
+  // GET /catalog/designs — فهرست طرح‌ها (فیلتر اختیاری familyId + صفحه‌بندی کرسری اختیاری).
   app.get('/catalog/designs', async (request, reply) => {
     const query = z
-      .object({ familyId: z.string().min(1).optional() })
+      .object({
+        familyId: z.string().min(1).optional(),
+        cursor: z.string().min(1).optional(),
+        limit: z.coerce.number().int().min(1).max(200).optional(),
+      })
       .parse(request.query);
     const result = await listDesigns(
       {
@@ -182,6 +203,14 @@ export function registerCatalogRoutes(
       {
         organizationId: currentOrganizationId(request),
         ...(query.familyId !== undefined ? { familyId: query.familyId } : {}),
+        ...(query.cursor !== undefined || query.limit !== undefined
+          ? {
+              paging: {
+                ...(query.cursor !== undefined ? { cursor: query.cursor } : {}),
+                ...(query.limit !== undefined ? { limit: query.limit } : {}),
+              },
+            }
+          : {}),
       },
     );
     return reply.status(200).send({
@@ -189,6 +218,7 @@ export function registerCatalogRoutes(
         ...item,
         createdAt: item.createdAt.toISOString(),
       })),
+      nextCursor: result.nextCursor,
     });
   });
 
@@ -222,10 +252,14 @@ export function registerCatalogRoutes(
     });
   });
 
-  // GET /catalog/skus — فهرست واحدهای فروش (فیلتر اختیاری designId).
+  // GET /catalog/skus — فهرست واحدهای فروش (فیلتر اختیاری designId + صفحه‌بندی کرسری اختیاری).
   app.get('/catalog/skus', async (request, reply) => {
     const query = z
-      .object({ designId: z.string().min(1).optional() })
+      .object({
+        designId: z.string().min(1).optional(),
+        cursor: z.string().min(1).optional(),
+        limit: z.coerce.number().int().min(1).max(200).optional(),
+      })
       .parse(request.query);
     const result = await listSkus(
       {
@@ -235,6 +269,14 @@ export function registerCatalogRoutes(
       {
         organizationId: currentOrganizationId(request),
         ...(query.designId !== undefined ? { designId: query.designId } : {}),
+        ...(query.cursor !== undefined || query.limit !== undefined
+          ? {
+              paging: {
+                ...(query.cursor !== undefined ? { cursor: query.cursor } : {}),
+                ...(query.limit !== undefined ? { limit: query.limit } : {}),
+              },
+            }
+          : {}),
       },
     );
     return reply.status(200).send({
@@ -242,6 +284,7 @@ export function registerCatalogRoutes(
         ...item,
         createdAt: item.createdAt.toISOString(),
       })),
+      nextCursor: result.nextCursor,
     });
   });
 
@@ -272,9 +315,15 @@ export function registerCatalogRoutes(
     });
   });
 
-  // GET /catalog/skus/:id/variants — فهرست واریانت‌های SKU.
+  // GET /catalog/skus/:id/variants — فهرست واریانت‌های SKU (صفحه‌بندی کرسری اختیاری).
   app.get('/catalog/skus/:id/variants', async (request, reply) => {
     const params = skuParamsSchema.parse(request.params);
+    const query = z
+      .object({
+        cursor: z.string().min(1).optional(),
+        limit: z.coerce.number().int().min(1).max(200).optional(),
+      })
+      .parse(request.query);
     const result = await listVariantsUseCase(
       {
         variantRepository: deps.variantRepository,
@@ -283,6 +332,14 @@ export function registerCatalogRoutes(
       {
         organizationId: currentOrganizationId(request),
         skuId: params.id,
+        ...(query.cursor !== undefined || query.limit !== undefined
+          ? {
+              paging: {
+                ...(query.cursor !== undefined ? { cursor: query.cursor } : {}),
+                ...(query.limit !== undefined ? { limit: query.limit } : {}),
+              },
+            }
+          : {}),
       },
     );
     return reply.status(200).send({
@@ -290,13 +347,19 @@ export function registerCatalogRoutes(
         ...item,
         createdAt: item.createdAt.toISOString(),
       })),
+      nextCursor: result.nextCursor,
     });
   });
 
   // GET /catalog/public — projection عمومی (بدون احراز هویت سازمان).
   app.get('/catalog/public', async (request, reply) => {
     const query = z
-      .object({ familyId: z.string().min(1).optional() })
+      .object({
+        familyId: z.string().min(1).optional(),
+        q: z.string().min(1).max(100).optional(),
+        limit: z.coerce.number().int().min(1).max(100).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
       .parse(request.query);
     const result = await getPublicCatalog(
       {
@@ -307,6 +370,9 @@ export function registerCatalogRoutes(
       },
       {
         ...(query.familyId !== undefined ? { familyId: query.familyId } : {}),
+        ...(query.q !== undefined ? { q: query.q } : {}),
+        ...(query.limit !== undefined ? { limit: query.limit } : {}),
+        ...(query.offset !== undefined ? { offset: query.offset } : {}),
       },
     );
     return reply.status(200).send({ items: result.items });

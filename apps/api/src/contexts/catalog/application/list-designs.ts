@@ -3,6 +3,8 @@
  */
 
 import { FamilyNotFoundError } from '../domain/errors.js';
+import { paginateCursor } from '../../../common-api/pagination.js';
+import type { CursorPage, CursorPagingInput } from '../../../common-api/pagination.js';
 import type { DesignRepository, FamilyRepository } from './ports.js';
 
 /** وابستگی‌های use case فهرست طرح‌ها. */
@@ -16,21 +18,21 @@ export interface ListDesignsInput {
   organizationId: string;
   /** در صورت داده شدن، فقط طرح‌های این خانواده برگردانده می‌شود. */
   familyId?: string;
+  /** صفحه‌بندی کرسری اختیاری؛ بدون آن همه آیتم‌ها برمی‌گردد. */
+  paging?: CursorPagingInput | undefined;
 }
 
 /** خروجی use case. */
-export interface ListDesignsOutput {
-  items: {
-    id: string;
-    familyId: string;
-    code: string;
-    name: string;
-    defaultFineness: number;
-    defaultWeightG: string;
-    isActive: boolean;
-    createdAt: Date;
-  }[];
-}
+export interface ListDesignsOutput extends CursorPage<{
+  id: string;
+  familyId: string;
+  code: string;
+  name: string;
+  defaultFineness: number;
+  defaultWeightG: string;
+  isActive: boolean;
+  createdAt: Date;
+}> {}
 
 /** اجرای use case فهرست طرح‌ها. */
 export async function listDesigns(
@@ -47,16 +49,15 @@ export async function listDesigns(
     input.organizationId,
     input.familyId,
   );
-  return {
-    items: designs.map((design) => ({
-      id: design.id,
-      familyId: design.familyId,
-      code: design.code,
-      name: design.name,
-      defaultFineness: design.defaultFineness,
-      defaultWeightG: design.defaultWeightG,
-      isActive: design.isActive,
-      createdAt: design.createdAt,
-    })),
-  };
+  const dtos = designs.map((design) => ({
+    id: design.id,
+    familyId: design.familyId,
+    code: design.code,
+    name: design.name,
+    defaultFineness: design.defaultFineness,
+    defaultWeightG: design.defaultWeightG,
+    isActive: design.isActive,
+    createdAt: design.createdAt,
+  }));
+  return paginateCursor(dtos, input.paging);
 }

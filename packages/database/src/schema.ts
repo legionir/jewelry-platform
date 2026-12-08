@@ -11,6 +11,78 @@
  */
 
 import type { Generated } from 'kysely';
+import type {
+  AccountsTable,
+  AdminAuditEntriesTable,
+  BomsTable,
+  ChangeRequestsTable,
+  ComplianceInvoiceItemsTable,
+  ComplianceInvoicesTable,
+  DeliveriesTable,
+  DocumentTemplateVersionsTable,
+  DocumentTemplatesTable,
+  ExportJobsTable,
+  FaAuditEntriesTable,
+  FaPaymentsTable,
+  FaReceiptsTable,
+  FavoritesTable,
+  FinishedGoodsReceiptsTable,
+  FiscalPeriodsTable,
+  ImportBatchesTable,
+  ImportMappingsTable,
+  InquiriesTable,
+  InvoicesTable,
+  JournalEntriesTable,
+  JournalLinesTable,
+  JournalReviewsTable,
+  JobTicketsTable,
+  KarigarsTable,
+  LocationsTable,
+  LotsTable,
+  MaterialTransactionsTable,
+  MetalAccountsTable,
+  MetalMovementsTable,
+  ModerationReportsTable,
+  NotificationsTable,
+  OpsSnapshotsTable,
+  PartyLedgerEntriesTable,
+  PaymentsTable,
+  PlansTable,
+  PosTransactionsTable,
+  PriceListsTable,
+  PriceSnapshotsTable,
+  PricingRulesTable,
+  ProductionAuditEntriesTable,
+  ProductionOrdersTable,
+  ProviderRecordsTable,
+  PurchaseOrderReceiptsTable,
+  PurchaseOrdersTable,
+  QcRecordsTable,
+  QuotationsTable,
+  ReconciliationAdjustmentsTable,
+  ReconciliationCountsTable,
+  ReservationsTable,
+  RepairOrdersTable,
+  RfqsTable,
+  RoutingsTable,
+  RulebookVersionsTable,
+  SalesOrdersTable,
+  SalesReturnsTable,
+  SalesShipmentsTable,
+  SellerProfilesTable,
+  SensitiveApprovalsTable,
+  StockMovementsTable,
+  StoredFilesTable,
+  SubscriptionsTable,
+  SupportTicketsTable,
+  TenantRecordsTable,
+  TradeTemplatesTable,
+  TradesTable,
+  WarehousesTable,
+  WorkOrdersTable,
+} from './tables/index.ts';
+
+export * from './tables/index.ts';
 
 /** وضعیت چرخه حیات کاربر. */
 export type UserStatus = 'pending_verification' | 'active' | 'suspended' | 'deleted';
@@ -288,7 +360,6 @@ export interface DataShareConsentsTable {
   expires_at: Date | null;
 }
 
-/** جدول داخلی runner برای پیگیری migrationهای اجراشده. */
 export interface SchemaMigrationsTable {
   name: string;
   executed_at: Generated<Date>;
@@ -316,6 +387,74 @@ export interface Database {
   documents: DocumentsTable;
   business_relationships: BusinessRelationshipsTable;
   data_share_consents: DataShareConsentsTable;
+  plans: PlansTable;
+  subscriptions: SubscriptionsTable;
+  invoices: InvoicesTable;
+  payments: PaymentsTable;
+  metal_accounts: MetalAccountsTable;
+  metal_movements: MetalMovementsTable;
+  warehouses: WarehousesTable;
+  locations: LocationsTable;
+  lots: LotsTable;
+  reservations: ReservationsTable;
+  stock_movements: StockMovementsTable;
+  accounts: AccountsTable;
+  journal_entries: JournalEntriesTable;
+  journal_lines: JournalLinesTable;
+  party_ledger_entries: PartyLedgerEntriesTable;
+  fa_receipts: FaReceiptsTable;
+  fa_payments: FaPaymentsTable;
+  fiscal_periods: FiscalPeriodsTable;
+  reconciliation_counts: ReconciliationCountsTable;
+  reconciliation_adjustments: ReconciliationAdjustmentsTable;
+  journal_reviews: JournalReviewsTable;
+  fa_audit_entries: FaAuditEntriesTable;
+  production_orders: ProductionOrdersTable;
+  boms: BomsTable;
+  routings: RoutingsTable;
+  work_orders: WorkOrdersTable;
+  job_tickets: JobTicketsTable;
+  material_transactions: MaterialTransactionsTable;
+  karigars: KarigarsTable;
+  qc_records: QcRecordsTable;
+  finished_goods_receipts: FinishedGoodsReceiptsTable;
+  production_audit_entries: ProductionAuditEntriesTable;
+  rfqs: RfqsTable;
+  quotations: QuotationsTable;
+  purchase_orders: PurchaseOrdersTable;
+  purchase_order_receipts: PurchaseOrderReceiptsTable;
+  change_requests: ChangeRequestsTable;
+  sales_orders: SalesOrdersTable;
+  sales_shipments: SalesShipmentsTable;
+  sales_returns: SalesReturnsTable;
+  price_lists: PriceListsTable;
+  pricing_rules: PricingRulesTable;
+  price_snapshots: PriceSnapshotsTable;
+  trade_templates: TradeTemplatesTable;
+  trades: TradesTable;
+  deliveries: DeliveriesTable;
+  pos_transactions: PosTransactionsTable;
+  repair_orders: RepairOrdersTable;
+  document_templates: DocumentTemplatesTable;
+  document_template_versions: DocumentTemplateVersionsTable;
+  stored_files: StoredFilesTable;
+  export_jobs: ExportJobsTable;
+  seller_profiles: SellerProfilesTable;
+  inquiries: InquiriesTable;
+  favorites: FavoritesTable;
+  moderation_reports: ModerationReportsTable;
+  tenant_records: TenantRecordsTable;
+  support_tickets: SupportTicketsTable;
+  provider_records: ProviderRecordsTable;
+  admin_audit_entries: AdminAuditEntriesTable;
+  sensitive_approvals: SensitiveApprovalsTable;
+  import_batches: ImportBatchesTable;
+  import_mappings: ImportMappingsTable;
+  rulebook_versions: RulebookVersionsTable;
+  compliance_invoices: ComplianceInvoicesTable;
+  compliance_invoice_items: ComplianceInvoiceItemsTable;
+  ops_snapshots: OpsSnapshotsTable;
+  notifications: NotificationsTable;
   schema_migrations: SchemaMigrationsTable;
 }
 
@@ -332,9 +471,72 @@ export const TENANT_SCOPED_TABLES = [
   'skus',
   'variants',
   'parties',
+  'contacts',
   'documents',
   'business_relationships',
   'data_share_consents',
+  'subscriptions',
+  'invoices',
+  'payments',
+  'metal_accounts',
+  'metal_movements',
+  'warehouses',
+  'locations',
+  'lots',
+  'reservations',
+  'stock_movements',
+  'accounts',
+  'journal_entries',
+  'journal_lines',
+  'party_ledger_entries',
+  'fa_receipts',
+  'fa_payments',
+  'fiscal_periods',
+  'reconciliation_counts',
+  'reconciliation_adjustments',
+  'journal_reviews',
+  'fa_audit_entries',
+  'production_orders',
+  'boms',
+  'routings',
+  'work_orders',
+  'job_tickets',
+  'material_transactions',
+  'karigars',
+  'qc_records',
+  'finished_goods_receipts',
+  'production_audit_entries',
+  'rfqs',
+  'quotations',
+  'purchase_orders',
+  'purchase_order_receipts',
+  'change_requests',
+  'sales_orders',
+  'sales_shipments',
+  'sales_returns',
+  'price_lists',
+  'pricing_rules',
+  'price_snapshots',
+  'trade_templates',
+  'trades',
+  'deliveries',
+  'pos_transactions',
+  'repair_orders',
+  'document_templates',
+  'document_template_versions',
+  'stored_files',
+  'export_jobs',
+  'seller_profiles',
+  'tenant_records',
+  'support_tickets',
+  'sensitive_approvals',
+  'import_batches',
+  'import_mappings',
+  'rulebook_versions',
+  'compliance_invoices',
+  'compliance_invoice_items',
+  'ops_snapshots',
+  'notifications',
 ] as const;
 
 export type TenantScopedTable = (typeof TENANT_SCOPED_TABLES)[number];
