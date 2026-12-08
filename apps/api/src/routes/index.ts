@@ -153,6 +153,7 @@ import {
 } from '../contexts/import/presentation/import.routes.js';
 import {
   InMemoryImportBatchRepository,
+  InMemoryImportMappingRepository,
 } from '../contexts/import/infrastructure/in-memory.repositories.js';
 import {
   createDefaultIntakeRegistry,
@@ -417,6 +418,7 @@ export function registerRoutes(app: FastifyInstance): void {
 
   const importDeps: ImportRoutesDeps = {
     batchRepository: new InMemoryImportBatchRepository(),
+    mappingRepository: new InMemoryImportMappingRepository(),
     skuRepository: new InMemorySkuRepository(),
     designRepository: new InMemoryDesignRepository(),
     familyRepository: new InMemoryFamilyRepository(),
