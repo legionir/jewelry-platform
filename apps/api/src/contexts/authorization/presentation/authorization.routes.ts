@@ -6,10 +6,12 @@
  * is validated against AUTHORIZATION_ROLES on every write call.
  */
 import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
 import { AuthorizationError, InvalidApprovalError } from '../domain/errors.js';
 import type { ApprovalStatus } from '../domain/approval.js';
 import {
   AUTHORIZATION_ROLES,
+  ALL_PERMISSIONS,
   PERMISSIONS_MATRIX,
   permissionsOf,
 } from '../domain/permissions.js';
@@ -21,6 +23,9 @@ import {
   listApprovalsUseCase,
   requestApprovalUseCase,
 } from '../application/authorization.js';
+import { getRolePermissionsUseCase, setRolePermissionUseCase } from '../application/role-permissions.js';
+import type { RolePermissionRepository } from '../application/role-permissions.js';
+import { InMemoryRolePermissionRepository } from '../infrastructure/role-permission.repository.js';
 import {
   approvalsQuerySchema,
   decideApprovalSchema,
@@ -30,6 +35,7 @@ import {
 
 export interface AuthorizationRoutesDeps {
   approvals: ApprovalRepository;
+  rolePermissions?: RolePermissionRepository;
   clock: Clock;
   idGenerator: IdGenerator;
 }
@@ -57,6 +63,27 @@ function roleOf(request: { headers: Record<string, unknown> }): AuthorizationRol
   return h as AuthorizationRole;
 }
 
+/** schema بدنه override نقش. */
+const rolePermissionBodySchema = z.object({
+  permissionCode: z.enum(ALL_PERMISSIONS as unknown as [string, ...string[]]).transform((v) => v as (typeof ALL_PERMISSIONS)[number]),
+  resourceScope: z.string().min(1).max(64).default('organization'),
+  effect: z.enum(['allow', 'deny']).default('allow'),
+});
+
+/** اعتبارسنجی نقش مسیر. */
+function assertKnownRole(role: string): asserts role is AuthorizationRole {
+  if ((AUTHORIZATION_ROLES as readonly string[]).indexOf(role) < 0) {
+    throw new AuthorizationError('INVALID_ROLE', 'نقش نامعتبر است.', 400);
+  }
+}
+
+/** مخزن نگاشت با fallback سازگار با تست‌های قدیمی. */
+function roleRepoOf(deps: { rolePermissions?: RolePermissionRepository }): RolePermissionRepository {
+  if (deps.rolePermissions === undefined) {
+    deps.rolePermissions = new InMemoryRolePermissionRepository();
+  }
+  return deps.rolePermissions;
+}
 export function registerAuthorizationRoutes(app: FastifyInstance, deps: AuthorizationRoutesDeps): void {
   const ctx = { approvals: deps.approvals, clock: deps.clock, idGenerator: deps.idGenerator };
 
@@ -113,5 +140,34 @@ export function registerAuthorizationRoutes(app: FastifyInstance, deps: Authoriz
 
   app.get('/auth/roles', async () => {
     return { data: AUTHORIZATION_ROLES, matrix: PERMISSIONS_MATRIX };
+  });
+
+  // GET /auth/roles/:role/permissions — مجوزهای اثرگذار نقش (seed + override سازمان).
+  app.get('/auth/roles/:role/permissions', async (request) => {
+    const { role } = request.params as { role: string };
+    assertKnownRole(role);
+    const result = await getRolePermissionsUseCase(
+      { rolePermissionRepository: roleRepoOf(deps), idGenerator: deps.idGenerator },
+      { organizationId: orgOf(request), roleCode: role as AuthorizationRole },
+    );
+    return { data: result };
+  });
+
+  // PUT /auth/roles/:role/permissions — ثبت override سازمانی (به‌جز مجوزهای خطرناک پلتفرم).
+  app.put('/auth/roles/:role/permissions', async (request, reply) => {
+    const { role } = request.params as { role: string };
+    assertKnownRole(role);
+    const body = rolePermissionBodySchema.parse(request.body);
+    const override = await setRolePermissionUseCase(
+      { rolePermissionRepository: roleRepoOf(deps), idGenerator: deps.idGenerator },
+      {
+        organizationId: orgOf(request),
+        roleCode: role as AuthorizationRole,
+        permissionCode: body.permissionCode,
+        resourceScope: body.resourceScope,
+        effect: body.effect,
+      },
+    );
+    return reply.status(200).send({ data: override });
   });
 }
