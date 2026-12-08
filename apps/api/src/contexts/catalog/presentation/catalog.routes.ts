@@ -25,6 +25,12 @@ import { addVariantUseCase } from '../application/add-variant.js';
 import { listVariantsUseCase } from '../application/list-variants.js';
 import { getPublicCatalog } from '../application/get-public-catalog.js';
 import { getPrivateCatalog } from '../application/get-private-catalog.js';
+import { getComplianceDataUseCase, rejectComplianceDataUseCase, upsertComplianceDataUseCase, verifyComplianceDataUseCase } from '../application/compliance.js';
+import type { ComplianceDataRepository } from '../application/compliance.js';
+import { createListingUseCase, listListingsUseCase, publishListingUseCase, unpublishListingUseCase } from '../application/listings.js';
+import type { PublicListingRepository } from '../application/listings.js';
+import { InMemoryComplianceDataRepository, InMemoryPublicListingRepository } from '../infrastructure/compliance-listing.repository.js';
+import { ListingVisibility } from '../domain/public-listing.js';
 import type {
   Clock,
   DesignRepository,
@@ -76,6 +82,8 @@ export interface CatalogRoutesDeps {
   designRepository: DesignRepository;
   skuRepository: SkuRepository;
   variantRepository: VariantRepository;
+  complianceRepository?: ComplianceDataRepository;
+  listingRepository?: PublicListingRepository;
   clock: Clock;
   idGenerator: IdGenerator;
 }
@@ -90,6 +98,33 @@ function currentOrganizationId(request: { headers: Record<string, unknown> }): s
 }
 
 /** ثبت routeهای catalog روی instance. */
+/** schema بدنه شناسه انطباق. */
+const complianceBodySchema = z.object({
+  manufacturerCode: z.string().min(1).max(64),
+  standardMark: z.string().max(64).nullable().optional(),
+  assayReference: z.string().max(128).nullable().optional(),
+  certificateDocumentId: z.string().min(1).max(128).nullable().optional(),
+});
+
+/** schema بدنه تأیید انطباق. */
+const verifyComplianceBodySchema = z.object({
+  verifiedSource: z.string().min(1).max(128),
+});
+
+/** schema ساخت آگهی. */
+const createListingBodySchema = z.object({
+  skuId: z.string().min(1),
+  publicDescription: z.string().max(2000).nullable().optional(),
+  displayPriceSnapshotId: z.string().min(1).nullable().optional(),
+});
+
+/** schema انتشار آگهی. */
+const publishListingBodySchema = z.object({
+  visibility: z.enum([ListingVisibility.Unlisted, ListingVisibility.Public]),
+  consentGivenBy: z.string().min(1),
+});
+
+
 export function registerCatalogRoutes(
   app: FastifyInstance,
   deps: CatalogRoutesDeps,
@@ -396,5 +431,111 @@ export function registerCatalogRoutes(
       },
     );
     return reply.status(200).send({ items: result.items });
+  });
+
+/** مخازن انطباق/آگهی با fallback سازگار با تست‌های قدیمی. */
+function complianceDepsOf(deps: { complianceRepository?: ComplianceDataRepository; skuRepository: import('../application/ports.js').SkuRepository; idGenerator: import('../application/ports.js').IdGenerator }) {
+  return {
+    complianceRepository: deps.complianceRepository ?? new InMemoryComplianceDataRepository(),
+    skuRepository: deps.skuRepository,
+    idGenerator: deps.idGenerator,
+  };
+}
+
+function listingDepsOf(deps: { listingRepository?: PublicListingRepository; skuRepository: import('../application/ports.js').SkuRepository; idGenerator: import('../application/ports.js').IdGenerator }) {
+  return {
+    listingRepository: deps.listingRepository ?? new InMemoryPublicListingRepository(),
+    skuRepository: deps.skuRepository,
+    idGenerator: deps.idGenerator,
+  };
+}
+
+  // PUT /catalog/skus/:id/compliance — ثبت شناسه انطباق SKU.
+  app.put('/catalog/skus/:id/compliance', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const body = complianceBodySchema.parse(request.body);
+    const record = await upsertComplianceDataUseCase(complianceDepsOf(deps), {
+      organizationId: currentOrganizationId(request),
+      skuId: id,
+      manufacturerCode: body.manufacturerCode,
+      standardMark: body.standardMark ?? null,
+      assayReference: body.assayReference ?? null,
+      certificateDocumentId: body.certificateDocumentId ?? null,
+    });
+    return reply.status(200).send({ data: record });
+  });
+
+  // GET /catalog/skus/:id/compliance — خوانش شناسه انطباق SKU.
+  app.get('/catalog/skus/:id/compliance', async (request) => {
+    const { id } = request.params as { id: string };
+    const record = await getComplianceDataUseCase(complianceDepsOf(deps), {
+      organizationId: currentOrganizationId(request),
+      skuId: id,
+    });
+    return { data: record };
+  });
+
+  // POST /catalog/skus/:id/compliance/verify — تأیید رسمی رکورد انطباق.
+  app.post('/catalog/skus/:id/compliance/verify', async (request) => {
+    const { id } = request.params as { id: string };
+    const body = verifyComplianceBodySchema.parse(request.body);
+    const record = await verifyComplianceDataUseCase(complianceDepsOf(deps), {
+      organizationId: currentOrganizationId(request),
+      skuId: id,
+      verifiedSource: body.verifiedSource,
+    });
+    return { data: record };
+  });
+
+  // POST /catalog/skus/:id/compliance/reject — رد رکورد انطباق.
+  app.post('/catalog/skus/:id/compliance/reject', async (request) => {
+    const { id } = request.params as { id: string };
+    const record = await rejectComplianceDataUseCase(complianceDepsOf(deps), {
+      organizationId: currentOrganizationId(request),
+      skuId: id,
+    });
+    return { data: record };
+  });
+  // POST /catalog/listings — ساخت آگهی خصوصی برای SKU.
+  app.post('/catalog/listings', async (request, reply) => {
+    const body = createListingBodySchema.parse(request.body);
+    const listing = await createListingUseCase(listingDepsOf(deps), {
+      organizationId: currentOrganizationId(request),
+      skuId: body.skuId,
+      publicDescription: body.publicDescription ?? null,
+      displayPriceSnapshotId: body.displayPriceSnapshotId ?? null,
+    });
+    return reply.status(201).send({ data: listing });
+  });
+
+  // GET /catalog/listings — فهرست آگهی‌های سازمان.
+  app.get('/catalog/listings', async (request) => {
+    const items = await listListingsUseCase(listingDepsOf(deps), {
+      organizationId: currentOrganizationId(request),
+    });
+    return { data: items, total: items.length };
+  });
+
+  // POST /catalog/listings/:id/publish — انتشار با consent مالک داده.
+  app.post('/catalog/listings/:id/publish', async (request) => {
+    const { id } = request.params as { id: string };
+    const body = publishListingBodySchema.parse(request.body);
+    const listing = await publishListingUseCase(listingDepsOf(deps), {
+      organizationId: currentOrganizationId(request),
+      listingId: id,
+      visibility: body.visibility,
+      consentGivenBy: body.consentGivenBy,
+    });
+    return { data: listing };
+  });
+
+  // POST /catalog/listings/:id/unpublish — لغو انتشار.
+  app.post('/catalog/listings/:id/unpublish', async (request) => {
+    const { id } = request.params as { id: string };
+    const listing = await unpublishListingUseCase(listingDepsOf(deps), {
+      organizationId: currentOrganizationId(request),
+      listingId: id,
+    });
+    return { data: listing };
   });
 }

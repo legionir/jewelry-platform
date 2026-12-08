@@ -30,6 +30,7 @@ import {
   InMemorySkuRepository,
   InMemoryVariantRepository,
 } from '../contexts/catalog/infrastructure/in-memory.repositories.js';
+import { InMemoryComplianceDataRepository, InMemoryPublicListingRepository } from '../contexts/catalog/infrastructure/compliance-listing.repository.js';
 import {
   InMemoryPlanRepository,
   InMemorySubscriptionRepository,
@@ -124,6 +125,7 @@ import {
   registerAuthorizationRoutes,
   type AuthorizationRoutesDeps,
 } from '../contexts/authorization/presentation/authorization.routes.js';
+import { InMemoryRolePermissionRepository } from '../contexts/authorization/infrastructure/role-permission.repository.js';
 import {
   InMemoryApprovalRepository,
 } from '../contexts/authorization/infrastructure/in-memory.repositories.js';
@@ -191,12 +193,14 @@ import {
  */
 import { registerIdentityRoutes, type IdentityRoutesDeps } from '../contexts/identity/presentation/identity.routes.js';
 import { InMemoryUserRepository, InMemoryOtpRepository, InMemorySessionRepository } from '../contexts/identity/infrastructure/in-memory.repositories.js';
+import { InMemoryCredentialRepository } from '../contexts/identity/infrastructure/credential.repository.js';
 import { FakeSmsProvider } from '../contexts/identity/infrastructure/sms-provider.js';
 import { registerOrganizationRoutes, type OrganizationRoutesDeps } from '../contexts/organizations/presentation/organizations.routes.js';
 import { InMemoryOrganizationRepository, InMemoryLocationRepository, InMemoryCapabilityRepository } from '../contexts/organizations/infrastructure/in-memory.repositories.js';
 import { registerMembershipRoutes, type MembershipRoutesDeps } from '../contexts/memberships/presentation/membership.routes.js';
 import { InMemoryMembershipRepository, InMemoryInvitationRepository, InMemoryUserDirectory } from '../contexts/memberships/infrastructure/in-memory.repositories.js';
 import { FakeInvitationSmsSender } from '../contexts/memberships/infrastructure/fake-sms-sender.js';
+import { InMemoryMembershipRoleRepository } from '../contexts/memberships/infrastructure/membership-role.repository.js';
 import { registerGoldLedgerRoutes, type GoldLedgerRoutesDeps } from '../contexts/gold-ledger/presentation/gold-ledger.routes.js';
 import { InMemoryMetalAccountRepository, InMemoryMetalMovementRepository } from '../contexts/gold-ledger/infrastructure/in-memory.repositories.js';
 import { registerFinancialRoutes, type FinancialRoutesDeps } from '../contexts/financial-accounting/presentation/financial.routes.js';
@@ -255,6 +259,8 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     designRepository: new InMemoryDesignRepository(),
     skuRepository: new InMemorySkuRepository(),
     variantRepository: new InMemoryVariantRepository(),
+    complianceRepository: new InMemoryComplianceDataRepository(),
+    listingRepository: new InMemoryPublicListingRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
@@ -421,6 +427,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
 
   const authorizationDeps: AuthorizationRoutesDeps = {
     approvals: new InMemoryApprovalRepository(),
+    rolePermissions: new InMemoryRolePermissionRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
@@ -491,6 +498,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
       userRepository: new InMemoryUserRepository(),
       sessionRepository: new InMemorySessionRepository(),
       smsProvider: new FakeSmsProvider(),
+      credentialRepository: new InMemoryCredentialRepository(),
       clock: systemClock,
       idGenerator: uuidGenerator,
       otpSecret: opts.otpSecret,
@@ -513,6 +521,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     invitationRepository: new InMemoryInvitationRepository(),
     userDirectory: new InMemoryUserDirectory(),
     smsSender: new FakeInvitationSmsSender(),
+    roleRepository: new InMemoryMembershipRoleRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
