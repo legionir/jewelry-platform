@@ -1,0 +1,1 @@
+# E2E\nFull regression E2E lives in src/e2e.full.test.ts (picked up by vitest src/**/*.test.ts). Run: pnpm --filter @jip/api exec vitest run src/e2e.full.test.ts\n
