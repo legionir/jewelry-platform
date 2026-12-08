@@ -19,8 +19,13 @@
   <button class="sidebar-close" (click)="toggleSidebar()" aria-label="بستن منو">✕</button>
   <nav>
     <a routerLink="dashboard">داشبورد</a>
-    <a>محصولات</a>
-    <a>سفارشات</a>
+    <a *ngIf="perms.can(RetailerPermissions.posSell)" routerLink="pos">صندوق فروش</a>
+    <a *ngIf="perms.can(RetailerPermissions.posRefund)" routerLink="refunds">مرجوعی/تعویض</a>
+    <a *ngIf="perms.can(RetailerPermissions.repairsRead)" routerLink="repairs">تعمیرات</a>
+    <a *ngIf="perms.can(RetailerPermissions.repairsManage)" routerLink="custom-orders">سفارش ساخت</a>
+    <a *ngIf="perms.can(RetailerPermissions.purchasesRead)" routerLink="purchases">خرید/رسید</a>
+    <a *ngIf="perms.can(RetailerPermissions.productsRead)" routerLink="catalog">کاتالوگ</a>
+    <a *ngIf="perms.can(RetailerPermissions.reportsRead)" routerLink="finance">گزارش مالی/وزنی</a>
   </nav>
 </aside>
 

@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { PermissionService, RetailerPermissions } from '../core/permission.guard';
 
 @Component({
   selector: 'app-app-shell',
@@ -10,6 +11,8 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 })
 export class AppShellComponent {
   readonly sidebarOpen = signal(false);
+  readonly perms = inject(PermissionService);
+  readonly RetailerPermissions = RetailerPermissions;
 
   toggleSidebar(): void {
     this.sidebarOpen.update((open) => !open);

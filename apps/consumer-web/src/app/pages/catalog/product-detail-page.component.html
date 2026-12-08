@@ -1,0 +1,24 @@
+<div class="detail-page" dir="rtl">
+  <app-surface>
+    <app-stack direction="vertical" gap="4">
+      <a routerLink="/catalog">← بازگشت به کاتالوگ</a>
+
+      @if (error()) {
+        <app-alert variant="error">{{ error() }}</app-alert>
+      }
+
+      @if (loading()) {
+        <app-text variant="body">در حال بارگذاری…</app-text>
+      }
+
+      @if (item(); as it) {
+        <app-text variant="heading">{{ it.name }}</app-text>
+        <app-text variant="body">SKU: {{ it.sku }}</app-text>
+        @if (it.familyId) {
+          <app-text variant="body">دسته: {{ it.familyId }}</app-text>
+        }
+        <!-- هیچ فیلد خصوصی (قیمت عمده، هزینه تمام‌شده، private listing) در این صفحه نمایش داده نمی‌شود. -->
+      }
+    </app-stack>
+  </app-surface>
+</div>

@@ -1,0 +1,44 @@
+.catalog-page {
+  padding: var(--space-4, 1rem);
+}
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+
+  input,
+  select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border, #ccc);
+    border-radius: 0.375rem;
+    min-width: 12rem;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.card {
+  display: block;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border, #ccc);
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: inherit;
+  background: var(--color-surface, #fff);
+
+  &:hover {
+    border-color: var(--color-primary, #b8860b);
+  }
+}
+
+.pager {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}

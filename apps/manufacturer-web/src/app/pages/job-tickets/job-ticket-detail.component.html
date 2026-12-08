@@ -1,0 +1,73 @@
+<div class="page">
+  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+
+  <ng-container *ngIf="!loading() && ticket()">
+    <div class="page-header">
+      <div>
+        <h2>{{ ticket()!.code }}</h2>
+        <jip-badge [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
+      </div>
+      <div class="header-actions">
+        <a routerLink="/job-tickets" class="btn-link">بازگشت</a>
+      </div>
+    </div>
+
+    <dl class="details">
+      <div class="row"><dt>دستور کار</dt><dd>{{ ticket()!.workOrderId }}</dd></div>
+      <div class="row"><dt>دستور تولید</dt><dd>{{ ticket()!.productionOrderId }}</dd></div>
+      <div class="row"><dt>استادکار</dt><dd>{{ ticket()!.karigarId }}</dd></div>
+      <div class="row"><dt>تاریخ ایجاد</dt><dd>{{ formatDateJalali(ticket()!.createdAt) }}</dd></div>
+      <div class="row" *ngIf="ticket()!.closedAt"><dt>تاریخ بستن</dt><dd>{{ formatDateJalali(ticket()!.closedAt) }}</dd></div>
+      <div class="row" *ngIf="ticket()!.closeReason"><dt>دلیل بستن</dt><dd>{{ ticket()!.closeReason }}</dd></div>
+    </dl>
+
+    <h3 class="section-title">خطوط مواد</h3>
+    <table class="lines-table">
+      <thead>
+        <tr>
+          <th>ماده</th><th>توضیح</th><th>تحویل‌شده</th><th>برگشت‌شده</th><th>مانده</th><th>برگشت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let line of ticket()!.lines">
+          <td>{{ line.materialId }}</td>
+          <td>{{ line.description ?? '—' }}</td>
+          <td>{{ formatNumber(Number(line.issuedQuantity)) }}</td>
+          <td>{{ formatNumber(Number(line.returnedQuantity)) }}</td>
+          <td>{{ outstanding(line) }}</td>
+          <td>
+            <div class="return-cell" *ngIf="ticket()!.status === 'open'">
+              <input
+                type="number"
+                class="qty-input"
+                [value]="returnQuantity()"
+                (input)="returnQuantity.set(($event.target as HTMLInputElement).value)"
+                placeholder="مقدار"
+                aria-label="مقدار برگشت"
+              />
+              <jip-button variant="secondary" size="sm" [disabled]="working()" (clicked)="returnMaterial(line.lineId)">ثبت برگشت</jip-button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="issue-form" *ngIf="ticket()!.status === 'open'">
+      <h3 class="section-title">تحویل ماده</h3>
+      <div class="issue-row">
+        <jip-input label="شناسه ماده" name="materialId" [value]="materialId()" (valueChange)="materialId.set($event)"></jip-input>
+        <jip-input label="مقدار" name="issueQuantity" [value]="issueQuantity()" (valueChange)="issueQuantity.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="working()" (clicked)="issue()">ثبت تحویل</jip-button>
+      </div>
+    </div>
+
+    <div class="close-form" *ngIf="ticket()!.status === 'open'">
+      <h3 class="section-title">بستن Job Ticket</h3>
+      <div class="close-row">
+        <jip-input label="دلیل بستن (اختیاری)" name="closeReason" [value]="closeReason()" (valueChange)="closeReason.set($event)"></jip-input>
+        <jip-button variant="danger" [disabled]="working()" (clicked)="close()">بستن</jip-button>
+      </div>
+    </div>
+  </ng-container>
+</div>

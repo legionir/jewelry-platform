@@ -1,8 +1,7 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 
+/** نمای پلن اشتراک (تاریخ‌ها رشته ISO از JSON). */
 export interface Plan {
   id: string;
   code: string;
@@ -11,15 +10,10 @@ export interface Plan {
   billingCycle: 'monthly' | 'yearly';
   trialDays: number;
   isActive: boolean;
-  features: readonly string[];
-  limits: {
-    maxUsers?: number;
-    maxLocations?: number;
-    maxSkus?: number;
-    maxMonthlyOrders?: number;
-  };
-  createdAt: Date;
-  updatedAt: Date;
+  features: string[];
+  limits: { maxUsers?: number; maxLocations?: number; maxSkus?: number; maxMonthlyOrders?: number };
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreatePlanInput {
@@ -29,30 +23,27 @@ export interface CreatePlanInput {
   billingCycle: 'monthly' | 'yearly';
   trialDays?: number;
   features?: string[];
-  limits?: {
-    maxUsers?: number;
-    maxLocations?: number;
-    maxSkus?: number;
-    maxMonthlyOrders?: number;
-  };
+  limits?: { maxUsers?: number; maxLocations?: number; maxSkus?: number; maxMonthlyOrders?: number };
 }
 
+/** نمای اشتراک سازمان. */
 export interface Subscription {
   id: string;
   organizationId: string;
   planId: string;
   status: string;
-  startedAt: Date | null;
-  currentPeriodStart: Date | null;
-  currentPeriodEnd: Date | null;
-  trialEndsAt: Date | null;
-  graceEndsAt: Date | null;
-  canceledAt: Date | null;
-  suspendedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
+  startedAt: string | null;
+  currentPeriodStart: string | null;
+  currentPeriodEnd: string | null;
+  trialEndsAt: string | null;
+  graceEndsAt: string | null;
+  canceledAt: string | null;
+  suspendedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
+/** نمای فاکتور اشتراک. */
 export interface Invoice {
   id: string;
   organizationId: string;
@@ -60,12 +51,12 @@ export interface Invoice {
   number: string;
   amountRial: number;
   status: 'draft' | 'issued' | 'paid' | 'void' | 'overdue';
-  issuedAt: Date | null;
-  dueAt: Date | null;
-  paidAt: Date | null;
+  issuedAt: string | null;
+  dueAt: string | null;
+  paidAt: string | null;
   paymentId: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface InitiatePaymentOutput {
@@ -75,88 +66,136 @@ export interface InitiatePaymentOutput {
 }
 
 export interface SubscriptionEventInput {
-  subscriptionId: string;
+  organizationId: string;
   event: string;
   billingCycle?: 'monthly' | 'yearly';
 }
 
 /**
- * Billing API client — فقط لایه ارتباط با backend.
+ * Billing API client — فقط لایه ارتباط با backend (fetch).
  * هیچ منطق دامنه/مالی در این سرویس وجود ندارد.
- * baseUrl از environment خوانده می‌شود.
  */
 @Injectable({ providedIn: 'root' })
 export class BillingApiService {
-  private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiBaseUrl;
 
-  // --- پلن‌ها ---
+  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const res = await fetch(this.baseUrl + path, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (res.status === 404) {
+      throw new Error('HTTP 404');
+    }
+    if (res.ok === false) {
+      let detail = '';
+      try {
+        const parsed = (await res.json()) as { message?: string; error?: { message?: string } };
+        if (typeof parsed.message === 'string') {
+          detail = ' ' + parsed.message;
+        } else {
+          const nested = parsed.error;
+          if (nested !== undefined) {
+            if (typeof nested.message === 'string') {
+              detail = ' ' + nested.message;
+            }
+          }
+        }
+      } catch {
+        detail = '';
+      }
+      throw new Error('HTTP ' + res.status + detail);
+    }
+    return (await res.json()) as T;
+  }
 
   async listPlans(): Promise<Plan[]> {
-    return firstValueFrom(this.http.get<Plan[]>(`${this.baseUrl}/plans`));
+    return this.request<Plan[]>('GET', '/plans');
   }
 
   async getPlan(id: string): Promise<Plan> {
-    return firstValueFrom(this.http.get<Plan>(`${this.baseUrl}/plans/${id}`));
+    return this.request<Plan>('GET', '/plans/' + encodeURIComponent(id));
   }
 
   async createPlan(input: CreatePlanInput): Promise<Plan> {
-    return firstValueFrom(this.http.post<Plan>(`${this.baseUrl}/plans`, input));
+    return this.request<Plan>('POST', '/plans', input);
   }
 
-  // --- اشتراک‌ها ---
+  async createSubscription(organizationId: string, planId: string, startAsTrial?: boolean): Promise<Subscription> {
+    const body: Record<string, unknown> = { planId: planId };
+    if (startAsTrial !== undefined) {
+      body['startAsTrial'] = startAsTrial;
+    }
+    const path = '/organizations/' + encodeURIComponent(organizationId) + '/subscription';
+    return this.request<Subscription>('POST', path, body);
+  }
 
   async getSubscription(organizationId: string): Promise<Subscription | null> {
-    return firstValueFrom(
-      this.http.get<Subscription | null>(`${this.baseUrl}/organizations/${organizationId}/subscription`),
-    );
+    const path = '/organizations/' + encodeURIComponent(organizationId) + '/subscription';
+    try {
+      return await this.request<Subscription>('GET', path);
+    } catch (err) {
+      if (err instanceof Error) {
+        if (err.message === 'HTTP 404') {
+          return null;
+        }
+      }
+      throw err;
+    }
   }
 
   async handleSubscriptionEvent(input: SubscriptionEventInput): Promise<Subscription> {
-    return firstValueFrom(
-      this.http.post<Subscription>(`${this.baseUrl}/organizations/${input.subscriptionId}/subscription/events`, {
-        event: input.event,
-        billingCycle: input.billingCycle,
-      }),
-    );
+    const body: Record<string, unknown> = { event: input.event };
+    if (input.billingCycle !== undefined) {
+      body['billingCycle'] = input.billingCycle;
+    }
+    const path = '/organizations/' + encodeURIComponent(input.organizationId) + '/subscription/events';
+    return this.request<Subscription>('POST', path, body);
   }
 
-  async cancelSubscription(subscriptionId: string): Promise<Subscription> {
-    return firstValueFrom(
-      this.http.post<Subscription>(`${this.baseUrl}/organizations/${subscriptionId}/subscription/cancel`, {}),
-    );
+  async cancelSubscription(organizationId: string): Promise<Subscription> {
+    const path = '/organizations/' + encodeURIComponent(organizationId) + '/subscription/cancel';
+    return this.request<Subscription>('POST', path, {});
   }
 
-  async reactivateSubscription(
-    subscriptionId: string,
-    billingCycle?: 'monthly' | 'yearly',
-  ): Promise<Subscription> {
-    return firstValueFrom(
-      this.http.post<Subscription>(`${this.baseUrl}/organizations/${subscriptionId}/subscription/reactivate`, {
-        billingCycle,
-      }),
-    );
+  async reactivateSubscription(organizationId: string, billingCycle?: 'monthly' | 'yearly'): Promise<Subscription> {
+    const body: Record<string, unknown> = {};
+    if (billingCycle !== undefined) {
+      body['billingCycle'] = billingCycle;
+    }
+    const path = '/organizations/' + encodeURIComponent(organizationId) + '/subscription/reactivate';
+    return this.request<Subscription>('POST', path, body);
   }
 
-  // --- فاکتور‌ها ---
+  async issueInvoice(input: { organizationId: string; subscriptionId: string; amountRial: number; dueAt?: string }): Promise<Invoice> {
+    const body: Record<string, unknown> = {
+      organizationId: input.organizationId,
+      subscriptionId: input.subscriptionId,
+      amountRial: input.amountRial,
+    };
+    if (input.dueAt !== undefined) {
+      body['dueAt'] = input.dueAt;
+    }
+    return this.request<Invoice>('POST', '/invoices', body);
+  }
 
   async listInvoices(organizationId: string): Promise<Invoice[]> {
-    return firstValueFrom(
-      this.http.get<Invoice[]>(`${this.baseUrl}/invoices?organizationId=${organizationId}`),
-    );
+    const path = '/invoices?organizationId=' + encodeURIComponent(organizationId);
+    return this.request<Invoice[]>('GET', path);
   }
 
   async getInvoice(id: string): Promise<Invoice> {
-    return firstValueFrom(this.http.get<Invoice>(`${this.baseUrl}/invoices/${id}`));
+    return this.request<Invoice>('GET', '/invoices/' + encodeURIComponent(id));
   }
 
   async initiatePayment(invoiceId: string): Promise<InitiatePaymentOutput> {
-    return firstValueFrom(
-      this.http.post<InitiatePaymentOutput>(`${this.baseUrl}/invoices/${invoiceId}/pay`, {}),
-    );
+    const path = '/invoices/' + encodeURIComponent(invoiceId) + '/pay';
+    return this.request<InitiatePaymentOutput>('POST', path, {});
   }
 
   async voidInvoice(id: string): Promise<Invoice> {
-    return firstValueFrom(this.http.post<Invoice>(`${this.baseUrl}/invoices/${id}/void`, {}));
+    const path = '/invoices/' + encodeURIComponent(id) + '/void';
+    return this.request<Invoice>('POST', path, {});
   }
 }

@@ -1,0 +1,128 @@
+import { Component, inject, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
+import { RetailerApiService } from '../../core/retailer-api.service';
+import type { RepairOrder } from '../../core/retailer-api.service';
+
+/** تعمیرات خرده‌فروش. */
+@Component({
+  selector: 'app-repairs',
+  standalone: true,
+  template: `
+  <section class="page">
+    <h2>تعمیرات</h2>
+    <p class="page-desc">پذیرش و پیگیری تعمیرات مشتری با گردش وضعیت.</p>
+    @if (error() !== null) {
+      <div class="alert-error" role="alert">{{ error() }}</div>
+    }
+    <div class="card">
+      <h3>ثبت جدید</h3>
+      <div class="form-row">
+        <label>عنوان <input #rtitle placeholder="شرح کار" /></label>
+        <label>مشتری <input #rcust placeholder="customer-1" /></label>
+        <label>وزن (گرم) <input #rweight placeholder="5.2" inputmode="decimal" /></label>
+        <label>عیار <input #rfin placeholder="750" inputmode="numeric" /></label>
+        <label>برآورد هزینه (ریال) <input #rcost placeholder="800000" inputmode="decimal" /></label>
+        <button type="button" class="btn-primary" [disabled]="creating()" (click)="create(rtitle.value, rcust.value, rweight.value, rfin.value, rcost.value)">
+          {{ creating() ? 'در حال ثبت…' : 'ثبت' }}
+        </button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>فهرست</h3>
+      <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+      @if (loading()) {
+        <p class="muted">در حال بارگذاری…</p>
+      } @else if (items().length === 0) {
+        <p class="muted">موردی ثبت نشده است.</p>
+      } @else {
+        <table class="tbl">
+          <thead><tr><th>عنوان</th><th>مشتری</th><th>وضعیت</th><th>اقدام</th></tr></thead>
+          <tbody>
+            @for (o of items(); track o.id) {
+              <tr>
+                <td>{{ o.title }}</td>
+                <td>{{ o.customer_id }}</td>
+                <td>{{ o.status }}</td>
+                <td class="actions">
+                  <label>وضعیت
+                    <select #rst>
+                      <option value="received">دریافت شد</option>
+                      <option value="in_progress">در جریان</option>
+                      <option value="ready">آماده</option>
+                      <option value="delivered">تحویل شد</option>
+                      <option value="cancelled">لغو</option>
+                    </select>
+                  </label>
+                  <button type="button" class="btn-outline" (click)="transition(o.id, rst.value)">اعمال</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </section>
+  `,
+  styles: `
+.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
+.page-desc { margin: 0; color: #555; }
+.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
+.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
+label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
+input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
+.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
+.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
+.mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }
+.actions { display: flex; gap: 0.4rem; align-items: end; }
+.muted { color: #777; }
+.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
+h4 { margin: 0.4rem 0 0; }
+  `,
+  host: { dir: 'rtl' },
+})
+export class RepairsComponent implements OnInit {
+  private readonly api = inject(RetailerApiService);
+  private readonly kind = 'repair';
+  readonly items = signal<RepairOrder[]>([]);
+  readonly loading = signal(false);
+  readonly creating = signal(false);
+  readonly error = signal<string | null>(null);
+  ngOnInit(): void { void this.refresh(); }
+  async refresh(): Promise<void> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      const all = await this.api.listRepairOrders();
+      const kind = this.kind;
+      this.items.set(all.filter(function (o) { return o.kind === kind; }));
+    } catch (err) { this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری'); }
+    finally { this.loading.set(false); }
+  }
+  async create(title: string, customerId: string, weight: string, fineness: string, cost: string): Promise<void> {
+    const fin = Number(fineness);
+    if (title.trim().length === 0 || customerId.trim().length === 0 || weight.trim().length === 0 || cost.trim().length === 0) {
+      this.error.set('عنوان، مشتری، وزن و برآورد هزینه الزامی‌اند.');
+      return;
+    }
+    if (Number.isInteger(fin) === false || fin < 1 || fin > 1000) {
+      this.error.set('عیار باید عدد صحیح ۱ تا ۱۰۰۰ باشد.');
+      return;
+    }
+    this.creating.set(true);
+    this.error.set(null);
+    try {
+      await this.api.createRepairOrder({ kind: this.kind, title: title.trim(), customer_id: customerId.trim(), weight_g: weight.trim(), fineness: fin, estimated_cost: cost.trim() });
+      await this.refresh();
+    } catch (err) { this.error.set(err instanceof Error ? err.message : 'خطای ثبت'); }
+    finally { this.creating.set(false); }
+  }
+  async transition(id: string, to: string): Promise<void> {
+    this.error.set(null);
+    try {
+      await this.api.transitionRepairOrder(id, to);
+      await this.refresh();
+    } catch (err) { this.error.set(err instanceof Error ? err.message : 'خطای تغییر وضعیت'); }
+  }
+}

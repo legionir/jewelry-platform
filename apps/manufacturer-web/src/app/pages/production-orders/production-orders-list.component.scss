@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  direction: rtl;
+}
+.page {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 1rem;
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.page-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.btn-link {
+  background: transparent;
+  border: none;
+  color: var(--jip-primary, #0f172a);
+  cursor: pointer;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  padding: 0.25rem 0.5rem;
+}
+.filters {
+  margin-bottom: 1rem;
+  max-width: 320px;
+}
+.loading {
+  padding: 2rem;
+  text-align: center;
+  color: var(--jip-text-muted, #64748b);
+}
+.row-links {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.link {
+  color: var(--jip-primary, #0f172a);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.link:hover {
+  text-decoration: underline;
+}

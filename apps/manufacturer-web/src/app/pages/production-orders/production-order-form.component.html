@@ -1,0 +1,22 @@
+<div class="page">
+  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+
+  <div class="page-header">
+    <h2>ایجاد دستور تولید</h2>
+    <a routerLink="/production-orders" class="btn-link">بازگشت به لیست</a>
+  </div>
+
+  <form class="form" (submit)="onSubmit($event)">
+    <jip-input label="کد" name="code" [value]="code()" (valueChange)="code.set($event)" required></jip-input>
+    <jip-input label="شناسه محصول" name="productId" [value]="productId()" (valueChange)="productId.set($event)" required></jip-input>
+    <jip-input label="تعداد" name="quantity" [value]="quantity()" (valueChange)="quantity.set($event)" required></jip-input>
+    <jip-input label="تاریخ درخواست" type="text" name="requestedDate" [value]="requestedDate()" (valueChange)="requestedDate.set($event)" required></jip-input>
+    <jip-select label="اولویت" name="priority" [options]="priorities" [value]="priority()" (valueChange)="priority.set($event)"></jip-select>
+    <jip-textarea label="یادداشت" name="notes" [value]="notes()" (valueChange)="notes.set($event)"></jip-textarea>
+
+    <div class="actions">
+      <jip-button variant="primary" [disabled]="saving()">{{ saving() ? 'در حال ذخیره...' : 'ذخیره' }}</jip-button>
+      <button type="button" class="btn-cancel" (click)="onCancel()">لغو</button>
+    </div>
+  </form>
+</div>

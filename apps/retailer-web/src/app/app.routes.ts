@@ -1,13 +1,49 @@
-import { Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
 import { AppShellComponent } from './layout/app-shell.component';
+import { permissionGuard, RetailerPermissions } from './core/permission.guard';
 
 export const routes: Routes = [
   {
-    path: '',
-    component: AppShellComponent,
+ path: '',
+ component: AppShellComponent,
     children: [
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', loadComponent: () => import('./dashboard/dashboard.component').then((m) => m.DashboardComponent) },
-    ],
-  },
+ { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+ { path: 'dashboard', loadComponent: () => import('./dashboard/dashboard.component').then((m) => m.DashboardComponent) },
+ {
+ path: 'pos',
+ canActivate: [permissionGuard(RetailerPermissions.posSell)],
+        loadComponent: () => import('./pages/pos/pos.component').then((m) => m.PosComponent),
+ },
+      {
+ path: 'refunds',
+ canActivate: [permissionGuard(RetailerPermissions.posRefund)],
+ loadComponent: () => import('./pages/refunds/refunds.component').then((m) => m.RefundsComponent),
+ },
+ {
+ path: 'repairs',
+ canActivate: [permissionGuard(RetailerPermissions.repairsRead)],
+ loadComponent: () => import('./pages/repairs/repairs.component').then((m) => m.RepairsComponent),
+ },
+ {
+ path: 'custom-orders',
+ canActivate: [permissionGuard(RetailerPermissions.repairsManage)],
+ loadComponent: () => import('./pages/custom-orders/custom-orders.component').then((m) => m.CustomOrdersComponent),
+ },
+ {
+ path: 'purchases',
+ canActivate: [permissionGuard(RetailerPermissions.purchasesRead)],
+ loadComponent: () => import('./pages/purchases/purchases.component').then((m) => m.PurchasesComponent),
+ },
+ {
+        path: 'catalog',
+ canActivate: [permissionGuard(RetailerPermissions.productsRead)],
+ loadComponent: () => import('./pages/catalog/catalog.component').then((m) => m.CatalogComponent),
+ },
+ {
+ path: 'finance',
+ canActivate: [permissionGuard(RetailerPermissions.reportsRead)],
+        loadComponent: () => import('./pages/finance/finance.component').then((m) => m.FinanceComponent),
+ },
+ ],
+ },
 ];

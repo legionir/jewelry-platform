@@ -10,6 +10,8 @@ import { registerTenantContext } from './plugins/tenant-context.js';
 import { registerTracing } from './plugins/tracing.js';
 import { registerSwagger } from './plugins/swagger.js';
 import { registerRoutes } from './routes/index.js';
+import { registerObservability } from './contexts/ops/observability.js';
+import { InMemoryMetricsRegistry } from './contexts/ops/domain/metrics.js';
 
 export interface BuildAppOptions {
   env: Env;
@@ -55,6 +57,13 @@ export async function buildApp(options: BuildAppOptions) {
   registerRequestContext(app);
   registerTenantContext(app);
   registerTracing(app);
+
+  registerObservability(app, {
+    metricsRegistry: new InMemoryMetricsRegistry(),
+    securityHeaders: true,
+    rateLimit: { max: 120, windowMs: 60_000 },
+    rateLimitPrefixes: ['/catalog/public', '/discovery/', '/ops/', '/auth/'],
+  });
 
   registerRoutes(app);
 

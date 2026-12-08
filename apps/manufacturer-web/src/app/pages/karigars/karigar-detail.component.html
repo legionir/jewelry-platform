@@ -1,0 +1,39 @@
+<div class="page">
+  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+
+  <ng-container *ngIf="!loading() && karigar()">
+    <div class="page-header">
+      <div>
+        <h2>{{ karigar()!.name }}</h2>
+        <span class="subtitle">{{ karigar()!.code }} — {{ typeLabel() }}</span>
+        <jip-badge *ngIf="!karigar()!.active" variant="danger" label="غیرفعال"></jip-badge>
+      </div>
+      <a routerLink="/karigars" class="btn-link">بازگشت</a>
+    </div>
+
+    <dl class="details">
+      <div class="row"><dt>تلفن</dt><dd>{{ karigar()!.phone ?? '—' }}</dd></div>
+      <div class="row"><dt>مهارت‌ها</dt><dd>{{ (karigar()!.skills || []).join('، ') || '—' }}</dd></div>
+    </dl>
+
+    <h3 class="section-title">نرخ اجرت</h3>
+    <jip-table
+      caption="نرخ‌های اجرت"
+      [columns]="rateColumns"
+      [rows]="rateRows()"
+      emptyMessage="نرخی ثبت نشده است"
+    ></jip-table>
+
+    <div class="rate-form">
+      <h3 class="section-title">ثبت نرخ جدید</h3>
+      <div class="rate-row">
+        <jip-select label="عملیات" name="operationType" [options]="OPERATION_TYPE_OPTIONS" [value]="operationType()" (valueChange)="operationType.set($event)"></jip-select>
+        <jip-input label="مبلغ" name="amount" [value]="amount()" (valueChange)="amount.set($event)"></jip-input>
+        <jip-select label="واحد" name="unit" [options]="RATE_UNIT_OPTIONS" [value]="unit()" (valueChange)="unit.set($event)"></jip-select>
+        <jip-input label="از تاریخ" name="effectiveFrom" [value]="effectiveFrom()" (valueChange)="effectiveFrom.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="working()" (clicked)="addRate()">ثبت</jip-button>
+      </div>
+    </div>
+  </ng-container>
+</div>

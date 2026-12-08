@@ -47,6 +47,147 @@ import {
   InMemoryDocumentRepository,
   InMemoryDocumentStorage,
 } from '../contexts/parties/infrastructure/in-memory.repositories.js';
+import {
+  registerProductionRoutes,
+  type ProductionRoutesDeps,
+} from '../contexts/production/presentation/production.routes.js';
+import {
+  InMemoryProductionOrderRepository,
+  InMemoryBomRepository,
+  InMemoryRoutingRepository,
+  InMemoryProductionAuditRepository,
+  InMemoryKarigarRepository,
+  InMemoryWorkOrderRepository,
+  InMemoryJobTicketRepository,
+  InMemoryMaterialTransactionRepository,
+  InMemoryQcRepository,
+  InMemoryFinishedGoodsReceiptRepository,
+} from '../contexts/production/infrastructure/in-memory.repositories.js';
+import {
+  registerProcurementRoutes,
+  type ProcurementRoutesDeps,
+} from '../contexts/procurement/presentation/procurement.routes.js';
+import {
+  InMemoryRfqRepository,
+  InMemoryQuotationRepository,
+  InMemoryPurchaseOrderRepository,
+  InMemoryChangeRequestRepository,
+  InMemorySalesOrderRepository,
+} from '../contexts/procurement/infrastructure/in-memory.repositories.js';
+import {
+  registerSalesRoutes,
+  type SalesRoutesDeps,
+} from '../contexts/sales/presentation/sales.routes.js';
+import {
+  registerPricingRoutes,
+  type PricingRoutesDeps,
+} from '../contexts/pricing/presentation/pricing.routes.js';
+import {
+  registerDocumentsRoutes,
+  type DocumentsRoutesDeps,
+} from '../contexts/documents/presentation/documents.routes.js';
+import {
+  InMemoryDocumentTemplateRepository,
+  InMemoryTemplateVersionRepository,
+  InMemoryStoredFileRepository,
+} from '../contexts/documents/infrastructure/in-memory.repositories.js';
+import { LocalFileService } from '../contexts/documents/infrastructure/file-service.js';
+import {
+  registerReportingRoutes,
+  type ReportingRoutesDeps,
+} from '../contexts/reporting/presentation/reporting.routes.js';
+import {
+  InMemoryExportJobRepository,
+  InMemoryProjectionRepository,
+} from '../contexts/reporting/infrastructure/in-memory.repositories.js';
+import {
+  registerDiscoveryRoutes,
+  type DiscoveryRoutesDeps,
+} from '../contexts/consumer-discovery/presentation/discovery.routes.js';
+import {
+  InMemorySellerProfileRepository,
+  InMemoryInquiryRepository,
+  InMemoryFavoriteRepository,
+  InMemoryModerationRepository,
+} from '../contexts/consumer-discovery/infrastructure/in-memory.repositories.js';
+import {
+  registerPlatformAdminRoutes,
+  type PlatformAdminRoutesDeps,
+} from '../contexts/platform-admin/presentation/platform-admin.routes.js';
+import {
+  InMemoryTenantRepository,
+  InMemorySupportRepository,
+  InMemoryProviderRepository,
+  InMemoryAdminAuditRepository,
+} from '../contexts/platform-admin/infrastructure/in-memory.repositories.js';
+import {
+  registerAuthorizationRoutes,
+  type AuthorizationRoutesDeps,
+} from '../contexts/authorization/presentation/authorization.routes.js';
+import {
+  InMemoryApprovalRepository,
+} from '../contexts/authorization/infrastructure/in-memory.repositories.js';
+import {
+  InMemoryPriceListRepository,
+  InMemoryRuleRepository,
+  InMemorySnapshotRepository as InMemoryPricingSnapshotRepository,
+} from '../contexts/pricing/infrastructure/in-memory.repositories.js';
+import {
+  InMemoryShipmentRepository,
+  InMemoryReturnRepository,
+} from '../contexts/sales/infrastructure/in-memory.repositories.js';
+import {
+  registerKeifiRoutes,
+  type KeifiRoutesDeps,
+} from '../contexts/keifi/presentation/keifi.routes.js';
+import {
+  InMemoryTradeTemplateRepository,
+  InMemoryTradeRepository,
+  InMemoryDeliveryRepository,
+  InMemoryPosTransactionRepository,
+  InMemoryRepairOrderRepository,
+} from '../contexts/keifi/infrastructure/in-memory.repositories.js';
+import {
+  registerImportRoutes,
+  type ImportRoutesDeps,
+} from '../contexts/import/presentation/import.routes.js';
+import {
+  InMemoryImportBatchRepository,
+} from '../contexts/import/infrastructure/in-memory.repositories.js';
+import {
+  createDefaultIntakeRegistry,
+} from '../contexts/import/infrastructure/intake.adapters.js';
+import {
+  registerComplianceRoutes,
+  type ComplianceRoutesDeps,
+} from '../contexts/compliance/presentation/compliance.routes.js';
+import {
+  InMemoryRulebookRepository,
+  InMemoryInvoiceRepository as InMemoryComplianceInvoiceRepository,
+} from '../contexts/compliance/infrastructure/in-memory.repositories.js';
+import {
+  InMemorySmsAdapter,
+  InMemoryPaymentAdapter,
+  InMemoryTaxAdapter,
+  InMemoryRateAdapter,
+} from '../contexts/compliance/infrastructure/adapters.js';
+import {
+  registerOpsRoutes,
+  type OpsRoutesDeps,
+} from '../contexts/ops/presentation/ops.routes.js';
+import {
+  InMemoryMetricsRegistry,
+} from '../contexts/ops/domain/metrics.js';
+import {
+  InMemoryLogRepository,
+  InMemorySnapshotRepository,
+} from '../contexts/ops/infrastructure/in-memory.repositories.js';
+import {
+  createSnapshotSource,
+} from '../contexts/ops/application/snapshot-sources.js';
+import {
+  InMemoryReportInventoryRepository,
+} from '../contexts/compliance/infrastructure/in-memory.repositories.js';
 
 /**
  * ثبت همه routeهای سرویس API.
@@ -106,4 +247,221 @@ export function registerRoutes(app: FastifyInstance): void {
     idGenerator: uuidGenerator,
   };
   registerPartyRoutes(app, partyDeps);
+
+  const productionDeps: ProductionRoutesDeps = {
+    productionOrderRepository: new InMemoryProductionOrderRepository(),
+    bomRepository: new InMemoryBomRepository(),
+    routingRepository: new InMemoryRoutingRepository(),
+    productionAuditRepository: new InMemoryProductionAuditRepository(),
+    karigarRepository: new InMemoryKarigarRepository(),
+    workOrderRepository: new InMemoryWorkOrderRepository(),
+    jobTicketRepository: new InMemoryJobTicketRepository(),
+    materialTransactionRepository: new InMemoryMaterialTransactionRepository(),
+    qcRepository: new InMemoryQcRepository(),
+    finishedGoodsReceiptRepository: new InMemoryFinishedGoodsReceiptRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerProductionRoutes(app, productionDeps);
+
+  const procurementDeps: ProcurementRoutesDeps = {
+    rfqRepository: new InMemoryRfqRepository(),
+    quotationRepository: new InMemoryQuotationRepository(),
+    purchaseOrderRepository: new InMemoryPurchaseOrderRepository(),
+    changeRequestRepository: new InMemoryChangeRequestRepository(),
+    salesOrderRepository: new InMemorySalesOrderRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerProcurementRoutes(app, procurementDeps);
+
+  const salesDeps: SalesRoutesDeps = {
+    shipmentRepository: new InMemoryShipmentRepository(),
+    returnRepository: new InMemoryReturnRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerSalesRoutes(app, salesDeps);
+
+  const pricingDeps: PricingRoutesDeps = {
+    priceLists: new InMemoryPriceListRepository(),
+    rules: new InMemoryRuleRepository(),
+    snapshots: new InMemoryPricingSnapshotRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerPricingRoutes(app, pricingDeps);
+
+  const documentsDeps: DocumentsRoutesDeps = {
+    templates: new InMemoryDocumentTemplateRepository(),
+    versions: new InMemoryTemplateVersionRepository(),
+    files: new InMemoryStoredFileRepository(),
+    storage: new LocalFileService(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerDocumentsRoutes(app, documentsDeps);
+
+  const reportingDeps: ReportingRoutesDeps = {
+    definitions: [
+      {
+        code: 'documents.files-by-owner', title: 'فایل‌های یک مالک', description: 'فایل‌های documents یک مالک خاص', formats: ['csv', 'json'], requiredParams: ['ownerType', 'ownerId'],
+      },
+      {
+        code: 'pricing.lists-overview', title: 'نمای لیست‌های قیمت', description: 'لیست‌های قیمت به همراه تعداد قوانین', formats: ['csv', 'json'], requiredParams: [],
+      },
+    ],
+    sources: {
+      'documents.files-by-owner': async (org, params) => {
+        const items = await documentsDeps.files.listByOwner(org, params.ownerType, params.ownerId);
+        return {
+          columns: ['id', 'fileName', 'mimeType', 'sizeBytes', 'templateId', 'templateVersion', 'isPrivate', 'uploadedAt'],
+          rows: items.map((f) => ({
+            id: f.id, fileName: f.fileName, mimeType: f.mimeType, sizeBytes: f.sizeBytes,
+            templateId: f.templateId, templateVersion: f.templateVersion, isPrivate: f.isPrivate,
+            uploadedAt: f.uploadedAt.toISOString(),
+          })),
+        };
+      },
+      'pricing.lists-overview': async (org) => {
+        const lists = await pricingDeps.priceLists.list(org);
+        const rows: Record<string, unknown>[] = [];
+        for (const l of lists) {
+          const rules = await pricingDeps.rules.listByList(org, l.id);
+          rows.push({ id: l.id, code: l.code, name: l.name, isActive: l.isActive, ruleCount: rules.length });
+        }
+        return { columns: ['id', 'code', 'name', 'isActive', 'ruleCount'], rows };
+      },
+    },
+    jobs: new InMemoryExportJobRepository(),
+    projections: new InMemoryProjectionRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerReportingRoutes(app, reportingDeps);
+
+  const discoveryDeps: DiscoveryRoutesDeps = {
+    sellers: new InMemorySellerProfileRepository(),
+    inquiries: new InMemoryInquiryRepository(),
+    favorites: new InMemoryFavoriteRepository(),
+    moderation: new InMemoryModerationRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerDiscoveryRoutes(app, discoveryDeps);
+
+  const platformAdminDeps: PlatformAdminRoutesDeps = {
+    tenants: new InMemoryTenantRepository(),
+    support: new InMemorySupportRepository(),
+    providers: new InMemoryProviderRepository(),
+    audit: new InMemoryAdminAuditRepository(),
+    outbox: {
+      findById: async (id) => {
+        const msg = await outboxDeps.outboxRepository.findById(id);
+        if (msg === null) return null;
+        return { id: msg.id, status: msg.status, attempts: msg.attempts };
+      },
+      requeue: async (id, now) => {
+        const msg = await outboxDeps.outboxRepository.findById(id);
+        if (msg === null) throw new Error('outbox message missing: ' + id);
+        const next = await outboxDeps.outboxRepository.update({
+          ...msg, status: 'pending', attempts: msg.attempts + 1,
+          availableAt: now, processedAt: null,
+        });
+        return { id: next.id, status: next.status, attempts: next.attempts };
+      },
+    },
+    probes: {
+      tax: async () => {
+        const started = Date.now();
+        try {
+          const q = await complianceDeps.taxPort.quote({ organizationId: 'platform-probe', taxableAmount: '1000' });
+          return { ok: true, latencyMs: Date.now() - started, message: 'tax quote ok: ' + q.taxAmount };
+        } catch (err) {
+          return { ok: false, latencyMs: Date.now() - started, message: err instanceof Error ? err.message : 'tax probe failed' };
+        }
+      },
+      rate: async () => {
+        const started = Date.now();
+        try {
+          const q = await complianceDeps.ratePort.quote({ currency: 'XAU' });
+          return { ok: true, latencyMs: Date.now() - started, message: 'rate ok: ' + q.rate + ' ' + q.currency };
+        } catch (err) {
+          return { ok: false, latencyMs: Date.now() - started, message: err instanceof Error ? err.message : 'rate probe failed' };
+        }
+      },
+    },
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+    platformKey: process.env.PLATFORM_ADMIN_KEY ?? 'dev-platform-key',
+  };
+  registerPlatformAdminRoutes(app, platformAdminDeps);
+
+  const authorizationDeps: AuthorizationRoutesDeps = {
+    approvals: new InMemoryApprovalRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerAuthorizationRoutes(app, authorizationDeps);
+
+  const keifiDeps: KeifiRoutesDeps = {
+    templateRepository: new InMemoryTradeTemplateRepository(),
+    tradeRepository: new InMemoryTradeRepository(),
+    deliveryRepository: new InMemoryDeliveryRepository(),
+    posTransactionRepository: new InMemoryPosTransactionRepository(),
+    repairOrderRepository: new InMemoryRepairOrderRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerKeifiRoutes(app, keifiDeps);
+
+  const importDeps: ImportRoutesDeps = {
+    batchRepository: new InMemoryImportBatchRepository(),
+    skuRepository: new InMemorySkuRepository(),
+    designRepository: new InMemoryDesignRepository(),
+    familyRepository: new InMemoryFamilyRepository(),
+    idGenerator: uuidGenerator,
+    clock: systemClock,
+    parseIntake: (content, mime, filename) =>
+      createDefaultIntakeRegistry().parseIntake(content, mime, filename),
+  };
+  registerImportRoutes(app, importDeps);
+
+  const complianceDeps: ComplianceRoutesDeps = {
+    rulebookRepository: new InMemoryRulebookRepository(),
+    invoiceRepository: new InMemoryComplianceInvoiceRepository(),
+    transactionRepository: new InMemoryPosTransactionRepository(),
+    inventoryRepository: new InMemoryReportInventoryRepository(),
+    smsPort: new InMemorySmsAdapter(),
+    paymentPort: new InMemoryPaymentAdapter(),
+    taxPort: new InMemoryTaxAdapter(),
+    ratePort: new InMemoryRateAdapter(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerComplianceRoutes(app, complianceDeps);
+
+  const opsDeps: OpsRoutesDeps = {
+    metricsRegistry: new InMemoryMetricsRegistry(),
+    logRepository: new InMemoryLogRepository(),
+    snapshotRepository: new InMemorySnapshotRepository(),
+    sources: [
+      createSnapshotSource('catalog.families', catalogDeps.familyRepository),
+      createSnapshotSource('catalog.designs', catalogDeps.designRepository),
+      createSnapshotSource('catalog.skus', catalogDeps.skuRepository),
+      createSnapshotSource('catalog.variants', catalogDeps.variantRepository),
+      createSnapshotSource('keifi.templates', keifiDeps.templateRepository),
+      createSnapshotSource('keifi.trades', keifiDeps.tradeRepository),
+      createSnapshotSource('keifi.deliveries', keifiDeps.deliveryRepository),
+      createSnapshotSource('keifi.pos_transactions', keifiDeps.posTransactionRepository),
+      createSnapshotSource('keifi.repair_orders', keifiDeps.repairOrderRepository),
+      createSnapshotSource('import.batches', importDeps.batchRepository),
+      createSnapshotSource('compliance.rulebooks', complianceDeps.rulebookRepository),
+      createSnapshotSource('compliance.invoices', complianceDeps.invoiceRepository),
+    ],
+    startedAt: new Date(),
+    idGenerator: () => uuidGenerator.generate(),
+    clock: () => systemClock.now(),
+  };
+  registerOpsRoutes(app, opsDeps);
 }

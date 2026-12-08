@@ -1,0 +1,22 @@
+<div class="page">
+  <div class="page-header">
+    <h2>استادکاران و پیمانکاران</h2>
+    <a *ngIf="perms.can(ProductionPermissions.karigarsManage)" routerLink="new" class="btn-link">استادکار جدید</a>
+  </div>
+
+  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+
+  <jip-table
+    *ngIf="!loading()"
+    caption="استادکاران"
+    [columns]="columns"
+    [rows]="rows()"
+    [striped]="true"
+    emptyMessage="استادکاری یافت نشد"
+  ></jip-table>
+
+  <div class="row-links" *ngIf="!loading() && karigars().length > 0">
+    <a *ngFor="let k of karigars()" [routerLink]="[k.id]" class="link">{{ k.code }} — {{ k.name }}: پروفایل و نرخ اجرت</a>
+  </div>
+</div>

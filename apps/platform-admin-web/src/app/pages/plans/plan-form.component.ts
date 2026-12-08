@@ -1,105 +1,90 @@
-import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink, ActivatedRoute, Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
-import { InputComponent } from '@jip/design-system-angular';
-import { SelectComponent } from '@jip/design-system-angular';
-import { ButtonComponent } from '@jip/design-system-angular';
-import { AlertComponent } from '@jip/design-system-angular';
-import { BillingApiService, Plan, CreatePlanInput } from '../../../core/billing-api.service';
+import { Component, inject, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BillingApiService } from '../../core/billing-api.service';
 
+/** ساخت پلن جدید؛ در حالت ویرایش، مقادیر پلن موجود پیش‌پر می‌شود. */
 @Component({
   selector: 'app-plan-form',
   standalone: true,
-  imports: [CommonModule, RouterLink, InputComponent, SelectComponent, ButtonComponent, AlertComponent],
-  templateUrl: './plan-form.component.html',
-  styleUrl: './plan-form.component.scss',
+  template: '<section class=\'page\'><h2>پلن</h2>' + '@if (error() !== null) {<div class=\'alert-error\' role=\'alert\'>{{ error() }}</div>}' + '<div class=\'card\'><div class=\'form-row\'><label>کد<input [value]=\'code()\' (input)=\'code.set($any($event.target).value)\' /></label><label>نام<input [value]=\'name()\' (input)=\'name.set($any($event.target).value)\' /></label><label>قیمت (ریال)<input inputmode=\'decimal\' [value]=\'price()\' (input)=\'price.set($any($event.target).value)\' /></label><label>دوره<select [value]=\'cycle()\' (change)=\'cycle.set($any($event.target).value)\'><option value=\'monthly\'>ماهانه</option><option value=\'yearly\'>سالانه</option></select></label><label>روز آزمایشی<input inputmode=\'numeric\' [value]=\'trial()\' (input)=\'trial.set($any($event.target).value)\' /></label></div><label>قابلیت‌ها (کاما جدا)<input placeholder=\'feature1,feature2\' [value]=\'features()\' (input)=\'features.set($any($event.target).value)\' /></label><button type=\'button\' class=\'btn-primary\' [disabled]=\'saving()\' (click)=\'save()\'>{{ saving() ? \'در حال ثبت…\' : \'ثبت پلن\' }}</button></div></section>',
+  styles: [' .page { display: grid; gap: 0.75rem; padding: 0.5rem 0; } .muted { color: #777; } .card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; } .form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; } label { display: grid; gap: 0.2rem; font-size: 0.85rem; } input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; } .btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; } .btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; } .tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; } .tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; } .mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; } .alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; } '],
   host: { dir: 'rtl' },
 })
-export class PlanFormComponent {
+export class PlanFormComponent implements OnInit {
   private readonly api = inject(BillingApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-  readonly plan = signal<Plan | null>(null);
-  readonly loading = signal(true);
+  readonly code = signal('');
+  readonly name = signal('');
+  readonly price = signal('');
+  readonly cycle = signal('monthly');
+  readonly trial = signal('0');
+  readonly features = signal('');
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
-  readonly isEdit = computed(() => this.plan() !== null);
-
-  readonly billingCycles = [
-    { value: 'monthly', label: 'ماهانه' },
-    { value: 'yearly', label: 'سالانه' },
-  ];
 
   async ngOnInit(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      try {
-        const p = await firstValueFrom(this.api.getPlan(id));
-        this.plan(p);
-      } catch {
-        this.error('خطا در بارگذاری اطلاعات پلن');
-      }
+    if (id === null) {
+      return;
     }
-    this.loading(false);
-  }
-
-  readonly form = signal<CreatePlanInput>({
-    code: '',
-    name: '',
-    priceRial: 0,
-    billingCycle: 'monthly',
-    trialDays: 0,
-    features: [],
-    limits: {},
-  });
-
-  onCodeChange(value: string): void {
-    this.form.update((f) => ({ ...f, code: value }));
-  }
-
-  onNameChange(value: string): void {
-    this.form.update((f) => ({ ...f, name: value }));
-  }
-
-  onPriceChange(value: string): void {
-    this.form.update((f) => ({ ...f, priceRial: Number(value) || 0 }));
-  }
-
-  onCycleChange(value: string): void {
-    this.form.update((f) => ({ ...f, billingCycle: value as 'monthly' | 'yearly' }));
-  }
-
-  onTrialDaysChange(value: string): void {
-    this.form.update((f) => ({ ...f, trialDays: Number(value) || 0 }));
-  }
-
-  onFeaturesChange(value: string): void {
-    const features = value.split(',').map((s) => s.trim()).filter((s) => s.length > 0);
-    this.form.update((f) => ({ ...f, features }));
-  }
-
-  async onSubmit(): Promise<void> {
-    this.saving(true);
-    this.error(null);
     try {
-      const input: CreatePlanInput = { ...this.form() };
-      if (this.isEdit() && this.plan()?.id) {
-        // Edit path: backend supports create; UI sends create command for the plan code
-        await firstValueFrom(this.api.createPlan(input));
-      } else {
-        await firstValueFrom(this.api.createPlan(input));
-      }
-      this.router.navigate(['/plans']);
-    } catch {
-      this.error('خطا در ذخیره پلن');
-    } finally {
-      this.saving(false);
+      const plan = await this.api.getPlan(id);
+      this.code.set(plan.code);
+      this.name.set(plan.name);
+      this.price.set(String(plan.priceRial));
+      this.cycle.set(plan.billingCycle);
+      this.trial.set(String(plan.trialDays));
+      this.features.set(plan.features.join(','));
+    } catch (err) {
+      this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری پلن');
     }
   }
 
-  onCancel(): void {
-    this.router.navigate(['/plans']);
+  async save(): Promise<void> {
+    const priceRial = Number(this.price());
+    if (this.code().trim().length < 2) {
+      this.error.set('کد پلن باید حداقل ۲ نویسه باشد.');
+      return;
+    }
+    if (this.name().trim().length < 2) {
+      this.error.set('نام پلن باید حداقل ۲ نویسه باشد.');
+      return;
+    }
+    if (Number.isInteger(priceRial) === false) {
+      this.error.set('قیمت باید عدد صحیح باشد.');
+      return;
+    }
+    if (priceRial < 0) {
+      this.error.set('قیمت نمی‌تواند منفی باشد.');
+      return;
+    }
+    const cycle = this.cycle();
+    if (cycle !== 'monthly') {
+      if (cycle !== 'yearly') {
+        this.error.set('دوره نامعتبر است.');
+        return;
+      }
+    }
+    this.saving.set(true);
+    this.error.set(null);
+    try {
+      const feats = this.features().split(',').map((f) => f.trim()).filter((f) => f.length > 0);
+      await this.api.createPlan({
+        code: this.code().trim(),
+        name: this.name().trim(),
+        priceRial: priceRial,
+        billingCycle: cycle === 'yearly' ? 'yearly' : 'monthly',
+        trialDays: Number(this.trial()) || 0,
+        features: feats,
+      });
+      void this.router.navigate(['/plans']);
+    } catch (err) {
+      this.error.set(err instanceof Error ? err.message : 'خطای ثبت پلن');
+    } finally {
+      this.saving.set(false);
+    }
   }
 }

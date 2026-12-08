@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
 import { AppShellComponent } from './layout/app-shell.component';
 
 export const routes: Routes = [
@@ -15,6 +15,10 @@ export const routes: Routes = [
       { path: 'subscriptions/:id', loadComponent: () => import('./pages/subscriptions/subscription-detail.component').then((m) => m.SubscriptionDetailComponent) },
       { path: 'invoices', loadComponent: () => import('./pages/invoices/invoices-list.component').then((m) => m.InvoicesListComponent) },
       { path: 'billing-reports', loadComponent: () => import('./pages/billing-reports/billing-reports.component').then((m) => m.BillingReportsComponent) },
+      { path: 'tenants', loadComponent: () => import('./pages/tenants/tenants.component').then((m) => m.TenantsComponent) },
+      { path: 'support', loadComponent: () => import('./pages/support/support.component').then((m) => m.SupportComponent) },
+      { path: 'providers', loadComponent: () => import('./pages/providers/providers.component').then((m) => m.ProvidersComponent) },
+      { path: 'audit', loadComponent: () => import('./pages/audit/audit.component').then((m) => m.AuditComponent) },
     ],
   },
 ];

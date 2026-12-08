@@ -1,0 +1,25 @@
+<div class="page">
+  <div class="page-header">
+    <h2>Job Ticketها</h2>
+  </div>
+
+  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+
+  <div class="filters" *ngIf="!loading()">
+    <jip-select label="وضعیت" name="statusFilter" [options]="statusOptions" (valueChange)="onStatusChange($event)"></jip-select>
+  </div>
+
+  <jip-table
+    *ngIf="!loading()"
+    caption="Job Ticketها"
+    [columns]="columns"
+    [rows]="rows()"
+    [striped]="true"
+    emptyMessage="Job Ticketی یافت نشد"
+  ></jip-table>
+
+  <div class="row-links" *ngIf="!loading() && tickets().length > 0">
+    <a *ngFor="let t of tickets()" [routerLink]="[t.id]" class="link">{{ t.code }} — تحویل/برگشت مواد</a>
+  </div>
+</div>
