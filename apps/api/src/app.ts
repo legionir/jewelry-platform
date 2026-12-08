@@ -65,7 +65,7 @@ export async function buildApp(options: BuildAppOptions) {
     rateLimitPrefixes: ['/catalog/public', '/discovery/', '/ops/', '/auth/'],
   });
 
-  registerRoutes(app);
+  registerRoutes(app, { otpSecret: env.OTP_SECRET, jwtSecret: env.JWT_SECRET });
 
   return app;
 }
