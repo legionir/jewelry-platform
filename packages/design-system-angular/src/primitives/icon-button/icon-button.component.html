@@ -2,6 +2,7 @@
   type="button"
   class="jip-icon-button {{ variantClass() }} {{ sizeClass() }}"
   [attr.disabled]="disabled() || null"
+  [attr.aria-label]="ariaLabel() || null"
   [class.disabled]="disabled()"
   (click)="onClick($event)"
 >

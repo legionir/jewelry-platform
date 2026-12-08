@@ -20,6 +20,7 @@ export class IconButtonComponent {
   readonly variant = input<'primary' | 'secondary' | 'danger' | 'ghost'>('ghost');
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly disabled = input(false);
+  readonly ariaLabel = input('');
   readonly clicked = output<void>();
 
   readonly variantClass = computed(() => `ib--${this.variant()}`);

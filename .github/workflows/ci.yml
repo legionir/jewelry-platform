@@ -45,5 +45,8 @@ jobs:
       - name: File line limit
         run: pnpm check:lines
 
+      - name: Accessibility static check
+        run: pnpm check:a11y
+
       - name: Build
         run: pnpm build

@@ -14,6 +14,7 @@
     "test": "vitest run",
     "build": "pnpm -r run build",
     "check:lines": "node tools/check-file-lines.mjs .",
+    "check:a11y": "node tools/check-a11y.mjs .",
     "check:env": "node tools/validate-env.mjs"
   }
 }
