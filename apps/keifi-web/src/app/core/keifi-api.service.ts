@@ -1,0 +1,214 @@
+import { Injectable, inject } from '@angular/core';
+import { environment } from '../../environments/environment';
+import { SessionService } from './session.service';
+
+/**
+ * Keifi API client — لایه ارتباط اپ کیفی با backend.
+ * همه endpointها واقعی‌اند (namespace /api/v1/keifi) و با هدرهای
+ * x-organization-id و x-user-id سازمان/کاربر جاری صدا زده می‌شوند.
+ */
+
+export interface TradeTemplate {
+  id: string;
+  code: string;
+  title: string;
+  active: boolean;
+}
+
+export interface Trade {
+  id: string;
+  template_id: string;
+  title: string;
+  status: string;
+  declared_weight_g: string;
+  declared_fineness: number;
+}
+
+export interface Delivery {
+  id: string;
+  trade_id: string;
+  status: string;
+  weight_g: string;
+  fineness: number;
+}
+
+export interface PosTransaction {
+  id: string;
+  type: string;
+  total_amount: string;
+  status?: string;
+}
+
+export interface RepairOrder {
+  id: string;
+  kind: string;
+  title: string;
+  status: string;
+  customer_id: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class KeifiApiService {
+  private readonly session = inject(SessionService);
+  private readonly baseUrl = environment.apiBaseUrl;
+  private readonly prefix = '/api/v1/keifi';
+
+  readonly backendAvailable = true;
+
+  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const headers: Record<string, string> = {
+      'x-organization-id': this.session.organizationId(),
+      'x-user-id': this.session.userId(),
+      'Content-Type': 'application/json',
+    };
+    const res = await fetch(this.baseUrl + path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (res.ok === false) {
+      let detail = '';
+      try {
+        const parsed = (await res.json()) as { message?: string; error?: { message?: string } };
+        if (typeof parsed.message === 'string') {
+          detail = parsed.message;
+        } else if (parsed.error !== undefined && typeof parsed.error.message === 'string') {
+          detail = parsed.error.message;
+        }
+      } catch {
+        // بدنه خطا JSON نیست
+      }
+      throw new Error('HTTP ' + res.status + ' ' + detail);
+    }
+    return (await res.json()) as T;
+  }
+
+  // ---- Trade templates ----
+  async listTemplates(): Promise<TradeTemplate[]> {
+    const res = await this.request<{ items: TradeTemplate[]; total: number }>(
+      'GET',
+      this.prefix + '/trade-templates',
+    );
+    return res.items;
+  }
+
+  async createTemplate(input: { code: string; title: string }): Promise<TradeTemplate> {
+    const res = await this.request<{ template: TradeTemplate }>(
+      'POST',
+      this.prefix + '/trade-templates',
+      { code: input.code, title: input.title, fields: [], active: true },
+    );
+    return res.template;
+  }
+
+  // ---- Trades ----
+  async listTrades(): Promise<Trade[]> {
+    const res = await this.request<{ items: Trade[]; total: number }>(
+      'GET',
+      this.prefix + '/trades',
+    );
+    return res.items;
+  }
+
+  async createTrade(input: {
+    template_id: string;
+    title: string;
+    declared_weight_g: string;
+    declared_fineness: number;
+  }): Promise<Trade> {
+    const res = await this.request<{ trade: Trade }>('POST', this.prefix + '/trades', input);
+    return res.trade;
+  }
+
+  async confirmTrade(id: string): Promise<Trade> {
+    const res = await this.request<{ trade: Trade }>(
+      'POST',
+      this.prefix + '/trades/' + id + '/confirm',
+      { confirmed_by_user_id: this.session.userId() },
+    );
+    return res.trade;
+  }
+
+  // ---- Deliveries ----
+  async createDelivery(
+    tradeId: string,
+    input: { weight_g: string; fineness: number },
+  ): Promise<Delivery> {
+    const res = await this.request<{ delivery: Delivery; trade_status: string }>(
+      'POST',
+      this.prefix + '/trades/' + tradeId + '/deliveries',
+      input,
+    );
+    return res.delivery;
+  }
+
+  async confirmDelivery(id: string): Promise<Delivery> {
+    const res = await this.request<{ delivery: Delivery; trade_status: string }>(
+      'POST',
+      this.prefix + '/deliveries/' + id + '/confirm',
+      { confirmed_by_user_id: this.session.userId() },
+    );
+    return res.delivery;
+  }
+
+  // ---- POS ----
+  async listPosTransactions(): Promise<PosTransaction[]> {
+    const res = await this.request<{ items: PosTransaction[]; total: number }>(
+      'GET',
+      this.prefix + '/pos/transactions',
+    );
+    return res.items;
+  }
+
+  async createPosTransaction(input: {
+    type: string;
+    total_amount: string;
+    rate_snapshot: string;
+  }): Promise<PosTransaction> {
+    const res = await this.request<{ transaction: PosTransaction }>(
+      'POST',
+      this.prefix + '/pos/transactions',
+      {
+        type: input.type,
+        total_amount: input.total_amount,
+        rate_snapshot: input.rate_snapshot,
+        items: [],
+      },
+    );
+    return res.transaction;
+  }
+
+  // ---- Repairs / custom orders ----
+  async listRepairOrders(): Promise<RepairOrder[]> {
+    const res = await this.request<{ items: RepairOrder[]; total: number }>(
+      'GET',
+      this.prefix + '/repair-orders',
+    );
+    return res.items;
+  }
+
+  async createRepairOrder(input: {
+    kind: string;
+    title: string;
+    weight_g: string;
+    fineness: number;
+    estimated_cost: string;
+    customer_id: string;
+  }): Promise<RepairOrder> {
+    const res = await this.request<{ order: RepairOrder }>(
+      'POST',
+      this.prefix + '/repair-orders',
+      { description: '', ...input },
+    );
+    return res.order;
+  }
+
+  async transitionRepairOrder(id: string, to: string): Promise<RepairOrder> {
+    const res = await this.request<{ order: RepairOrder }>(
+      'POST',
+      this.prefix + '/repair-orders/' + id + '/transition',
+      { to },
+    );
+    return res.order;
+  }
+}

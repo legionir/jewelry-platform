@@ -1,13 +1,12 @@
-import { ApplicationConfig, importProvidersFrom } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { importProvidersFrom } from '@angular/core';
+import type { ApplicationConfig } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { DesignSystemAngular } from '@jip/design-system-angular';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes),
+    provideRouter(routes, withComponentInputBinding()),
     importProvidersFrom(NoopAnimationsModule),
-    importProvidersFrom(DesignSystemAngular),
   ],
 };

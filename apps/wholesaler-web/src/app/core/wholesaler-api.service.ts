@@ -1,0 +1,316 @@
+import { Injectable, inject } from '@angular/core';
+import { environment } from '../../environments/environment';
+import { SessionService } from './session.service';
+
+/**
+ * Wholesaler API client — لایه ارتباط B2B اپ بنکدار با backend.
+ * همه endpointها واقعی‌اند (procurement + sales، ثبت‌شده در routes/index.ts)
+ * و با هدر x-organization-id سازمان جاری صدا زده می‌شوند.
+ */
+
+export interface RfqLine {
+  skuId: string;
+  quantity: string;
+}
+
+export interface Rfq {
+  id: string;
+  code: string;
+  status: string;
+  sourceOrganizationId: string;
+  lines: RfqLine[];
+}
+
+export interface QuotationLine {
+  skuId: string;
+  quantity: string;
+  unitPriceRial: string;
+}
+
+export interface Quotation {
+  id: string;
+  code: string;
+  status: string;
+  rfqId: string;
+  lines: QuotationLine[];
+}
+
+export interface PurchaseOrderLine {
+  id?: string;
+  lineId?: string;
+  skuId: string;
+  quantity: string;
+  unitPriceRial?: string;
+}
+
+export interface PurchaseOrder {
+  id: string;
+  code: string;
+  status: string;
+  supplierOrganizationId: string;
+  sourceQuotationId?: string | null;
+  lines: PurchaseOrderLine[];
+}
+
+export interface SalesOrder {
+  id: string;
+  code?: string;
+  status: string;
+  sourcePurchaseOrderId?: string | null;
+  buyerOrganizationId?: string | null;
+}
+
+export interface Shipment {
+  id: string;
+  code: string;
+  status: string;
+  salesOrderId: string;
+}
+
+export interface ChangeRequest {
+  id: string;
+  status: string;
+  purchaseOrderId: string;
+  reason: string;
+}
+
+interface DataEnvelope<T> {
+  data: T;
+  total?: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class WholesalerApiService {
+  private readonly session = inject(SessionService);
+  private readonly baseUrl = environment.apiBaseUrl;
+
+  readonly backendAvailable = true;
+
+  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const headers: Record<string, string> = {
+      'x-organization-id': this.session.organizationId(),
+      'x-actor-id': this.session.actorId(),
+      'Content-Type': 'application/json',
+    };
+    const res = await fetch(this.baseUrl + path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (res.ok === false) {
+      let detail = '';
+      try {
+        const parsed = (await res.json()) as { message?: string; error?: { message?: string } };
+        if (typeof parsed.message === 'string') {
+          detail = parsed.message;
+        } else if (parsed.error !== undefined && typeof parsed.error.message === 'string') {
+          detail = parsed.error.message;
+        }
+      } catch {
+        // بدنه خطا JSON نیست
+      }
+      throw new Error('HTTP ' + res.status + ' ' + detail);
+    }
+    return (await res.json()) as T;
+  }
+
+  // ---- RFQ ----
+  async listRfqs(): Promise<Rfq[]> {
+    const res = await this.request<DataEnvelope<Rfq[]>>('GET', '/rfqs?limit=200');
+    return res.data;
+  }
+
+  async createRfq(input: { code: string; sourceOrganizationId: string; lines: RfqLine[] }): Promise<Rfq> {
+    const res = await this.request<DataEnvelope<Rfq>>('POST', '/rfqs', input);
+    return res.data;
+  }
+
+  async submitRfq(id: string): Promise<Rfq> {
+    const res = await this.request<DataEnvelope<Rfq>>('POST', '/rfqs/' + id + '/submit', {});
+    return res.data;
+  }
+
+  async cancelRfq(id: string, reason: string): Promise<Rfq> {
+    const res = await this.request<DataEnvelope<Rfq>>('POST', '/rfqs/' + id + '/cancel', { reason });
+    return res.data;
+  }
+
+  // ---- Quotation ----
+  async listQuotations(rfqId?: string): Promise<Quotation[]> {
+    const q = rfqId === undefined ? '' : '?rfqId=' + encodeURIComponent(rfqId);
+    const res = await this.request<DataEnvelope<Quotation[]>>('GET', '/quotations' + q);
+    return res.data;
+  }
+
+  async issueQuotation(
+    rfqId: string,
+    input: { code: string; lines: QuotationLine[] },
+  ): Promise<Quotation> {
+    const res = await this.request<DataEnvelope<Quotation>>(
+      'POST',
+      '/rfqs/' + rfqId + '/quotations',
+      input,
+    );
+    return res.data;
+  }
+
+  async acceptQuotation(id: string): Promise<Quotation> {
+    const res = await this.request<DataEnvelope<Quotation>>(
+      'POST',
+      '/quotations/' + id + '/accept',
+      {},
+    );
+    return res.data;
+  }
+
+  async rejectQuotation(id: string): Promise<Quotation> {
+    const res = await this.request<DataEnvelope<Quotation>>(
+      'POST',
+      '/quotations/' + id + '/reject',
+      {},
+    );
+    return res.data;
+  }
+
+  // ---- Purchase orders ----
+  async listPurchaseOrders(): Promise<PurchaseOrder[]> {
+    const res = await this.request<DataEnvelope<PurchaseOrder[]>>('GET', '/purchase-orders?limit=200');
+    return res.data;
+  }
+
+  async getPurchaseOrder(id: string): Promise<PurchaseOrder> {
+    const res = await this.request<DataEnvelope<PurchaseOrder>>('GET', '/purchase-orders/' + id);
+    return res.data;
+  }
+
+  async createPurchaseOrder(input: {
+    code: string;
+    supplierOrganizationId: string;
+    sourceQuotationId?: string | null;
+    lines: QuotationLine[];
+  }): Promise<PurchaseOrder> {
+    const res = await this.request<DataEnvelope<PurchaseOrder>>('POST', '/purchase-orders', input);
+    return res.data;
+  }
+
+  async submitPurchaseOrder(id: string): Promise<PurchaseOrder> {
+    const res = await this.request<DataEnvelope<PurchaseOrder>>(
+      'POST',
+      '/purchase-orders/' + id + '/submit',
+      {},
+    );
+    return res.data;
+  }
+
+  async transitionPurchaseOrder(id: string, to: string): Promise<PurchaseOrder> {
+    const res = await this.request<DataEnvelope<PurchaseOrder>>(
+      'POST',
+      '/purchase-orders/' + id + '/status',
+      { to },
+    );
+    return res.data;
+  }
+
+  async recordReceipt(
+    id: string,
+    input: { lineId: string; quantity: string; unitPriceRial: string },
+  ): Promise<PurchaseOrder> {
+    const res = await this.request<DataEnvelope<PurchaseOrder>>(
+      'POST',
+      '/purchase-orders/' + id + '/receipts',
+      input,
+    );
+    return res.data;
+  }
+
+  async recordReturn(
+    id: string,
+    input: { receiptId: string; lineId: string; quantity: string; unitPriceRial: string },
+  ): Promise<PurchaseOrder> {
+    const res = await this.request<DataEnvelope<PurchaseOrder>>(
+      'POST',
+      '/purchase-orders/' + id + '/returns',
+      input,
+    );
+    return res.data;
+  }
+
+  // ---- Change requests ----
+  async listChangeRequests(): Promise<ChangeRequest[]> {
+    const res = await this.request<DataEnvelope<ChangeRequest[]>>('GET', '/change-requests?limit=200');
+    return res.data;
+  }
+
+  async decideChangeRequest(id: string, approve: boolean): Promise<unknown> {
+    const res = await this.request<DataEnvelope<unknown>>(
+      'POST',
+      '/change-requests/' + id + '/decide',
+      { approve },
+    );
+    return res.data;
+  }
+
+  // ---- Sales orders (mirror) + trade reference ----
+  async listSalesOrders(): Promise<SalesOrder[]> {
+    const res = await this.request<DataEnvelope<SalesOrder[]>>('GET', '/sales-orders?limit=200');
+    return res.data;
+  }
+
+  async getSalesOrder(id: string): Promise<SalesOrder> {
+    const res = await this.request<DataEnvelope<SalesOrder>>('GET', '/sales-orders/' + id);
+    return res.data;
+  }
+
+  async transitionSalesOrder(id: string, to: string): Promise<SalesOrder> {
+    const res = await this.request<DataEnvelope<SalesOrder>>(
+      'POST',
+      '/sales-orders/' + id + '/status',
+      { to },
+    );
+    return res.data;
+  }
+
+  // ---- Shipments / delivery ----
+  async listShipments(): Promise<Shipment[]> {
+    const res = await this.request<DataEnvelope<Shipment[]>>('GET', '/sales/shipments?limit=200');
+    return res.data;
+  }
+
+  async createShipment(input: {
+    code: string;
+    buyerOrganizationId: string;
+    salesOrderId: string;
+    sourcePurchaseOrderId: string;
+    lines: Array<{
+      lineId: string;
+      skuId: string;
+      orderedQuantity: string;
+      shippedQuantity: string;
+      unitPriceRial: string;
+    }>;
+  }): Promise<Shipment> {
+    const res = await this.request<DataEnvelope<Shipment>>('POST', '/sales/shipments', input);
+    return res.data;
+  }
+
+  async transitionShipment(id: string, to: string): Promise<Shipment> {
+    const res = await this.request<DataEnvelope<Shipment>>(
+      'POST',
+      '/sales/shipments/' + id + '/transition',
+      { to },
+    );
+    return res.data;
+  }
+
+  async createShipmentReturn(
+    id: string,
+    input: { code: string; lines: Array<{ lineId: string; quantity: string }>; reason: string },
+  ): Promise<unknown> {
+    const res = await this.request<DataEnvelope<unknown>>(
+      'POST',
+      '/sales/shipments/' + id + '/returns',
+      input,
+    );
+    return res.data;
+  }
+}

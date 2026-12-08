@@ -1,0 +1,205 @@
+import { Component, inject, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
+import { KeifiApiService } from '../../core/keifi-api.service';
+import type { Trade, TradeTemplate } from '../../core/keifi-api.service';
+
+/**
+ * صفحه معاملات کیفی: ثبت معامله با وزن/عیار اعلامی، تأیید دوطرفه و
+ * ثبت/تأیید تحویل. اختلاف عیار/وزن در وضعیت مستقل ثبت می‌شود و توافق
+ * بدون تحویل تأییدشده موجودی فیزیکی را تغییر نمی‌دهد.
+ */
+@Component({
+  selector: 'app-trades',
+  standalone: true,
+  template: `
+  <section class="page">
+    <h2>معاملات کیفی</h2>
+    <p class="page-desc">ثبت معامله، تأیید طرف مقابل و تحویل وزن‌شده با عیار مشخص.</p>
+    @if (error() !== null) {
+      <div class="alert-error" role="alert">{{ error() }}</div>
+    }
+    <div class="card">
+      <h3>معامله جدید</h3>
+      <div class="form-row">
+        <label>قالب
+          <select #tsel>
+            @for (t of templates(); track t.id) {
+              <option [value]="t.id">{{ t.title }} ({{ t.code }})</option>
+            }
+          </select>
+        </label>
+        <label>عنوان <input #ttitle placeholder="معامله امروز" /></label>
+        <label>وزن اعلامی (گرم) <input #tweight placeholder="10.5" inputmode="decimal" /></label>
+        <label>عیار (۱ تا ۱۰۰۰) <input #tfin placeholder="750" inputmode="numeric" /></label>
+        <button type="button" class="btn-primary" [disabled]="creating()" (click)="create(tsel.value, ttitle.value, tweight.value, tfin.value)">
+          {{ creating() ? 'در حال ثبت…' : 'ثبت معامله' }}
+        </button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>فهرست معاملات</h3>
+      <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+      @if (loading()) {
+        <p class="muted">در حال بارگذاری…</p>
+      } @else if (items().length === 0) {
+        <p class="muted">معامله‌ای ثبت نشده است.</p>
+      } @else {
+        <table class="tbl">
+          <thead><tr><th>عنوان</th><th>وزن (گرم)</th><th>عیار</th><th>وضعیت</th><th>اقدام</th></tr></thead>
+          <tbody>
+            @for (t of items(); track t.id) {
+              <tr>
+                <td>{{ t.title }}</td>
+                <td>{{ t.declared_weight_g }}</td>
+                <td>{{ t.declared_fineness }}</td>
+                <td>{{ t.status }}</td>
+                <td class="actions">
+                  <button type="button" class="btn-outline" (click)="confirm(t.id)">تأیید معامله</button>
+                  <button type="button" class="btn-link" (click)="selectForDelivery(t.id)">تحویل…</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+    @if (deliveryFor() !== null) {
+      <div class="card">
+        <h3>ثبت تحویل برای معامله <span class="mono">{{ deliveryFor() }}</span></h3>
+        <div class="form-row">
+          <label>وزن تحویل (گرم) <input #dweight placeholder="10.4" inputmode="decimal" /></label>
+          <label>عیار تحویل <input #dfin placeholder="750" inputmode="numeric" /></label>
+          <button type="button" class="btn-primary" (click)="deliver(dweight.value, dfin.value)">ثبت تحویل</button>
+          <button type="button" class="btn-outline" (click)="confirmDelivery(did.value)">تأیید تحویل موجود</button>
+          <label>شناسه تحویل <input #did placeholder="delivery id" /></label>
+        </div>
+      </div>
+    }
+  </section>
+  `,
+  styles: `
+.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
+.page-desc { margin: 0; color: #555; }
+.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
+.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
+label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
+input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
+.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
+.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
+.btn-link { background: none; border: none; color: #165a8f; cursor: pointer; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
+.mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }
+.actions { display: flex; gap: 0.4rem; }
+.muted { color: #777; }
+.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
+  `,
+  host: { dir: 'rtl' },
+})
+export class TradesComponent implements OnInit {
+  private readonly api = inject(KeifiApiService);
+
+  readonly items = signal<Trade[]>([]);
+  readonly templates = signal<TradeTemplate[]>([]);
+  readonly deliveryFor = signal<string | null>(null);
+  readonly loading = signal(false);
+  readonly creating = signal(false);
+  readonly error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    void this.refresh();
+    void this.loadTemplates();
+  }
+
+  async loadTemplates(): Promise<void> {
+    try {
+      this.templates.set(await this.api.listTemplates());
+    } catch {
+      // بدون قالب، ثبت معامله ممکن نیست؛ خطا هنگام ثبت نمایش داده می‌شود
+    }
+  }
+
+  async refresh(): Promise<void> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      this.items.set(await this.api.listTrades());
+    } catch (err) {
+      this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async create(templateId: string, title: string, weight: string, fineness: string): Promise<void> {
+    const fin = Number(fineness);
+    if (templateId.length === 0 || title.trim().length === 0 || weight.trim().length === 0) {
+      this.error.set('قالب، عنوان و وزن الزامی‌اند.');
+      return;
+    }
+    if (Number.isInteger(fin) === false || fin < 1 || fin > 1000) {
+      this.error.set('عیار باید عدد صحیح ۱ تا ۱۰۰۰ باشد.');
+      return;
+    }
+    this.creating.set(true);
+    this.error.set(null);
+    try {
+      await this.api.createTrade({
+        template_id: templateId,
+        title: title.trim(),
+        declared_weight_g: weight.trim(),
+        declared_fineness: fin,
+      });
+      await this.refresh();
+    } catch (err) {
+      this.error.set(err instanceof Error ? err.message : 'خطای ثبت');
+    } finally {
+      this.creating.set(false);
+    }
+  }
+
+  async confirm(id: string): Promise<void> {
+    this.error.set(null);
+    try {
+      await this.api.confirmTrade(id);
+      await this.refresh();
+    } catch (err) {
+      this.error.set(err instanceof Error ? err.message : 'خطای تأیید');
+    }
+  }
+
+  selectForDelivery(id: string): void {
+    this.deliveryFor.set(id);
+  }
+
+  async deliver(weight: string, fineness: string): Promise<void> {
+    const tradeId = this.deliveryFor();
+    if (tradeId === null) {
+      return;
+    }
+    const fin = Number(fineness);
+    if (weight.trim().length === 0 || Number.isInteger(fin) === false) {
+      this.error.set('وزن و عیار تحویل معتبر نیست.');
+      return;
+    }
+    this.error.set(null);
+    try {
+      await this.api.createDelivery(tradeId, { weight_g: weight.trim(), fineness: fin });
+      this.deliveryFor.set(null);
+    } catch (err) {
+      this.error.set(err instanceof Error ? err.message : 'خطای تحویل');
+    }
+  }
+
+  async confirmDelivery(deliveryId: string): Promise<void> {
+    if (deliveryId.trim().length === 0) {
+      return;
+    }
+    this.error.set(null);
+    try {
+      await this.api.confirmDelivery(deliveryId.trim());
+    } catch (err) {
+      this.error.set(err instanceof Error ? err.message : 'خطای تأیید تحویل');
+    }
+  }
+}
