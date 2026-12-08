@@ -14,6 +14,9 @@ import { requestOtp } from '../application/request-otp.js';
 import { verifyOtp } from '../application/verify-otp.js';
 import { refreshSession } from '../application/refresh-session.js';
 import { logout, logoutAll } from '../application/logout.js';
+import { issueCredentialUseCase, revokeCredentialUseCase, rotateCredentialUseCase, verifyCredentialUseCase } from '../application/credentials.js';
+import type { CredentialRepository } from '../application/credentials.js';
+import { CredentialType, CredentialUserRequiredError } from '../domain/credential.js';
 import type {
   Clock,
   IdGenerator,
@@ -50,6 +53,7 @@ export interface IdentityRoutesDeps {
   userRepository: UserRepository;
   sessionRepository: SessionRepository;
   smsProvider: SmsProvider;
+  credentialRepository?: CredentialRepository;
   clock: Clock;
   idGenerator: IdGenerator;
   otpSecret: string;
@@ -57,6 +61,37 @@ export interface IdentityRoutesDeps {
 }
 
 /** ثبت routeهای identity روی instance. */
+/** schema صدور اعتبار. */
+const credentialIssueSchema = z.object({
+  type: z.enum([CredentialType.ApiKey, CredentialType.Device, CredentialType.Service]),
+  label: z.string().max(120).nullable().optional(),
+});
+
+/** schema بررسی اعتبار. */
+const credentialVerifySchema = z.object({
+  id: z.string().min(1),
+  secret: z.string().min(16),
+});
+
+/** شناسه کاربر جاری از هدر موقت x-user-id (تا auth guard کامل). */
+/** مخزن اعتبار (سازگاری با تست‌های قدیمی بدون وابستگی). */
+import { InMemoryCredentialRepository } from '../infrastructure/credential.repository.js';
+
+/** مخزن اعتبار با fallback سازگار با تست‌های قدیمی. */
+function credentialRepoOf(deps: { credentialRepository?: CredentialRepository }): CredentialRepository {
+  if (deps.credentialRepository === undefined) {
+    deps.credentialRepository = new InMemoryCredentialRepository();
+  }
+  return deps.credentialRepository;
+}
+
+function userIdOf(request: { headers: Record<string, unknown> }): string {
+  const h = request.headers['x-user-id'];
+  if (typeof h !== 'string' || h.length === 0) {
+    throw new CredentialUserRequiredError();
+  }
+  return h;
+}
 export function registerIdentityRoutes(
   app: FastifyInstance,
   deps: IdentityRoutesDeps,
@@ -153,6 +188,57 @@ export function registerIdentityRoutes(
     },
   });
 
+
+  // POST /auth/credentials — صدور اعتبار API (secret خام فقط همین‌جا برمی‌گردد).
+  app.post('/auth/credentials', {
+    async handler(request, reply) {
+      const body = credentialIssueSchema.parse(request.body);
+      const caller = userIdOf(request);
+      const result = await issueCredentialUseCase(
+        { credentialRepository: credentialRepoOf(deps), idGenerator: deps.idGenerator },
+        { userId: caller, type: body.type, label: body.label ?? null },
+      );
+      return reply.status(201).send({ id: result.credential.id, secret: result.secret });
+    },
+  });
+
+  // POST /auth/credentials/verify — بررسی اعتبار یک secret.
+  app.post('/auth/credentials/verify', {
+    async handler(request, reply) {
+      const body = credentialVerifySchema.parse(request.body);
+      const result = await verifyCredentialUseCase(
+        { credentialRepository: credentialRepoOf(deps), idGenerator: deps.idGenerator },
+        { id: body.id, secret: body.secret },
+      );
+      return reply.status(200).send(result);
+    },
+  });
+
+  // DELETE /auth/credentials/:id — باطل‌سازی اعتبار خود.
+  app.delete('/auth/credentials/:id', {
+    async handler(request, reply) {
+      const { id } = request.params as { id: string };
+      const caller = userIdOf(request);
+      const credential = await revokeCredentialUseCase(
+        { credentialRepository: credentialRepoOf(deps), idGenerator: deps.idGenerator },
+        { id, userId: caller, reason: 'user-revoked' },
+      );
+      return reply.status(200).send({ id: credential.id, revokedAt: credential.revokedAt });
+    },
+  });
+
+    // POST /auth/credentials/:id/rotate — چرخش secret اعتبار خود.
+  app.post('/auth/credentials/:id/rotate', {
+    async handler(request, reply) {
+      const { id } = request.params as { id: string };
+      const caller = userIdOf(request);
+      const result = await rotateCredentialUseCase(
+        { credentialRepository: credentialRepoOf(deps), idGenerator: deps.idGenerator },
+        { id, userId: caller },
+      );
+      return reply.status(200).send({ id: result.credential.id, secret: result.secret });
+    },
+  });
   // POST /auth/logout-all — خروج از همه نشست‌های کاربر.
   app.post('/auth/logout-all', {
     async handler(request, reply) {
