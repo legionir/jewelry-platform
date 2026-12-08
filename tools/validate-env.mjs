@@ -33,6 +33,27 @@ const REQUIRED = [
   },
 ];
 
+const OPTIONAL_ENUMS = [
+  { name: 'SMS_PROVIDER', allowed: ['fake', 'smsir', 'kavenegar'] },
+  { name: 'PAYMENT_PROVIDER', allowed: ['fake', 'zarinpal', 'idpay'] },
+  { name: 'TAX_ADAPTER', allowed: ['fake', 'real'] },
+  { name: 'RATE_FEED', allowed: ['fake', 'real'] },
+];
+
+const OPTIONAL_URLS = [
+  'SMS_PROVIDER_BASE_URL',
+  'PAYMENT_PROVIDER_BASE_URL',
+  'TAX_ADAPTER_BASE_URL',
+  'RATE_FEED_BASE_URL',
+];
+
+const OPTIONAL_TIMEOUTS = [
+  'SMS_PROVIDER_TIMEOUT_MS',
+  'PAYMENT_PROVIDER_TIMEOUT_MS',
+  'TAX_ADAPTER_TIMEOUT_MS',
+  'RATE_FEED_TIMEOUT_MS',
+];
+
 const errors = [];
 
 for (const spec of REQUIRED) {
@@ -50,6 +71,31 @@ for (const spec of REQUIRED) {
 
   if (spec.validate && !spec.validate(value)) {
     errors.push(`${spec.name} is invalid: expected ${spec.hint} (got "${value}")`);
+  }
+}
+
+for (const spec of OPTIONAL_ENUMS) {
+  const value = process.env[spec.name];
+  if (value === undefined || value === '') continue;
+  if (!spec.allowed.includes(value)) {
+    errors.push(`${spec.name} must be one of: ${spec.allowed.join(', ')} (got "${value}")`);
+  }
+}
+
+for (const name of OPTIONAL_URLS) {
+  const value = process.env[name];
+  if (value === undefined || value === '') continue;
+  if (!value.startsWith('http://') && !value.startsWith('https://')) {
+    errors.push(`${name} must start with http:// or https:// (got "${value}")`);
+  }
+}
+
+for (const name of OPTIONAL_TIMEOUTS) {
+  const value = process.env[name];
+  if (value === undefined || value === '') continue;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    errors.push(`${name} must be a positive number of milliseconds (got "${value}")`);
   }
 }
 

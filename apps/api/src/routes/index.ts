@@ -166,12 +166,7 @@ import {
   InMemoryRulebookRepository,
   InMemoryInvoiceRepository as InMemoryComplianceInvoiceRepository,
 } from '../contexts/compliance/infrastructure/in-memory.repositories.js';
-import {
-  InMemorySmsAdapter,
-  InMemoryPaymentAdapter,
-  InMemoryTaxAdapter,
-  InMemoryRateAdapter,
-} from '../contexts/compliance/infrastructure/adapters.js';
+import { complianceAdaptersFromProcessEnv } from '../contexts/compliance/infrastructure/adapter-factory.js';
 import {
   registerOpsRoutes,
   type OpsRoutesDeps,
@@ -434,10 +429,7 @@ export function registerRoutes(app: FastifyInstance): void {
     invoiceRepository: new InMemoryComplianceInvoiceRepository(),
     transactionRepository: new InMemoryPosTransactionRepository(),
     inventoryRepository: new InMemoryReportInventoryRepository(),
-    smsPort: new InMemorySmsAdapter(),
-    paymentPort: new InMemoryPaymentAdapter(),
-    taxPort: new InMemoryTaxAdapter(),
-    ratePort: new InMemoryRateAdapter(),
+    ...complianceAdaptersFromProcessEnv(process.env),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
