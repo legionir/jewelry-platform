@@ -74,6 +74,15 @@ export interface ChangeRequest {
   reason: string;
 }
 
+export interface StoredFileMeta {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  isPrivate: boolean;
+  uploadedAt: string;
+}
+
 interface DataEnvelope<T> {
   data: T;
   total?: number;
@@ -313,4 +322,61 @@ export class WholesalerApiService {
     );
     return res.data;
   }
+
+  // ---- Owner files (documents, generic) ----
+  async listOwnerFiles(ownerType: string, ownerId: string): Promise<StoredFileMeta[]> {
+    const params = new URLSearchParams();
+    params.set('ownerType', ownerType);
+    params.set('ownerId', ownerId);
+    const res = await this.request<DataEnvelope<StoredFileMeta[]>>(
+      'GET',
+      '/documents/files?' + params.toString(),
+    );
+    return res.data;
+  }
+
+  async uploadOwnerFile(ownerType: string, ownerId: string, file: File, isPrivate: boolean): Promise<StoredFileMeta> {
+    const contentBase64 = await readFileAsBase64(file);
+    const res = await this.request<{ data: StoredFileMeta; deduplicated: boolean }>(
+      'POST',
+      '/documents/files',
+      {
+        ownerType: ownerType,
+        ownerId: ownerId,
+        fileName: file.name,
+        mimeType: file.type,
+        contentBase64: contentBase64,
+        uploadedBy: this.session.actorId(),
+        isPrivate: isPrivate,
+      },
+    );
+    return res.data;
+  }
+
+  async fetchPrivateFileObjectUrl(fileId: string): Promise<string> {
+    const res = await fetch(this.baseUrl + '/documents/files/' + fileId + '/content', {
+      headers: {
+        'x-organization-id': this.session.organizationId(),
+        'x-actor-id': this.session.actorId(),
+      },
+    });
+    if (res.ok === false) {
+      throw new Error('HTTP ' + res.status);
+    }
+    return URL.createObjectURL(await res.blob());
+  }
+}
+
+/** خواندن فایل به‌صورت base64 خالص (بدون پیشوند data-url) برای آپلود documents. */
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('خطا در خواندن فایل'));
+    reader.onload = () => {
+      const url = String(reader.result ?? '');
+      const comma = url.indexOf(',');
+      resolve(comma >= 0 ? url.slice(comma + 1) : url);
+    };
+    reader.readAsDataURL(file);
+  });
 }

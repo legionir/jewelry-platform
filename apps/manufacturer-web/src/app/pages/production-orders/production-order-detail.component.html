@@ -1,8 +1,12 @@
 <div class="page">
-  <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
-  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+  @if (error()) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  }
+  @if (loading()) {
+    <div class="loading">در حال بارگذاری...</div>
+  }
 
-  <ng-container *ngIf="!loading() && order()">
+  @if (!loading() && order()) {
     <div class="page-header">
       <div>
         <h2>{{ order()!.code }}</h2>
@@ -10,12 +14,13 @@
       </div>
       <div class="header-actions">
         <a routerLink="/production-orders" class="btn-link">بازگشت</a>
-        <jip-button
-          *ngIf="order()!.status === 'draft'"
-          variant="primary"
-          [disabled]="releasing()"
-          (clicked)="release()"
-        >{{ releasing() ? 'در حال انتشار...' : 'انتشار دستور' }}</jip-button>
+        @if (order()!.status === 'draft') {
+          <jip-button
+            variant="primary"
+            [disabled]="releasing()"
+            (clicked)="release()"
+          >{{ releasing() ? 'در حال انتشار...' : 'انتشار دستور' }}</jip-button>
+        }
       </div>
     </div>
 
@@ -27,7 +32,37 @@
       <div class="row"><dt>تاریخ موعد</dt><dd>{{ order()!.promisedDate ? formatDateJalali(order()!.promisedDate!) : '—' }}</dd></div>
       <div class="row"><dt>نسخه BOM</dt><dd>{{ order()!.bomVersionId ?? '—' }}</dd></div>
       <div class="row"><dt>نسخه Routing</dt><dd>{{ order()!.routingVersionId ?? '—' }}</dd></div>
-      <div class="row" *ngIf="order()!.notes"><dt>یادداشت</dt><dd>{{ order()!.notes }}</dd></div>
+      @if (order()!.notes) {
+        <div class="row"><dt>یادداشت</dt><dd>{{ order()!.notes }}</dd></div>
+      }
     </dl>
-  </ng-container>
+
+    <section class="design-files" aria-label="پیوست طرح">
+      <h3>پیوست طرح</h3>
+      @if (photosLoading()) {
+        <p class="loading">در حال بارگذاری تصاویر...</p>
+      } @else if (photos().length === 0) {
+        <p class="muted">هنوز طرحی پیوست نشده است.</p>
+      } @else {
+        <div class="gallery">
+          @for (ph of photos(); track ph.id) {
+            <figure>
+              @if (photoUrls()[ph.id] !== undefined) {
+                <img [src]="photoUrls()[ph.id]" [alt]="ph.fileName" loading="lazy" />
+              } @else {
+                <span class="muted">…</span>
+              }
+              <figcaption>{{ ph.fileName }}</figcaption>
+            </figure>
+          }
+        </div>
+      }
+      <label class="upload-label">پیوست طرح جدید (PNG/JPEG تا ۱۰ مگابایت)
+        <input type="file" accept="image/png,image/jpeg" [attr.aria-label]="'انتخاب پیوست طرح برای ' + order()!.code" (change)="onPhotoSelected($any($event.target))" [disabled]="uploading()" />
+      </label>
+      @if (uploading()) {
+        <p class="muted">در حال آپلود…</p>
+      }
+    </section>
+  }
 </div>
