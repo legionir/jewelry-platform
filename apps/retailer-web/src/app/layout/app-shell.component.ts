@@ -12,6 +12,7 @@ const SECTION_NAMES: Record<string, string> = {
   dashboard: 'داشبورد',
   pos: 'صندوق',
   catalog: 'ویترین',
+  products: 'محصولات',
   purchases: 'خریدها',
   repairs: 'تعمیرات',
   'custom-orders': 'سفارش‌های سفارشی',
@@ -38,6 +39,7 @@ export class AppShellComponent {
     const items = [{ label: 'داشبورد', link: '/dashboard' }];
     if (this.perms.can(R.posSell)) items.push({ label: 'صندوق', link: '/pos' });
     if (this.perms.can(R.productsRead)) items.push({ label: 'ویترین', link: '/catalog' });
+    if (this.perms.can(R.productsRead)) items.push({ label: 'محصولات', link: '/products' });
     if (this.perms.can(R.purchasesRead)) items.push({ label: 'خریدها', link: '/purchases' });
     if (this.perms.can(R.repairsRead)) items.push({ label: 'تعمیرات', link: '/repairs' });
     if (this.perms.can(R.repairsManage)) items.push({ label: 'سفارش‌های سفارشی', link: '/custom-orders' });

@@ -59,6 +59,41 @@ describe('documents routes', () => {
     expect(other.statusCode).toBe(404);
   });
 
+  it('serves file bytes and exposes only public files publicly', async () => {
+    const app = buildApp();
+    const h = { 'x-organization-id': 'o1' };
+    const pub = await app.inject({
+      method: 'POST', url: '/documents/files', headers: h,
+      payload: {
+        ownerType: 'catalog', ownerId: 'sku-1', fileName: 'ring.png',
+        mimeType: 'image/png', contentBase64: b64('png-bytes-1'), isPrivate: false,
+      },
+    });
+    expect(pub.statusCode).toBe(201);
+    const pubId = pub.json().data.id;
+    const priv = await app.inject({
+      method: 'POST', url: '/documents/files', headers: h,
+      payload: {
+        ownerType: 'catalog', ownerId: 'sku-1', fileName: 'cert.pdf',
+        mimeType: 'application/pdf', contentBase64: b64('pdf-bytes'), isPrivate: true,
+      },
+    });
+    expect(priv.statusCode).toBe(201);
+    const privId = priv.json().data.id;
+    const content = await app.inject({ method: 'GET', url: '/documents/files/' + pubId + '/content', headers: h });
+    expect(content.statusCode).toBe(200);
+    expect(content.headers['content-type']).toBe('image/png');
+    const pubContent = await app.inject({ method: 'GET', url: '/documents/public/files/' + pubId + '/content' });
+    expect(pubContent.statusCode).toBe(200);
+    const privContent = await app.inject({ method: 'GET', url: '/documents/public/files/' + privId + '/content' });
+    expect(privContent.statusCode).toBe(404);
+    const list = await app.inject({ method: 'GET', url: '/documents/public/catalog/sku-1/files' });
+    expect(list.statusCode).toBe(200);
+    expect(list.json().total).toBe(1);
+    expect(list.json().data[0].id).toBe(pubId);
+    expect(list.json().data[0].contentUrl).toBe('/documents/public/files/' + pubId + '/content');
+  });
+
   it('rejects invalid mime and duplicate template code', async () => {
     const app = buildApp();
     const h = { 'x-organization-id': 'o1' };

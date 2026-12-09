@@ -9,6 +9,7 @@ import {
   SurfaceComponent,
   AlertComponent,
 } from '@jip/design-system-angular';
+import { formatKarat, formatWeight } from '@jip/formatting';
 import { CatalogPublicApiService } from '../../core/catalog-public-api.service';
 import type { PublicCatalogView } from '../../core/catalog-public-api.service';
 
@@ -44,6 +45,27 @@ export class CatalogPageComponent implements OnInit {
 
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.limit)));
 
+  /** برچسب مشخصات کارت: وزن و عیار (فقط عمومی). */
+  specLabel(item: PublicCatalogView): string {
+    const parts: string[] = [];
+    if (item.weightG !== undefined) {
+      const num = Number(item.weightG);
+      try {
+        parts.push(Number.isFinite(num) ? formatWeight(num) : item.weightG + ' گرم');
+      } catch {
+        parts.push(item.weightG + ' گرم');
+      }
+    }
+    if (item.fineness !== undefined) {
+      try {
+        parts.push(formatKarat(item.fineness));
+      } catch {
+        parts.push(String(item.fineness));
+      }
+    }
+    return parts.join(' • ');
+  }
+
   async search(): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
@@ -57,11 +79,33 @@ export class CatalogPageComponent implements OnInit {
       });
       this.items.set(result.items);
       this.total.set(result.total);
+      void this.attachThumbnails(result.items);
     } catch {
       this.error.set('خطا در دریافت کاتالوگ؛ بعدا تلاش کنید.');
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** تصویر بندانگشتی هر کارت: نخستین تصویر عمومی محصول (ناموفق بودن نادیده گرفته می‌شود). */
+  private async attachThumbnails(views: PublicCatalogView[]): Promise<void> {
+    const targets = views.filter((v) => v.skuId !== undefined && v.imageUrl === undefined);
+    await Promise.all(targets.map(async (view) => {
+      try {
+        const images = await this.api.listPublicImages(view.skuId as string);
+        if (images.length > 0) {
+          this.items.update((prev) =>
+            prev.map((entry) =>
+              entry.sku === view.sku
+                ? { ...entry, imageUrl: this.api.publicImageUrl(images[0].contentUrl) }
+                : entry,
+            ),
+          );
+        }
+      } catch {
+        // بدون تصویر هم کارت نمایش داده می‌شود
+      }
+    }));
   }
 
   async ngOnInit(): Promise<void> {

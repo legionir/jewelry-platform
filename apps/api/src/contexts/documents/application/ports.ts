@@ -26,6 +26,10 @@ export interface FileRepository {
   findByChecksum(org: string, checksum: string): Promise<StoredFile | null>;
   findByIdempotencyKey(org: string, key: string): Promise<StoredFile | null>;
   listByOwner(org: string, ownerType: string, ownerId: string): Promise<StoredFile[]>;
+  /** یافتن فایل عمومی (isPrivate=false) بدون محدودیت سازمان — برای ویترین عمومی. */
+  findPublicById(id: string): Promise<StoredFile | null>;
+  /** فهرست فایل‌های عمومی یک مالک در همه سازمان‌ها — برای ویترین عمومی. */
+  listPublicByOwner(ownerType: string, ownerId: string): Promise<StoredFile[]>;
 }
 
 export interface PutResult { storageKey: string; checksum: string; sizeBytes: number; }

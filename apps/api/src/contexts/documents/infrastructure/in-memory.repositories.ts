@@ -59,4 +59,12 @@ export class InMemoryStoredFileRepository implements FileRepository {
     return [...this.items.values()].filter((f) =>
       f.organizationId === org && f.ownerType === ownerType && f.ownerId === ownerId);
   }
+  async findPublicById(id: string): Promise<StoredFile | null> {
+    const f = this.items.get(id);
+    return f !== undefined && f.isPrivate === false ? f : null;
+  }
+  async listPublicByOwner(ownerType: string, ownerId: string): Promise<StoredFile[]> {
+    return [...this.items.values()].filter((f) =>
+      f.ownerType === ownerType && f.ownerId === ownerId && f.isPrivate === false);
+  }
 }

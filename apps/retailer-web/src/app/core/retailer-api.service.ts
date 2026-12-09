@@ -41,6 +41,105 @@ export interface PublicCatalogItem {
   familyName?: string;
 }
 
+/** موجودیت‌های مدیریتی کاتالوگ خصوصی (آینه پاسخ API). */
+export interface CatalogFamily {
+  id: string;
+  organizationId: string;
+  code: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CatalogDesign {
+  id: string;
+  organizationId: string;
+  familyId: string;
+  code: string;
+  name: string;
+  description: string;
+  defaultFineness: number;
+  defaultWeightG: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CatalogSku {
+  id: string;
+  organizationId: string;
+  designId: string;
+  skuCode: string;
+  barcode: string | null;
+  description: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CatalogVariant {
+  id: string;
+  skuId: string;
+  attributeKey: string;
+  attributeValue: string;
+  createdAt: string;
+}
+
+export interface PrivateCatalogVariant {
+  attributeKey: string;
+  attributeValue: string;
+}
+
+export interface PrivateCatalogItem {
+  family: CatalogFamily;
+  design: CatalogDesign;
+  /** زیرمجموعه SKU در نمای private (بدون description). */
+  sku: CatalogSku;
+  variants: PrivateCatalogVariant[];
+}
+
+export interface ProductCompliance {
+  id: string;
+  organizationId: string;
+  skuId: string;
+  manufacturerCode: string;
+  standardMark: string | null;
+  assayReference: string | null;
+  certificateDocumentId: string | null;
+  verifiedSource: string | null;
+  verifiedAt: string | null;
+  status: string;
+}
+
+export interface ProductListing {
+  id: string;
+  organizationId: string;
+  skuId: string;
+  visibility: string;
+  publishedAt: string | null;
+  unpublishedAt: string | null;
+  publicDescription: string | null;
+  displayPriceSnapshotId: string | null;
+  consentGivenBy: string | null;
+  consentGivenAt: string | null;
+}
+
+export interface StoredFileMeta {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  isPrivate: boolean;
+  uploadedAt: string;
+}
+
+export interface PublicProductImage {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  contentUrl: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class RetailerApiService {
   private readonly session = inject(SessionService);
@@ -150,6 +249,193 @@ export class RetailerApiService {
     return res.data;
   }
 
+  // ---- Catalog management (private) ----
+  async listFamilies(): Promise<CatalogFamily[]> {
+    const res = await this.request<{ items: CatalogFamily[] }>(
+      'GET',
+      '/catalog/families?limit=200',
+    );
+    return res.items;
+  }
+
+  async createFamily(input: { code: string; name: string; description?: string }): Promise<CatalogFamily> {
+    return this.request<CatalogFamily>('POST', '/catalog/families', input);
+  }
+
+  async listDesigns(familyId?: string): Promise<CatalogDesign[]> {
+    const params = new URLSearchParams();
+    params.set('limit', '200');
+    if (familyId !== undefined && familyId.length > 0) {
+      params.set('familyId', familyId);
+    }
+    const res = await this.request<{ items: CatalogDesign[] }>(
+      'GET',
+      '/catalog/designs?' + params.toString(),
+    );
+    return res.items;
+  }
+
+  async createDesign(input: {
+    familyId: string; code: string; name: string; description?: string;
+    defaultFineness?: number; defaultWeightG?: string;
+  }): Promise<CatalogDesign> {
+    return this.request<CatalogDesign>('POST', '/catalog/designs', input);
+  }
+
+  async listSkus(designId?: string): Promise<CatalogSku[]> {
+    const params = new URLSearchParams();
+    params.set('limit', '200');
+    if (designId !== undefined && designId.length > 0) {
+      params.set('designId', designId);
+    }
+    const res = await this.request<{ items: CatalogSku[] }>(
+      'GET',
+      '/catalog/skus?' + params.toString(),
+    );
+    return res.items;
+  }
+
+  async createSku(input: {
+    designId: string; skuCode: string; barcode?: string; description?: string;
+  }): Promise<CatalogSku> {
+    return this.request<CatalogSku>('POST', '/catalog/skus', input);
+  }
+
+  async listVariants(skuId: string): Promise<CatalogVariant[]> {
+    const res = await this.request<{ items: CatalogVariant[] }>(
+      'GET',
+      '/catalog/skus/' + skuId + '/variants?limit=200',
+    );
+    return res.items;
+  }
+
+  async addVariant(skuId: string, input: { attributeKey: string; attributeValue: string }): Promise<CatalogVariant> {
+    return this.request<CatalogVariant>('POST', '/catalog/skus/' + skuId + '/variants', input);
+  }
+
+  async getPrivateCatalog(): Promise<PrivateCatalogItem[]> {
+    const res = await this.request<{ items: PrivateCatalogItem[] }>(
+      'GET',
+      '/catalog/private',
+    );
+    return res.items;
+  }
+
+  async getCompliance(skuId: string): Promise<ProductCompliance | null> {
+    const res = await this.request<{ data: ProductCompliance | null }>(
+      'GET',
+      '/catalog/skus/' + skuId + '/compliance',
+    );
+    return res.data;
+  }
+
+  async upsertCompliance(skuId: string, input: {
+    manufacturerCode: string; standardMark?: string | null;
+    assayReference?: string | null; certificateDocumentId?: string | null;
+  }): Promise<ProductCompliance> {
+    const res = await this.request<{ data: ProductCompliance }>(
+      'PUT',
+      '/catalog/skus/' + skuId + '/compliance',
+      input,
+    );
+    return res.data;
+  }
+
+  async listListings(): Promise<ProductListing[]> {
+    const res = await this.request<{ data: ProductListing[]; total: number }>(
+      'GET',
+      '/catalog/listings',
+    );
+    return res.data;
+  }
+
+  async createListing(skuId: string, publicDescription?: string): Promise<ProductListing> {
+    const res = await this.request<{ data: ProductListing }>(
+      'POST',
+      '/catalog/listings',
+      { skuId: skuId, publicDescription: publicDescription ?? null },
+    );
+    return res.data;
+  }
+
+  async publishListing(id: string, visibility: string, consentGivenBy: string): Promise<ProductListing> {
+    const res = await this.request<{ data: ProductListing }>(
+      'POST',
+      '/catalog/listings/' + id + '/publish',
+      { visibility: visibility, consentGivenBy: consentGivenBy },
+    );
+    return res.data;
+  }
+
+  async unpublishListing(id: string): Promise<ProductListing> {
+    const res = await this.request<{ data: ProductListing }>(
+      'POST',
+      '/catalog/listings/' + id + '/unpublish',
+      {},
+    );
+    return res.data;
+  }
+
+  // ---- Product files (documents) ----
+  async listProductFiles(skuId: string): Promise<StoredFileMeta[]> {
+    const params = new URLSearchParams();
+    params.set('ownerType', 'catalog');
+    params.set('ownerId', skuId);
+    const res = await this.request<{ data: StoredFileMeta[]; total: number }>(
+      'GET',
+      '/documents/files?' + params.toString(),
+    );
+    return res.data;
+  }
+
+  productFileContentUrl(fileId: string): string {
+    return this.baseUrl + '/documents/files/' + fileId + '/content';
+  }
+
+  async uploadProductFile(skuId: string, file: File, isPrivate: boolean): Promise<StoredFileMeta> {
+    const contentBase64 = await readFileAsBase64(file);
+    const res = await this.request<{ data: StoredFileMeta; deduplicated: boolean }>(
+      'POST',
+      '/documents/files',
+      {
+        ownerType: 'catalog',
+        ownerId: skuId,
+        fileName: file.name,
+        mimeType: file.type,
+        contentBase64: contentBase64,
+        uploadedBy: this.session.actorId(),
+        isPrivate: isPrivate,
+      },
+    );
+    return res.data;
+  }
+
+  async listPublicProductImages(skuId: string): Promise<PublicProductImage[]> {
+    const res = await fetch(this.baseUrl + '/documents/public/catalog/' + skuId + '/files');
+    if (res.ok === false) {
+      throw new Error('HTTP ' + res.status);
+    }
+    const body = await res.json() as { data: PublicProductImage[] };
+    return body.data;
+  }
+
+  async fetchPrivateFileObjectUrl(fileId: string): Promise<string> {
+    const res = await fetch(this.baseUrl + '/documents/files/' + fileId + '/content', {
+      headers: {
+        'x-organization-id': this.session.organizationId(),
+        'x-user-id': this.session.actorId(),
+      },
+    });
+    if (res.ok === false) {
+      throw new Error('HTTP ' + res.status);
+    }
+    return URL.createObjectURL(await res.blob());
+  }
+
+  publicImageUrl(contentUrl: string): string {
+    return this.baseUrl + contentUrl;
+  }
+
   // ---- Public catalog ----
   async searchCatalog(q: string): Promise<PublicCatalogItem[]> {
     const params = new URLSearchParams();
@@ -165,6 +451,20 @@ export class RetailerApiService {
     const raw = Array.isArray(res.items) ? res.items : [];
     return raw.map((entry) => toCatalogView(entry));
   }
+}
+
+/** خواندن فایل به‌صورت base64 خالص (بدون پیشوند data-url) برای آپلود documents. */
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('خطا در خواندن فایل'));
+    reader.onload = () => {
+      const url = String(reader.result ?? '');
+      const comma = url.indexOf(',');
+      resolve(comma >= 0 ? url.slice(comma + 1) : url);
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 /**

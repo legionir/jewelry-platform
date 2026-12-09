@@ -14,8 +14,40 @@
       @if (item(); as it) {
         <jip-text variant="heading">{{ it.name }}</jip-text>
         <jip-text variant="body">SKU: {{ it.sku }}</jip-text>
-        @if (it.familyId) {
-          <jip-text variant="body">دسته: {{ it.familyId }}</jip-text>
+        @if (images().length > 0) {
+          <div class="gallery">
+            <img
+              class="main"
+              [src]="imageUrl(images()[selectedImage()] ?? images()[0])"
+              [alt]="it.name"
+            />
+            @if (images().length > 1) {
+              <div class="thumbs">
+                @for (img of images(); track img.id; let i = $index) {
+                  <button type="button" class="thumb-btn" [class.active]="i === selectedImage()" (click)="selectImage(i)" [attr.aria-label]="'نمایش تصویر ' + (i + 1)">
+                    <img [src]="imageUrl(img)" [alt]="it.name + ' — تصویر ' + (i + 1)" loading="lazy" />
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+        <table class="specs">
+          <tbody>
+            @if (it.familyName ?? it.familyId) {
+              <tr><th scope="row">دسته</th><td>{{ it.familyName ?? it.familyId }}</td></tr>
+            }
+            <tr><th scope="row">وزن</th><td>{{ weightLabel() }}</td></tr>
+            <tr><th scope="row">عیار</th><td>{{ finenessLabel() }}</td></tr>
+          </tbody>
+        </table>
+        @if (it.variants !== undefined && it.variants.length > 0) {
+          <jip-text variant="heading">واریانت‌ها</jip-text>
+          <ul class="variants">
+            @for (v of it.variants; track v.attributeKey + '=' + v.attributeValue) {
+              <li>{{ v.attributeKey }}: {{ v.attributeValue }}</li>
+            }
+          </ul>
         }
         <!-- هیچ فیلد خصوصی (قیمت عمده، هزینه تمام‌شده، private listing) در این صفحه نمایش داده نمی‌شود. -->
       }

@@ -2,21 +2,21 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { formatKarat, formatWeight } from '@jip/formatting';
 import {
-  ButtonComponent,
   TextComponent,
   StackComponent,
   SurfaceComponent,
   AlertComponent,
 } from '@jip/design-system-angular';
 import { CatalogPublicApiService } from '../../core/catalog-public-api.service';
-import type { PublicCatalogView } from '../../core/catalog-public-api.service';
+import type { PublicCatalogView, PublicProductImage } from '../../core/catalog-public-api.service';
 
 /** جزئیات محصول عمومی — فقط فیلدهای عمومی (بدون قیمت خصوصی یا هزینه تمام‌شده). */
 @Component({
   selector: 'app-product-detail-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, ButtonComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent],
+  imports: [CommonModule, RouterLink, TextComponent, StackComponent, SurfaceComponent, AlertComponent],
   templateUrl: './product-detail-page.component.html',
   styleUrl: './product-detail-page.component.scss',
   host: { dir: 'rtl' },
@@ -28,9 +28,44 @@ export class ProductDetailPageComponent implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly item = signal<PublicCatalogView | null>(null);
+  readonly images = signal<PublicProductImage[]>([]);
+  readonly selectedImage = signal(0);
 
   async ngOnInit(): Promise<void> {
     await this.load();
+  }
+
+  weightLabel(): string {
+    const raw = this.item()?.weightG;
+    if (raw === undefined) {
+      return '—';
+    }
+    const num = Number(raw);
+    try {
+      return Number.isFinite(num) ? formatWeight(num) : raw + ' گرم';
+    } catch {
+      return raw + ' گرم';
+    }
+  }
+
+  finenessLabel(): string {
+    const value = this.item()?.fineness;
+    if (value === undefined) {
+      return '—';
+    }
+    try {
+      return formatKarat(value);
+    } catch {
+      return String(value);
+    }
+  }
+
+  imageUrl(image: PublicProductImage): string {
+    return this.api.publicImageUrl(image.contentUrl);
+  }
+
+  selectImage(index: number): void {
+    this.selectedImage.set(index);
   }
 
   /** در مسیر /catalog/:sku فعال می‌شود؛ sku از پارامتر مسیر خوانده می‌شود. */
@@ -58,6 +93,13 @@ export class ProductDetailPageComponent implements OnInit {
         return;
       }
       this.item.set(found);
+      if (found.skuId !== undefined) {
+        try {
+          this.images.set(await this.api.listPublicImages(found.skuId));
+        } catch {
+          this.images.set([]);
+        }
+      }
     } catch {
       this.error.set('خطا در دریافت محصول؛ بعدا تلاش کنید.');
     } finally {

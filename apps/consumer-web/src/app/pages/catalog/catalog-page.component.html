@@ -35,10 +35,19 @@
       <div class="grid">
         @for (item of items(); track item.sku) {
           <a class="card" [routerLink]="['/catalog', item.sku]">
+            @if (item.imageUrl !== undefined) {
+              <img class="thumb" [src]="item.imageUrl" [alt]="item.name" loading="lazy" />
+            }
             <jip-text variant="heading">{{ item.name }}</jip-text>
             <jip-text variant="body">{{ item.sku }}</jip-text>
             @if (item.familyName ?? item.familyId) {
               <jip-text variant="body">دسته: {{ item.familyName ?? item.familyId }}</jip-text>
+            }
+            @if (item.weightG !== undefined || item.fineness !== undefined) {
+              <jip-text variant="body">{{ specLabel(item) }}</jip-text>
+            }
+            @if (item.variants !== undefined && item.variants.length > 0) {
+              <jip-text variant="body">{{ item.variants.length }} واریانت</jip-text>
             }
           </a>
         }

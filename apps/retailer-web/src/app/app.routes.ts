@@ -39,6 +39,15 @@ export const routes: Routes = [
  canActivate: [permissionGuard(RetailerPermissions.productsRead)],
  loadComponent: () => import('./pages/catalog/catalog.component').then((m) => m.CatalogComponent),
  },
+      {
+        path: 'products',
+ canActivate: [permissionGuard(RetailerPermissions.productsRead)],
+        children: [
+          { path: '', loadComponent: () => import('./pages/products/products-list.component').then((m) => m.ProductsListComponent) },
+          { path: 'new', canActivate: [permissionGuard(RetailerPermissions.productsManage)], loadComponent: () => import('./pages/products/product-form.component').then((m) => m.ProductFormComponent) },
+          { path: ':skuId', loadComponent: () => import('./pages/products/product-detail.component').then((m) => m.ProductDetailComponent) },
+        ],
+ },
  {
  path: 'finance',
  canActivate: [permissionGuard(RetailerPermissions.reportsRead)],

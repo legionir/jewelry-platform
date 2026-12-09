@@ -101,4 +101,57 @@ export function registerDocumentsRoutes(app: FastifyInstance, deps: DocumentsRou
     });
     return { data: { url: result.url, expiresInSeconds: result.expiresInSeconds, fileId: result.file.id } };
   });
+
+  // GET /documents/files/:id/content — دانلود بایت فایل سازمان خودی (برای نمایش تصویر).
+  app.get('/documents/files/:id/content', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const file = await deps.files.findById(orgOf(request), id);
+    if (file === null) {
+      throw new DocumentsError('STORED_FILE_NOT_FOUND', 'فایل یافت نشد: ' + id, 404);
+    }
+    const content = await deps.storage.get(file.storageKey);
+    return reply
+      .header('Content-Type', file.mimeType)
+      .header('Content-Length', content.byteLength)
+      .send(Buffer.from(content));
+  });
+
+  // GET /documents/public/catalog/:ownerId/files — فهرست تصاویر عمومی یک محصول (بدون احراز).
+  app.get('/documents/public/catalog/:ownerId/files', async (request) => {
+    const { ownerId } = request.params as { ownerId: string };
+    const items = await deps.files.listPublicByOwner('catalog', ownerId);
+    return {
+      data: items.map((f) => ({
+        id: f.id,
+        fileName: f.fileName,
+        mimeType: f.mimeType,
+        sizeBytes: f.sizeBytes,
+        contentUrl: '/documents/public/files/' + f.id + '/content',
+      })),
+      total: items.length,
+    };
+  });
+
+  // بایت فایل‌ها ممکن است cross-origin در <img> جاسازی شوند؛ هلمت سراسری
+  // CORP=same-origin می‌گذارد، پس برای همین دو route روی cross-origin بازنویسی می‌کنیم.
+  app.addHook('onSend', async (request, reply) => {
+    const url = request.url.split('?')[0];
+    if (url.includes('/documents/') && url.endsWith('/content')) {
+      reply.header('Cross-Origin-Resource-Policy', 'cross-origin');
+    }
+  });
+
+  // GET /documents/public/files/:id/content — دانلود بایت فایل عمومی (بدون احراز).
+  app.get('/documents/public/files/:id/content', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const file = await deps.files.findPublicById(id);
+    if (file === null) {
+      throw new DocumentsError('STORED_FILE_NOT_FOUND', 'فایل یافت نشد: ' + id, 404);
+    }
+    const content = await deps.storage.get(file.storageKey);
+    return reply
+      .header('Content-Type', file.mimeType)
+      .header('Content-Length', content.byteLength)
+      .send(Buffer.from(content));
+  });
 }
