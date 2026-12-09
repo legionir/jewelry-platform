@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { InputComponent, SelectComponent, ButtonComponent, AlertComponent } from '@jip/design-system-angular';
+import { InputComponent, SelectComponent, ButtonComponent, AlertComponent, ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { OperationType } from '../../core/production-api.service';
 import { KARIGAR_TYPE_LABEL, OPERATION_TYPE_OPTIONS } from '../status-labels';
@@ -9,16 +9,18 @@ import { KARIGAR_TYPE_LABEL, OPERATION_TYPE_OPTIONS } from '../status-labels';
 @Component({
   selector: 'app-karigar-form',
   standalone: true,
-  imports: [CommonModule, RouterLink, InputComponent, SelectComponent, ButtonComponent, AlertComponent],
+  imports: [CommonModule, RouterLink, InputComponent, SelectComponent, ButtonComponent, AlertComponent, ConfirmDialogComponent],
   templateUrl: './karigar-form.component.html',
   styleUrl: './karigar-form.component.scss',
 })
 export class KarigarFormComponent {
   private readonly api = inject(ProductionApiService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
+  readonly cancelOpen = signal(false);
 
   readonly code = signal('');
   readonly name = signal('');
@@ -45,15 +47,26 @@ export class KarigarFormComponent {
         phone: this.phone().trim() || null,
         skills: OPERATION_TYPE_OPTIONS.map((o) => o.value as OperationType).slice(0, 0),
       });
+      this.toast.success('پروفایل استادکار ساخته شد.');
       await this.router.navigate(['/karigars', karigar.id]);
     } catch {
       this.error.set('خطا در ایجاد پروفایل.');
+      this.toast.error('خطا در ایجاد پروفایل.');
     } finally {
       this.saving.set(false);
     }
   }
 
   onCancel(): void {
+    if (this.code().trim().length > 0 || this.name().trim().length > 0 || this.phone().trim().length > 0) {
+      this.cancelOpen.set(true);
+      return;
+    }
+    void this.router.navigate(['/karigars']);
+  }
+
+  confirmCancel(): void {
+    this.cancelOpen.set(false);
     void this.router.navigate(['/karigars']);
   }
 }

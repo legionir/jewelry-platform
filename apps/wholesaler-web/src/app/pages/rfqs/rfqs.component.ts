@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Rfq, RfqLine } from '../../core/wholesaler-api.service';
+import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه درخواست‌های خرید (RFQ) بنکدار.
@@ -10,6 +11,7 @@ import type { Rfq, RfqLine } from '../../core/wholesaler-api.service';
 @Component({
   selector: 'app-rfqs',
   standalone: true,
+  imports: [ConfirmDialogComponent, DialogComponent],
   template: `
   <section class="page">
     <h2>درخواست‌های خرید (RFQ)</h2>
@@ -60,10 +62,10 @@ import type { Rfq, RfqLine } from '../../core/wholesaler-api.service';
                 <td>{{ r.lines.length }}</td>
                 <td class="actions">
                   @if (r.status === 'draft') {
-                    <button type="button" class="btn-outline" (click)="submit(r.id)">ارسال</button>
+                    <button type="button" class="btn-outline" (click)="pendingSubmit.set(r.id)">ارسال</button>
                   }
                   @if (r.status === 'draft' || r.status === 'submitted') {
-                    <button type="button" class="btn-link" (click)="cancel(r.id)">لغو</button>
+                    <button type="button" class="btn-link" (click)="openCancel(r.id)">لغو</button>
                   }
                 </td>
               </tr>
@@ -72,6 +74,26 @@ import type { Rfq, RfqLine } from '../../core/wholesaler-api.service';
         </table>
       }
     </div>
+    <jip-confirm-dialog
+      [open]="pendingSubmit() !== null"
+      title="ارسال درخواست"
+      message="این درخواست برای تأمین‌کننده ارسال شود؟"
+      confirmText="ارسال"
+      cancelText="انصراف"
+      [danger]="false"
+      [loading]="confirmBusy()"
+      (confirm)="doSubmit()"
+      (cancel)="pendingSubmit.set(null)"
+    ></jip-confirm-dialog>
+    <jip-dialog dir="rtl" title="لغو درخواست" [open]="cancelOpen()" (close)="cancelOpen.set(false)">
+      <label class="modal-field">دلیل لغو
+        <input [value]="cancelReason()" (input)="cancelReason.set($any($event.target).value)" placeholder="انصراف از خرید" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" (click)="cancelOpen.set(false)">انصراف</button>
+        <button type="button" class="btn-danger" [disabled]="cancelling()" (click)="doCancel()">{{ cancelling() ? 'در حال لغو…' : 'تأیید لغو' }}</button>
+      </div>
+    </jip-dialog>
   </section>
   `,
   styles: `
@@ -90,17 +112,29 @@ input { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; 
 .muted { color: #777; }
 .alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
 .lines { margin: 0; padding-inline-start: 1.2rem; }
+.modal-field { display: grid; gap: 0.3rem; font-size: 0.85rem; margin: 0; }
+.modal-field input { padding: 0.4rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
+.modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-block-start: 1rem; }
+.btn-danger { background: #c0392b; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
+.btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
   `,
   host: { dir: 'rtl' },
 })
 export class RfqsComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
+  private readonly toast = inject(ToastService);
 
   readonly items = signal<Rfq[]>([]);
   readonly lines = signal<RfqLine[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);
+  readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
+  readonly pendingSubmit = signal<string | null>(null);
+  readonly cancelOpen = signal(false);
+  readonly cancelId = signal<string | null>(null);
+  readonly cancelReason = signal('انصراف از خرید');
+  readonly cancelling = signal(false);
 
   ngOnInit(): void {
     void this.refresh();
@@ -160,35 +194,69 @@ export class RfqsComponent implements OnInit {
     try {
       await this.api.createRfq({ code: code.trim(), sourceOrganizationId: sourceOrganizationId.trim(), lines: this.lines() });
       this.lines.set([]);
+      this.toast.success('درخواست با موفقیت ثبت شد.');
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای ثبت');
+      const message = err instanceof Error ? err.message : 'خطای ثبت';
+      this.error.set(message);
+      this.toast.error(message);
     } finally {
       this.creating.set(false);
     }
   }
 
-  async submit(id: string): Promise<void> {
+  async doSubmit(): Promise<void> {
+    const id = this.pendingSubmit();
+    if (id === null || this.confirmBusy()) {
+      return;
+    }
+    this.confirmBusy.set(true);
     this.error.set(null);
     try {
       await this.api.submitRfq(id);
+      this.toast.success('درخواست با موفقیت ارسال شد.');
+      this.pendingSubmit.set(null);
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای ارسال');
+      const message = err instanceof Error ? err.message : 'خطای ارسال';
+      this.error.set(message);
+      this.toast.error(message);
+    } finally {
+      this.confirmBusy.set(false);
     }
   }
 
-  async cancel(id: string): Promise<void> {
-    const reason = globalThis.prompt('دلیل لغو درخواست؟', 'انصراف از خرید');
-    if (reason === null || reason.trim().length === 0) {
+  openCancel(id: string): void {
+    this.error.set(null);
+    this.cancelId.set(id);
+    this.cancelReason.set('انصراف از خرید');
+    this.cancelOpen.set(true);
+  }
+
+  async doCancel(): Promise<void> {
+    const id = this.cancelId();
+    const reason = this.cancelReason().trim();
+    if (id === null || this.cancelling()) {
       return;
     }
+    if (reason.length === 0) {
+      this.error.set('دلیل لغو الزامی است.');
+      return;
+    }
+    this.cancelling.set(true);
     this.error.set(null);
     try {
-      await this.api.cancelRfq(id, reason.trim());
+      await this.api.cancelRfq(id, reason);
+      this.toast.success('درخواست لغو شد.');
+      this.cancelOpen.set(false);
+      this.cancelId.set(null);
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای لغو');
+      const message = err instanceof Error ? err.message : 'خطای لغو';
+      this.error.set(message);
+      this.toast.error(message);
+    } finally {
+      this.cancelling.set(false);
     }
   }
 }

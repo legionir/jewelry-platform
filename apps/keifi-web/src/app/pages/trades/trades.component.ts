@@ -83,8 +83,8 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
         <div class="form-row">
           <label>وزن تحویل (گرم) <input #dweight placeholder="10.4" inputmode="decimal" /></label>
           <label>عیار تحویل <input #dfin placeholder="750" inputmode="numeric" /></label>
-          <button type="button" class="btn-primary" (click)="deliver(dweight.value, dfin.value)">ثبت تحویل</button>
-          <button type="button" class="btn-outline" (click)="confirmDelivery(did.value)">تأیید تحویل موجود</button>
+          <button type="button" class="btn-primary" (click)="askDeliver(dweight.value, dfin.value)">ثبت تحویل</button>
+          <button type="button" class="btn-outline" (click)="askConfirmDelivery(did.value)">تأیید تحویل موجود</button>
           <label>شناسه تحویل <input #did placeholder="delivery id" /></label>
         </div>
       </div>
@@ -99,6 +99,28 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
       [loading]="confirming()"
       (confirm)="doConfirm()"
       (cancel)="pendingConfirm.set(null)"
+    ></jip-confirm-dialog>
+    <jip-confirm-dialog
+      [open]="pendingDelivery() !== null"
+      title="ثبت تحویل"
+      message="تحویل با وزن و عیار اعلامی ثبت شود؟ پس از ثبت، موجودی تغییر می‌کند."
+      confirmText="ثبت تحویل"
+      cancelText="انصراف"
+      [danger]="false"
+      [loading]="confirming()"
+      (confirm)="doDeliver()"
+      (cancel)="pendingDelivery.set(null)"
+    ></jip-confirm-dialog>
+    <jip-confirm-dialog
+      [open]="pendingConfirmDelivery() !== null"
+      title="تأیید تحویل"
+      message="این تحویل تأیید شود؟"
+      confirmText="تأیید تحویل"
+      cancelText="انصراف"
+      [danger]="false"
+      [loading]="confirming()"
+      (confirm)="doConfirmDelivery()"
+      (cancel)="pendingConfirmDelivery.set(null)"
     ></jip-confirm-dialog>
   </section>
   `,
@@ -132,6 +154,8 @@ export class TradesComponent implements OnInit {
   readonly creating = signal(false);
   readonly confirming = signal(false);
   readonly pendingConfirm = signal<string | null>(null);
+  readonly pendingDelivery = signal<{ weight: string; fineness: number } | null>(null);
+  readonly pendingConfirmDelivery = signal<string | null>(null);
   readonly error = signal<string | null>(null);
 
   shortId(id: string): string {
@@ -236,9 +260,8 @@ export class TradesComponent implements OnInit {
     this.deliveryFor.set(id);
   }
 
-  async deliver(weight: string, fineness: string): Promise<void> {
-    const tradeId = this.deliveryFor();
-    if (tradeId === null) {
+  askDeliver(weight: string, fineness: string): void {
+    if (this.deliveryFor() === null) {
       return;
     }
     const fin = Number(fineness);
@@ -247,23 +270,58 @@ export class TradesComponent implements OnInit {
       return;
     }
     this.error.set(null);
+    this.pendingDelivery.set({ weight: weight.trim(), fineness: fin });
+  }
+
+  async doDeliver(): Promise<void> {
+    const tradeId = this.deliveryFor();
+    const pending = this.pendingDelivery();
+    if (tradeId === null || pending === null || this.confirming()) {
+      return;
+    }
+    this.confirming.set(true);
+    this.error.set(null);
     try {
-      await this.api.createDelivery(tradeId, { weight_g: weight.trim(), fineness: fin });
+      await this.api.createDelivery(tradeId, { weight_g: pending.weight, fineness: pending.fineness });
+      this.toast.success('تحویل ثبت شد.');
+      this.pendingDelivery.set(null);
       this.deliveryFor.set(null);
+      await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای تحویل');
+      const message = err instanceof Error ? err.message : 'خطای تحویل';
+      this.error.set(message);
+      this.toast.error(message);
+    } finally {
+      this.confirming.set(false);
     }
   }
 
-  async confirmDelivery(deliveryId: string): Promise<void> {
+  askConfirmDelivery(deliveryId: string): void {
     if (deliveryId.trim().length === 0) {
       return;
     }
     this.error.set(null);
+    this.pendingConfirmDelivery.set(deliveryId.trim());
+  }
+
+  async doConfirmDelivery(): Promise<void> {
+    const id = this.pendingConfirmDelivery();
+    if (id === null || this.confirming()) {
+      return;
+    }
+    this.confirming.set(true);
+    this.error.set(null);
     try {
-      await this.api.confirmDelivery(deliveryId.trim());
+      await this.api.confirmDelivery(id);
+      this.toast.success('تحویل تأیید شد.');
+      this.pendingConfirmDelivery.set(null);
+      await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای تأیید تحویل');
+      const message = err instanceof Error ? err.message : 'خطای تأیید تحویل';
+      this.error.set(message);
+      this.toast.error(message);
+    } finally {
+      this.confirming.set(false);
     }
   }
 }

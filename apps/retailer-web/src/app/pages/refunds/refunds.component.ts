@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
+import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه مرجوعی/تبدیل خرده‌فروش: ثبت مرجوعی متصل به سند اصلی.
@@ -10,6 +11,7 @@ import type { PosTransaction } from '../../core/retailer-api.service';
 @Component({
   selector: 'app-refunds',
   standalone: true,
+  imports: [ConfirmDialogComponent],
   template: `
   <section class="page">
     <h2>مرجوعی / تبدیل</h2>
@@ -28,7 +30,7 @@ import type { PosTransaction } from '../../core/retailer-api.service';
         </label>
         <label>مبلغ (ریال) <input #ramount placeholder="2000000" inputmode="decimal" /></label>
         <label>نرخ لحظه‌ای <input #rrate placeholder="1.5" inputmode="decimal" /></label>
-        <button type="button" class="btn-primary" [disabled]="creating()" (click)="submit(rtype.value, ramount.value, rrate.value)">
+        <button type="button" class="btn-primary" [disabled]="creating()" (click)="askSubmit(rtype.value, ramount.value, rrate.value)">
           {{ creating() ? 'در حال ثبت…' : 'ثبت' }}
         </button>
       </div>
@@ -55,6 +57,17 @@ import type { PosTransaction } from '../../core/retailer-api.service';
         </table>
       }
     </div>
+    <jip-confirm-dialog
+      [open]="pendingSubmit() !== null"
+      [title]="pendingSubmit()?.type === 'return' ? 'ثبت مرجوعی' : 'ثبت تبدیل'"
+      [message]="pendingSubmit()?.type === 'return' ? 'مرجوعی به مبلغ ' + (pendingSubmit()?.totalAmount ?? '') + ' ریال ثبت شود؟' : 'تبدیل به مبلغ ' + (pendingSubmit()?.totalAmount ?? '') + ' ریال ثبت شود؟'"
+      confirmText="ثبت"
+      cancelText="انصراف"
+      [danger]="true"
+      [loading]="confirmBusy()"
+      (confirm)="doSubmit()"
+      (cancel)="pendingSubmit.set(null)"
+    ></jip-confirm-dialog>
   </section>
   `,
   styles: `
@@ -77,10 +90,13 @@ input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radiu
 })
 export class RefundsComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
+  private readonly toast = inject(ToastService);
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);
+  readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
+  readonly pendingSubmit = signal<{ type: string; totalAmount: string; rateSnapshot: string } | null>(null);
   ngOnInit(): void { void this.refresh(); }
   async refresh(): Promise<void> {
     this.loading.set(true);
@@ -93,17 +109,35 @@ export class RefundsComponent implements OnInit {
     } catch (err) { this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری'); }
     finally { this.loading.set(false); }
   }
-  async submit(type: string, totalAmount: string, rateSnapshot: string): Promise<void> {
+  askSubmit(type: string, totalAmount: string, rateSnapshot: string): void {
     if (totalAmount.trim().length === 0 || rateSnapshot.trim().length === 0) {
       this.error.set('مبلغ و نرخ الزامی‌اند.');
       return;
     }
+    this.error.set(null);
+    this.pendingSubmit.set({ type, totalAmount: totalAmount.trim(), rateSnapshot: rateSnapshot.trim() });
+  }
+
+  async doSubmit(): Promise<void> {
+    const pending = this.pendingSubmit();
+    if (pending === null || this.confirmBusy()) {
+      return;
+    }
+    this.confirmBusy.set(true);
     this.creating.set(true);
     this.error.set(null);
     try {
-      await this.api.createPosTransaction({ type, total_amount: totalAmount.trim(), rate_snapshot: rateSnapshot.trim() });
+      await this.api.createPosTransaction({ type: pending.type, total_amount: pending.totalAmount, rate_snapshot: pending.rateSnapshot });
+      this.toast.success(pending.type === 'return' ? 'مرجوعی با موفقیت ثبت شد.' : 'تبدیل با موفقیت ثبت شد.');
+      this.pendingSubmit.set(null);
       await this.refresh();
-    } catch (err) { this.error.set(err instanceof Error ? err.message : 'خطای ثبت'); }
-    finally { this.creating.set(false); }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'خطای ثبت';
+      this.error.set(message);
+      this.toast.error(message);
+    } finally {
+      this.confirmBusy.set(false);
+      this.creating.set(false);
+    }
   }
 }

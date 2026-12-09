@@ -3,6 +3,7 @@ import type { OnInit } from '@angular/core';
 import { formatMoneyPair } from '@jip/formatting';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.service';
+import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه پیش‌فاکتورها (پذیرش/رد + صدور برای RFQ).
@@ -11,6 +12,7 @@ import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.se
 @Component({
   selector: 'app-quotations',
   standalone: true,
+  imports: [ConfirmDialogComponent],
   template: `
   <section class="page">
     <h2>پیش‌فاکتورها</h2>
@@ -71,8 +73,8 @@ import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.se
                 <td>{{ q.lines.length }}</td>
                 <td class="actions">
                   @if (q.status === 'issued' || q.status === 'draft') {
-                    <button type="button" class="btn-outline" (click)="accept(q.id)">پذیرش</button>
-                    <button type="button" class="btn-link" (click)="reject(q.id)">رد</button>
+                    <button type="button" class="btn-outline" (click)="pendingDecision.set({ id: q.id, approve: true })">پذیرش</button>
+                    <button type="button" class="btn-link" (click)="pendingDecision.set({ id: q.id, approve: false })">رد</button>
                   }
                 </td>
               </tr>
@@ -81,6 +83,17 @@ import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.se
         </table>
       }
     </div>
+    <jip-confirm-dialog
+      [open]="pendingDecision() !== null"
+      [title]="pendingDecision()?.approve ? 'پذیرش پیش‌فاکتور' : 'رد پیش‌فاکتور'"
+      [message]="pendingDecision()?.approve ? 'این پیش‌فاکتور پذیرفته شود؟ پذیرش، سفارش خرید می‌سازد.' : 'این پیش‌فاکتور رد شود؟'"
+      [confirmText]="pendingDecision()?.approve ? 'پذیرش' : 'رد'"
+      cancelText="انصراف"
+      [danger]="!(pendingDecision()?.approve ?? true)"
+      [loading]="confirmBusy()"
+      (confirm)="doDecision()"
+      (cancel)="pendingDecision.set(null)"
+    ></jip-confirm-dialog>
   </section>
   `,
   styles: `
@@ -105,6 +118,7 @@ input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radiu
 })
 export class QuotationsComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
+  private readonly toast = inject(ToastService);
 
   readonly items = signal<Quotation[]>([]);
   readonly rfqs = signal<Rfq[]>([]);
@@ -115,7 +129,9 @@ export class QuotationsComponent implements OnInit {
   }
   readonly loading = signal(false);
   readonly issuing = signal(false);
+  readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
+  readonly pendingDecision = signal<{ id: string; approve: boolean } | null>(null);
 
   ngOnInit(): void {
     void this.refresh('');
@@ -171,31 +187,40 @@ export class QuotationsComponent implements OnInit {
     try {
       await this.api.issueQuotation(rfqId, { code: code.trim(), lines: this.lines() });
       this.lines.set([]);
+      this.toast.success('پیش‌فاکتور با موفقیت صادر شد.');
       await this.refresh('');
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای صدور');
+      const message = err instanceof Error ? err.message : 'خطای صدور';
+      this.error.set(message);
+      this.toast.error(message);
     } finally {
       this.issuing.set(false);
     }
   }
 
-  async accept(id: string): Promise<void> {
-    this.error.set(null);
-    try {
-      await this.api.acceptQuotation(id);
-      await this.refresh('');
-    } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای پذیرش');
+  async doDecision(): Promise<void> {
+    const decision = this.pendingDecision();
+    if (decision === null || this.confirmBusy()) {
+      return;
     }
-  }
-
-  async reject(id: string): Promise<void> {
+    this.confirmBusy.set(true);
     this.error.set(null);
     try {
-      await this.api.rejectQuotation(id);
+      if (decision.approve) {
+        await this.api.acceptQuotation(decision.id);
+        this.toast.success('پیش‌فاکتور پذیرفته شد؛ سفارش خرید ساخته شد.');
+      } else {
+        await this.api.rejectQuotation(decision.id);
+        this.toast.success('پیش‌فاکتور رد شد.');
+      }
+      this.pendingDecision.set(null);
       await this.refresh('');
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای رد');
+      const message = err instanceof Error ? err.message : decision.approve ? 'خطای پذیرش' : 'خطای رد';
+      this.error.set(message);
+      this.toast.error(message);
+    } finally {
+      this.confirmBusy.set(false);
     }
   }
 }

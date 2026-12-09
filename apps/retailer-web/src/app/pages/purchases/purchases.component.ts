@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PurchaseOrder } from '../../core/retailer-api.service';
+import { ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه خرید کالا خرده‌فروش: ثبت سفارش خرید از تأمین‌کننده
@@ -88,6 +89,7 @@ input { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; 
 })
 export class PurchasesComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
+  private readonly toast = inject(ToastService);
   readonly items = signal<PurchaseOrder[]>([]);
   readonly lines = signal<Array<{ skuId: string; quantity: string; unitPriceRial: string }>>([]);
   readonly loading = signal(false);
@@ -119,8 +121,9 @@ export class PurchasesComponent implements OnInit {
     try {
       await this.api.createPurchaseOrder({ code: code.trim(), supplierOrganizationId: supplierOrganizationId.trim(), lines: this.lines() });
       this.lines.set([]);
+      this.toast.success('سفارش خرید با موفقیت ثبت شد.');
       await this.refresh();
-    } catch (err) { this.error.set(err instanceof Error ? err.message : 'خطای ثبت'); }
+    } catch (err) { const message = err instanceof Error ? err.message : 'خطای ثبت'; this.error.set(message); this.toast.error(message); }
     finally { this.creating.set(false); }
   }
 }

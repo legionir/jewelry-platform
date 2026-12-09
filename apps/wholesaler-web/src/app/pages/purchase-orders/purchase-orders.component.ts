@@ -2,6 +2,20 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } from '../../core/wholesaler-api.service';
+import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+
+interface PendingOp {
+  kind: 'submit' | 'transition' | 'receipt' | 'return' | 'decide';
+  title: string;
+  message: string;
+  confirmText: string;
+  danger: boolean;
+  id?: string;
+  to?: string;
+  approve?: boolean;
+  receiptArgs?: { lineId: string; quantity: string; unitPriceRial: string };
+  returnArgs?: { receiptId: string; lineId: string; quantity: string; unitPriceRial: string };
+}
 
 /**
  * صفحه سفارش‌های خرید بنکدار: ثبت، ارسال، تغییر وضعیت، دریافت جزئی،
@@ -10,6 +24,7 @@ import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } f
 @Component({
   selector: 'app-purchase-orders',
   standalone: true,
+  imports: [ConfirmDialogComponent],
   template: `
   <section class="page">
     <h2>سفارش‌های خرید</h2>
@@ -63,7 +78,7 @@ import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } f
                 <td class="actions">
                   <button type="button" class="btn-outline" (click)="select(o.id)">جزئیات</button>
                   @if (o.status === 'draft') {
-                    <button type="button" class="btn-link" (click)="submit(o.id)">ارسال</button>
+                    <button type="button" class="btn-link" (click)="askSubmit(o.id)">ارسال</button>
                   }
                 </td>
               </tr>
@@ -87,14 +102,14 @@ import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } f
               <option value="cancelled">لغو</option>
             </select>
           </label>
-          <button type="button" class="btn-outline" (click)="transition(st.value)">اعمال وضعیت</button>
+          <button type="button" class="btn-outline" (click)="askTransition(st.value)">اعمال وضعیت</button>
         </div>
         <h4>ثبت دریافت جزئی</h4>
         <div class="form-row">
           <label>شناسه قلم <input #rline placeholder="line id" /></label>
           <label>مقدار <input #rqty placeholder="4" inputmode="decimal" /></label>
           <label>قیمت واحد (ریال) <input #rprice placeholder="100000" inputmode="numeric" /></label>
-          <button type="button" class="btn-outline" (click)="receipt(rline.value, rqty.value, rprice.value)">ثبت دریافت</button>
+          <button type="button" class="btn-outline" (click)="askReceipt(rline.value, rqty.value, rprice.value)">ثبت دریافت</button>
         </div>
         <h4>ثبت مرجوعی</h4>
         <div class="form-row">
@@ -102,7 +117,7 @@ import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } f
           <label>شناسه قلم <input #rtline placeholder="line id" /></label>
           <label>مقدار <input #rtqty placeholder="1" inputmode="decimal" /></label>
           <label>قیمت واحد (ریال) <input #rtprice placeholder="100000" inputmode="numeric" /></label>
-          <button type="button" class="btn-outline" (click)="ret(rtid.value, rtline.value, rtqty.value, rtprice.value)">ثبت مرجوعی</button>
+          <button type="button" class="btn-outline" (click)="askReturn(rtid.value, rtline.value, rtqty.value, rtprice.value)">ثبت مرجوعی</button>
         </div>
         <h4>اقلام سفارش</h4>
         <ul class="lines">
@@ -124,8 +139,8 @@ import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } f
                   <td>{{ c.reason }}</td>
                   <td class="actions">
                     @if (c.status === 'pending') {
-                      <button type="button" class="btn-outline" (click)="decideChange(c.id, true)">تأیید</button>
-                      <button type="button" class="btn-link" (click)="decideChange(c.id, false)">رد</button>
+                      <button type="button" class="btn-outline" (click)="askDecide(c.id, true)">تأیید</button>
+                      <button type="button" class="btn-link" (click)="askDecide(c.id, false)">رد</button>
                     }
                   </td>
                 </tr>
@@ -135,6 +150,17 @@ import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } f
         }
       </div>
     }
+    <jip-confirm-dialog
+      [open]="pendingOp() !== null"
+      [title]="pendingOp()?.title ?? ''"
+      [message]="pendingOp()?.message ?? ''"
+      [confirmText]="pendingOp()?.confirmText ?? 'تأیید'"
+      cancelText="انصراف"
+      [danger]="pendingOp()?.danger ?? false"
+      [loading]="confirmBusy()"
+      (confirm)="doPending()"
+      (cancel)="pendingOp.set(null)"
+    ></jip-confirm-dialog>
   </section>
   `,
   styles: `
@@ -160,6 +186,7 @@ h4 { margin: 0.4rem 0 0; }
 })
 export class PurchaseOrdersComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
+  private readonly toast = inject(ToastService);
 
   readonly items = signal<PurchaseOrder[]>([]);
   readonly lines = signal<QuotationLine[]>([]);
@@ -167,7 +194,9 @@ export class PurchaseOrdersComponent implements OnInit {
   readonly changes = signal<ChangeRequest[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);
+  readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
+  readonly pendingOp = signal<PendingOp | null>(null);
 
   ngOnInit(): void {
     void this.refresh();
@@ -229,57 +258,128 @@ export class PurchaseOrdersComponent implements OnInit {
         lines: this.lines(),
       });
       this.lines.set([]);
+      this.toast.success('سفارش با موفقیت ثبت شد.');
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای ثبت');
+      const message = err instanceof Error ? err.message : 'خطای ثبت';
+      this.error.set(message);
+      this.toast.error(message);
     } finally {
       this.creating.set(false);
     }
   }
 
-  async submit(id: string): Promise<void> {
-    await this.guarded(function (api) {
-      return api.submitPurchaseOrder(id);
+  askSubmit(id: string): void {
+    this.error.set(null);
+    this.pendingOp.set({
+      kind: 'submit',
+      title: 'ارسال سفارش',
+      message: 'این سفارش برای تأمین‌کننده ارسال شود؟',
+      confirmText: 'ارسال',
+      danger: false,
+      id,
     });
   }
 
-  async transition(to: string): Promise<void> {
+  askTransition(to: string): void {
     const d = this.detail();
     if (d === null) {
       return;
     }
-    await this.guarded(function (api) {
-      return api.transitionPurchaseOrder(d.id, to);
-    }, true);
+    if (to === 'rejected' || to === 'cancelled') {
+      this.error.set(null);
+      this.pendingOp.set({
+        kind: 'transition',
+        title: 'تغییر وضعیت سفارش',
+        message: 'وضعیت سفارش به «' + (to === 'rejected' ? 'ردشده' : 'لغوشده') + '» تغییر کند؟ این عمل قطعی است.',
+        confirmText: 'تأیید',
+        danger: true,
+        to,
+      });
+      return;
+    }
+    void this.guarded(function (api) {
+      return api.transitionPurchaseOrder((d as PurchaseOrder).id, to);
+    }, true, 'وضعیت سفارش تغییر کرد.');
   }
 
-  async receipt(lineId: string, quantity: string, unitPriceRial: string): Promise<void> {
+  askReceipt(lineId: string, quantity: string, unitPriceRial: string): void {
     const d = this.detail();
     if (d === null || lineId.trim().length === 0) {
       return;
     }
-    await this.guarded(function (api) {
-      return api.recordReceipt(d.id, {
-        lineId: lineId.trim(),
-        quantity: quantity.trim(),
-        unitPriceRial: unitPriceRial.trim(),
-      });
-    }, true);
+    this.error.set(null);
+    this.pendingOp.set({
+      kind: 'receipt',
+      title: 'ثبت دریافت',
+      message: 'دریافت این قلم ثبت شود؟ موجودی افزایش می‌یابد.',
+      confirmText: 'ثبت دریافت',
+      danger: false,
+      receiptArgs: { lineId: lineId.trim(), quantity: quantity.trim(), unitPriceRial: unitPriceRial.trim() },
+    });
   }
 
-  async ret(receiptId: string, lineId: string, quantity: string, unitPriceRial: string): Promise<void> {
+  askReturn(receiptId: string, lineId: string, quantity: string, unitPriceRial: string): void {
     const d = this.detail();
     if (d === null || receiptId.trim().length === 0 || lineId.trim().length === 0) {
       return;
     }
-    await this.guarded(function (api) {
-      return api.recordReturn(d.id, {
+    this.error.set(null);
+    this.pendingOp.set({
+      kind: 'return',
+      title: 'ثبت مرجوعی',
+      message: 'مرجوعی این قلم ثبت شود؟',
+      confirmText: 'ثبت مرجوعی',
+      danger: true,
+      returnArgs: {
         receiptId: receiptId.trim(),
         lineId: lineId.trim(),
         quantity: quantity.trim(),
         unitPriceRial: unitPriceRial.trim(),
-      });
-    }, true);
+      },
+    });
+  }
+
+  askDecide(id: string, approve: boolean): void {
+    this.error.set(null);
+    this.pendingOp.set({
+      kind: 'decide',
+      title: approve ? 'تأیید تغییر' : 'رد تغییر',
+      message: approve ? 'این درخواست تغییر تأیید شود؟' : 'این درخواست تغییر رد شود؟',
+      confirmText: approve ? 'تأیید' : 'رد',
+      danger: !approve,
+      id,
+      approve,
+    });
+  }
+
+  async doPending(): Promise<void> {
+    const op = this.pendingOp();
+    const d = this.detail();
+    if (op === null || this.confirmBusy()) {
+      return;
+    }
+    this.confirmBusy.set(true);
+    try {
+      if (op.kind === 'submit' && op.id !== undefined) {
+        await this.guarded((api) => api.submitPurchaseOrder(op.id as string), false, 'سفارش با موفقیت ارسال شد.');
+      } else if (op.kind === 'transition' && d !== null && op.to !== undefined) {
+        await this.guarded((api) => api.transitionPurchaseOrder((d as PurchaseOrder).id, op.to as string), true, 'وضعیت سفارش تغییر کرد.');
+      } else if (op.kind === 'receipt' && d !== null && op.receiptArgs !== undefined) {
+        const a = op.receiptArgs;
+        await this.guarded((api) => api.recordReceipt((d as PurchaseOrder).id, a), true, 'دریافت ثبت شد.');
+      } else if (op.kind === 'return' && d !== null && op.returnArgs !== undefined) {
+        const a = op.returnArgs;
+        await this.guarded((api) => api.recordReturn((d as PurchaseOrder).id, a), true, 'مرجوعی ثبت شد.');
+      } else if (op.kind === 'decide' && op.id !== undefined && op.approve !== undefined) {
+        await this.decideChange(op.id, op.approve);
+      } else {
+        return;
+      }
+      this.pendingOp.set(null);
+    } finally {
+      this.confirmBusy.set(false);
+    }
   }
 
   async select(id: string): Promise<void> {
@@ -301,18 +401,22 @@ export class PurchaseOrdersComponent implements OnInit {
     this.error.set(null);
     try {
       await this.api.decideChangeRequest(id, approve);
+      this.toast.success(approve ? 'تغییر تأیید شد.' : 'تغییر رد شد.');
       const d = this.detail();
       if (d !== null) {
         await this.select(d.id);
       }
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای تصمیم');
+      const message = err instanceof Error ? err.message : 'خطای تصمیم';
+      this.error.set(message);
+      this.toast.error(message);
     }
   }
 
   private async guarded(
     run: (api: WholesalerApiService) => Promise<PurchaseOrder>,
     reloadDetail: boolean = false,
+    okMessage: string = 'عملیات با موفقیت انجام شد.',
   ): Promise<void> {
     this.error.set(null);
     try {
@@ -320,9 +424,12 @@ export class PurchaseOrdersComponent implements OnInit {
       if (reloadDetail) {
         this.detail.set(updated);
       }
+      this.toast.success(okMessage);
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای عملیات');
+      const message = err instanceof Error ? err.message : 'خطای عملیات';
+      this.error.set(message);
+      this.toast.error(message);
     }
   }
 }

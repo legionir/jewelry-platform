@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
+import { ToastService } from '@jip/design-system-angular';
 import type { TradeTemplate } from '../../core/keifi-api.service';
 
 /**
@@ -67,6 +68,7 @@ input { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; 
 })
 export class TradeTemplatesComponent implements OnInit {
   private readonly api = inject(KeifiApiService);
+  private readonly toast = inject(ToastService);
 
   readonly items = signal<TradeTemplate[]>([]);
   readonly loading = signal(false);
@@ -98,9 +100,12 @@ export class TradeTemplatesComponent implements OnInit {
     this.error.set(null);
     try {
       await this.api.createTemplate({ code: code.trim(), title: title.trim() });
+      this.toast.success('قالب با موفقیت ثبت شد.');
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای ثبت');
+      const message = err instanceof Error ? err.message : 'خطای ثبت';
+      this.error.set(message);
+      this.toast.error(message);
     } finally {
       this.creating.set(false);
     }

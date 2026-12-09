@@ -17,4 +17,15 @@
       <button type="button" class="btn-cancel" (click)="onCancel()">لغو</button>
     </div>
   </form>
+    <jip-confirm-dialog
+      [open]="cancelOpen()"
+      title="انصراف از ثبت"
+      message="تغییرات ذخیره‌نشده از دست می‌رود. انصراف می‌دهید؟"
+      confirmText="انصراف از ثبت"
+      cancelText="بازگشت"
+      [danger]="true"
+      [loading]="false"
+      (confirm)="confirmCancel()"
+      (cancel)="cancelOpen.set(false)"
+    ></jip-confirm-dialog>
 </div>

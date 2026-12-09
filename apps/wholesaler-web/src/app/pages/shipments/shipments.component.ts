@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Shipment } from '../../core/wholesaler-api.service';
+import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه ارسال‌ها (دفتر فروشنده): ثبت محموله جزئی/کامل، تغییر وضعیت
@@ -10,6 +11,7 @@ import type { Shipment } from '../../core/wholesaler-api.service';
 @Component({
   selector: 'app-shipments',
   standalone: true,
+  imports: [ConfirmDialogComponent, DialogComponent],
   template: `
   <section class="page">
     <h2>ارسال‌ها</h2>
@@ -61,8 +63,8 @@ import type { Shipment } from '../../core/wholesaler-api.service';
                       <option value="cancelled">لغو</option>
                     </select>
                   </label>
-                  <button type="button" class="btn-outline" (click)="transition(s.id, ts.value)">اعمال</button>
-                  <button type="button" class="btn-link" (click)="ret(s.id)">مرجوعی</button>
+                  <button type="button" class="btn-outline" (click)="askTransition(s.id, ts.value)">اعمال</button>
+                  <button type="button" class="btn-link" (click)="openReturn(s.id)">مرجوعی</button>
                 </td>
               </tr>
             }
@@ -70,6 +72,34 @@ import type { Shipment } from '../../core/wholesaler-api.service';
         </table>
       }
     </div>
+    <jip-confirm-dialog
+      [open]="pendingStatus() !== null"
+      title="تغییر وضعیت محموله"
+      [message]="pendingStatus()?.to === 'disputed' ? 'برای این محموله مغایرت ثبت شود؟' : 'این محموله لغو شود؟ این عمل قطعی است.'"
+      confirmText="تأیید"
+      cancelText="انصراف"
+      [danger]="true"
+      [loading]="confirmBusy()"
+      (confirm)="doPending()"
+      (cancel)="pendingStatus.set(null)"
+    ></jip-confirm-dialog>
+    <jip-dialog dir="rtl" title="ثبت مرجوعی" [open]="returnOpen()" (close)="returnOpen.set(false)">
+      <div class="modal-grid">
+        <label class="modal-field">شناسه قلم
+          <input [value]="returnLine()" (input)="returnLine.set($any($event.target).value)" placeholder="line id" />
+        </label>
+        <label class="modal-field">مقدار
+          <input [value]="returnQty()" (input)="returnQty.set($any($event.target).value)" placeholder="1" inputmode="decimal" />
+        </label>
+        <label class="modal-field">دلیل مرجوعی
+          <input [value]="returnReason()" (input)="returnReason.set($any($event.target).value)" placeholder="مغایرت کالا" />
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" (click)="returnOpen.set(false)">انصراف</button>
+        <button type="button" class="btn-danger" [disabled]="returning()" (click)="doReturn()">{{ returning() ? 'در حال ثبت…' : 'ثبت مرجوعی' }}</button>
+      </div>
+    </jip-dialog>
   </section>
   `,
   styles: `
@@ -86,6 +116,12 @@ input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radiu
 .tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
 .mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }
 .actions { display: flex; gap: 0.4rem; align-items: end; }
+.modal-grid { display: grid; gap: 0.6rem; }
+.modal-field { display: grid; gap: 0.3rem; font-size: 0.85rem; margin: 0; }
+.modal-field input { padding: 0.4rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
+.modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-block-start: 1rem; }
+.btn-danger { background: #c0392b; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
+.btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
 .muted { color: #777; }
 .alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
   `,
@@ -93,10 +129,19 @@ input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radiu
 })
 export class ShipmentsComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
+  private readonly toast = inject(ToastService);
 
   readonly items = signal<Shipment[]>([]);
   readonly loading = signal(false);
+  readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
+  readonly pendingStatus = signal<{ id: string; to: string } | null>(null);
+  readonly returnOpen = signal(false);
+  readonly returnId = signal<string | null>(null);
+  readonly returnLine = signal('');
+  readonly returnQty = signal('1');
+  readonly returnReason = signal('مغایرت کالا');
+  readonly returning = signal(false);
 
   ngOnInit(): void {
     void this.refresh();
@@ -128,6 +173,7 @@ export class ShipmentsComponent implements OnInit {
     const fields = [code, buyerOrganizationId, salesOrderId, sourcePurchaseOrderId, lineId, skuId, orderedQuantity, shippedQuantity, unitPriceRial];
     if (fields.some(function (f) { return f.trim().length === 0; })) {
       this.error.set('همه فیلدهای محموله الزامی‌اند.');
+      this.toast.error('همه فیلدهای محموله الزامی‌اند.');
       return;
     }
     this.error.set(null);
@@ -145,45 +191,90 @@ export class ShipmentsComponent implements OnInit {
           unitPriceRial: unitPriceRial.trim(),
         }],
       });
+      this.toast.success('محموله با موفقیت ثبت شد.');
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای ثبت محموله');
+      const message = err instanceof Error ? err.message : 'خطای ثبت محموله';
+      this.error.set(message);
+      this.toast.error(message);
     }
   }
 
-  async transition(id: string, to: string): Promise<void> {
+  askTransition(id: string, to: string): void {
+    if (to === 'disputed' || to === 'cancelled') {
+      this.error.set(null);
+      this.pendingStatus.set({ id, to });
+      return;
+    }
+    void this.doTransition(id, to);
+  }
+
+  async doPending(): Promise<void> {
+    const pending = this.pendingStatus();
+    if (pending === null || this.confirmBusy()) {
+      return;
+    }
+    this.confirmBusy.set(true);
+    try {
+      await this.doTransition(pending.id, pending.to);
+      this.pendingStatus.set(null);
+    } finally {
+      this.confirmBusy.set(false);
+    }
+  }
+
+  private async doTransition(id: string, to: string): Promise<void> {
     this.error.set(null);
     try {
       await this.api.transitionShipment(id, to);
+      this.toast.success('وضعیت محموله تغییر کرد.');
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای تغییر وضعیت');
+      const message = err instanceof Error ? err.message : 'خطای تغییر وضعیت';
+      this.error.set(message);
+      this.toast.error(message);
     }
   }
 
-  async ret(id: string): Promise<void> {
-    const lineId = globalThis.prompt('شناسه قلم مرجوعی؟', '');
-    if (lineId === null || lineId.trim().length === 0) {
+  openReturn(id: string): void {
+    this.error.set(null);
+    this.returnId.set(id);
+    this.returnLine.set('');
+    this.returnQty.set('1');
+    this.returnReason.set('مغایرت کالا');
+    this.returnOpen.set(true);
+  }
+
+  async doReturn(): Promise<void> {
+    const id = this.returnId();
+    const lineId = this.returnLine().trim();
+    const qty = this.returnQty().trim();
+    const reason = this.returnReason().trim();
+    if (id === null || this.returning()) {
       return;
     }
-    const qty = globalThis.prompt('مقدار مرجوعی؟', '1');
-    if (qty === null || qty.trim().length === 0) {
+    if (lineId.length === 0 || qty.length === 0 || reason.length === 0) {
+      this.error.set('شناسه قلم، مقدار و دلیل مرجوعی الزامی‌اند.');
       return;
     }
-    const reason = globalThis.prompt('دلیل مرجوعی؟', 'مغایرت کالا');
-    if (reason === null || reason.trim().length === 0) {
-      return;
-    }
+    this.returning.set(true);
     this.error.set(null);
     try {
       await this.api.createShipmentReturn(id, {
         code: 'RET-' + Date.now().toString(36),
-        lines: [{ lineId: lineId.trim(), quantity: qty.trim() }],
-        reason: reason.trim(),
+        lines: [{ lineId, quantity: qty }],
+        reason,
       });
+      this.toast.success('مرجوعی ثبت شد.');
+      this.returnOpen.set(false);
+      this.returnId.set(null);
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای مرجوعی');
+      const message = err instanceof Error ? err.message : 'خطای مرجوعی';
+      this.error.set(message);
+      this.toast.error(message);
+    } finally {
+      this.returning.set(false);
     }
   }
 }

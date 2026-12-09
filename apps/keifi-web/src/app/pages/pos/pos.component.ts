@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
+import { ToastService } from '@jip/design-system-angular';
 import type { PosTransaction } from '../../core/keifi-api.service';
 
 const POS_TYPE_LABEL: Record<string, string> = {
@@ -83,6 +84,7 @@ input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radiu
 })
 export class PosComponent implements OnInit {
   private readonly api = inject(KeifiApiService);
+  private readonly toast = inject(ToastService);
 
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
@@ -126,9 +128,12 @@ export class PosComponent implements OnInit {
         total_amount: totalAmount.trim(),
         rate_snapshot: rateSnapshot.trim(),
       });
+      this.toast.success('تراکنش با موفقیت ثبت شد.');
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای ثبت');
+      const message = err instanceof Error ? err.message : 'خطای ثبت';
+      this.error.set(message);
+      this.toast.error(message);
     } finally {
       this.creating.set(false);
     }

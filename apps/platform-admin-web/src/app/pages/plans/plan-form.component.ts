@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BillingApiService } from '../../core/billing-api.service';
+import { ToastService } from '@jip/design-system-angular';
 
 /** ساخت پلن جدید؛ در حالت ویرایش، مقادیر پلن موجود پیش‌پر می‌شود. */
 @Component({
@@ -13,6 +14,7 @@ import { BillingApiService } from '../../core/billing-api.service';
 })
 export class PlanFormComponent implements OnInit {
   private readonly api = inject(BillingApiService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -80,9 +82,12 @@ export class PlanFormComponent implements OnInit {
         trialDays: Number(this.trial()) || 0,
         features: feats,
       });
+      this.toast.success('پلن با موفقیت ثبت شد.');
       void this.router.navigate(['/plans']);
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای ثبت پلن');
+      const message = err instanceof Error ? err.message : 'خطای ثبت پلن';
+      this.error.set(message);
+      this.toast.error(message);
     } finally {
       this.saving.set(false);
     }

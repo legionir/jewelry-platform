@@ -2,11 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { RepairOrder } from '../../core/retailer-api.service';
+import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
 
 /** تعمیرات خرده‌فروش. */
 @Component({
   selector: 'app-repairs',
   standalone: true,
+  imports: [ConfirmDialogComponent],
   template: `
   <section class="page">
     <h2>تعمیرات</h2>
@@ -53,7 +55,7 @@ import type { RepairOrder } from '../../core/retailer-api.service';
                       <option value="cancelled">لغو</option>
                     </select>
                   </label>
-                  <button type="button" class="btn-outline" (click)="transition(o.id, rst.value)">اعمال</button>
+                  <button type="button" class="btn-outline" (click)="askTransition(o.id, rst.value)">اعمال</button>
                 </td>
               </tr>
             }
@@ -61,6 +63,17 @@ import type { RepairOrder } from '../../core/retailer-api.service';
         </table>
       }
     </div>
+    <jip-confirm-dialog
+      [open]="pendingCancel() !== null"
+      title="لغو درخواست"
+      message="این درخواست لغو شود؟ این عمل قطعی است."
+      confirmText="تأیید لغو"
+      cancelText="انصراف"
+      [danger]="true"
+      [loading]="confirmBusy()"
+      (confirm)="doPendingCancel()"
+      (cancel)="pendingCancel.set(null)"
+    ></jip-confirm-dialog>
   </section>
   `,
   styles: `
@@ -84,11 +97,14 @@ h4 { margin: 0.4rem 0 0; }
 })
 export class RepairsComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
+  private readonly toast = inject(ToastService);
   private readonly kind = 'repair';
   readonly items = signal<RepairOrder[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);
+  readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
+  readonly pendingCancel = signal<string | null>(null);
   ngOnInit(): void { void this.refresh(); }
   async refresh(): Promise<void> {
     this.loading.set(true);
@@ -114,15 +130,40 @@ export class RepairsComponent implements OnInit {
     this.error.set(null);
     try {
       await this.api.createRepairOrder({ kind: this.kind, title: title.trim(), customer_id: customerId.trim(), weight_g: weight.trim(), fineness: fin, estimated_cost: cost.trim() });
+      this.toast.success('درخواست با موفقیت ثبت شد.');
       await this.refresh();
-    } catch (err) { this.error.set(err instanceof Error ? err.message : 'خطای ثبت'); }
+    } catch (err) { const message = err instanceof Error ? err.message : 'خطای ثبت'; this.error.set(message); this.toast.error(message); }
     finally { this.creating.set(false); }
   }
-  async transition(id: string, to: string): Promise<void> {
+  askTransition(id: string, to: string): void {
+    if (to === 'cancelled') {
+      this.error.set(null);
+      this.pendingCancel.set(id);
+      return;
+    }
+    void this.doTransition(id, to);
+  }
+
+  async doPendingCancel(): Promise<void> {
+    const id = this.pendingCancel();
+    if (id === null || this.confirmBusy()) {
+      return;
+    }
+    this.confirmBusy.set(true);
+    try {
+      await this.doTransition(id, 'cancelled');
+      this.pendingCancel.set(null);
+    } finally {
+      this.confirmBusy.set(false);
+    }
+  }
+
+  private async doTransition(id: string, to: string): Promise<void> {
     this.error.set(null);
     try {
       await this.api.transitionRepairOrder(id, to);
+      this.toast.success(to === 'cancelled' ? 'درخواست لغو شد.' : 'وضعیت تغییر کرد.');
       await this.refresh();
-    } catch (err) { this.error.set(err instanceof Error ? err.message : 'خطای تغییر وضعیت'); }
+    } catch (err) { const message = err instanceof Error ? err.message : 'خطای تغییر وضعیت'; this.error.set(message); this.toast.error(message); }
   }
 }

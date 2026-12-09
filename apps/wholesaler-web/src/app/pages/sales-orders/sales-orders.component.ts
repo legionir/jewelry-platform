@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { SalesOrder } from '../../core/wholesaler-api.service';
+import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه سفارش‌های فروش (آینه سفارش خرید طرف مقابل).
@@ -12,6 +13,7 @@ import type { SalesOrder } from '../../core/wholesaler-api.service';
 @Component({
   selector: 'app-sales-orders',
   standalone: true,
+  imports: [ConfirmDialogComponent],
   template: `
   <section class="page">
     <h2>سفارش‌های فروش (آینه)</h2>
@@ -61,10 +63,21 @@ import type { SalesOrder } from '../../core/wholesaler-api.service';
               <option value="cancelled">لغو</option>
             </select>
           </label>
-          <button type="button" class="btn-primary" (click)="transition(st.value)">اعمال وضعیت</button>
+          <button type="button" class="btn-primary" (click)="askTransition(st.value)">اعمال وضعیت</button>
         </div>
       </div>
     }
+    <jip-confirm-dialog
+      [open]="pendingStatus() !== null"
+      title="تغییر وضعیت سفارش"
+      [message]="pendingStatus() === 'rejected' ? 'وضعیت سفارش به «ردشده» تغییر کند؟ این عمل قطعی است.' : 'وضعیت سفارش به «لغوشده» تغییر کند؟ این عمل قطعی است.'"
+      confirmText="تأیید"
+      cancelText="انصراف"
+      [danger]="true"
+      [loading]="confirmBusy()"
+      (confirm)="doPending()"
+      (cancel)="pendingStatus.set(null)"
+    ></jip-confirm-dialog>
   </section>
   `,
   styles: `
@@ -87,11 +100,14 @@ select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px;
 })
 export class SalesOrdersComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
+  private readonly toast = inject(ToastService);
 
   readonly items = signal<SalesOrder[]>([]);
   readonly detail = signal<SalesOrder | null>(null);
   readonly loading = signal(false);
+  readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
+  readonly pendingStatus = signal<string | null>(null);
 
   shortId(id: string): string {
     return '#' + id.slice(0, 8);
@@ -143,7 +159,33 @@ export class SalesOrdersComponent implements OnInit {
     }
   }
 
-  async transition(to: string): Promise<void> {
+  askTransition(to: string): void {
+    if (this.detail() === null) {
+      return;
+    }
+    if (to === 'rejected' || to === 'cancelled') {
+      this.error.set(null);
+      this.pendingStatus.set(to);
+      return;
+    }
+    void this.doTransition(to);
+  }
+
+  async doPending(): Promise<void> {
+    const to = this.pendingStatus();
+    if (to === null || this.confirmBusy()) {
+      return;
+    }
+    this.confirmBusy.set(true);
+    try {
+      await this.doTransition(to);
+      this.pendingStatus.set(null);
+    } finally {
+      this.confirmBusy.set(false);
+    }
+  }
+
+  private async doTransition(to: string): Promise<void> {
     const d = this.detail();
     if (d === null) {
       return;
@@ -151,9 +193,12 @@ export class SalesOrdersComponent implements OnInit {
     this.error.set(null);
     try {
       this.detail.set(await this.api.transitionSalesOrder(d.id, to));
+      this.toast.success('وضعیت سفارش تغییر کرد.');
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای تغییر وضعیت');
+      const message = err instanceof Error ? err.message : 'خطای تغییر وضعیت';
+      this.error.set(message);
+      this.toast.error(message);
     }
   }
 }
