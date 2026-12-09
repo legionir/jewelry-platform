@@ -48,6 +48,15 @@ export interface RepairOrder {
   customer_id: string;
 }
 
+export interface StoredFileMeta {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  isPrivate: boolean;
+  uploadedAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class KeifiApiService {
   private readonly session = inject(SessionService);
@@ -212,4 +221,65 @@ export class KeifiApiService {
     );
     return res.order;
   }
+
+  // ---- Owner files (documents, generic) ----
+  async listOwnerFiles(ownerType: string, ownerId: string): Promise<StoredFileMeta[]> {
+    const params = new URLSearchParams();
+    params.set('ownerType', ownerType);
+    params.set('ownerId', ownerId);
+    const res = await this.request<{ data: StoredFileMeta[]; total: number }>(
+      'GET',
+      '/documents/files?' + params.toString(),
+    );
+    return res.data;
+  }
+
+  async uploadOwnerFile(ownerType: string, ownerId: string, file: File, isPrivate: boolean): Promise<StoredFileMeta> {
+    const contentBase64 = await readFileAsBase64(file);
+    const res = await this.request<{ data: StoredFileMeta; deduplicated: boolean }>(
+      'POST',
+      '/documents/files',
+      {
+        ownerType: ownerType,
+        ownerId: ownerId,
+        fileName: file.name,
+        mimeType: file.type,
+        contentBase64: contentBase64,
+        uploadedBy: this.session.userId(),
+        isPrivate: isPrivate,
+      },
+    );
+    return res.data;
+  }
+
+  ownerFileContentUrl(fileId: string): string {
+    return this.baseUrl + '/documents/files/' + fileId + '/content';
+  }
+
+  async fetchPrivateFileObjectUrl(fileId: string): Promise<string> {
+    const res = await fetch(this.baseUrl + '/documents/files/' + fileId + '/content', {
+      headers: {
+        'x-organization-id': this.session.organizationId(),
+        'x-user-id': this.session.userId(),
+      },
+    });
+    if (res.ok === false) {
+      throw new Error('HTTP ' + res.status);
+    }
+    return URL.createObjectURL(await res.blob());
+  }
+}
+
+/** خواندن فایل به‌صورت base64 خالص (بدون پیشوند data-url) برای آپلود documents. */
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('خطا در خواندن فایل'));
+    reader.onload = () => {
+      const url = String(reader.result ?? '');
+      const comma = url.indexOf(',');
+      resolve(comma >= 0 ? url.slice(comma + 1) : url);
+    };
+    reader.readAsDataURL(file);
+  });
 }

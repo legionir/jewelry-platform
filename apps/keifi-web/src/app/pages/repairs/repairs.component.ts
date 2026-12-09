@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
-import type { RepairOrder } from '../../core/keifi-api.service';
+import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
 
 /**
  * صفحه تعمیر/سفارش مشتری کیفی: ثبت سفارش تعمیر یا ساخت سفارشی
@@ -68,8 +68,41 @@ import type { RepairOrder } from '../../core/keifi-api.service';
                     </select>
                   </label>
                   <button type="button" class="btn-outline" (click)="askTransition(o.id, rst.value)">اعمال</button>
+                  <button type="button" class="btn-outline" (click)="togglePhotos(o.id)">{{ expandedId() === o.id ? 'بستن تصاویر' : 'تصاویر' }}</button>
                 </td>
               </tr>
+              @if (expandedId() === o.id) {
+                <tr class="photos-row">
+                  <td colspan="5">
+                    @if (photosLoading()) {
+                      <p class="muted">در حال بارگذاری تصاویر…</p>
+                    } @else if (photos().length === 0) {
+                      <p class="muted">هنوز تصویری ثبت نشده است.</p>
+                    } @else {
+                      <div class="gallery">
+                        @for (ph of photos(); track ph.id) {
+                          <figure>
+                            @if (photoUrls()[ph.id] !== undefined) {
+                              <img [src]="photoUrls()[ph.id]" [alt]="ph.fileName" loading="lazy" />
+                            } @else {
+                              <span class="muted">…</span>
+                            }
+                            <figcaption>{{ ph.fileName }}</figcaption>
+                          </figure>
+                        }
+                      </div>
+                    }
+                    <div class="form-row">
+                      <label>تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)
+                        <input type="file" accept="image/png,image/jpeg" [attr.aria-label]="'انتخاب تصویر برای ' + o.title" (change)="onPhotoSelected(o.id, $any($event.target))" [disabled]="uploading()" />
+                      </label>
+                      @if (uploading()) {
+                        <p class="muted">در حال آپلود…</p>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
             }
           </tbody>
         </table>
@@ -102,6 +135,11 @@ input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radiu
 .actions { display: flex; gap: 0.4rem; align-items: end; }
 .muted { color: #777; }
 .alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
+.photos-row td { background: #fbf6ea; }
+.gallery { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.gallery figure { margin: 0; width: 120px; }
+.gallery img { width: 120px; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid #e3d9c2; }
+.gallery figcaption { font-size: 0.7rem; color: #777; word-break: break-all; }
   `,
   host: { dir: 'rtl' },
 })
@@ -115,6 +153,12 @@ export class RepairsComponent implements OnInit {
   readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
   readonly pendingCancel = signal<string | null>(null);
+  readonly expandedId = signal<string | null>(null);
+  readonly photos = signal<StoredFileMeta[]>([]);
+  readonly photoUrls = signal<Record<string, string>>({});
+  readonly photosLoading = signal(false);
+  readonly uploading = signal(false);
+  private readonly ownerType = 'order';
 
   ngOnInit(): void {
     void this.refresh();
@@ -161,6 +205,79 @@ export class RepairsComponent implements OnInit {
       this.toast.error(message);
     } finally {
       this.creating.set(false);
+    }
+  }
+
+  togglePhotos(id: string): void {
+    if (this.expandedId() === id) {
+      this.closePhotos();
+      return;
+    }
+    this.expandedId.set(id);
+    void this.loadPhotos(id);
+  }
+
+  private closePhotos(): void {
+    const urls = this.photoUrls();
+    for (const key of Object.keys(urls)) {
+      URL.revokeObjectURL(urls[key]);
+    }
+    this.photoUrls.set({});
+    this.photos.set([]);
+    this.expandedId.set(null);
+  }
+
+  private async loadPhotos(id: string): Promise<void> {
+    this.photosLoading.set(true);
+    try {
+      const files = await this.api.listOwnerFiles(this.ownerType, id);
+      this.photos.set(files);
+      const entries: Record<string, string> = {};
+      for (const item of files) {
+        try {
+          entries[item.id] = await this.api.fetchPrivateFileObjectUrl(item.id);
+        } catch {
+          // تک‌عکس ناموفق؛ بقیه نمایش داده می‌شوند
+        }
+      }
+      if (this.expandedId() === id) {
+        this.photoUrls.set(entries);
+      } else {
+        for (const key of Object.keys(entries)) {
+          URL.revokeObjectURL(entries[key]);
+        }
+      }
+    } catch (err) {
+      this.toast.error(err instanceof Error ? err.message : 'خطای بارگذاری تصاویر');
+      this.expandedId.set(null);
+    } finally {
+      this.photosLoading.set(false);
+    }
+  }
+
+  async onPhotoSelected(id: string, input: HTMLInputElement): Promise<void> {
+    const file = input.files?.item(0) ?? null;
+    input.value = '';
+    if (file === null) {
+      return;
+    }
+    if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
+      this.toast.error('فقط تصویر PNG یا JPEG مجاز است.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      this.toast.error('حجم تصویر نباید بیش از ۱۰ مگابایت باشد.');
+      return;
+    }
+    this.uploading.set(true);
+    try {
+      await this.api.uploadOwnerFile(this.ownerType, id, file, true);
+      this.toast.success('تصویر آپلود شد.');
+      await this.loadPhotos(id);
+    } catch (err) {
+      this.toast.error(err instanceof Error ? err.message : 'خطای آپلود تصویر');
+    } finally {
+      this.uploading.set(false);
     }
   }
 

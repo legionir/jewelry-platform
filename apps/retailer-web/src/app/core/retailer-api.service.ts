@@ -376,11 +376,11 @@ export class RetailerApiService {
     return res.data;
   }
 
-  // ---- Product files (documents) ----
-  async listProductFiles(skuId: string): Promise<StoredFileMeta[]> {
+  // ---- Owner files (documents, generic) ----
+  async listOwnerFiles(ownerType: string, ownerId: string): Promise<StoredFileMeta[]> {
     const params = new URLSearchParams();
-    params.set('ownerType', 'catalog');
-    params.set('ownerId', skuId);
+    params.set('ownerType', ownerType);
+    params.set('ownerId', ownerId);
     const res = await this.request<{ data: StoredFileMeta[]; total: number }>(
       'GET',
       '/documents/files?' + params.toString(),
@@ -388,18 +388,14 @@ export class RetailerApiService {
     return res.data;
   }
 
-  productFileContentUrl(fileId: string): string {
-    return this.baseUrl + '/documents/files/' + fileId + '/content';
-  }
-
-  async uploadProductFile(skuId: string, file: File, isPrivate: boolean): Promise<StoredFileMeta> {
+  async uploadOwnerFile(ownerType: string, ownerId: string, file: File, isPrivate: boolean): Promise<StoredFileMeta> {
     const contentBase64 = await readFileAsBase64(file);
     const res = await this.request<{ data: StoredFileMeta; deduplicated: boolean }>(
       'POST',
       '/documents/files',
       {
-        ownerType: 'catalog',
-        ownerId: skuId,
+        ownerType: ownerType,
+        ownerId: ownerId,
         fileName: file.name,
         mimeType: file.type,
         contentBase64: contentBase64,
@@ -408,6 +404,19 @@ export class RetailerApiService {
       },
     );
     return res.data;
+  }
+
+  // ---- Product files (documents) ----
+  async listProductFiles(skuId: string): Promise<StoredFileMeta[]> {
+    return this.listOwnerFiles('catalog', skuId);
+  }
+
+  productFileContentUrl(fileId: string): string {
+    return this.baseUrl + '/documents/files/' + fileId + '/content';
+  }
+
+  async uploadProductFile(skuId: string, file: File, isPrivate: boolean): Promise<StoredFileMeta> {
+    return this.uploadOwnerFile('catalog', skuId, file, isPrivate);
   }
 
   async listPublicProductImages(skuId: string): Promise<PublicProductImage[]> {
