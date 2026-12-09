@@ -10,10 +10,18 @@ import {
   InMemoryImportBatchRepository,
 } from './infrastructure/in-memory.repositories.js';
 import {
+  InMemoryBrandRepository,
+  InMemoryCategoryRepository,
   InMemoryFamilyRepository,
   InMemoryDesignRepository,
   InMemorySkuRepository,
 } from '../catalog/infrastructure/in-memory.repositories.js';
+import {
+  createBrandUseCase,
+} from '../catalog/application/create-brand.js';
+import {
+  createCategoryUseCase,
+} from '../catalog/application/create-category.js';
 import {
   createFamilyUseCase,
 } from '../catalog/application/create-family.js';
@@ -35,15 +43,27 @@ const HEADERS = {
 
 let app: FastifyInstance;
 let designId: string;
+let categoryId: string;
 
 beforeAll(async () => {
   const familyRepository = new InMemoryFamilyRepository();
   const designRepository = new InMemoryDesignRepository();
   const skuRepository = new InMemorySkuRepository();
+  const brandRepository = new InMemoryBrandRepository();
+  const categoryRepository = new InMemoryCategoryRepository();
   const batchRepository = new InMemoryImportBatchRepository();
   const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
   const idGenerator = new SequentialIdGenerator('import-test');
 
+  const brand = await createBrandUseCase(
+    { brandRepository, clock, idGenerator },
+    { organizationId: ORGANIZATION, code: 'brand-http', name: 'برند' },
+  );
+  const category = await createCategoryUseCase(
+    { categoryRepository, brandRepository, clock, idGenerator },
+    { organizationId: ORGANIZATION, brandId: brand.id, code: 'cat-http', name: 'دسته' },
+  );
+  categoryId = category.id;
   const family = await createFamilyUseCase(
     { familyRepository, clock, idGenerator },
     { organizationId: ORGANIZATION, code: 'ring-gold', name: 'انگشتر طلا' },
@@ -67,6 +87,7 @@ beforeAll(async () => {
     skuRepository,
     designRepository,
     familyRepository,
+    categoryRepository,
     idGenerator,
     clock,
     parseIntake: (content: string, mime?: string, filename?: string) =>
@@ -129,6 +150,7 @@ describe('import HTTP routes', () => {
           { designId },
         ]),
         mime: 'application/json',
+        default_category_id: categoryId,
       },
     });
     expect(response.statusCode).toBe(200);
@@ -150,6 +172,7 @@ describe('import HTTP routes', () => {
         batch_id: 'batch-http-2',
         content: `skuCode,designId\nHTTP-C1,${designId}\n`,
         mime: 'text/csv',
+        default_category_id: categoryId,
       },
     });
     expect(response.statusCode).toBe(200);
@@ -170,6 +193,7 @@ describe('import HTTP routes', () => {
           { skuCode: 'HTTP-IDEM-2', designId },
         ]),
         mime: 'application/json',
+        default_category_id: categoryId,
       },
     });
     expect(dryRun.statusCode).toBe(200);

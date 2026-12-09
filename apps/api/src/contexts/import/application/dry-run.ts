@@ -11,12 +11,14 @@
  */
 
 import type {
+  CategoryRepository,
   DesignRepository,
   FamilyRepository,
   SkuRepository,
 } from '../../catalog/application/ports.js';
 import { applyColumnMap, validateColumnMap } from '../domain/mapping.js';
 import { InvalidMappingError, MappingNotFoundError } from '../domain/errors.js';
+import { CategoryNotFoundError } from '../../catalog/domain/errors.js';
 import type { ImportMappingRepository } from './ports.js';
 import type {
   DryRunReport,
@@ -31,6 +33,7 @@ export interface DryRunDeps {
   designRepository: DesignRepository;
   familyRepository: FamilyRepository;
   skuRepository: SkuRepository;
+  categoryRepository: CategoryRepository;
   /** اختیاری: برای mapping_id (ویزارد نگاشت). */
   mappingRepository?: ImportMappingRepository | undefined;
   parseIntake(content: string, mime?: string, filename?: string): {
@@ -49,6 +52,8 @@ export interface DryRunInput {
   /** شناسه پروفایل نگاشت ذخیره‌شده (یا columnMap مستقیم). */
   mappingId?: string | undefined;
   columnMap?: Record<string, string> | undefined;
+  /** دسته‌بندی پیش‌فرض رکوردهایی که ستون دسته‌بندی ندارند. */
+  defaultCategoryId?: string | undefined;
 }
 
 /** استخراج مقدار رشته‌ای از رکورد خام (string یا number). */
@@ -87,6 +92,16 @@ export async function dryRunImportUseCase(
     columnMap = input.columnMap;
   }
 
+  if (input.defaultCategoryId !== undefined) {
+    const fallback = await deps.categoryRepository.findById(
+      input.organizationId,
+      input.defaultCategoryId,
+    );
+    if (fallback === null) {
+      throw new CategoryNotFoundError(input.defaultCategoryId);
+    }
+  }
+
   const rowErrors: ImportRowError[] = [];
   const mapped: MappedSkuRecord[] = [];
   const seenSku = new Set<string>();
@@ -102,6 +117,9 @@ export async function dryRunImportUseCase(
       readString(data, 'familyId') ?? readString(data, 'family_id');
     const barcode = readString(data, 'barcode');
     const description = readString(data, 'description');
+    const categoryRef =
+      readString(data, 'categoryId') ?? readString(data, 'category_id') ??
+      readString(data, 'categoryCode') ?? readString(data, 'category_code');
 
     if (skuCode === undefined || (designId === undefined && familyId === undefined)) {
       skipped += 1;
@@ -178,10 +196,38 @@ export async function dryRunImportUseCase(
     }
     seenSku.add(skuCode);
 
+    let categoryId = categoryRef ?? input.defaultCategoryId;
+    if (categoryId !== undefined && categoryRef !== undefined) {
+      let category = await deps.categoryRepository.findById(input.organizationId, categoryRef);
+      if (category === null) {
+        category = await deps.categoryRepository.findByCode(input.organizationId, categoryRef);
+      }
+      if (category === null) {
+        invalid += 1;
+        rowErrors.push({
+          row: record.row,
+          code: 'CATEGORY_NOT_FOUND',
+          message: `دسته‌بندی یافت نشد: ${categoryRef}`,
+        });
+        continue;
+      }
+      categoryId = category.id;
+    }
+    if (categoryId === undefined) {
+      invalid += 1;
+      rowErrors.push({
+        row: record.row,
+        code: 'CATEGORY_REQUIRED',
+        message: 'هر محصول باید یک دسته‌بندی داشته باشد (ستون category یا دسته پیش‌فرض).',
+      });
+      continue;
+    }
+
     mapped.push({
       row: record.row,
       organizationId: input.organizationId,
       designId: design.id,
+      categoryId,
       skuCode,
       barcode: barcode ?? null,
       description: description ?? '',

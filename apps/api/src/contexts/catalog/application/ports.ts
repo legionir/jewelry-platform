@@ -6,10 +6,32 @@
  * جایگزین می‌شود.
  */
 
+import type { Brand } from '../domain/brand.js';
+import type { Category } from '../domain/category.js';
 import type { Family } from '../domain/family.js';
 import type { Design } from '../domain/design.js';
 import type { Sku } from '../domain/sku.js';
 import type { Variant } from '../domain/variant.js';
+
+/** پورت دسترسی به برندها. */
+export interface BrandRepository {
+  create(brand: Brand): Promise<Brand>;
+  findById(organizationId: string, id: string): Promise<Brand | null>;
+  findByCode(organizationId: string, code: string): Promise<Brand | null>;
+  listByOrganization(organizationId: string): Promise<Brand[]>;
+  /** فهرست همه برندهای عمومی (برای کشف عمومی بدون سازمان). */
+  listAll(): Promise<Brand[]>;
+}
+
+/** پورت دسترسی به دسته‌بندی‌ها. */
+export interface CategoryRepository {
+  create(category: Category): Promise<Category>;
+  findById(organizationId: string, id: string): Promise<Category | null>;
+  findByCode(organizationId: string, code: string): Promise<Category | null>;
+  listByOrganization(organizationId: string, brandId?: string): Promise<Category[]>;
+  /** فهرست همه دسته‌بندی‌های عمومی (برای کشف عمومی). */
+  listAll(brandId?: string): Promise<Category[]>;
+}
 
 /** پورت دسترسی به خانواده‌های محصول. */
 export interface FamilyRepository {

@@ -15,11 +15,15 @@
 import type { Kysely } from 'kysely';
 import type { Database } from '@jip/database';
 import { withTenant } from '@jip/database';
+import type { Brand } from '../domain/brand.js';
+import type { Category } from '../domain/category.js';
 import type { Family } from '../domain/family.js';
 import type { Design } from '../domain/design.js';
 import type { Sku } from '../domain/sku.js';
 import type { Variant } from '../domain/variant.js';
 import type {
+  BrandRepository,
+  CategoryRepository,
   DesignRepository,
   FamilyRepository,
   SkuRepository,
@@ -75,10 +79,54 @@ function toDesign(row: {
 }
 
 /** نگاشت ردیف skus به entity دامنه. */
+function toBrand(row: {
+  id: string;
+  organization_id: string;
+  code: string;
+  name: string;
+  description: string;
+  is_active: boolean;
+  created_at: Date;
+}): Brand {
+  return {
+    id: row.id,
+    organizationId: row.organization_id,
+    code: row.code,
+    name: row.name,
+    description: row.description,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+  };
+}
+
+/** نگاشت ردیف categories به entity دامنه. */
+function toCategory(row: {
+  id: string;
+  organization_id: string;
+  brand_id: string;
+  code: string;
+  name: string;
+  description: string;
+  is_active: boolean;
+  created_at: Date;
+}): Category {
+  return {
+    id: row.id,
+    organizationId: row.organization_id,
+    brandId: row.brand_id,
+    code: row.code,
+    name: row.name,
+    description: row.description,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+  };
+}
+
 function toSku(row: {
   id: string;
   organization_id: string;
   design_id: string;
+  category_id: string | null;
   sku_code: string;
   barcode: string | null;
   description: string;
@@ -89,6 +137,7 @@ function toSku(row: {
     id: row.id,
     organizationId: row.organization_id,
     designId: row.design_id,
+    categoryId: row.category_id ?? '',
     skuCode: row.sku_code,
     barcode: row.barcode,
     description: row.description,
@@ -236,6 +285,7 @@ export class KyselySkuRepository implements SkuRepository {
           id: sku.id,
           organization_id: sku.organizationId,
           design_id: sku.designId,
+          category_id: sku.categoryId,
           sku_code: sku.skuCode,
           barcode: sku.barcode,
           description: sku.description,
@@ -283,6 +333,126 @@ export class KyselySkuRepository implements SkuRepository {
     }
     const rows = await query.orderBy('created_at', 'asc').execute();
     return rows.map(toSku);
+  }
+}
+
+
+/** repository برندها روی Kysely (جدول tenant-scoped brands). */
+export class KyselyBrandRepository implements BrandRepository {
+  constructor(private readonly db: Kysely<Database>) {}
+
+  async create(brand: Brand): Promise<Brand> {
+    await withTenant(this.db, brand.organizationId, async (trx) => {
+      await trx
+        .insertInto('brands')
+        .values({
+          id: brand.id,
+          organization_id: brand.organizationId,
+          code: brand.code,
+          name: brand.name,
+          description: brand.description,
+          is_active: brand.isActive,
+          created_at: brand.createdAt,
+        })
+        .execute();
+    });
+    return brand;
+  }
+
+  async findById(organizationId: string, id: string): Promise<Brand | null> {
+    const row = await withTenant(this.db, organizationId, (trx) =>
+      trx.selectFrom('brands').selectAll().where('id', '=', id).executeTakeFirst(),
+    );
+    return row ? toBrand(row) : null;
+  }
+
+  async findByCode(organizationId: string, code: string): Promise<Brand | null> {
+    const row = await withTenant(this.db, organizationId, (trx) =>
+      trx
+        .selectFrom('brands')
+        .selectAll()
+        .where('code', '=', code)
+        .executeTakeFirst(),
+    );
+    return row ? toBrand(row) : null;
+  }
+
+  async listByOrganization(organizationId: string): Promise<Brand[]> {
+    const rows = await withTenant(this.db, organizationId, (trx) =>
+      trx.selectFrom('brands').selectAll().orderBy('created_at', 'asc').execute(),
+    );
+    return rows.map(toBrand);
+  }
+
+  async listAll(): Promise<Brand[]> {
+    const rows = await this.db
+      .selectFrom('brands')
+      .selectAll()
+      .orderBy('created_at', 'asc')
+      .execute();
+    return rows.map(toBrand);
+  }
+}
+
+/** repository دسته‌بندی‌ها روی Kysely (جدول tenant-scoped categories). */
+export class KyselyCategoryRepository implements CategoryRepository {
+  constructor(private readonly db: Kysely<Database>) {}
+
+  async create(category: Category): Promise<Category> {
+    await withTenant(this.db, category.organizationId, async (trx) => {
+      await trx
+        .insertInto('categories')
+        .values({
+          id: category.id,
+          organization_id: category.organizationId,
+          brand_id: category.brandId,
+          code: category.code,
+          name: category.name,
+          description: category.description,
+          is_active: category.isActive,
+          created_at: category.createdAt,
+        })
+        .execute();
+    });
+    return category;
+  }
+
+  async findById(organizationId: string, id: string): Promise<Category | null> {
+    const row = await withTenant(this.db, organizationId, (trx) =>
+      trx.selectFrom('categories').selectAll().where('id', '=', id).executeTakeFirst(),
+    );
+    return row ? toCategory(row) : null;
+  }
+
+  async findByCode(organizationId: string, code: string): Promise<Category | null> {
+    const row = await withTenant(this.db, organizationId, (trx) =>
+      trx
+        .selectFrom('categories')
+        .selectAll()
+        .where('code', '=', code)
+        .executeTakeFirst(),
+    );
+    return row ? toCategory(row) : null;
+  }
+
+  async listByOrganization(organizationId: string, brandId?: string): Promise<Category[]> {
+    const rows = await withTenant(this.db, organizationId, (trx) => {
+      let query = trx.selectFrom('categories').selectAll();
+      if (brandId !== undefined) {
+        query = query.where('brand_id', '=', brandId);
+      }
+      return query.orderBy('created_at', 'asc').execute();
+    });
+    return rows.map(toCategory);
+  }
+
+  async listAll(brandId?: string): Promise<Category[]> {
+    let query = this.db.selectFrom('categories').selectAll();
+    if (brandId !== undefined) {
+      query = query.where('brand_id', '=', brandId);
+    }
+    const rows = await query.orderBy('created_at', 'asc').execute();
+    return rows.map(toCategory);
   }
 }
 

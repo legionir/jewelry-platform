@@ -25,6 +25,7 @@ import { TenantRequiredError } from '../domain/errors.js';
 import type { ImportBatchRepository, ImportMappingRepository } from '../application/ports.js';
 import { InMemoryImportMappingRepository } from '../infrastructure/in-memory.repositories.js';
 import type {
+  CategoryRepository,
   DesignRepository,
   FamilyRepository,
   SkuRepository,
@@ -39,12 +40,14 @@ const dryRunBodySchema = z.object({
   filename: z.string().min(1).max(255).optional(),
   mapping_id: z.string().min(1).max(128).optional(),
   column_map: z.record(z.string()).optional(),
+  default_category_id: z.string().min(1).optional(),
 });
 
 /** schema بدنه POST /import/commit. */
 const commitBodySchema = z.object({
   batch_id: z.string().min(1).max(128),
   limit: z.coerce.number().int().min(1).max(100000).optional(),
+  default_category_id: z.string().min(1).optional(),
 });
 
 /** schema بدنه POST /import/mappings. */
@@ -60,6 +63,7 @@ export interface ImportRoutesDeps {
   skuRepository: SkuRepository;
   designRepository: DesignRepository;
   familyRepository: FamilyRepository;
+  categoryRepository: CategoryRepository;
   idGenerator: IdGenerator;
   clock: Clock;
   /** اختیاری: registry نگاشت؛ بدون آن یک نمونه in-memory محلی ساخته می‌شود. */
@@ -124,6 +128,7 @@ export function registerImportRoutes(app: FastifyInstance, deps: ImportRoutesDep
         designRepository: deps.designRepository,
         familyRepository: deps.familyRepository,
         skuRepository: deps.skuRepository,
+        categoryRepository: deps.categoryRepository,
         mappingRepository,
         parseIntake: deps.parseIntake,
       },
@@ -131,6 +136,7 @@ export function registerImportRoutes(app: FastifyInstance, deps: ImportRoutesDep
         organizationId,
         batchId: body.batch_id,
         content: body.content,
+        ...(body.default_category_id !== undefined ? { defaultCategoryId: body.default_category_id } : {}),
         ...(body.mime !== undefined ? { mime: body.mime } : {}),
         ...(body.filename !== undefined ? { filename: body.filename } : {}),
         ...(body.mapping_id !== undefined ? { mappingId: body.mapping_id } : {}),
@@ -167,6 +173,7 @@ export function registerImportRoutes(app: FastifyInstance, deps: ImportRoutesDep
         batchRepository: deps.batchRepository,
         skuRepository: deps.skuRepository,
         designRepository: deps.designRepository,
+        categoryRepository: deps.categoryRepository,
         idGenerator: deps.idGenerator,
         clock: deps.clock,
       },
@@ -174,6 +181,7 @@ export function registerImportRoutes(app: FastifyInstance, deps: ImportRoutesDep
         organizationId,
         batchId: body.batch_id,
         ...(body.limit !== undefined ? { limit: body.limit } : {}),
+        ...(body.default_category_id !== undefined ? { defaultCategoryId: body.default_category_id } : {}),
       },
     );
     return reply.status(200).send({

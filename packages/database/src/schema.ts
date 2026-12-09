@@ -15,6 +15,8 @@ import type {
   AccountsTable,
   AdminAuditEntriesTable,
   BomsTable,
+  BrandsTable,
+  CategoriesTable,
   ChangeRequestsTable,
   ComplianceInvoiceItemsTable,
   ComplianceInvoicesTable,
@@ -293,6 +295,8 @@ export interface SkusTable {
   id: Generated<string>;
   organization_id: string;
   design_id: string;
+  /** دسته‌بندی محصول (nullable فقط برای رکوردهای قدیمی پیش از مهاجرت). */
+  category_id: string | null;
   sku_code: string;
   barcode: string | null;
   description: string;
@@ -405,6 +409,8 @@ export interface Database {
   audit_events: AuditEventsTable;
   outbox_messages: OutboxMessagesTable;
   inbox_messages: InboxMessagesTable;
+  brands: BrandsTable;
+  categories: CategoriesTable;
   families: FamiliesTable;
   designs: DesignsTable;
   skus: SkusTable;
@@ -500,6 +506,8 @@ export const TENANT_SCOPED_TABLES = [
   'invitations',
   'audit_events',
   'outbox_messages',
+  'brands',
+  'categories',
   'families',
   'designs',
   'skus',

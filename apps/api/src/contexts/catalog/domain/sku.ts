@@ -5,7 +5,7 @@
  * (سایز، رنگ و ...) در entity جداگانه نگهداری می‌شوند.
  */
 
-import { CatalogError } from './errors.js';
+import { CatalogError, CategoryRequiredError } from './errors.js';
 
 /** قواعد اعتبارسنجی کد SKU. */
 export const SKU_CODE_MAX_LENGTH = 64;
@@ -25,6 +25,8 @@ export interface Sku {
   readonly id: string;
   readonly organizationId: string;
   readonly designId: string;
+  /** دسته‌بندی محصول؛ هر محصول دقیقاً یک دسته‌بندی دارد. */
+  readonly categoryId: string;
   /** کد یکتای SKU در سازمان (ASCII قابل کپی). */
   readonly skuCode: string;
   /** بارکد اختیاری (مثلاً EAN-13). */
@@ -39,6 +41,7 @@ export interface CreateSkuInput {
   id: string;
   organizationId: string;
   designId: string;
+  categoryId: string;
   skuCode: string;
   barcode?: string | null;
   description?: string;
@@ -65,10 +68,15 @@ export function createSku(input: CreateSkuInput): Sku {
     throw new InvalidSkuCodeError(input.skuCode);
   }
 
+  if (input.categoryId.trim().length === 0) {
+    throw new CategoryRequiredError();
+  }
+
   return {
     id: input.id,
     organizationId: input.organizationId,
     designId: input.designId,
+    categoryId: input.categoryId,
     skuCode,
     barcode: barcode === undefined || barcode.length === 0 ? null : barcode,
     description: input.description?.trim() ?? '',

@@ -5,13 +5,19 @@
  */
 
 import { createSku } from '../domain/sku.js';
-import { DesignNotFoundError, DuplicateSkuCodeError } from '../domain/errors.js';
-import type { Clock, DesignRepository, IdGenerator, SkuRepository } from './ports.js';
+import {
+  CategoryNotFoundError,
+  CategoryRequiredError,
+  DesignNotFoundError,
+  DuplicateSkuCodeError,
+} from '../domain/errors.js';
+import type { CategoryRepository, Clock, DesignRepository, IdGenerator, SkuRepository } from './ports.js';
 
 /** وابستگی‌های use case ایجاد SKU. */
 export interface CreateSkuDeps {
   skuRepository: SkuRepository;
   designRepository: DesignRepository;
+  categoryRepository: CategoryRepository;
   idGenerator: IdGenerator;
   clock: Clock;
 }
@@ -20,6 +26,7 @@ export interface CreateSkuDeps {
 export interface CreateSkuInput {
   organizationId: string;
   designId: string;
+  categoryId: string;
   skuCode: string;
   barcode?: string | null;
   description?: string;
@@ -30,6 +37,7 @@ export interface CreateSkuOutput {
   id: string;
   organizationId: string;
   designId: string;
+  categoryId: string;
   skuCode: string;
   barcode: string | null;
   description: string;
@@ -47,6 +55,15 @@ export async function createSkuUseCase(
     throw new DesignNotFoundError(input.designId);
   }
 
+  if (input.categoryId.trim().length === 0) {
+    throw new CategoryRequiredError();
+  }
+
+  const category = await deps.categoryRepository.findById(input.organizationId, input.categoryId);
+  if (category === null) {
+    throw new CategoryNotFoundError(input.categoryId);
+  }
+
   const skuCode = input.skuCode.trim();
   const existing = await deps.skuRepository.findBySkuCode(input.organizationId, skuCode);
   if (existing !== null) {
@@ -57,6 +74,7 @@ export async function createSkuUseCase(
     id: deps.idGenerator.generate(),
     organizationId: input.organizationId,
     designId: input.designId,
+    categoryId: input.categoryId,
     skuCode,
     ...(input.barcode !== undefined ? { barcode: input.barcode } : {}),
     ...(input.description !== undefined ? { description: input.description } : {}),
@@ -67,6 +85,7 @@ export async function createSkuUseCase(
     id: saved.id,
     organizationId: saved.organizationId,
     designId: saved.designId,
+    categoryId: saved.categoryId,
     skuCode: saved.skuCode,
     barcode: saved.barcode,
     description: saved.description,

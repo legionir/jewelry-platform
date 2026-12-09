@@ -11,10 +11,14 @@ import {
   InMemoryImportMappingRepository,
 } from './infrastructure/in-memory.repositories.js';
 import {
+  InMemoryBrandRepository,
+  InMemoryCategoryRepository,
   InMemoryFamilyRepository,
   InMemoryDesignRepository,
   InMemorySkuRepository,
 } from '../catalog/infrastructure/in-memory.repositories.js';
+import { createBrandUseCase } from '../catalog/application/create-brand.js';
+import { createCategoryUseCase } from '../catalog/application/create-category.js';
 import { createFamilyUseCase } from '../catalog/application/create-family.js';
 import { createDesignUseCase } from '../catalog/application/create-design.js';
 import { createDefaultIntakeRegistry } from './infrastructure/intake.adapters.js';
@@ -94,18 +98,31 @@ describe('import P13.20 — dry-run با نگاشت و duplicate درون فای
   let familyRepository: InMemoryFamilyRepository;
   let designRepository: InMemoryDesignRepository;
   let skuRepository: InMemorySkuRepository;
+  let categoryRepository: InMemoryCategoryRepository;
   let mappingRepository: InMemoryImportMappingRepository;
   let clock: Clock;
   let idGenerator: IdGenerator;
   let designId: string;
+  let categoryId: string;
 
   beforeEach(async () => {
     familyRepository = new InMemoryFamilyRepository();
     designRepository = new InMemoryDesignRepository();
     skuRepository = new InMemorySkuRepository();
+    categoryRepository = new InMemoryCategoryRepository();
     mappingRepository = new InMemoryImportMappingRepository();
     clock = fixedClock();
     idGenerator = sequentialIds();
+    const brandRepository = new InMemoryBrandRepository();
+    const brand = await createBrandUseCase(
+      { brandRepository, clock, idGenerator },
+      { organizationId: ORG, code: 'brand-map', name: 'برند' },
+    );
+    const category = await createCategoryUseCase(
+      { categoryRepository, brandRepository, clock, idGenerator },
+      { organizationId: ORG, brandId: brand.id, code: 'cat-map', name: 'دسته' },
+    );
+    categoryId = category.id;
     const family = await createFamilyUseCase(
       { familyRepository, clock, idGenerator },
       { organizationId: ORG, code: 'ring-gold', name: 'انگشتر طلا' },
@@ -123,6 +140,7 @@ describe('import P13.20 — dry-run با نگاشت و duplicate درون فای
       designRepository,
       familyRepository,
       skuRepository,
+      categoryRepository,
       mappingRepository,
       parseIntake: (content: string, mime?: string, filename?: string) =>
         registry.parseIntake(content, mime, filename),
@@ -137,6 +155,7 @@ describe('import P13.20 — dry-run با نگاشت و duplicate درون فای
       content,
       mime: 'application/json',
       columnMap: { skuCode: 'code', designId: 'طرح' },
+      defaultCategoryId: categoryId,
     });
     expect(report.valid).toBe(1);
     expect(report.mapped[0].skuCode).toBe('MAP-1');
@@ -154,6 +173,7 @@ describe('import P13.20 — dry-run با نگاشت و duplicate درون فای
       content,
       mime: 'text/csv',
       mappingId: saved.id,
+      defaultCategoryId: categoryId,
     });
     expect(report.valid).toBe(1);
     expect(report.mapped[0].skuCode).toBe('MAP-2');
@@ -173,6 +193,7 @@ describe('import P13.20 — dry-run با نگاشت و duplicate درون فای
     ]);
     const report = await dryRunImportUseCase(dryDeps(), {
       organizationId: ORG, batchId: 'dup-in-batch', content, mime: 'application/json',
+      defaultCategoryId: categoryId,
     });
     expect(report.totalRows).toBe(3);
     expect(report.valid).toBe(2);
@@ -187,17 +208,30 @@ describe('import P13.20 — commit چندمرحله‌ای قابل ازسرگی
   let familyRepository: InMemoryFamilyRepository;
   let designRepository: InMemoryDesignRepository;
   let skuRepository: InMemorySkuRepository;
+  let categoryRepository: InMemoryCategoryRepository;
   let clock: Clock;
   let idGenerator: IdGenerator;
   let designId: string;
+  let categoryId: string;
 
   beforeEach(async () => {
     batchRepository = new InMemoryImportBatchRepository();
     familyRepository = new InMemoryFamilyRepository();
     designRepository = new InMemoryDesignRepository();
     skuRepository = new InMemorySkuRepository();
+    categoryRepository = new InMemoryCategoryRepository();
     clock = fixedClock();
     idGenerator = sequentialIds();
+    const brandRepository = new InMemoryBrandRepository();
+    const brand = await createBrandUseCase(
+      { brandRepository, clock, idGenerator },
+      { organizationId: ORG, code: 'brand-resume', name: 'برند' },
+    );
+    const category = await createCategoryUseCase(
+      { categoryRepository, brandRepository, clock, idGenerator },
+      { organizationId: ORG, brandId: brand.id, code: 'cat-resume', name: 'دسته' },
+    );
+    categoryId = category.id;
     const family = await createFamilyUseCase(
       { familyRepository, clock, idGenerator },
       { organizationId: ORG, code: 'neck-gold', name: 'گردنبند طلا' },
@@ -223,9 +257,9 @@ describe('import P13.20 — commit چندمرحله‌ای قابل ازسرگی
         skipped: 0,
         rowErrors: [],
         mapped: [
-          { row: 1, organizationId: ORG, designId, skuCode: 'R-1', barcode: null, description: '' },
-          { row: 2, organizationId: ORG, designId, skuCode: 'R-2', barcode: null, description: '' },
-          { row: 3, organizationId: ORG, designId, skuCode: 'R-3', barcode: null, description: '' },
+          { row: 1, organizationId: ORG, designId, categoryId, skuCode: 'R-1', barcode: null, description: '' },
+          { row: 2, organizationId: ORG, designId, categoryId, skuCode: 'R-2', barcode: null, description: '' },
+          { row: 3, organizationId: ORG, designId, categoryId, skuCode: 'R-3', barcode: null, description: '' },
         ],
       },
       reconciliationReport: null,
@@ -233,7 +267,7 @@ describe('import P13.20 — commit چندمرحله‌ای قابل ازسرگی
   });
 
   function commitDeps() {
-    return { batchRepository, skuRepository, designRepository, idGenerator, clock };
+    return { batchRepository, skuRepository, designRepository, categoryRepository, idGenerator, clock };
   }
 
   it('تکه‌تکه با limit جلو می‌رود و در پایان committed می‌شود', async () => {
@@ -271,16 +305,28 @@ describe('import P13.20 — commit چندمرحله‌ای قابل ازسرگی
 describe('import P13.20 — routeهای نگاشت و commit تکه‌تکه', () => {
   let app: FastifyInstance;
   let designId: string;
+  let categoryId: string;
   const HEADERS = { 'x-organization-id': ORG };
 
   beforeAll(async () => {
     const familyRepository = new InMemoryFamilyRepository();
     const designRepository = new InMemoryDesignRepository();
     const skuRepository = new InMemorySkuRepository();
+    const categoryRepository = new InMemoryCategoryRepository();
+    const brandRepository = new InMemoryBrandRepository();
     const batchRepository = new InMemoryImportBatchRepository();
     const mappingRepository = new InMemoryImportMappingRepository();
     const clock = new FixedClock(new Date('2026-02-01T00:00:00.000Z'));
     const idGenerator = new SequentialIdGenerator('p1320');
+    const brand = await createBrandUseCase(
+      { brandRepository, clock, idGenerator },
+      { organizationId: ORG, code: 'brand-route', name: 'برند' },
+    );
+    const category = await createCategoryUseCase(
+      { categoryRepository, brandRepository, clock, idGenerator },
+      { organizationId: ORG, brandId: brand.id, code: 'cat-route', name: 'دسته' },
+    );
+    categoryId = category.id;
     const family = await createFamilyUseCase(
       { familyRepository, clock, idGenerator },
       { organizationId: ORG, code: 'brace-gold', name: 'دستبند طلا' },
@@ -298,6 +344,7 @@ describe('import P13.20 — routeهای نگاشت و commit تکه‌تکه', (
       skuRepository,
       designRepository,
       familyRepository,
+      categoryRepository,
       mappingRepository,
       idGenerator,
       clock,
@@ -360,6 +407,7 @@ describe('import P13.20 — routeهای نگاشت و commit تکه‌تکه', (
         content: JSON.stringify([{ code: 'H-1', design: designId }, { code: 'H-2', design: designId }]),
         mime: 'application/json',
         mapping_id: mappingId,
+        default_category_id: categoryId,
       },
     });
     expect(dry.statusCode).toBe(200);

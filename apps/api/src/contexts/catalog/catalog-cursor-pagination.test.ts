@@ -7,11 +7,15 @@
 
 import { describe, it, expect } from 'vitest';
 import {
+  InMemoryBrandRepository,
+  InMemoryCategoryRepository,
   InMemoryFamilyRepository,
   InMemoryDesignRepository,
   InMemorySkuRepository,
   InMemoryVariantRepository,
 } from './infrastructure/in-memory.repositories.js';
+import { createBrandUseCase } from './application/create-brand.js';
+import { createCategoryUseCase } from './application/create-category.js';
 import { createFamilyUseCase } from './application/create-family.js';
 import { createDesignUseCase } from './application/create-design.js';
 import { createSkuUseCase } from './application/create-sku.js';
@@ -100,9 +104,19 @@ describe('cursor pagination over catalog lists', () => {
         defaultWeightG: '5.500000',
       },
     );
+    const brandRepository = new InMemoryBrandRepository();
+    const categoryRepository = new InMemoryCategoryRepository();
+    const brand = await createBrandUseCase(
+      { brandRepository, idGenerator, clock },
+      { organizationId: ORG, code: 'brand-1', name: 'برند' },
+    );
+    const category = await createCategoryUseCase(
+      { categoryRepository, brandRepository, idGenerator, clock },
+      { organizationId: ORG, brandId: brand.id, code: 'cat-1', name: 'دسته' },
+    );
     const sku = await createSkuUseCase(
-      { skuRepository, designRepository, idGenerator, clock },
-      { organizationId: ORG, designId: design.id, skuCode: 'sku-1' },
+      { skuRepository, designRepository, categoryRepository, idGenerator, clock },
+      { organizationId: ORG, designId: design.id, categoryId: category.id, skuCode: 'sku-1' },
     );
     await addVariantUseCase(
       { variantRepository, skuRepository, idGenerator, clock },

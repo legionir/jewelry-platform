@@ -6,12 +6,16 @@
  * اعمال می‌شود.
  */
 
+import type { Brand } from '../domain/brand.js';
+import type { Category } from '../domain/category.js';
 import type { Family } from '../domain/family.js';
 import type { Design } from '../domain/design.js';
 import type { Sku } from '../domain/sku.js';
 import type { Variant } from '../domain/variant.js';
 import { DuplicateSkuCodeError } from '../domain/errors.js';
 import type {
+  BrandRepository,
+  CategoryRepository,
   DesignRepository,
   FamilyRepository,
   SkuRepository,
@@ -178,6 +182,119 @@ export class InMemorySkuRepository implements SkuRepository {
     this.skus.clear();
     for (const item of items as Sku[]) {
       this.skus.set(item.id, item);
+    }
+  }
+}
+
+
+/** repository برندها در حافظه. */
+export class InMemoryBrandRepository implements BrandRepository {
+  private readonly brands = new Map<string, Brand>();
+
+  async create(brand: Brand): Promise<Brand> {
+    this.brands.set(brand.id, brand);
+    return brand;
+  }
+
+  async findById(organizationId: string, id: string): Promise<Brand | null> {
+    const brand = this.brands.get(id);
+    return brand !== undefined && brand.organizationId === organizationId ? brand : null;
+  }
+
+  async findByCode(organizationId: string, code: string): Promise<Brand | null> {
+    for (const brand of this.brands.values()) {
+      if (brand.organizationId === organizationId && brand.code === code) {
+        return brand;
+      }
+    }
+    return null;
+  }
+
+  async listByOrganization(organizationId: string): Promise<Brand[]> {
+    return [...this.brands.values()]
+      .filter((brand) => brand.organizationId === organizationId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  async listAll(): Promise<Brand[]> {
+    return [...this.brands.values()].sort(
+      (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+    );
+  }
+
+  /** فقط تست. */
+  get(id: string): Brand | undefined {
+    return this.brands.get(id);
+  }
+
+  /** فقط عملیات DR: برون‌دهی کامل داده برای snapshot. */
+  snapshotData(): unknown[] {
+    return [...this.brands.values()];
+  }
+
+  /** فقط عملیات DR: بازگرداندن داده از snapshot. */
+  restoreData(items: unknown[]): void {
+    this.brands.clear();
+    for (const item of items as Brand[]) {
+      this.brands.set(item.id, item);
+    }
+  }
+}
+
+/** repository دسته‌بندی‌ها در حافظه. */
+export class InMemoryCategoryRepository implements CategoryRepository {
+  private readonly categories = new Map<string, Category>();
+
+  async create(category: Category): Promise<Category> {
+    this.categories.set(category.id, category);
+    return category;
+  }
+
+  async findById(organizationId: string, id: string): Promise<Category | null> {
+    const category = this.categories.get(id);
+    return category !== undefined && category.organizationId === organizationId ? category : null;
+  }
+
+  async findByCode(organizationId: string, code: string): Promise<Category | null> {
+    for (const category of this.categories.values()) {
+      if (category.organizationId === organizationId && category.code === code) {
+        return category;
+      }
+    }
+    return null;
+  }
+
+  async listByOrganization(organizationId: string, brandId?: string): Promise<Category[]> {
+    return [...this.categories.values()]
+      .filter(
+        (category) =>
+          category.organizationId === organizationId &&
+          (brandId === undefined || category.brandId === brandId),
+      )
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  async listAll(brandId?: string): Promise<Category[]> {
+    return [...this.categories.values()]
+      .filter((category) => brandId === undefined || category.brandId === brandId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
+  /** فقط تست. */
+  get(id: string): Category | undefined {
+    return this.categories.get(id);
+  }
+
+  /** فقط عملیات DR: برون‌دهی کامل داده برای snapshot. */
+  snapshotData(): unknown[] {
+    return [...this.categories.values()];
+  }
+
+  /** فقط عملیات DR: بازگرداندن داده از snapshot. */
+  restoreData(items: unknown[]): void {
+    this.categories.clear();
+    for (const item of items as Category[]) {
+      this.categories.set(item.id, item);
     }
   }
 }

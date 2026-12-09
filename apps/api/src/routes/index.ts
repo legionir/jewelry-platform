@@ -25,6 +25,8 @@ import {
   type CatalogRoutesDeps,
 } from '../contexts/catalog/presentation/catalog.routes.js';
 import {
+  InMemoryBrandRepository,
+  InMemoryCategoryRepository,
   InMemoryFamilyRepository,
   InMemoryDesignRepository,
   InMemorySkuRepository,
@@ -257,6 +259,8 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerBillingRoutes(app, billingDeps);
 
   const catalogDeps: CatalogRoutesDeps = {
+    brandRepository: new InMemoryBrandRepository(),
+    categoryRepository: new InMemoryCategoryRepository(),
     familyRepository: new InMemoryFamilyRepository(),
     designRepository: new InMemoryDesignRepository(),
     skuRepository: new InMemorySkuRepository(),
@@ -453,6 +457,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     skuRepository: new InMemorySkuRepository(),
     designRepository: new InMemoryDesignRepository(),
     familyRepository: new InMemoryFamilyRepository(),
+    categoryRepository: new InMemoryCategoryRepository(),
     idGenerator: uuidGenerator,
     clock: systemClock,
     parseIntake: (content, mime, filename) =>
@@ -476,6 +481,8 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     logRepository: new InMemoryLogRepository(),
     snapshotRepository: new InMemorySnapshotRepository(),
     sources: [
+      createSnapshotSource('catalog.brands', catalogDeps.brandRepository),
+      createSnapshotSource('catalog.categories', catalogDeps.categoryRepository),
       createSnapshotSource('catalog.families', catalogDeps.familyRepository),
       createSnapshotSource('catalog.designs', catalogDeps.designRepository),
       createSnapshotSource('catalog.skus', catalogDeps.skuRepository),

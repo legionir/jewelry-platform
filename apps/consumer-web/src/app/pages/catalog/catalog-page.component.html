@@ -43,6 +43,9 @@
             @if (item.familyName ?? item.familyId) {
               <jip-text variant="body">دسته: {{ item.familyName ?? item.familyId }}</jip-text>
             }
+            @if (item.brandName ?? item.categoryName) {
+              <jip-text variant="body">برند: {{ item.brandName ?? '—' }} • دسته‌بندی: {{ item.categoryName ?? '—' }}</jip-text>
+            }
             @if (item.weightG !== undefined || item.fineness !== undefined) {
               <jip-text variant="body">{{ specLabel(item) }}</jip-text>
             }

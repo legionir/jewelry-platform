@@ -18,7 +18,7 @@
 
 import { createSkuUseCase } from '../../catalog/application/create-sku.js';
 import type { CreateSkuDeps } from '../../catalog/application/create-sku.js';
-import type { SkuRepository, DesignRepository } from '../../catalog/application/ports.js';
+import type { CategoryRepository, SkuRepository, DesignRepository } from '../../catalog/application/ports.js';
 import type {
   CommitProgress,
   DryRunReport,
@@ -34,6 +34,7 @@ export interface CommitImportDeps {
   batchRepository: ImportBatchRepository;
   skuRepository: SkuRepository;
   designRepository: DesignRepository;
+  categoryRepository: CategoryRepository;
   idGenerator: IdGenerator;
   clock: Clock;
 }
@@ -44,6 +45,8 @@ export interface CommitImportInput {
   batchId: string;
   /** حداکثر رکورد برای این فراخوانی؛ بدون آن همه باقی‌مانده پردازش می‌شود. */
   limit?: number | undefined;
+  /** دسته‌بندی پیش‌فرض رکوردهای قدیمیِ بدون دسته‌بندی (سازگار با dry-runهای پیشین). */
+  defaultCategoryId?: string | undefined;
 }
 
 /** خروجی use case commit. */
@@ -112,6 +115,7 @@ export async function commitImportUseCase(
   const createSkuDeps: CreateSkuDeps = {
     skuRepository: deps.skuRepository,
     designRepository: deps.designRepository,
+    categoryRepository: deps.categoryRepository,
     idGenerator: deps.idGenerator,
     clock: deps.clock,
   };
@@ -141,6 +145,7 @@ export async function commitImportUseCase(
       await createSkuUseCase(createSkuDeps, {
         organizationId: record.organizationId,
         designId: record.designId,
+        categoryId: record.categoryId ?? input.defaultCategoryId ?? '',
         skuCode: record.skuCode,
         barcode: record.barcode,
         description: record.description,
@@ -150,7 +155,7 @@ export async function commitImportUseCase(
       const code = (error as { code?: string }).code ?? 'CREATE_FAILED';
       if (code === 'DUPLICATE_SKU_CODE') {
         progress.duplicates += 1;
-      } else if (code === 'DESIGN_NOT_FOUND') {
+      } else if (code === 'DESIGN_NOT_FOUND' || code === 'CATEGORY_NOT_FOUND') {
         progress.mappingMisses += 1;
       }
       progress.rowErrors.push({

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
-import type { CatalogDesign, CatalogFamily, CatalogSku } from '../../core/retailer-api.service';
+import type { CatalogBrand, CatalogCategory, CatalogDesign, CatalogFamily, CatalogSku } from '../../core/retailer-api.service';
 import { ToastService } from '@jip/design-system-angular';
 
 /**
@@ -83,12 +83,13 @@ import { ToastService } from '@jip/design-system-angular';
               <p class="muted">SKU ثبت نشده است.</p>
             } @else {
               <table class="tbl">
-                <thead><tr><th>نام</th><th>SKU</th><th>جزئیات</th></tr></thead>
+                <thead><tr><th>نام</th><th>SKU</th><th>دسته‌بندی</th><th>جزئیات</th></tr></thead>
                 <tbody>
                   @for (s of skus(); track s.id) {
                     <tr>
                       <td>{{ designName(selectedDesignId()) }}</td>
                       <td>{{ s.skuCode }}</td>
+                      <td>{{ categoryName(s.categoryId) }} ({{ brandOfCategory(s.categoryId) }})</td>
                       <td><a [routerLink]="['/products', s.id]">مشاهده</a></td>
                     </tr>
                   }
@@ -99,7 +100,15 @@ import { ToastService } from '@jip/design-system-angular';
               <div class="form-row">
                 <label>کد SKU <input #scode placeholder="RNG-101-A" /></label>
                 <label>بارکد <input #sbarcode placeholder="626..." /></label>
-                <button type="button" class="btn-outline" [disabled]="creating()" (click)="createSku(scode.value, sbarcode.value)">افزودن</button>
+                <label>دسته‌بندی
+                  <select #scat aria-label="دسته‌بندی">
+                    <option value="">— انتخاب —</option>
+                    @for (c of categories(); track c.id) {
+                      <option [value]="c.id">{{ c.name }} ({{ brandOfCategory(c.id) }})</option>
+                    }
+                  </select>
+                </label>
+                <button type="button" class="btn-outline" [disabled]="creating()" (click)="createSku(scode.value, sbarcode.value, scat.value)">افزودن</button>
               </div>
             }
           </div>
@@ -114,7 +123,7 @@ import { ToastService } from '@jip/design-system-angular';
 .card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
 .form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
 label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
+input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; background: #fff; }
 .btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; text-decoration: none; }
 .btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
 .btn-link { background: none; border: none; color: #333; cursor: pointer; padding: 0.15rem 0; }
@@ -134,6 +143,8 @@ export class ProductsListComponent implements OnInit {
   readonly families = signal<CatalogFamily[]>([]);
   readonly designs = signal<CatalogDesign[]>([]);
   readonly skus = signal<CatalogSku[]>([]);
+  readonly brands = signal<CatalogBrand[]>([]);
+  readonly categories = signal<CatalogCategory[]>([]);
   readonly selectedFamilyId = signal<string | null>(null);
   readonly selectedDesignId = signal<string | null>(null);
   readonly loading = signal(false);
@@ -149,12 +160,25 @@ export class ProductsListComponent implements OnInit {
     return this.designs().find((d) => d.id === id)?.name ?? '—';
   }
 
+  categoryName(id: string): string {
+    return this.categories().find((c) => c.id === id)?.name ?? '—';
+  }
+
+  brandOfCategory(id: string): string {
+    const cat = this.categories().find((c) => c.id === id);
+    if (cat === undefined) return '—';
+    return this.brands().find((b) => b.id === cat.brandId)?.name ?? '—';
+  }
+
   async refresh(): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
     try {
       const families = await this.api.listFamilies();
       this.families.set(families);
+      const [brands, categories] = await Promise.all([this.api.listBrands(), this.api.listCategories()]);
+      this.brands.set(brands);
+      this.categories.set(categories);
       if (this.selectedFamilyId() !== null) {
         await this.loadDesigns(this.selectedFamilyId() as string);
       }
@@ -248,10 +272,14 @@ export class ProductsListComponent implements OnInit {
     }
   }
 
-  async createSku(skuCode: string, barcode: string): Promise<void> {
+  async createSku(skuCode: string, barcode: string, categoryId: string): Promise<void> {
     const designId = this.selectedDesignId();
     if (designId === null || skuCode.trim().length === 0) {
       this.error.set('طرح و کد SKU الزامی‌اند.');
+      return;
+    }
+    if (categoryId.length === 0) {
+      this.error.set('دسته‌بندی محصول الزامی است.');
       return;
     }
     this.creating.set(true);
@@ -259,6 +287,7 @@ export class ProductsListComponent implements OnInit {
     try {
       const created = await this.api.createSku({
         designId: designId,
+        categoryId: categoryId,
         skuCode: skuCode.trim(),
         ...(barcode.trim().length > 0 ? { barcode: barcode.trim() } : {}),
       });

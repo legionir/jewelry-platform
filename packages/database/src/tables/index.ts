@@ -6,6 +6,7 @@
  */
 
 export * from './billing.ts';
+export * from './catalog-taxonomy.ts';
 export * from './gold-inventory.ts';
 export * from './financial-accounting.ts';
 export * from './production.ts';

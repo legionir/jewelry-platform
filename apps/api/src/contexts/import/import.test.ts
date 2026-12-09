@@ -11,10 +11,18 @@ import {
   InMemoryImportBatchRepository,
 } from './infrastructure/in-memory.repositories.js';
 import {
+  InMemoryBrandRepository,
+  InMemoryCategoryRepository,
   InMemoryFamilyRepository,
   InMemoryDesignRepository,
   InMemorySkuRepository,
 } from '../catalog/infrastructure/in-memory.repositories.js';
+import {
+  createBrandUseCase,
+} from '../catalog/application/create-brand.js';
+import {
+  createCategoryUseCase,
+} from '../catalog/application/create-category.js';
 import {
   createFamilyUseCase,
 } from '../catalog/application/create-family.js';
@@ -120,17 +128,30 @@ describe('import — dry-run بدون تغییر پایدار', () => {
   let familyRepository: InMemoryFamilyRepository;
   let designRepository: InMemoryDesignRepository;
   let skuRepository: InMemorySkuRepository;
+  let categoryRepository: InMemoryCategoryRepository;
   let clock: Clock;
   let idGenerator: IdGenerator;
   let designId: string;
+  let categoryId: string;
 
   beforeEach(async () => {
     familyRepository = new InMemoryFamilyRepository();
     designRepository = new InMemoryDesignRepository();
     skuRepository = new InMemorySkuRepository();
+    const brandRepository = new InMemoryBrandRepository();
+    categoryRepository = new InMemoryCategoryRepository();
     clock = fixedClock();
     idGenerator = sequentialIdGenerator();
 
+    const brand = await createBrandUseCase(
+      { brandRepository, clock, idGenerator },
+      { organizationId: ORG, code: 'brand-1', name: 'برند' },
+    );
+    const category = await createCategoryUseCase(
+      { categoryRepository, brandRepository, clock, idGenerator },
+      { organizationId: ORG, brandId: brand.id, code: 'cat-1', name: 'دسته' },
+    );
+    categoryId = category.id;
     const family = await createFamilyUseCase(
       { familyRepository, clock, idGenerator },
       { organizationId: ORG, code: 'ring-gold', name: 'انگشتر طلا' },
@@ -153,6 +174,7 @@ describe('import — dry-run بدون تغییر پایدار', () => {
       designRepository,
       familyRepository,
       skuRepository,
+      categoryRepository,
       parseIntake: (content: string, mime?: string, filename?: string) =>
         registry.parseIntake(content, mime, filename),
     };
@@ -161,20 +183,22 @@ describe('import — dry-run بدون تغییر پایدار', () => {
   it('dry-run JSON: valid/invalid/skipped و row errors', async () => {
     const content = JSON.stringify([
       { skuCode: 'SKU-001', designId },
-      { skuCode: 'SKU-002', familyId: 'ring-gold' },
+      { skuCode: 'SKU-002', familyId: 'ring-gold', categoryCode: 'cat-1' },
       { skuCode: 'bad sku!', designId },
       { designId },
       { skuCode: 'SKU-003', designId: 'design-missing' },
+      { skuCode: 'SKU-004', designId },
     ]);
     const report = await dryRunImportUseCase(makeDeps(), {
       organizationId: ORG,
       batchId: 'batch-dry-1',
       content,
       mime: 'application/json',
+      defaultCategoryId: categoryId,
     });
     expect(report.format).toBe('json');
-    expect(report.totalRows).toBe(5);
-    expect(report.valid).toBe(2);
+    expect(report.totalRows).toBe(6);
+    expect(report.valid).toBe(3);
     expect(report.invalid).toBe(2);
     expect(report.skipped).toBe(1);
     expect(report.rowErrors.map((e) => e.code)).toEqual([
@@ -182,7 +206,8 @@ describe('import — dry-run بدون تغییر پایدار', () => {
       'MISSING_REQUIRED_FIELD',
       'MAPPING_MISS',
     ]);
-    expect(report.mapped.map((m) => m.skuCode)).toEqual(['SKU-001', 'SKU-002']);
+    expect(report.mapped.map((m) => m.skuCode)).toEqual(['SKU-001', 'SKU-002', 'SKU-004']);
+    expect(report.mapped[1].categoryId).toBe(categoryId);
     // dry-run هیچ SKU نساخته است.
     expect(await skuRepository.listByOrganization(ORG)).toHaveLength(0);
   });
@@ -197,6 +222,7 @@ describe('import — dry-run بدون تغییر پایدار', () => {
       batchId: 'batch-dry-2',
       content: csv,
       mime: 'text/csv',
+      defaultCategoryId: categoryId,
     });
     expect(report.format).toBe('csv');
     expect(report.valid).toBe(1);
@@ -214,6 +240,7 @@ describe('import — dry-run بدون تغییر پایدار', () => {
       batchId: 'batch-dry-3',
       content: xml,
       filename: 'sheet.xlsx',
+      defaultCategoryId: categoryId,
     });
     expect(report.format).toBe('xlsx');
     expect(report.valid).toBe(1);
@@ -221,14 +248,15 @@ describe('import — dry-run بدون تغییر پایدار', () => {
 
   it('dry-run duplicate در catalog موجود invalid می‌شود', async () => {
     await createSkuUseCase(
-      { skuRepository, designRepository, idGenerator, clock },
-      { organizationId: ORG, designId, skuCode: 'SKU-EXIST' },
+      { skuRepository, designRepository, categoryRepository, idGenerator, clock },
+      { organizationId: ORG, designId, categoryId, skuCode: 'SKU-EXIST' },
     );
     const report = await dryRunImportUseCase(makeDeps(), {
       organizationId: ORG,
       batchId: 'batch-dry-4',
       content: JSON.stringify([{ skuCode: 'SKU-EXIST', designId }]),
       mime: 'application/json',
+      defaultCategoryId: categoryId,
     });
     expect(report.valid).toBe(0);
     expect(report.invalid).toBe(1);
@@ -241,18 +269,31 @@ describe('import — commit idempotent و reconciliation', () => {
   let familyRepository: InMemoryFamilyRepository;
   let designRepository: InMemoryDesignRepository;
   let skuRepository: InMemorySkuRepository;
+  let categoryRepository: InMemoryCategoryRepository;
   let clock: Clock;
   let idGenerator: IdGenerator;
   let designId: string;
+  let categoryId: string;
 
   beforeEach(async () => {
     batchRepository = new InMemoryImportBatchRepository();
     familyRepository = new InMemoryFamilyRepository();
     designRepository = new InMemoryDesignRepository();
     skuRepository = new InMemorySkuRepository();
+    const brandRepository = new InMemoryBrandRepository();
+    categoryRepository = new InMemoryCategoryRepository();
     clock = fixedClock();
     idGenerator = sequentialIdGenerator();
 
+    const brand = await createBrandUseCase(
+      { brandRepository, clock, idGenerator },
+      { organizationId: ORG, code: 'brand-2', name: 'برند' },
+    );
+    const category = await createCategoryUseCase(
+      { categoryRepository, brandRepository, clock, idGenerator },
+      { organizationId: ORG, brandId: brand.id, code: 'cat-2', name: 'دسته' },
+    );
+    categoryId = category.id;
     const family = await createFamilyUseCase(
       { familyRepository, clock, idGenerator },
       { organizationId: ORG, code: 'necklace-gold', name: 'گردنبند طلا' },
@@ -275,6 +316,7 @@ describe('import — commit idempotent و reconciliation', () => {
       designRepository,
       familyRepository,
       skuRepository,
+      categoryRepository,
       parseIntake: (content: string, mime?: string, filename?: string) =>
         registry.parseIntake(content, mime, filename),
     };
@@ -292,6 +334,7 @@ describe('import — commit idempotent و reconciliation', () => {
       batchId,
       content,
       mime: 'application/json',
+      defaultCategoryId: categoryId,
     });
     await batchRepository.create({
       batchId,
@@ -311,6 +354,7 @@ describe('import — commit idempotent و reconciliation', () => {
         batchRepository,
         skuRepository,
         designRepository,
+        categoryRepository,
         idGenerator,
         clock,
       },
@@ -330,6 +374,7 @@ describe('import — commit idempotent و reconciliation', () => {
       batchRepository,
       skuRepository,
       designRepository,
+      categoryRepository,
       idGenerator,
       clock,
     };
@@ -353,7 +398,7 @@ describe('import — commit idempotent و reconciliation', () => {
   it('commit بدون dry-run قبلی خطای batch not found می‌دهد', async () => {
     await expect(
       commitImportUseCase(
-        { batchRepository, skuRepository, designRepository, idGenerator, clock },
+        { batchRepository, skuRepository, designRepository, categoryRepository, idGenerator, clock },
         { organizationId: ORG, batchId: 'batch-missing' },
       ),
     ).rejects.toMatchObject({ code: 'IMPORT_BATCH_NOT_FOUND' });
@@ -371,7 +416,7 @@ describe('import — commit idempotent و reconciliation', () => {
     expect(report.reconciliation).toBeNull();
 
     await commitImportUseCase(
-      { batchRepository, skuRepository, designRepository, idGenerator, clock },
+      { batchRepository, skuRepository, designRepository, categoryRepository, idGenerator, clock },
       { organizationId: ORG, batchId: 'batch-c3' },
     );
     const after = await getImportReportUseCase(
@@ -404,9 +449,9 @@ describe('import — commit idempotent و reconciliation', () => {
       skipped: 0,
       rowErrors: [],
       mapped: [
-        { row: 1, organizationId: ORG, designId, skuCode: 'SKU-DUP', barcode: null, description: '' },
-        { row: 2, organizationId: ORG, designId, skuCode: 'SKU-DUP', barcode: null, description: '' },
-        { row: 3, organizationId: ORG, designId: 'design-ghost', skuCode: 'SKU-GHOST', barcode: null, description: '' },
+        { row: 1, organizationId: ORG, designId, categoryId, skuCode: 'SKU-DUP', barcode: null, description: '' },
+        { row: 2, organizationId: ORG, designId, categoryId, skuCode: 'SKU-DUP', barcode: null, description: '' },
+        { row: 3, organizationId: ORG, designId: 'design-ghost', categoryId, skuCode: 'SKU-GHOST', barcode: null, description: '' },
       ],
     };
     await batchRepository.create({
@@ -419,7 +464,7 @@ describe('import — commit idempotent و reconciliation', () => {
       reconciliationReport: null,
     });
     const result = await commitImportUseCase(
-      { batchRepository, skuRepository, designRepository, idGenerator, clock },
+      { batchRepository, skuRepository, designRepository, categoryRepository, idGenerator, clock },
       { organizationId: ORG, batchId: 'batch-c4' },
     );
     expect(result.idempotentReplay).toBe(false);

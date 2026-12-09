@@ -8,11 +8,15 @@
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
+  InMemoryBrandRepository,
+  InMemoryCategoryRepository,
   InMemoryFamilyRepository,
   InMemoryDesignRepository,
   InMemorySkuRepository,
   InMemoryVariantRepository,
 } from './infrastructure/in-memory.repositories.js';
+import { createBrandUseCase } from './application/create-brand.js';
+import { createCategoryUseCase } from './application/create-category.js';
 import { createFamilyUseCase } from './application/create-family.js';
 import { createDesignUseCase } from './application/create-design.js';
 import { createSkuUseCase } from './application/create-sku.js';
@@ -23,6 +27,9 @@ import { createDesign, normalizeWeightG } from './domain/design.js';
 import { toPublicProjection, assertPublicSafe } from './domain/projection.js';
 import type { PrivateCatalogItem } from './domain/projection.js';
 import {
+  BrandNotFoundError,
+  CategoryNotFoundError,
+  CategoryRequiredError,
   DuplicateSkuCodeError,
   InvalidWeightError,
   InvalidFinenessError,
@@ -44,6 +51,8 @@ function seqIdGenerator(prefix = 'cat-'): IdGenerator {
 
 const ORG = 'org-1';
 
+let brandRepository: InMemoryBrandRepository;
+let categoryRepository: InMemoryCategoryRepository;
 let familyRepository: InMemoryFamilyRepository;
 let designRepository: InMemoryDesignRepository;
 let skuRepository: InMemorySkuRepository;
@@ -52,6 +61,8 @@ let idGenerator: IdGenerator;
 let clock: Clock;
 
 beforeEach(() => {
+  brandRepository = new InMemoryBrandRepository();
+  categoryRepository = new InMemoryCategoryRepository();
   familyRepository = new InMemoryFamilyRepository();
   designRepository = new InMemoryDesignRepository();
   skuRepository = new InMemorySkuRepository();
@@ -60,7 +71,20 @@ beforeEach(() => {
   clock = fixedClock();
 });
 
-async function seedFamilyAndDesign(): Promise<{ familyId: string; designId: string }> {
+async function seedBrandAndCategory(): Promise<{ brandId: string; categoryId: string }> {
+  const brand = await createBrandUseCase(
+    { brandRepository, idGenerator, clock },
+    { organizationId: ORG, code: 'tabriz-gold', name: 'طلای تبریز' },
+  );
+  const category = await createCategoryUseCase(
+    { categoryRepository, brandRepository, idGenerator, clock },
+    { organizationId: ORG, brandId: brand.id, code: 'rings', name: 'انگشتر' },
+  );
+  return { brandId: brand.id, categoryId: category.id };
+}
+
+async function seedFamilyAndDesign(): Promise<{ familyId: string; designId: string; categoryId: string }> {
+  const { categoryId } = await seedBrandAndCategory();
   const family = await createFamilyUseCase(
     { familyRepository, idGenerator, clock },
     { organizationId: ORG, code: 'gold-ring', name: 'انگشتر طلا' },
@@ -76,15 +100,44 @@ async function seedFamilyAndDesign(): Promise<{ familyId: string; designId: stri
       defaultWeightG: '5.500000',
     },
   );
-  return { familyId: family.id, designId: design.id };
+  return { familyId: family.id, designId: design.id, categoryId };
 }
 
 describe('catalog — ایجاد موجودیت‌ها', () => {
-  it('خانواده، طرح، SKU و واریانت را ایجاد می‌کند', async () => {
+  it('برند و دسته‌بندی را ایجاد می‌کند و SKU به آن وصل می‌شود', async () => {
+    const { categoryId } = await seedBrandAndCategory();
+    expect(categoryId.length).toBeGreaterThan(0);
+    const missingBrand = await createCategoryUseCase(
+      { categoryRepository, brandRepository, idGenerator, clock },
+      { organizationId: ORG, brandId: 'no-such-brand', code: 'x', name: 'دسته‌بندی نامعتبر' },
+    ).then(
+      () => null,
+      (err: unknown) => err,
+    );
+    expect(missingBrand).toBeInstanceOf(BrandNotFoundError);
+  });
+
+  it('SKU بدون دسته‌بندی یا با دسته‌بندی ناموجود خطا می‌دهد', async () => {
     const { designId } = await seedFamilyAndDesign();
+    await expect(
+      createSkuUseCase(
+        { skuRepository, designRepository, categoryRepository, idGenerator, clock },
+        { organizationId: ORG, designId, categoryId: '   ', skuCode: 'RING-123-18' },
+      ),
+    ).rejects.toThrow(CategoryRequiredError);
+    await expect(
+      createSkuUseCase(
+        { skuRepository, designRepository, categoryRepository, idGenerator, clock },
+        { organizationId: ORG, designId, categoryId: 'no-such-category', skuCode: 'RING-123-18' },
+      ),
+    ).rejects.toThrow(CategoryNotFoundError);
+  });
+
+  it('خانواده، طرح، SKU و واریانت را ایجاد می‌کند', async () => {
+    const { designId, categoryId } = await seedFamilyAndDesign();
     const sku = await createSkuUseCase(
-      { skuRepository, designRepository, idGenerator, clock },
-      { organizationId: ORG, designId, skuCode: 'RING-123-18' },
+      { skuRepository, designRepository, categoryRepository, idGenerator, clock },
+      { organizationId: ORG, designId, categoryId, skuCode: 'RING-123-18' },
     );
     expect(sku.skuCode).toBe('RING-123-18');
     expect(sku.barcode).toBeNull();
@@ -103,15 +156,15 @@ describe('catalog — ایجاد موجودیت‌ها', () => {
   });
 
   it('کد SKU تکراری خطا می‌دهد', async () => {
-    const { designId } = await seedFamilyAndDesign();
+    const { designId, categoryId } = await seedFamilyAndDesign();
     await createSkuUseCase(
-      { skuRepository, designRepository, idGenerator, clock },
-      { organizationId: ORG, designId, skuCode: 'RING-123-18' },
+      { skuRepository, designRepository, categoryRepository, idGenerator, clock },
+      { organizationId: ORG, designId, categoryId, skuCode: 'RING-123-18' },
     );
     await expect(
       createSkuUseCase(
-        { skuRepository, designRepository, idGenerator, clock },
-        { organizationId: ORG, designId, skuCode: 'RING-123-18' },
+        { skuRepository, designRepository, categoryRepository, idGenerator, clock },
+        { organizationId: ORG, designId, categoryId, skuCode: 'RING-123-18' },
       ),
     ).rejects.toThrow(DuplicateSkuCodeError);
   });
@@ -147,6 +200,25 @@ describe('catalog — ایجاد موجودیت‌ها', () => {
 describe('catalog — private/public projection', () => {
   it('toPublicProjection قیمت خرید/margin/هزینه داخلی را حذف می‌کند', () => {
     const privateItem: PrivateCatalogItem = {
+      brand: {
+        id: 'b1',
+        organizationId: ORG,
+        code: 'tabriz-gold',
+        name: 'طلای تبریز',
+        description: '',
+        isActive: true,
+        createdAt: new Date('2026-01-01T00:00:00Z'),
+      },
+      category: {
+        id: 'c1',
+        organizationId: ORG,
+        brandId: 'b1',
+        code: 'rings',
+        name: 'انگشتر',
+        description: '',
+        isActive: true,
+        createdAt: new Date('2026-01-01T00:00:00Z'),
+      },
       family: {
         id: 'f1',
         organizationId: ORG,
@@ -172,6 +244,7 @@ describe('catalog — private/public projection', () => {
         id: 's1',
         organizationId: ORG,
         designId: 'd1',
+        categoryId: 'c1',
         skuCode: 'RING-123-18',
         barcode: null,
         description: '',
@@ -212,10 +285,10 @@ describe('catalog — private/public projection', () => {
   });
 
   it('get-public-catalog فقط آیتم‌های عمومی و بدون فیلد خصوصی برمی‌گرداند', async () => {
-    const { designId } = await seedFamilyAndDesign();
+    const { designId, categoryId } = await seedFamilyAndDesign();
     const sku = await createSkuUseCase(
-      { skuRepository, designRepository, idGenerator, clock },
-      { organizationId: ORG, designId, skuCode: 'RING-123-18' },
+      { skuRepository, designRepository, categoryRepository, idGenerator, clock },
+      { organizationId: ORG, designId, categoryId, skuCode: 'RING-123-18' },
     );
     await addVariantUseCase(
       { variantRepository, skuRepository, idGenerator, clock },
@@ -223,6 +296,8 @@ describe('catalog — private/public projection', () => {
     );
 
     const deps = {
+      brandRepository,
+      categoryRepository,
       familyRepository,
       designRepository,
       skuRepository,
@@ -240,13 +315,13 @@ describe('catalog — private/public projection', () => {
   });
 
   it('get-private-catalog نمای کامل داخلی را برمی‌گرداند', async () => {
-    const { designId } = await seedFamilyAndDesign();
+    const { designId, categoryId } = await seedFamilyAndDesign();
     await createSkuUseCase(
-      { skuRepository, designRepository, idGenerator, clock },
-      { organizationId: ORG, designId, skuCode: 'RING-123-18' },
+      { skuRepository, designRepository, categoryRepository, idGenerator, clock },
+      { organizationId: ORG, designId, categoryId, skuCode: 'RING-123-18' },
     );
     const result = await getPrivateCatalog(
-      { familyRepository, designRepository, skuRepository, variantRepository },
+      { brandRepository, categoryRepository, familyRepository, designRepository, skuRepository, variantRepository },
       { organizationId: ORG },
     );
     expect(result.items).toHaveLength(1);

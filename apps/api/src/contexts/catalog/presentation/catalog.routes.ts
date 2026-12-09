@@ -1,5 +1,6 @@
 /**
  * Catalog context — routeهای Fastify (خانواده، طرح، SKU، واریانت، projection).
+ * routeهای برند/دسته‌بندی در catalog-taxonomy.routes.ts هستند (line gate).
  *
  * routeها نازک هستند: اعتبارسنجی ورودی با zod، فراخوانی use case، و نگاشت خطا
  * به پاسخ استاندارد {error:{code,message}} که error handler سراسری انجام می‌دهد.
@@ -14,7 +15,8 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { UnauthorizedError } from '../../shared/domain/errors.js';
+import { registerCatalogTaxonomyRoutes } from './catalog-taxonomy.routes.js';
+import { currentOrganizationId } from './catalog-http.js';
 import { createFamilyUseCase } from '../application/create-family.js';
 import { listFamilies } from '../application/list-families.js';
 import { createDesignUseCase } from '../application/create-design.js';
@@ -32,6 +34,8 @@ import type { PublicListingRepository } from '../application/listings.js';
 import { InMemoryComplianceDataRepository, InMemoryPublicListingRepository } from '../infrastructure/compliance-listing.repository.js';
 import { ListingVisibility } from '../domain/public-listing.js';
 import type {
+  BrandRepository,
+  CategoryRepository,
   Clock,
   DesignRepository,
   FamilyRepository,
@@ -60,6 +64,7 @@ const createDesignSchema = z.object({
 /** schema ورودی ایجاد SKU. */
 const createSkuSchema = z.object({
   designId: z.string().min(1),
+  categoryId: z.string().min(1),
   skuCode: z.string().min(1).max(64),
   barcode: z.string().max(64).optional(),
   description: z.string().max(1000).optional(),
@@ -78,6 +83,8 @@ const skuParamsSchema = z.object({
 
 /** وابستگی‌های تزریق‌شونده به routeهای catalog. */
 export interface CatalogRoutesDeps {
+  brandRepository: BrandRepository;
+  categoryRepository: CategoryRepository;
   familyRepository: FamilyRepository;
   designRepository: DesignRepository;
   skuRepository: SkuRepository;
@@ -86,15 +93,6 @@ export interface CatalogRoutesDeps {
   listingRepository?: PublicListingRepository;
   clock: Clock;
   idGenerator: IdGenerator;
-}
-
-/** استخراج شناسه سازمان جاری از هدر (تا P3.10). */
-function currentOrganizationId(request: { headers: Record<string, unknown> }): string {
-  const raw = request.headers['x-organization-id'];
-  if (typeof raw !== 'string' || raw.length === 0) {
-    throw new UnauthorizedError('هدر x-organization-id الزامی است.');
-  }
-  return raw;
 }
 
 /** ثبت routeهای catalog روی instance. */
@@ -129,6 +127,8 @@ export function registerCatalogRoutes(
   app: FastifyInstance,
   deps: CatalogRoutesDeps,
 ): void {
+  registerCatalogTaxonomyRoutes(app, deps);
+
   // POST /catalog/families — ایجاد خانواده محصول.
   app.post('/catalog/families', async (request, reply) => {
     const body = createFamilySchema.parse(request.body);
@@ -264,12 +264,14 @@ export function registerCatalogRoutes(
       {
         skuRepository: deps.skuRepository,
         designRepository: deps.designRepository,
+        categoryRepository: deps.categoryRepository,
         idGenerator: deps.idGenerator,
         clock: deps.clock,
       },
       {
         organizationId: currentOrganizationId(request),
         designId: body.designId,
+        categoryId: body.categoryId,
         skuCode: body.skuCode,
         ...(body.barcode !== undefined ? { barcode: body.barcode } : {}),
         ...(body.description !== undefined ? { description: body.description } : {}),
@@ -279,6 +281,7 @@ export function registerCatalogRoutes(
       id: result.id,
       organizationId: result.organizationId,
       designId: result.designId,
+      categoryId: result.categoryId,
       skuCode: result.skuCode,
       barcode: result.barcode,
       description: result.description,
@@ -398,6 +401,8 @@ export function registerCatalogRoutes(
       .parse(request.query);
     const result = await getPublicCatalog(
       {
+        brandRepository: deps.brandRepository,
+        categoryRepository: deps.categoryRepository,
         familyRepository: deps.familyRepository,
         designRepository: deps.designRepository,
         skuRepository: deps.skuRepository,
@@ -420,6 +425,8 @@ export function registerCatalogRoutes(
       .parse(request.query);
     const result = await getPrivateCatalog(
       {
+        brandRepository: deps.brandRepository,
+        categoryRepository: deps.categoryRepository,
         familyRepository: deps.familyRepository,
         designRepository: deps.designRepository,
         skuRepository: deps.skuRepository,

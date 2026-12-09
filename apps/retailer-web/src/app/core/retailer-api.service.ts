@@ -42,6 +42,27 @@ export interface PublicCatalogItem {
 }
 
 /** موجودیت‌های مدیریتی کاتالوگ خصوصی (آینه پاسخ API). */
+export interface CatalogBrand {
+  id: string;
+  organizationId: string;
+  code: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  organizationId: string;
+  brandId: string;
+  code: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
 export interface CatalogFamily {
   id: string;
   organizationId: string;
@@ -69,6 +90,7 @@ export interface CatalogSku {
   id: string;
   organizationId: string;
   designId: string;
+  categoryId: string;
   skuCode: string;
   barcode: string | null;
   description: string;
@@ -90,6 +112,8 @@ export interface PrivateCatalogVariant {
 }
 
 export interface PrivateCatalogItem {
+  brand: { id: string; code: string; name: string };
+  category: { id: string; code: string; name: string };
   family: CatalogFamily;
   design: CatalogDesign;
   /** زیرمجموعه SKU در نمای private (بدون description). */
@@ -250,6 +274,35 @@ export class RetailerApiService {
   }
 
   // ---- Catalog management (private) ----
+  async listBrands(): Promise<CatalogBrand[]> {
+    const res = await this.request<{ items: CatalogBrand[] }>(
+      'GET',
+      '/catalog/brands?limit=200',
+    );
+    return res.items;
+  }
+
+  async createBrand(input: { code: string; name: string; description?: string }): Promise<CatalogBrand> {
+    return this.request<CatalogBrand>('POST', '/catalog/brands', input);
+  }
+
+  async listCategories(brandId?: string): Promise<CatalogCategory[]> {
+    const params = new URLSearchParams();
+    params.set('limit', '200');
+    if (brandId !== undefined && brandId.length > 0) {
+      params.set('brandId', brandId);
+    }
+    const res = await this.request<{ items: CatalogCategory[] }>(
+      'GET',
+      '/catalog/categories?' + params.toString(),
+    );
+    return res.items;
+  }
+
+  async createCategory(input: { brandId: string; code: string; name: string; description?: string }): Promise<CatalogCategory> {
+    return this.request<CatalogCategory>('POST', '/catalog/categories', input);
+  }
+
   async listFamilies(): Promise<CatalogFamily[]> {
     const res = await this.request<{ items: CatalogFamily[] }>(
       'GET',
@@ -296,7 +349,7 @@ export class RetailerApiService {
   }
 
   async createSku(input: {
-    designId: string; skuCode: string; barcode?: string; description?: string;
+    designId: string; categoryId: string; skuCode: string; barcode?: string; description?: string;
   }): Promise<CatalogSku> {
     return this.request<CatalogSku>('POST', '/catalog/skus', input);
   }

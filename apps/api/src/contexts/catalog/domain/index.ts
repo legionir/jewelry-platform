@@ -3,6 +3,8 @@
  */
 
 export * from './errors.js';
+export * from './brand.js';
+export * from './category.js';
 export * from './family.js';
 export * from './design.js';
 export * from './sku.js';

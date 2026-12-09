@@ -15,6 +15,8 @@
         <tbody>
           <tr><th scope="row">خانواده</th><td>{{ it.family.name }} ({{ it.family.code }})</td></tr>
           <tr><th scope="row">طرح</th><td>{{ it.design.name }} ({{ it.design.code }})</td></tr>
+          <tr><th scope="row">برند</th><td>{{ it.brand.name }} ({{ it.brand.code }})</td></tr>
+          <tr><th scope="row">دسته‌بندی</th><td>{{ it.category.name }} ({{ it.category.code }})</td></tr>
           <tr><th scope="row">وزن پیش‌فرض</th><td>{{ weightLabel() }}</td></tr>
           <tr><th scope="row">عیار</th><td>{{ finenessLabel() }}</td></tr>
           <tr><th scope="row">بارکد</th><td>{{ it.sku.barcode ?? '—' }}</td></tr>

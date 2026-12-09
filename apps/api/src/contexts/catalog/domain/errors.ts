@@ -29,6 +29,41 @@ export class DesignNotFoundError extends CatalogError {
   }
 }
 
+/** برند یافت نشد. */
+export class BrandNotFoundError extends CatalogError {
+  constructor(id: string) {
+    super('BRAND_NOT_FOUND', `برند یافت نشد: ${id}`, 404);
+  }
+}
+
+/** کد برند تکراری در سازمان. */
+export class DuplicateBrandCodeError extends CatalogError {
+  constructor(code: string) {
+    super('DUPLICATE_BRAND_CODE', `کد برند قبلاً استفاده شده است: ${code}`, 409);
+  }
+}
+
+/** دسته‌بندی یافت نشد. */
+export class CategoryNotFoundError extends CatalogError {
+  constructor(id: string) {
+    super('CATEGORY_NOT_FOUND', `دسته‌بندی یافت نشد: ${id}`, 404);
+  }
+}
+
+/** کد دسته‌بندی تکراری در سازمان. */
+export class DuplicateCategoryCodeError extends CatalogError {
+  constructor(code: string) {
+    super('DUPLICATE_CATEGORY_CODE', `کد دسته‌بندی قبلاً استفاده شده است: ${code}`, 409);
+  }
+}
+
+/** محصول بدون دسته‌بندی (هر محصول باید یک دسته‌بندی داشته باشد). */
+export class CategoryRequiredError extends CatalogError {
+  constructor() {
+    super('CATEGORY_REQUIRED', 'هر محصول باید یک دسته‌بندی داشته باشد.');
+  }
+}
+
 /** SKU یافت نشد. */
 export class SkuNotFoundError extends CatalogError {
   constructor(id: string) {

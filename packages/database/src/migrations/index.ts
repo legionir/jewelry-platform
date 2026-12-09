@@ -42,6 +42,7 @@ import { migration as rolePermissions } from './027_role_permissions.ts';
 import { migration as catalogComplianceListings } from './028_catalog_compliance_listings.ts';
 import { migration as pricingObservations } from './029_pricing_observations.ts';
 import { migration as networkTradeRefs } from './030_network_trade_refs.ts';
+import { migration as catalogBrandsCategories } from './031_catalog_brands_categories.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -73,6 +74,7 @@ export const migrations: readonly Migration[] = [
   catalogComplianceListings,
   pricingObservations,
   networkTradeRefs,
+  catalogBrandsCategories,
 ];
 
 export { runMigrations } from './runner.ts';

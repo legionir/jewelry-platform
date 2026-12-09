@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
-import type { CatalogFamily } from '../../core/retailer-api.service';
+import type { CatalogBrand, CatalogCategory, CatalogFamily } from '../../core/retailer-api.service';
 import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
 
 /**
@@ -54,6 +54,30 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
         <label>وزن پیش‌فرض (گرم) <input [value]="designWeight()" (input)="designWeight.set($any($event.target).value)" placeholder="5.2" inputmode="decimal" /></label>
         <label>عیار (۱ تا ۱۰۰۰) <input [value]="designFineness()" (input)="designFineness.set($any($event.target).value)" placeholder="750" inputmode="numeric" /></label>
         <label>توضیح طرح <input [value]="designDesc()" (input)="designDesc.set($any($event.target).value)" placeholder="توضیح اختیاری" /></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>برند و دسته‌بندی</h3>
+      <div class="form-row">
+        <label>برند
+          <select (change)="selectedBrandId.set($any($event.target).value); categoryId.set('')" aria-label="برند">
+            <option value="">— انتخاب —</option>
+            @for (b of brands(); track b.id) {
+              <option [value]="b.id">{{ b.name }} ({{ b.code }})</option>
+            }
+          </select>
+        </label>
+        @if (selectedBrandId().length > 0) {
+          <label>دسته‌بندی
+            <select (change)="categoryId.set($any($event.target).value)" aria-label="دسته‌بندی">
+              <option value="">— انتخاب —</option>
+              @for (c of brandCategories(); track c.id) {
+                <option [value]="c.id">{{ c.name }} ({{ c.code }})</option>
+              }
+            </select>
+          </label>
+        }
+        <a routerLink="/products/brands">مدیریت برندها و دسته‌بندی‌ها</a>
       </div>
     </div>
     <div class="card">
@@ -116,6 +140,10 @@ export class ProductFormComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   readonly families = signal<CatalogFamily[]>([]);
+  readonly brands = signal<CatalogBrand[]>([]);
+  readonly categories = signal<CatalogCategory[]>([]);
+  readonly selectedBrandId = signal('');
+  readonly categoryId = signal('');
   readonly familyMode = signal<'existing' | 'new'>('existing');
   readonly familyId = signal('');
   readonly newFamilyCode = signal('');
@@ -135,6 +163,14 @@ export class ProductFormComponent implements OnInit {
 
   ngOnInit(): void {
     void this.loadFamilies();
+    void this.loadBrandsCategories();
+  }
+
+  /** برندها و دسته‌بندی‌های قابل انتخاب برای محصول جدید. */
+  brandCategories(): CatalogCategory[] {
+    const brandId = this.selectedBrandId();
+    if (brandId.length === 0) return [];
+    return this.categories().filter((c) => c.brandId === brandId);
   }
 
   async loadFamilies(): Promise<void> {
@@ -142,6 +178,16 @@ export class ProductFormComponent implements OnInit {
       this.families.set(await this.api.listFamilies());
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری خانواده‌ها');
+    }
+  }
+
+  async loadBrandsCategories(): Promise<void> {
+    try {
+      const [brands, categories] = await Promise.all([this.api.listBrands(), this.api.listCategories()]);
+      this.brands.set(brands);
+      this.categories.set(categories);
+    } catch (err) {
+      this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری برندها');
     }
   }
 
@@ -163,6 +209,7 @@ export class ProductFormComponent implements OnInit {
       || this.designCode().length > 0
       || this.designName().length > 0
       || this.skuCode().length > 0
+      || this.categoryId().length > 0
       || this.variants().length > 0;
   }
 
@@ -199,6 +246,10 @@ export class ProductFormComponent implements OnInit {
       this.error.set('کد SKU الزامی است.');
       return;
     }
+    if (this.categoryId().length === 0) {
+      this.error.set('دسته‌بندی محصول الزامی است.');
+      return;
+    }
     const finenessRaw = this.designFineness().trim();
     const fineness = finenessRaw.length > 0 ? Number(finenessRaw) : 750;
     if (!Number.isInteger(fineness) || fineness < 1 || fineness > 1000) {
@@ -225,6 +276,7 @@ export class ProductFormComponent implements OnInit {
       });
       const sku = await this.api.createSku({
         designId: design.id,
+        categoryId: this.categoryId(),
         skuCode: this.skuCode().trim(),
         ...(barcodeRaw.length > 0 ? { barcode: barcodeRaw } : {}),
         ...(skuDescRaw.length > 0 ? { description: skuDescRaw } : {}),

@@ -2,6 +2,30 @@
  * Catalog context — barrel لایه application.
  */
 
+export { createBrandUseCase } from './create-brand.js';
+export type {
+  CreateBrandDeps,
+  CreateBrandInput,
+  CreateBrandOutput,
+} from './create-brand.js';
+export { listBrands } from './list-brands.js';
+export type {
+  ListBrandsDeps,
+  ListBrandsInput,
+  ListBrandsOutput,
+} from './list-brands.js';
+export { createCategoryUseCase } from './create-category.js';
+export type {
+  CreateCategoryDeps,
+  CreateCategoryInput,
+  CreateCategoryOutput,
+} from './create-category.js';
+export { listCategories } from './list-categories.js';
+export type {
+  ListCategoriesDeps,
+  ListCategoriesInput,
+  ListCategoriesOutput,
+} from './list-categories.js';
 export { createFamilyUseCase } from './create-family.js';
 export type {
   CreateFamilyDeps,
@@ -63,6 +87,8 @@ export type {
   GetPrivateCatalogOutput,
 } from './get-private-catalog.js';
 export type {
+  BrandRepository,
+  CategoryRepository,
   FamilyRepository,
   DesignRepository,
   SkuRepository,

@@ -21,6 +21,8 @@ export interface PublicCatalogView {
   name: string;
   familyId?: string;
   familyName?: string;
+  brandName?: string;
+  categoryName?: string;
   weightG?: string;
   fineness?: number;
   variants?: PublicCatalogVariant[];
@@ -109,6 +111,8 @@ function toCatalogView(entry: unknown): PublicCatalogView {
       sku?: { id?: unknown; skuCode?: unknown };
       design?: { id?: unknown; name?: unknown; defaultWeightG?: unknown; defaultFineness?: unknown };
       family?: { code?: unknown; name?: unknown };
+      brand?: { name?: unknown };
+      category?: { name?: unknown };
       variants?: unknown;
     };
     const sku = typeof e.sku?.skuCode === 'string' ? e.sku.skuCode : '';
@@ -117,6 +121,8 @@ function toCatalogView(entry: unknown): PublicCatalogView {
       typeof e.design?.name === 'string' && e.design.name.length > 0 ? e.design.name : sku;
     const familyCode = typeof e.family?.code === 'string' ? e.family.code : undefined;
     const familyName = typeof e.family?.name === 'string' ? e.family.name : undefined;
+    const brandName = typeof e.brand?.name === 'string' ? e.brand.name : undefined;
+    const categoryName = typeof e.category?.name === 'string' ? e.category.name : undefined;
     const weightG = typeof e.design?.defaultWeightG === 'string' ? e.design.defaultWeightG : undefined;
     const fineness = typeof e.design?.defaultFineness === 'number' ? e.design.defaultFineness : undefined;
     const variants = Array.isArray(e.variants)
@@ -133,6 +139,12 @@ function toCatalogView(entry: unknown): PublicCatalogView {
     }
     if (familyName !== undefined) {
       view.familyName = familyName;
+    }
+    if (brandName !== undefined) {
+      view.brandName = brandName;
+    }
+    if (categoryName !== undefined) {
+      view.categoryName = categoryName;
     }
     if (weightG !== undefined) {
       view.weightG = weightG;

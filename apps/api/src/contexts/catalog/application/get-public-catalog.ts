@@ -11,7 +11,7 @@
 
 import { assertPublicSafe, toPublicProjection } from '../domain/projection.js';
 import type { PrivateCatalogItem, PublicCatalogItem } from '../domain/projection.js';
-import type { DesignRepository, FamilyRepository, SkuRepository, VariantRepository } from './ports.js';
+import type { BrandRepository, CategoryRepository, DesignRepository, FamilyRepository, SkuRepository, VariantRepository } from './ports.js';
 
 /** سقف پیش‌فرض تعداد آیتم در هر صفحه. */
 export const DEFAULT_PUBLIC_CATALOG_LIMIT = 20;
@@ -21,6 +21,8 @@ export const MAX_PUBLIC_CATALOG_LIMIT = 100;
 
 /** وابستگی‌های use case کشف عمومی کاتالوگ. */
 export interface GetPublicCatalogDeps {
+  brandRepository: BrandRepository;
+  categoryRepository: CategoryRepository;
   familyRepository: FamilyRepository;
   designRepository: DesignRepository;
   skuRepository: SkuRepository;
@@ -65,6 +67,10 @@ export function normalizeSearchTerm(raw: string | undefined): string {
 export function matchesSearchTerm(item: PublicCatalogItem, term: string): boolean {
   if (term.length === 0) return true;
   const haystack = [
+    item.brand.code,
+    item.brand.name,
+    item.category.code,
+    item.category.name,
     item.family.code,
     item.family.name,
     item.design.code,
@@ -103,6 +109,8 @@ export async function getPublicCatalog(
   deps: GetPublicCatalogDeps,
   input: GetPublicCatalogInput,
 ): Promise<GetPublicCatalogOutput> {
+  const brands = await deps.brandRepository.listAll();
+  const categories = await deps.categoryRepository.listAll();
   const families = await deps.familyRepository.listAll();
   const designs = await deps.designRepository.listAll(input.familyId);
   const skus = await deps.skuRepository.listAll();
@@ -115,8 +123,15 @@ export async function getPublicCatalog(
     const family = families.find((candidate) => candidate.id === design.familyId);
     if (family === undefined || !family.isActive) continue;
 
+    const category = categories.find((candidate) => candidate.id === sku.categoryId);
+    if (category === undefined || !category.isActive) continue;
+    const brand = brands.find((candidate) => candidate.id === category.brandId);
+    if (brand === undefined || !brand.isActive) continue;
+
     const variants = await deps.variantRepository.listBySku(sku.id);
     const privateItem: PrivateCatalogItem = {
+      brand,
+      category,
       family,
       design,
       sku,

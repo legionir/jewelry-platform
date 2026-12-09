@@ -45,6 +45,7 @@ export const routes: Routes = [
         children: [
           { path: '', loadComponent: () => import('./pages/products/products-list.component').then((m) => m.ProductsListComponent) },
           { path: 'new', canActivate: [permissionGuard(RetailerPermissions.productsManage)], loadComponent: () => import('./pages/products/product-form.component').then((m) => m.ProductFormComponent) },
+          { path: 'brands', canActivate: [permissionGuard(RetailerPermissions.productsManage)], loadComponent: () => import('./pages/products/brands-categories.component').then((m) => m.BrandsCategoriesComponent) },
           { path: ':skuId', loadComponent: () => import('./pages/products/product-detail.component').then((m) => m.ProductDetailComponent) },
         ],
  },

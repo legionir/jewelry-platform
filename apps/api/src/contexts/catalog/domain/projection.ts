@@ -15,6 +15,8 @@
  */
 
 import { PrivateFieldLeakError } from './errors.js';
+import type { Brand } from './brand.js';
+import type { Category } from './category.js';
 import type { Family } from './family.js';
 import type { Design } from './design.js';
 import type { Sku } from './sku.js';
@@ -34,6 +36,8 @@ export type PrivateField = (typeof PRIVATE_FIELDS)[number];
 
 /** آیتم کامل داخلی کاتالوگ (نمای خصوصی سازمان). */
 export interface PrivateCatalogItem {
+  readonly brand: Brand;
+  readonly category: Category;
   readonly family: Family;
   readonly design: Design;
   readonly sku: Sku;
@@ -52,6 +56,16 @@ export interface PrivateCatalogItem {
 
 /** آیتم عمومی کاتالوگ (نمای کشف برای مصرف‌کننده). */
 export interface PublicCatalogItem {
+  readonly brand: {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+  };
+  readonly category: {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+  };
   readonly family: {
     readonly id: string;
     readonly code: string;
@@ -81,6 +95,16 @@ export interface PublicCatalogItem {
  */
 export function toPublicProjection(item: PrivateCatalogItem): PublicCatalogItem {
   return {
+    brand: {
+      id: item.brand.id,
+      code: item.brand.code,
+      name: item.brand.name,
+    },
+    category: {
+      id: item.category.id,
+      code: item.category.code,
+      name: item.category.name,
+    },
     family: {
       id: item.family.id,
       code: item.family.code,

@@ -32,6 +32,7 @@ export interface MappedSkuRecord {
   row: number;
   organizationId: string;
   designId: string;
+  categoryId: string;
   skuCode: string;
   barcode: string | null;
   description: string;

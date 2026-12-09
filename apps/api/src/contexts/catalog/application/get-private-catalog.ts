@@ -6,10 +6,12 @@
  * دسترس است و هرگز در API عمومی ظاهر نمی‌شود.
  */
 
-import type { DesignRepository, FamilyRepository, SkuRepository, VariantRepository } from './ports.js';
+import type { BrandRepository, CategoryRepository, DesignRepository, FamilyRepository, SkuRepository, VariantRepository } from './ports.js';
 
 /** وابستگی‌های use case نمای خصوصی کاتالوگ. */
 export interface GetPrivateCatalogDeps {
+  brandRepository: BrandRepository;
+  categoryRepository: CategoryRepository;
   familyRepository: FamilyRepository;
   designRepository: DesignRepository;
   skuRepository: SkuRepository;
@@ -26,6 +28,8 @@ export interface GetPrivateCatalogInput {
 /** خروجی use case (نمای کامل داخلی). */
 export interface GetPrivateCatalogOutput {
   items: {
+    brand: { id: string; code: string; name: string };
+    category: { id: string; code: string; name: string };
     family: { id: string; code: string; name: string };
     design: {
       id: string;
@@ -48,6 +52,8 @@ export async function getPrivateCatalog(
   deps: GetPrivateCatalogDeps,
   input: GetPrivateCatalogInput,
 ): Promise<GetPrivateCatalogOutput> {
+  const brands = await deps.brandRepository.listByOrganization(input.organizationId);
+  const categories = await deps.categoryRepository.listByOrganization(input.organizationId);
   const families = await deps.familyRepository.listByOrganization(input.organizationId);
   const designs = await deps.designRepository.listByOrganization(
     input.organizationId,
@@ -62,8 +68,15 @@ export async function getPrivateCatalog(
     const family = families.find((candidate) => candidate.id === design.familyId);
     if (family === undefined) continue;
 
+    const category = categories.find((candidate) => candidate.id === sku.categoryId);
+    if (category === undefined) continue;
+    const brand = brands.find((candidate) => candidate.id === category.brandId);
+    if (brand === undefined) continue;
+
     const variants = await deps.variantRepository.listBySku(sku.id);
     items.push({
+      brand: { id: brand.id, code: brand.code, name: brand.name },
+      category: { id: category.id, code: category.code, name: category.name },
       family: { id: family.id, code: family.code, name: family.name },
       design: {
         id: design.id,
