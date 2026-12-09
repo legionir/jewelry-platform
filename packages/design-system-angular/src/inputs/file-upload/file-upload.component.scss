@@ -1,0 +1,84 @@
+// jip-file-upload — custom drop-zone (the native input stays hidden).
+.jip-file-upload {
+  display: block;
+  font-family: var(--font-family-base);
+}
+
+.jip-file-upload--disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.jip-file-upload__dropzone {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-4);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-easing-standard),
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.jip-file-upload__dropzone:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-sunken);
+}
+
+.jip-file-upload__dropzone:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+.jip-file-upload__dropzone--active {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-sunken);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+.jip-file-upload__icon {
+  color: var(--color-on-surface-muted);
+}
+
+.jip-file-upload__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.jip-file-upload__hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+}
+
+.jip-file-upload__status {
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  animation: jip-file-upload-pulse 1.2s ease-in-out infinite;
+}
+
+.jip-file-upload__error {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-medium);
+}
+
+@keyframes jip-file-upload-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jip-file-upload__dropzone {
+    transition: none;
+  }
+  .jip-file-upload__status {
+    animation: none;
+  }
+}

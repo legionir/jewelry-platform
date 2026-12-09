@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, inject, signal, computed } from '@angular/core';
 import { RouterModule, ActivatedRoute, RouterLink } from '@angular/router';
 import { formatDateJalali, formatNumber } from '@jip/formatting';
-import { BadgeComponent, ButtonComponent, AlertComponent, ToastService } from '@jip/design-system-angular';
+import { BadgeComponent, ButtonComponent, AlertComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { ProductionOrder, StoredFileMeta } from '../../core/production-api.service';
 import { PRODUCTION_ORDER_STATUS_LABEL, productionOrderStatusVariant, PRODUCTION_PRIORITY_LABEL } from '../status-labels';
@@ -9,7 +9,7 @@ import { PRODUCTION_ORDER_STATUS_LABEL, productionOrderStatusVariant, PRODUCTION
 @Component({
   selector: 'app-production-order-detail',
   standalone: true,
-  imports: [RouterModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent],
+  imports: [RouterModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, FileUploadComponent],
   templateUrl: './production-order-detail.component.html',
   styleUrls: ['./production-order-detail.component.scss'],
   host: { dir: 'rtl' },
@@ -72,11 +72,9 @@ export class ProductionOrderDetailComponent {
     }
   }
 
-  async onPhotoSelected(input: HTMLInputElement): Promise<void> {
+  async onPhotoSelected(file: File): Promise<void> {
     const order = this.order();
-    const file = input.files?.item(0) ?? null;
-    input.value = '';
-    if (order === null || file === null) {
+    if (order === null || file === null || file === undefined) {
       return;
     }
     if (file.type !== 'image/png' && file.type !== 'image/jpeg') {

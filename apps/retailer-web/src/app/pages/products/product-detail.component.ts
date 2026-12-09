@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatKarat, formatWeight } from '@jip/formatting';
-import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type {
   PrivateCatalogVariant,
@@ -20,7 +20,7 @@ import type {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [RouterLink, ConfirmDialogComponent],
+  imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
   host: { dir: 'rtl' },
@@ -147,10 +147,8 @@ export class ProductDetailComponent implements OnInit {
     }
   }
 
-  async onFileSelected(input: HTMLInputElement): Promise<void> {
-    const file = input.files?.item(0) ?? null;
-    input.value = '';
-    if (file === null) {
+  async onFileSelected(file: File): Promise<void> {
+    if (file === null || file === undefined) {
       return;
     }
     if (file.type !== 'image/png' && file.type !== 'image/jpeg') {

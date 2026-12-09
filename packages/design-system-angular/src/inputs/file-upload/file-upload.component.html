@@ -1,0 +1,51 @@
+<div
+  class="jip-file-upload"
+  [attr.dir]="dir()"
+  [class.jip-file-upload--disabled]="disabled() || uploading()"
+>
+  <div
+    class="jip-file-upload__dropzone"
+    [class.jip-file-upload__dropzone--active]="dragOver()"
+    role="button"
+    tabindex="0"
+    [attr.aria-label]="label()"
+    [attr.aria-disabled]="(disabled() || uploading()) || null"
+    (click)="openPicker()"
+    (keydown)="onKeydown($event)"
+    (dragover)="onDragOver($event)"
+    (dragenter)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <svg
+      class="jip-file-upload__icon"
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    ><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <span class="jip-file-upload__label">{{ label() }}</span>
+    <span class="jip-file-upload__hint">{{ hint() }}</span>
+    @if (uploading()) {
+      <span class="jip-file-upload__status">در حال آپلود…</span>
+    }
+    @if (internalError() !== null) {
+      <span class="jip-file-upload__error" role="alert">{{ internalError() }}</span>
+    }
+  </div>
+  <input
+    #fileInput
+    type="file"
+    hidden
+    tabindex="-1"
+    [attr.accept]="accept()"
+    [attr.aria-label]="label()"
+    [disabled]="disabled() || uploading()"
+    (change)="onInputChange($event)"
+  />
+</div>

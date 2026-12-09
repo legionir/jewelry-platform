@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatFineness, formatWeight } from '@jip/formatting';
-import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { StoredFileMeta, Trade, TradeTemplate } from '../../core/keifi-api.service';
 
@@ -24,7 +24,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-trades',
   standalone: true,
-  imports: [ConfirmDialogComponent],
+  imports: [ConfirmDialogComponent, FileUploadComponent],
   template: `
   <section class="page">
     <h2>معاملات کیفی</h2>
@@ -94,14 +94,13 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
                         }
                       </div>
                     }
-                    <div class="form-row">
-                      <label>تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)
-                        <input type="file" accept="image/png,image/jpeg" [attr.aria-label]="'انتخاب تصویر برای ' + t.title" (change)="onPhotoSelected(t.id, $any($event.target))" [disabled]="uploading()" />
-                      </label>
-                      @if (uploading()) {
-                        <p class="muted">در حال آپلود…</p>
-                      }
-                    </div>
+                    <jip-file-upload
+                      label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
+                      accept="image/png,image/jpeg"
+                      [maxSizeBytes]="10 * 1024 * 1024"
+                      [uploading]="uploading()"
+                      (fileSelected)="onPhotoSelected(t.id, $event)"
+                    />
                   </td>
                 </tr>
               }
@@ -284,10 +283,8 @@ export class TradesComponent implements OnInit {
     }
   }
 
-  async onPhotoSelected(id: string, input: HTMLInputElement): Promise<void> {
-    const file = input.files?.item(0) ?? null;
-    input.value = '';
-    if (file === null) {
+  async onPhotoSelected(id: string, file: File): Promise<void> {
+    if (file === null || file === undefined) {
       return;
     }
     if (file.type !== 'image/png' && file.type !== 'image/jpeg') {

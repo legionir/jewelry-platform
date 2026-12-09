@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Shipment, StoredFileMeta } from '../../core/wholesaler-api.service';
-import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, DialogComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه ارسال‌ها (دفتر فروشنده): ثبت محموله جزئی/کامل، تغییر وضعیت
@@ -11,7 +11,7 @@ import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/desi
 @Component({
   selector: 'app-shipments',
   standalone: true,
-  imports: [ConfirmDialogComponent, DialogComponent],
+  imports: [ConfirmDialogComponent, DialogComponent, FileUploadComponent],
   template: `
   <section class="page">
     <h2>ارسال‌ها</h2>
@@ -89,14 +89,13 @@ import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/desi
                         }
                       </div>
                     }
-                    <div class="form-row">
-                      <label>عکس اختلاف (PNG/JPEG تا ۱۰ مگابایت)
-                        <input type="file" accept="image/png,image/jpeg" [attr.aria-label]="'انتخاب عکس اختلاف برای ' + s.code" (change)="onPhotoSelected(s.id, $any($event.target))" [disabled]="uploading()" />
-                      </label>
-                      @if (uploading()) {
-                        <p class="muted">در حال آپلود…</p>
-                      }
-                    </div>
+                    <jip-file-upload
+                      label="عکس اختلاف (PNG/JPEG تا ۱۰ مگابایت)"
+                      accept="image/png,image/jpeg"
+                      [maxSizeBytes]="10 * 1024 * 1024"
+                      [uploading]="uploading()"
+                      (fileSelected)="onPhotoSelected(s.id, $event)"
+                    />
                   </td>
                 </tr>
               }
@@ -293,10 +292,8 @@ export class ShipmentsComponent implements OnInit {
     }
   }
 
-  async onPhotoSelected(id: string, input: HTMLInputElement): Promise<void> {
-    const file = input.files?.item(0) ?? null;
-    input.value = '';
-    if (file === null) {
+  async onPhotoSelected(id: string, file: File): Promise<void> {
+    if (file === null || file === undefined) {
       return;
     }
     if (file.type !== 'image/png' && file.type !== 'image/jpeg') {

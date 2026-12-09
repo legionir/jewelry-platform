@@ -53,6 +53,7 @@ export { RadioComponent } from './inputs/radio/radio.component';
 export { TextareaComponent } from './inputs/textarea/textarea.component';
 export { WeightFieldComponent } from './inputs/weight-field/weight-field.component';
 export { MoneyFieldComponent } from './inputs/money-field/money-field.component';
+export { FileUploadComponent } from './inputs/file-upload/file-upload.component';
 
 // Navigation
 export { BreadcrumbComponent } from './navigation/breadcrumb/breadcrumb.component';

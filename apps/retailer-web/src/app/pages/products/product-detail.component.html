@@ -56,15 +56,16 @@
         </div>
       }
       <div class="form-row">
-        <label>تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)
-          <input type="file" accept="image/png,image/jpeg" aria-label="انتخاب تصویر محصول" (change)="onFileSelected($any($event.target))" [disabled]="uploading()" />
-        </label>
+        <jip-file-upload
+          label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
+          accept="image/png,image/jpeg"
+          [maxSizeBytes]="10 * 1024 * 1024"
+          [uploading]="uploading()"
+          (fileSelected)="onFileSelected($event)"
+        />
         <label>نمایش عمومی
           <input type="checkbox" [checked]="isPublicUpload()" (change)="isPublicUpload.set($any($event.target).checked)" aria-label="نمایش عمومی تصویر" />
         </label>
-        @if (uploading()) {
-          <p class="muted">در حال آپلود…</p>
-        }
       </div>
       @if (files().length > 0) {
         <h4>همه فایل‌ها</h4>

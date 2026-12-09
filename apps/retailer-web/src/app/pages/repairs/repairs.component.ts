@@ -2,13 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { RepairOrder, StoredFileMeta } from '../../core/retailer-api.service';
-import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
 
 /** تعمیرات خرده‌فروش. */
 @Component({
   selector: 'app-repairs',
   standalone: true,
-  imports: [ConfirmDialogComponent],
+  imports: [ConfirmDialogComponent, FileUploadComponent],
   template: `
   <section class="page">
     <h2>تعمیرات</h2>
@@ -80,14 +80,13 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
                         }
                       </div>
                     }
-                    <div class="form-row">
-                      <label>تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)
-                        <input type="file" accept="image/png,image/jpeg" [attr.aria-label]="'انتخاب تصویر برای ' + o.title" (change)="onPhotoSelected(o.id, $any($event.target))" [disabled]="uploading()" />
-                      </label>
-                      @if (uploading()) {
-                        <p class="muted">در حال آپلود…</p>
-                      }
-                    </div>
+                    <jip-file-upload
+                      label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
+                      accept="image/png,image/jpeg"
+                      [maxSizeBytes]="10 * 1024 * 1024"
+                      [uploading]="uploading()"
+                      (fileSelected)="onPhotoSelected(o.id, $event)"
+                    />
                   </td>
                 </tr>
               }
@@ -226,10 +225,8 @@ export class RepairsComponent implements OnInit {
     }
   }
 
-  async onPhotoSelected(id: string, input: HTMLInputElement): Promise<void> {
-    const file = input.files?.item(0) ?? null;
-    input.value = '';
-    if (file === null) {
+  async onPhotoSelected(id: string, file: File): Promise<void> {
+    if (file === null || file === undefined) {
       return;
     }
     if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
