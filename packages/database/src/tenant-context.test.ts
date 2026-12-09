@@ -52,7 +52,6 @@ function createFakeDb() {
       // RawBuilder قبل از compile، transformQuery را صدا می‌زند؛ اینجا بدون تغییر برمی‌گردانیم.
       transformQuery: (node: unknown) => node,
       compileQuery: (node: unknown, queryId: unknown) =>
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (compiler as any).compileQuery(node, queryId),
       executeQuery: async (compiled: CompiledCall) => {
         executed.push({ sql: compiled.sql, parameters: [...compiled.parameters] });
@@ -63,7 +62,6 @@ function createFakeDb() {
   }
 
   return {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     db: makeNode() as any,
     executed,
     events,

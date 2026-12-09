@@ -40,3 +40,8 @@ Thumbs.db
 infra/data/
 
 # Lockfile: DO NOT ignore (pnpm-lock.yaml must be committed)
+
+# Local scratch / ad-hoc scripts (never commit)
+scratch/
+eslint-out.txt
+eslint-full.txt

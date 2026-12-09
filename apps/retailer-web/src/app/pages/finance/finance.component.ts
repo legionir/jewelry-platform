@@ -71,8 +71,7 @@ export class FinanceComponent implements OnInit {
     return total;
   }
   totalSales(): number {
-    let total = this.sumOf('sale');
-    return total;
+    return this.sumOf('sale');
   }
   totalRefunds(): number {
     return this.sumOf('return') + this.sumOf('conversion');

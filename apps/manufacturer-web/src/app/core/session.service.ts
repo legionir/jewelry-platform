@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 /**
  * SessionService — نگه‌داری نشست سازمان/اجراکنندهٔ جاری.

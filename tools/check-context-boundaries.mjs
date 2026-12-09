@@ -16,7 +16,7 @@ import process from 'node:process';
 const root = path.resolve(process.argv[2] ?? process.cwd());
 const contextsRoot = path.join(root, 'apps', 'api', 'src', 'contexts');
 const CONTEXTS = ['identity', 'organizations', 'memberships', 'audit', 'outbox', 'shared'];
-const RESTRICTED_LAYERS = ['infrastructure', 'presentation'];
+
 const ignoredDirectories = new Set(['node_modules', 'dist', 'build', 'coverage']);
 
 /** Match a relative import specifier that points into another context's internals. */

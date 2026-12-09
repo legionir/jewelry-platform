@@ -21,7 +21,7 @@ export interface ListCategoriesInput {
 }
 
 /** خروجی use case. */
-export interface ListCategoriesOutput extends CursorPage<{
+export type ListCategoriesOutput = CursorPage<{
   id: string;
   brandId: string;
   code: string;
@@ -29,7 +29,7 @@ export interface ListCategoriesOutput extends CursorPage<{
   description: string;
   isActive: boolean;
   createdAt: Date;
-}> {}
+}>;
 
 /** اجرای use case فهرست دسته‌بندی‌ها. */
 export async function listCategories(

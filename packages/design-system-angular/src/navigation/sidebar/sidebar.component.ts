@@ -1,7 +1,6 @@
 import { Component, input, output, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { tokens } from '../../foundations/tokens';
 
 interface SidebarItem {
   label: string;

@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { jipButton } from '@jip/design-system-angular';
 
 /**
  * jip-index-page — Main showcase landing page.

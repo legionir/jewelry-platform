@@ -11,14 +11,14 @@ import {
 import { createPlanUseCase } from './application/create-plan.js';
 import { createSubscriptionUseCase } from './application/create-subscription.js';
 import { handleSubscriptionEvent } from './application/handle-subscription-event.js';
-import { systemClock, uuidGenerator } from './application/ports.js';
+import { uuidGenerator } from './application/ports.js';
+import type { Clock } from './application/ports.js';
 import {
   InvalidTransitionError,
   InvalidPlanConfigError,
 } from './domain/errors.js';
 import type { SubscriptionEvent } from './domain/subscription.js';
 
-const clock = systemClock;
 const idGenerator = uuidGenerator;
 
 function makeDeps() {
@@ -29,7 +29,7 @@ function makeDeps() {
 
 const baseTime = new Date('2026-01-01T00:00:00Z');
 
-function fixedClock(now: Date): typeof clock {
+function fixedClock(now: Date): Clock {
   return { now: () => new Date(now.getTime()) };
 }
 

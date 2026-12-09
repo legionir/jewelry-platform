@@ -48,5 +48,16 @@ jobs:
       - name: Accessibility static check
         run: pnpm check:a11y
 
-      - name: Build
+      - name: Locale static check
+        run: pnpm check:locale
+
+      - name: Build (tsc, all workspaces)
         run: pnpm build
+
+      # Real production bundles: each app builds from its own directory
+      # (dist/ has no <base href>, so deep-link serving needs SPA fallback).
+      - name: Build (Angular bundles, 6 apps)
+        run: |
+          for app in retailer-web wholesaler-web keifi-web manufacturer-web consumer-web platform-admin-web; do
+            (cd apps/$app && npx ng build) || exit 1
+          done

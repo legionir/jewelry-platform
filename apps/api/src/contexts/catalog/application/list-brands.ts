@@ -19,14 +19,14 @@ export interface ListBrandsInput {
 }
 
 /** خروجی use case. */
-export interface ListBrandsOutput extends CursorPage<{
+export type ListBrandsOutput = CursorPage<{
   id: string;
   code: string;
   name: string;
   description: string;
   isActive: boolean;
   createdAt: Date;
-}> {}
+}>;
 
 /** اجرای use case فهرست برندها. */
 export async function listBrands(

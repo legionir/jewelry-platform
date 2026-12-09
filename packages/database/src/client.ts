@@ -51,7 +51,7 @@ export function createDb(options: CreateDbOptions = {}): JipDb {
 
   // جلوگیری از کرش فرآیند روی خطای idle client؛ خطاها در سطح query مدیریت می‌شوند.
   pool.on('error', (error) => {
-    // eslint-disable-next-line no-console -- نقطه ورود لاگ ساختاری در فاز 3 تکمیل می‌شود.
+    // نقطه ورود لاگ ساختاری در فاز 3 تکمیل می‌شود.
     console.error('[db] idle client error', error.message);
   });
 

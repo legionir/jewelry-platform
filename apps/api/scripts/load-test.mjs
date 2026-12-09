@@ -128,6 +128,7 @@ async function main() {
     wall_ms: Math.round(wallMs),
     requests_per_second: Number((latencies.length / (wallMs / 1000)).toFixed(2)),
     error_count: errorCount,
+    success_count: successCount,
     error_rate: Number((errorCount / latencies.length).toFixed(4)),
     latency_ms: {
       min: Math.round(latencies[0] ?? 0),

@@ -23,12 +23,12 @@ export interface ListVariantsInput {
 }
 
 /** خروجی use case. */
-export interface ListVariantsOutput extends CursorPage<{
+export type ListVariantsOutput = CursorPage<{
   id: string;
   attributeKey: string;
   attributeValue: string;
   createdAt: Date;
-}> {}
+}>;
 
 /** اجرای use case فهرست واریانت‌های SKU. */
 export async function listVariantsUseCase(

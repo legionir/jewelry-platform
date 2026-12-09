@@ -23,7 +23,7 @@ export interface ListDesignsInput {
 }
 
 /** خروجی use case. */
-export interface ListDesignsOutput extends CursorPage<{
+export type ListDesignsOutput = CursorPage<{
   id: string;
   familyId: string;
   code: string;
@@ -32,7 +32,7 @@ export interface ListDesignsOutput extends CursorPage<{
   defaultWeightG: string;
   isActive: boolean;
   createdAt: Date;
-}> {}
+}>;
 
 /** اجرای use case فهرست طرح‌ها. */
 export async function listDesigns(

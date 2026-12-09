@@ -19,14 +19,14 @@ export interface ListFamiliesInput {
 }
 
 /** خروجی use case. */
-export interface ListFamiliesOutput extends CursorPage<{
+export type ListFamiliesOutput = CursorPage<{
   id: string;
   code: string;
   name: string;
   description: string;
   isActive: boolean;
   createdAt: Date;
-}> {}
+}>;
 
 /** اجرای use case فهرست خانواده‌های محصول. */
 export async function listFamilies(

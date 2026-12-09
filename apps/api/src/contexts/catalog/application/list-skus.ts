@@ -23,7 +23,7 @@ export interface ListSkusInput {
 }
 
 /** خروجی use case. */
-export interface ListSkusOutput extends CursorPage<{
+export type ListSkusOutput = CursorPage<{
   id: string;
   designId: string;
   skuCode: string;
@@ -31,7 +31,7 @@ export interface ListSkusOutput extends CursorPage<{
   description: string;
   isActive: boolean;
   createdAt: Date;
-}> {}
+}>;
 
 /** اجرای use case فهرست واحدهای فروش. */
 export async function listSkus(

@@ -1,6 +1,5 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { tokens } from '../../foundations/tokens';
 
 type InputType = 'text' | 'email' | 'number' | 'password';
 
