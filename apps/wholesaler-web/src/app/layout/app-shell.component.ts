@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { NavbarComponent, SidebarComponent, BreadcrumbComponent } from '@jip/design-system-angular';
+import { NavbarComponent, SidebarComponent, BreadcrumbComponent, ToastContainerComponent, PageAnimateDirective } from '@jip/design-system-angular';
 import { PermissionService, WholesalerPermissions } from '../core/permission.guard';
 
 interface Crumb {
@@ -20,7 +20,7 @@ const SECTION_NAMES: Record<string, string> = {
 @Component({
   selector: 'app-app-shell',
   standalone: true,
-  imports: [RouterOutlet, NavbarComponent, SidebarComponent, BreadcrumbComponent],
+  imports: [RouterOutlet, NavbarComponent, SidebarComponent, BreadcrumbComponent, ToastContainerComponent, PageAnimateDirective],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
 })

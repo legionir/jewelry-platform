@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatFineness, formatWeight } from '@jip/formatting';
+import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { Trade, TradeTemplate } from '../../core/keifi-api.service';
 
@@ -23,6 +24,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-trades',
   standalone: true,
+  imports: [ConfirmDialogComponent],
   template: `
   <section class="page">
     <h2>معاملات کیفی</h2>
@@ -66,7 +68,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
                 <td>{{ formatFinenessValue(t.declaredFineness) }}</td>
                 <td>{{ tradeStatusFa(t.status) }}</td>
                 <td class="actions">
-                  <button type="button" class="btn-outline" (click)="confirm(t.id)">تأیید معامله</button>
+                  <button type="button" class="btn-outline" (click)="pendingConfirm.set(t.id)">تأیید معامله</button>
                   <button type="button" class="btn-link" (click)="selectForDelivery(t.id)">تحویل…</button>
                 </td>
               </tr>
@@ -87,6 +89,17 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
         </div>
       </div>
     }
+    <jip-confirm-dialog
+      [open]="pendingConfirm() !== null"
+      title="تأیید معامله"
+      message="این معامله تأیید شود؟ پس از تأیید، امکان بازگشت وجود ندارد."
+      confirmText="تأیید معامله"
+      cancelText="انصراف"
+      [danger]="false"
+      [loading]="confirming()"
+      (confirm)="doConfirm()"
+      (cancel)="pendingConfirm.set(null)"
+    ></jip-confirm-dialog>
   </section>
   `,
   styles: `
@@ -110,12 +123,15 @@ input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radiu
 })
 export class TradesComponent implements OnInit {
   private readonly api = inject(KeifiApiService);
+  private readonly toast = inject(ToastService);
 
   readonly items = signal<Trade[]>([]);
   readonly templates = signal<TradeTemplate[]>([]);
   readonly deliveryFor = signal<string | null>(null);
   readonly loading = signal(false);
   readonly creating = signal(false);
+  readonly confirming = signal(false);
+  readonly pendingConfirm = signal<string | null>(null);
   readonly error = signal<string | null>(null);
 
   shortId(id: string): string {
@@ -185,20 +201,34 @@ export class TradesComponent implements OnInit {
         declared_fineness: fin,
       });
       await this.refresh();
+      this.toast.success('معامله ثبت شد.');
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای ثبت');
+      const message = err instanceof Error ? err.message : 'خطای ثبت';
+      this.error.set(message);
+      this.toast.error(message);
     } finally {
       this.creating.set(false);
     }
   }
 
-  async confirm(id: string): Promise<void> {
+  async doConfirm(): Promise<void> {
+    const id = this.pendingConfirm();
+    if (id === null || this.confirming()) {
+      return;
+    }
+    this.confirming.set(true);
     this.error.set(null);
     try {
       await this.api.confirmTrade(id);
+      this.toast.success('معامله تأیید شد.');
+      this.pendingConfirm.set(null);
       await this.refresh();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای تأیید');
+      const message = err instanceof Error ? err.message : 'خطای تأیید';
+      this.error.set(message);
+      this.toast.error(message);
+    } finally {
+      this.confirming.set(false);
     }
   }
 

@@ -1,0 +1,13 @@
+<div class="jip-toast-container" [class]="'jip-toast-container jip-toast-container--' + position()" [attr.dir]="dir()">
+  @for (t of visibleToasts(); track t.id) {
+    <jip-toast
+      [dir]="dir()"
+      [variant]="t.variant"
+      [title]="t.title"
+      [message]="t.message"
+      [fixed]="false"
+      [duration]="t.duration"
+      (dismiss)="toastService.dismiss(t.id)"
+    ></jip-toast>
+  }
+</div>

@@ -1,6 +1,11 @@
 <div class="jip-toast" [class]="toastClasses()" [attr.dir]="dir()" role="alert" [attr.aria-live]="'polite'" [attr.aria-atomic]="'true'">
-  <span class="jip-toast-message" [attr.dir]="dir()">{{ message() }}</span>
-  <button *ngIf="autoDismiss()" class="jip-toast-dismiss" (click)="onDismiss()" [attr.aria-label]="'بستن اعلان'" aria-hidden="false">
-    <span class="jip-toast-dismiss-icon" aria-hidden="true">✕</span>
+  <span *ngIf="showIcon()" class="jip-toast-icon" aria-hidden="true">{{ icon() }}</span>
+  <div class="jip-toast-body" [attr.dir]="dir()">
+    <strong *ngIf="title()" class="jip-toast-title" [attr.dir]="dir()">{{ title() }}</strong>
+    <span class="jip-toast-message" [attr.dir]="dir()">{{ message() }}</span>
+  </div>
+  <button *ngIf="autoDismiss()" type="button" class="jip-toast-dismiss" (click)="onDismiss()" aria-label="بستن اعلان">
+    <span aria-hidden="true">✕</span>
   </button>
+  <span *ngIf="autoDismiss()" class="jip-toast-progress" aria-hidden="true" [style.animation-duration]="duration() + 'ms'"></span>
 </div>

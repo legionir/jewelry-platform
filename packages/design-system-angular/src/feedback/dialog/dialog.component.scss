@@ -1,0 +1,111 @@
+// @jip/design-system-angular — jip-dialog (modal) styles.
+// Token-driven enter motion; logical properties throughout (RTL-safe).
+
+.jip-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--color-overlay);
+  backdrop-filter: blur(2px);
+  animation: jip-dialog-backdrop-in var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.jip-dialog-host {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+.jip-dialog-container {
+  inline-size: min(34rem, 100%);
+  max-block-size: min(86dvh, 100%);
+  overflow: auto;
+  outline: none;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-5);
+  animation: jip-dialog-pop var(--motion-duration-normal) var(--motion-easing-spring);
+}
+
+.jip-dialog--sm .jip-dialog-container {
+  inline-size: min(24rem, 100%);
+}
+
+.jip-dialog--lg .jip-dialog-container {
+  inline-size: min(52rem, 100%);
+}
+
+.jip-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.jip-dialog-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+.jip-dialog-title-spacer {
+  inline-size: 1px;
+}
+
+.jip-dialog-close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-full);
+  border: var(--border-width-thin) solid transparent;
+  background: transparent;
+  color: var(--color-on-surface-muted);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+
+.jip-dialog-close:hover {
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface);
+}
+
+.jip-dialog-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+.jip-dialog-content {
+  margin-block-start: var(--space-3);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+}
+
+@keyframes jip-dialog-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes jip-dialog-pop {
+  from { opacity: 0; translate: 0 10px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jip-dialog-backdrop,
+  .jip-dialog-container {
+    animation: none;
+  }
+}

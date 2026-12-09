@@ -1,0 +1,48 @@
+// @jip/design-system-angular — jip-spinner styles. Token-driven spin.
+
+.jip-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-muted);
+}
+
+.jip-spinner-ring {
+  flex: none;
+  display: inline-block;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  animation: jip-spin 0.8s linear infinite;
+}
+
+.jip-spinner--sm .jip-spinner-ring {
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  border-width: 2px;
+}
+
+.jip-spinner--md .jip-spinner-ring {
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  border-width: 3px;
+}
+
+.jip-spinner--lg .jip-spinner-ring {
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-width: 3px;
+}
+
+@keyframes jip-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jip-spinner-ring {
+    animation: none;
+    border-top-color: var(--color-border);
+  }
+}

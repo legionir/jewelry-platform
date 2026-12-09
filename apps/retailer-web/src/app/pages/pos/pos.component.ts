@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatMoneyPair } from '@jip/formatting';
+import { ToastService } from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
 
@@ -71,6 +72,7 @@ input { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; 
 })
 export class PosComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
+  private readonly toast = inject(ToastService);
 
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
@@ -111,6 +113,7 @@ export class PosComponent implements OnInit {
   async sell(totalAmount: string, rateSnapshot: string): Promise<void> {
     if (totalAmount.trim().length === 0 || rateSnapshot.trim().length === 0) {
       this.error.set('مبلغ کل و نرخ لحظه‌ای الزامی‌اند.');
+      this.toast.error('مبلغ کل و نرخ لحظه‌ای الزامی‌اند.');
       return;
     }
     this.creating.set(true);
@@ -122,8 +125,11 @@ export class PosComponent implements OnInit {
         rate_snapshot: rateSnapshot.trim(),
       });
       await this.refresh();
+      this.toast.success('فروش با موفقیت ثبت شد.');
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای ثبت فروش');
+      const message = err instanceof Error ? err.message : 'خطای ثبت فروش';
+      this.error.set(message);
+      this.toast.error(message);
     } finally {
       this.creating.set(false);
     }

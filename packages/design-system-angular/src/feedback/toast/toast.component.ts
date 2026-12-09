@@ -1,15 +1,30 @@
-import { Component, input, output, computed } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
+import type { OnChanges, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { tokens } from '../../foundations/tokens';
 
-type ToastPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'top-center' | 'bottom-center';
+export type ToastPosition =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'top-center'
+  | 'bottom-center';
 
-type ToastVariant = 'success' | 'warning' | 'danger' | 'info';
+export type ToastVariant = 'success' | 'warning' | 'danger' | 'info';
+
+const VARIANT_ICONS: Record<ToastVariant, string> = {
+  success: '\u2713',
+  warning: '\u26A0',
+  danger: '\u2715',
+  info: '\u2139',
+};
 
 /**
  * jip-toast — Toast notification.
  *
- * Features: position, auto-dismiss, aria-live.
+ * Features: variant, position (when standalone/fixed), optional title,
+ * auto-dismiss timer with progress bar, aria-live. When rendered inside
+ * jip-toast-container pass [fixed]="false" so the container owns placement.
  * All colors/spacing from design tokens. No raw colors.
  */
 @Component({
@@ -19,24 +34,61 @@ type ToastVariant = 'success' | 'warning' | 'danger' | 'info';
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.scss',
 })
-export class ToastComponent {
+export class ToastComponent implements OnInit, OnChanges, OnDestroy {
   readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly variant = input<ToastVariant>('info');
+  readonly title = input<string>('');
   readonly message = input<string>('');
   readonly position = input<ToastPosition>('top-right');
+  readonly fixed = input(true);
+  readonly showIcon = input(true);
   readonly autoDismiss = input(true);
   readonly duration = input<number>(5000);
 
   readonly dismiss = output<void>();
 
   readonly toastClasses = computed(() => {
-    const parts = ['jip-toast', 'jip-toast--' + this.variant(), 'jip-toast--' + this.position()];
+    const parts = ['jip-toast', 'jip-toast--' + this.variant()];
+    if (this.fixed()) {
+      parts.push('jip-toast--' + this.position());
+    } else {
+      parts.push('jip-toast--static');
+    }
     return parts.join(' ');
   });
 
-  readonly visible = computed(() => true);
+  readonly icon = computed(() => VARIANT_ICONS[this.variant()]);
+
+  private timer: ReturnType<typeof setTimeout> | null = null;
+
+  ngOnInit(): void {
+    this.armTimer();
+  }
+
+  ngOnChanges(): void {
+    this.armTimer();
+  }
+
+  ngOnDestroy(): void {
+    this.clearTimer();
+  }
 
   onDismiss(): void {
     this.dismiss.emit();
+  }
+
+  private armTimer(): void {
+    this.clearTimer();
+    if (!this.autoDismiss() || this.duration() <= 0 || typeof setTimeout === 'undefined') {
+      return;
+    }
+    this.timer = setTimeout(() => this.dismiss.emit(), this.duration());
+  }
+
+  private clearTimer(): void {
+    if (this.timer !== null) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
   }
 }

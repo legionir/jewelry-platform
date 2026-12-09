@@ -1,0 +1,31 @@
+// jip-toast-container — fixed stack; children are static, the wrapper moves.
+.jip-toast-container {
+  position: fixed;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  pointer-events: none;
+  max-block-size: 100dvh;
+  overflow: hidden;
+}
+.jip-toast-container--top-right { top: 0; right: 0; align-items: flex-end; }
+.jip-toast-container--top-left { top: 0; left: 0; align-items: flex-start; }
+.jip-toast-container--bottom-right { bottom: 0; right: 0; align-items: flex-end; }
+.jip-toast-container--bottom-left { bottom: 0; left: 0; align-items: flex-start; }
+:is(.jip-toast-container--top-center, .jip-toast-container--bottom-center) { left: 0; right: 0; align-items: center; }
+.jip-toast-container--top-center { top: 0; }
+.jip-toast-container--bottom-center { bottom: 0; }
+.jip-toast-container jip-toast { display: block; pointer-events: auto; }
+:is(.jip-toast-container--top-left, .jip-toast-container--top-right, .jip-toast-container--top-center) jip-toast {
+  animation: jip-toaster-down var(--motion-duration-normal) var(--motion-easing-standard);
+}
+:is(.jip-toast-container--bottom-left, .jip-toast-container--bottom-right, .jip-toast-container--bottom-center) jip-toast {
+  animation: jip-toaster-up var(--motion-duration-normal) var(--motion-easing-standard);
+}
+@keyframes jip-toaster-down { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes jip-toaster-up { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .jip-toast-container jip-toast { animation: none; }
+}

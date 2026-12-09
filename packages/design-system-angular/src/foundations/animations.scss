@@ -1,0 +1,40 @@
+/* @jip/design-system-angular — shared effect utilities (opt-in global).
+ * Add this file to an app's styles so page/element effects exist.
+ * All motion follows the --motion-* tokens; RTL-safe (translate only);
+ * disabled under prefers-reduced-motion. */
+.jip-page-enter {
+  animation: jip-page-enter var(--motion-duration-normal) var(--motion-easing-standard);
+}
+.jip-anim-fade-in {
+  animation: jip-fade-in var(--motion-duration-normal) var(--motion-easing-standard);
+}
+.jip-anim-rise {
+  animation: jip-rise var(--motion-duration-normal) var(--motion-easing-standard);
+}
+.jip-anim-pop {
+  animation: jip-pop var(--motion-duration-normal) var(--motion-easing-spring);
+}
+@keyframes jip-page-enter {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes jip-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes jip-rise {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes jip-pop {
+  from { opacity: 0; translate: 0 8px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jip-page-enter,
+  .jip-anim-fade-in,
+  .jip-anim-rise,
+  .jip-anim-pop {
+    animation: none;
+  }
+}

@@ -1,0 +1,7 @@
+<jip-dialog [dir]="dir()" [title]="title()" [open]="open()" size="sm" (close)="onCancel()">
+  <p class="jip-confirm-message" [attr.dir]="dir()">{{ message() }}</p>
+  <div class="jip-confirm-actions" [attr.dir]="dir()">
+    <jip-button variant="ghost" [disabled]="loading()" (clicked)="onCancel()">{{ cancelText() }}</jip-button>
+    <jip-button [variant]="danger() ? 'danger' : 'primary'" [disabled]="loading()" (clicked)="onConfirm()">{{ confirmText() }}</jip-button>
+  </div>
+</jip-dialog>

@@ -6,9 +6,10 @@
       <button type="button" class="shell-menu-btn" (click)="toggleMenu()" aria-label="باز کردن فهرست">☰ فهرست</button>
     }
     <jip-breadcrumb [items]="crumbs()"></jip-breadcrumb>
-    <div class="shell-outlet">
+    <div class="shell-outlet" jipPageAnimate>
       <router-outlet></router-outlet>
     </div>
+    <jip-toast-container position="bottom-center"></jip-toast-container>
     <footer class="shell-footer">سامانه یکپارچه جواهرات (JIP) — خرده‌فروشی</footer>
   </div>
 </div>

@@ -17,7 +17,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": ["src/favicon.ico", "src/assets"],
-            "styles": ["../../packages/design-tokens/src/tokens.css", "src/styles.scss"],
+            "styles": ["../../packages/design-tokens/src/tokens.css", "../../packages/design-system-angular/src/foundations/animations.scss", "src/styles.scss"],
             "scripts": []
           },
           "configurations": {

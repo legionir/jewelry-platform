@@ -26,6 +26,7 @@ export {
   space,
   z,
 } from './foundations/tokens';
+export { PageAnimateDirective } from './foundations/page-animate.directive';
 export type {
   Tokens,
   ColorTheme,
@@ -69,6 +70,12 @@ export { AvatarComponent } from './data-display/avatar/avatar.component';
 // Feedback
 export { AlertComponent } from './feedback/alert/alert.component';
 export { ToastComponent } from './feedback/toast/toast.component';
+export type { ToastPosition, ToastVariant } from './feedback/toast/toast.component';
+export { ToastService } from './feedback/toast/toast.service';
+export type { ToastItem, ToastOptions } from './feedback/toast/toast.service';
+export { ToastContainerComponent } from './feedback/toast-container/toast-container.component';
+export type { DialogSize } from './feedback/dialog/dialog.component';
+export { ConfirmDialogComponent } from './feedback/confirm-dialog/confirm-dialog.component';
 export { SpinnerComponent } from './feedback/spinner/spinner.component';
 export { DialogComponent } from './feedback/dialog/dialog.component';
 export { SkeletonComponent } from './feedback/skeleton/skeleton.component';

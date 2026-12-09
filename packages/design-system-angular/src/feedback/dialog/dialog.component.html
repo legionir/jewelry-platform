@@ -1,15 +1,15 @@
-<div class="jip-dialog-backdrop" *ngIf="open()" (click)="onBackdropClick()" [attr.dir]="dir()" aria-hidden="true"></div>
-<div class="jip-dialog" [class]="dialogClasses()" [attr.dir]="dir()" role="dialog" [attr.aria-modal]="open()" [attr.aria-labelledby]="title() ? 'jip-dialog-title' : null" (keydown)="onKeydown($event)">
-  <div class="jip-dialog-overlay" (click)="onBackdropClick()" aria-hidden="true"></div>
-  <div class="jip-dialog-container">
-    <h2 *ngIf="title()" class="jip-dialog-title" id="jip-dialog-title" [attr.dir]="dir()">{{ title() }}</h2>
-    <div class="jip-dialog-content" [attr.dir]="dir()">
-      <ng-content></ng-content>
-    </div>
-    <div class="jip-dialog-actions">
-      <button class="jip-dialog-close" (click)="close.emit()" [attr.aria-label]="'بستن پنل'" aria-hidden="false">
-        <span class="jip-dialog-close-icon" aria-hidden="true">✕</span>
+<div class="jip-dialog-backdrop" *ngIf="open()" (click)="onBackdropClick()" aria-hidden="true"></div>
+<div *ngIf="open()" class="jip-dialog-host" [ngClass]="dialogClasses()" [attr.dir]="dir()" role="dialog" aria-modal="true" [attr.aria-labelledby]="title() ? 'jip-dialog-title' : null" (keydown)="onKeydown($event)">
+  <div class="jip-dialog-container" tabindex="-1" #panel>
+    <div class="jip-dialog-head">
+      <h2 *ngIf="title()" class="jip-dialog-title" id="jip-dialog-title">{{ title() }}</h2>
+      <span *ngIf="!title()" class="jip-dialog-title-spacer" aria-hidden="true"></span>
+      <button *ngIf="showClose()" type="button" class="jip-dialog-close" (click)="close.emit()" aria-label="بستن پنجره">
+        <span aria-hidden="true">✕</span>
       </button>
+    </div>
+    <div class="jip-dialog-content">
+      <ng-content></ng-content>
     </div>
   </div>
 </div>
