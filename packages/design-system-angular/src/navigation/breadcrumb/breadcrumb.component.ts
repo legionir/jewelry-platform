@@ -1,5 +1,6 @@
 import { Component, input, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { tokens } from '../../foundations/tokens';
 
 interface BreadcrumbItem {
@@ -16,11 +17,12 @@ interface BreadcrumbItem {
 @Component({
   selector: 'jip-breadcrumb',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './breadcrumb.component.html',
   styleUrl: './breadcrumb.component.scss',
 })
 export class BreadcrumbComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly items = input<BreadcrumbItem[]>([]);
   readonly separator = input<string>('/');
   readonly ariaLabel = input<string>('مسیر ناوبری');

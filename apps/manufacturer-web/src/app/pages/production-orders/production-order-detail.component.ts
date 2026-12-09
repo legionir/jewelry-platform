@@ -56,4 +56,5 @@ export class ProductionOrderDetailComponent {
 
   protected readonly formatDateJalali = formatDateJalali;
   protected readonly formatNumber = formatNumber;
+  protected readonly Number = Number;
 }

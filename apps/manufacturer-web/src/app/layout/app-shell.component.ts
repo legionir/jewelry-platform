@@ -1,21 +1,73 @@
-import { Component, signal, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavbarComponent, SidebarComponent, BreadcrumbComponent } from '@jip/design-system-angular';
 import { PermissionService, ProductionPermissions } from '../core/permission.guard';
+
+interface Crumb {
+  label: string;
+  link?: string;
+}
+
+const SECTION_NAMES: Record<string, string> = {
+  dashboard: 'داشبورد',
+  'production-orders': 'دستورهای تولید',
+  'work-orders': 'دستورهای کار',
+  'job-tickets': 'تیکت‌های کار',
+  karigars: 'استادکاران',
+  new: 'جدید',
+};
 
 @Component({
   selector: 'app-app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, CommonModule],
+  imports: [RouterOutlet, NavbarComponent, SidebarComponent, BreadcrumbComponent],
   templateUrl: './app-shell.component.html',
-  styleUrls: ['./app-shell.component.scss'],
+  styleUrl: './app-shell.component.scss',
 })
 export class AppShellComponent {
-  readonly sidebarOpen = signal(false);
-  readonly ProductionPermissions = ProductionPermissions;
+  private readonly router = inject(Router);
   readonly perms = inject(PermissionService);
 
-  toggleSidebar(): void {
-    this.sidebarOpen.update((open) => !open);
+  readonly narrow = signal(false);
+  readonly drawerOpen = signal(false);
+  readonly crumbs = signal<Crumb[]>([{ label: 'خانه', link: '/' }]);
+
+  readonly navItems = computed(() => {
+    const P = ProductionPermissions;
+    const items = [{ label: 'داشبورد', link: '/dashboard' }];
+    if (this.perms.can(P.ordersList)) items.push({ label: 'دستورهای تولید', link: '/production-orders' });
+    if (this.perms.can(P.workOrdersList)) items.push({ label: 'دستورهای کار', link: '/work-orders' });
+    if (this.perms.can(P.jobTicketsList)) items.push({ label: 'تیکت‌های کار', link: '/job-tickets' });
+    if (this.perms.can(P.karigarsList)) items.push({ label: 'استادکاران', link: '/karigars' });
+    return items;
+  });
+
+  constructor() {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const mq = window.matchMedia('(max-width: 900px)');
+      this.narrow.set(mq.matches);
+      mq.addEventListener('change', (e) => this.narrow.set(e.matches));
+    }
+    this.router.events.subscribe((e) => {
+      if (e instanceof NavigationEnd) {
+        this.drawerOpen.set(false);
+        this.updateCrumbs(e.urlAfterRedirects);
+      }
+    });
+  }
+
+  toggleMenu(): void {
+    this.drawerOpen.update((v) => !v);
+  }
+
+  private updateCrumbs(url: string): void {
+    const segs = url.split('?')[0].split('#')[0].split('/').filter(Boolean);
+    const crumbs: Crumb[] = [{ label: 'خانه', link: '/' }];
+    segs.forEach((s, i) => {
+      const label = SECTION_NAMES[s] ?? (s.length > 12 ? 'جزئیات' : s);
+      if (i === segs.length - 1) crumbs.push({ label });
+      else crumbs.push({ label, link: '/' + segs.slice(0, i + 1).join('/') });
+    });
+    this.crumbs.set(crumbs);
   }
 }

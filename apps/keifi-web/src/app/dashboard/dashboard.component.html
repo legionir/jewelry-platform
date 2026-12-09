@@ -1,0 +1,53 @@
+<div class="dash" dir="rtl">
+  <jip-text variant="heading">داشبورد کیفی</jip-text>
+  <jip-text variant="body" [muted]="true">توافق بدون تحویل تأییدشده، موجودی فیزیکی را تغییر نمی‌دهد</jip-text>
+
+  @if (error()) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+    <div><jip-button variant="secondary" (clicked)="load()">تلاش مجدد</jip-button></div>
+  }
+
+  @if (loading()) {
+    <jip-grid gap="4">
+      <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
+      <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
+      <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
+      <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
+    </jip-grid>
+    <jip-spinner label="در حال بارگذاری آمار…"></jip-spinner>
+  } @else {
+    <jip-grid gap="4">
+      <jip-card padding="lg">
+        <div class="stat-value">{{ templates() }}</div>
+        <jip-text variant="body" [muted]="true">قالب معامله</jip-text>
+      </jip-card>
+      <jip-card padding="lg">
+        <div class="stat-value">{{ trades() }}</div>
+        <jip-text variant="body" [muted]="true">معامله</jip-text>
+      </jip-card>
+      <jip-card padding="lg">
+        <div class="stat-value">{{ pos() }}</div>
+        <jip-text variant="body" [muted]="true">تراکنش صندوق</jip-text>
+      </jip-card>
+      <jip-card padding="lg">
+        <div class="stat-value">{{ repairs() }}</div>
+        <jip-text variant="body" [muted]="true">تعمیر / سفارش</jip-text>
+      </jip-card>
+    </jip-grid>
+
+    <jip-card padding="lg">
+      <jip-text variant="heading">آخرین معاملات</jip-text>
+      @if (recentTrades().length > 0) {
+        <jip-table [columns]="recentColumns" [rows]="recentTrades()"></jip-table>
+      } @else {
+        <jip-alert variant="info" message="هنوز معامله‌ای ثبت نشده است."></jip-alert>
+      }
+    </jip-card>
+
+    <div class="dash-actions">
+      <jip-button variant="primary" (clicked)="go('/trades')">معامله جدید</jip-button>
+      <jip-button variant="secondary" (clicked)="go('/pos')">صندوق</jip-button>
+      <jip-button variant="ghost" (clicked)="go('/trade-templates')">قالب‌ها</jip-button>
+    </div>
+  }
+</div>

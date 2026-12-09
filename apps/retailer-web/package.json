@@ -7,17 +7,18 @@
   "main": "src/main.ts",
   "types": "src/main.ts",
   "dependencies": {
-    "@angular/core": "^22.0.0",
+    "@angular/animations": "22.0.0",
     "@angular/common": "^22.0.0",
-    "@angular/router": "^22.0.0",
+    "@angular/core": "^22.0.0",
     "@angular/platform-browser": "^22.0.0",
     "@angular/platform-browser-dynamic": "^22.0.0",
+    "@angular/router": "^22.0.0",
     "@jip/design-system-angular": "workspace:*",
     "@jip/formatting": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.6.0",
-    "sass": "^1.80.0"
+    "sass": "^1.80.0",
+    "typescript": "^5.6.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.app.json",

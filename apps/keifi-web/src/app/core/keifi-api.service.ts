@@ -17,11 +17,11 @@ export interface TradeTemplate {
 
 export interface Trade {
   id: string;
-  template_id: string;
+  templateId: string;
   title: string;
   status: string;
-  declared_weight_g: string;
-  declared_fineness: number;
+  declaredWeightG: string;
+  declaredFineness: number;
 }
 
 export interface Delivery {
@@ -35,7 +35,8 @@ export interface Delivery {
 export interface PosTransaction {
   id: string;
   type: string;
-  total_amount: string;
+  totalAmount: string;
+  rateSnapshot?: string;
   status?: string;
 }
 

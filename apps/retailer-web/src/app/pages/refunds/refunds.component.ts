@@ -48,7 +48,7 @@ import type { PosTransaction } from '../../core/retailer-api.service';
               <tr>
                 <td class="mono">{{ t.id }}</td>
                 <td>{{ t.type === 'return' ? 'مرجوعی' : 'تبدیل' }}</td>
-                <td>{{ t.total_amount }}</td>
+                <td>{{ t.totalAmount ?? '—' }}</td>
               </tr>
             }
           </tbody>

@@ -22,6 +22,7 @@ interface RadioOption {
   styleUrl: './radio.component.scss',
 })
 export class RadioComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly options = input<RadioOption[]>([]);
   readonly label = input<string>('');
   readonly name = input<string>('');

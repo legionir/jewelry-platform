@@ -19,6 +19,7 @@ type PurityScale = 'fineness' | 'karat';
   styleUrl: './purity-display.component.scss',
 })
 export class PurityDisplayComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly value = input<number>(0);
   readonly scale = input<PurityScale>('fineness');
 

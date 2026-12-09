@@ -12,8 +12,8 @@ export class SessionService {
   private readonly ORG_KEY = 'jip.orgId';
   private readonly ACTOR_KEY = 'jip.actorId';
 
-  readonly organizationId = signal<string>(localStorage.getItem(this.ORG_KEY) ?? 'org-central');
-  readonly actorId = signal<string>(localStorage.getItem(this.ACTOR_KEY) ?? 'actor-manager');
+  readonly organizationId = signal<string>(localStorage.getItem(this.ORG_KEY) ?? '11111111-1111-4111-8111-111111111111');
+  readonly actorId = signal<string>(localStorage.getItem(this.ACTOR_KEY) ?? '77777777-7777-4777-8777-777777777777');
 
   setOrganization(id: string): void {
     this.organizationId.set(id);

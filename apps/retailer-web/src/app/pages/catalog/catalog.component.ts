@@ -34,7 +34,7 @@ import type { PublicCatalogItem } from '../../core/retailer-api.service';
               <tr>
                 <td>{{ it.name }}</td>
                 <td>{{ it.sku }}</td>
-                <td>{{ it.familyId ?? '—' }}</td>
+                <td>{{ it.familyName ?? it.familyId ?? '—' }}</td>
               </tr>
             }
           </tbody>

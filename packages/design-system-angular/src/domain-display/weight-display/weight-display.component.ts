@@ -37,6 +37,7 @@ function trimTrailingZeros(value: string): string {
   templateUrl: './weight-display.component.html',
 })
 export class WeightDisplayComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   /** وزن به گرم؛ عدد صحیح یا عدد اعشاری. */
   readonly grams = input.required<number | string>();
   /** تعداد رقم اعشار نمایش؛ پیش‌فرض ۶ و حداکثر ۶ (صفرهای پایانی trim می‌شوند). */

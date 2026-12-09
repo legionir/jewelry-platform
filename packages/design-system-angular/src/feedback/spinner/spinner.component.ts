@@ -18,6 +18,7 @@ type SpinnerSize = 'sm' | 'md' | 'lg';
   styleUrl: './spinner.component.scss',
 })
 export class SpinnerComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly size = input<SpinnerSize>('md');
   readonly busy = input(true);
   readonly label = input<string>('در حال بارگذاری...');

@@ -64,7 +64,7 @@ export class FinanceComponent implements OnInit {
     const list = this.items();
     for (const t of list) {
       if (t.type === type) {
-        const n = Number(t.total_amount);
+        const n = Number(t.totalAmount);
         if (Number.isFinite(n)) { total += n; }
       }
     }

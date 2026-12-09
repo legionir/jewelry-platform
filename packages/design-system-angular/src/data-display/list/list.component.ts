@@ -24,6 +24,7 @@ interface ListItem {
   styleUrl: './list.component.scss',
 })
 export class ListComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly items = input<ListItem[]>([]);
   readonly dense = input(false);
 

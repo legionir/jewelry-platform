@@ -16,6 +16,7 @@ import { tokens } from '../../foundations/tokens';
   styleUrl: './card.component.scss',
 })
 export class CardComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly padding = input<'none' | 'sm' | 'md' | 'lg'>('md');
   readonly radius = input<'none' | 'sm' | 'md' | 'lg'>('md');
   readonly bordered = input(true);

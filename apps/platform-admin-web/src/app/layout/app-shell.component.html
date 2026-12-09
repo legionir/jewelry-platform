@@ -1,48 +1,14 @@
-<header class="topbar" role="banner">
-  <div class="topbar-brand">JIP Platform Admin</div>
-  <div class="topbar-org">
-    <select class="org-select" aria-label="انتخاب سازمان/شاخه">
-      <option>پلتفرم مرکزی</option>
-      <option>شاخه تهران</option>
-      <option>شاخه اصفهان</option>
-    </select>
+<jip-navbar brandLabel="اپراتور JIP" orgLabel="ستاد پلتفرم" searchPlaceholder="جستجو…"></jip-navbar>
+<div class="shell-body">
+  <jip-sidebar [items]="navItems()" [drawer]="narrow()" [open]="drawerOpen()" (openChange)="drawerOpen.set($event)"></jip-sidebar>
+  <div class="shell-main">
+    @if (narrow()) {
+      <button type="button" class="shell-menu-btn" (click)="toggleMenu()" aria-label="باز کردن فهرست">☰ فهرست</button>
+    }
+    <jip-breadcrumb [items]="crumbs()"></jip-breadcrumb>
+    <div class="shell-outlet">
+      <router-outlet></router-outlet>
+    </div>
+    <footer class="shell-footer">سامانه یکپارچه جواهرات (JIP) — اپراتور پلتفرم</footer>
   </div>
-  <div class="topbar-search">
-    <input type="search" placeholder="جستجوی سراسری..." aria-label="جستجو" />
-  </div>
-  <button class="icon-btn" aria-label="اعلان‌ها">🔔</button>
-  <button class="icon-btn" aria-label="راهنما">❓</button>
-  <button class="icon-btn account" aria-label="حساب کاربری">👤</button>
-</header>
-
-<aside class="sidebar" [class.open]="sidebarOpen()" role="complementary" aria-label="نوار کناری">
-  <button class="sidebar-close" (click)="toggleSidebar()" aria-label="بستن منو">✕</button>
-  <nav>
-    <a routerLink="dashboard">داشبورد</a>
-    <a routerLink="plans">پلان‌ها</a>
-    <a routerLink="subscriptions">اشتراک‌ها</a>
-    <a routerLink="invoices">فاکتورها</a>
-    <a routerLink="billing-reports">گزارش‌های صورتحساب</a>
-    <a routerLink="providers">ارائه‌دهندگان</a>
-    <a routerLink="audit">حسابرسی</a>
-    <a routerLink="tenants">مستاجران</a>
-    <a routerLink="support">پشتیبانی</a>
-  </nav>
-</aside>
-
-<main class="shell-main">
-  <nav class="breadcrumb" aria-label="نشان‌مر">
-    <ol>
-      <li><a>خانه</a></li>
-      <li>داشبورد</li>
-    </ol>
-  </nav>
-  <h1 class="page-title">داشبورد اپراتور پلتفرم</h1>
-  <div class="action-bar">
-    <button class="btn-primary">جدید</button>
-    <button class="btn-outline">برون‌بری</button>
-  </div>
-  <div class="page-content">
-    <router-outlet></router-outlet>
-  </div>
-</main>
+</div>

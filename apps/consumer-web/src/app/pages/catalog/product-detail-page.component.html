@@ -1,24 +1,24 @@
 <div class="detail-page" dir="rtl">
-  <app-surface>
-    <app-stack direction="vertical" gap="4">
+  <jip-surface>
+    <jip-stack direction="column" gap="4">
       <a routerLink="/catalog">← بازگشت به کاتالوگ</a>
 
       @if (error()) {
-        <app-alert variant="error">{{ error() }}</app-alert>
+        <jip-alert variant="danger">{{ error() }}</jip-alert>
       }
 
       @if (loading()) {
-        <app-text variant="body">در حال بارگذاری…</app-text>
+        <jip-text variant="body">در حال بارگذاری…</jip-text>
       }
 
       @if (item(); as it) {
-        <app-text variant="heading">{{ it.name }}</app-text>
-        <app-text variant="body">SKU: {{ it.sku }}</app-text>
+        <jip-text variant="heading">{{ it.name }}</jip-text>
+        <jip-text variant="body">SKU: {{ it.sku }}</jip-text>
         @if (it.familyId) {
-          <app-text variant="body">دسته: {{ it.familyId }}</app-text>
+          <jip-text variant="body">دسته: {{ it.familyId }}</jip-text>
         }
         <!-- هیچ فیلد خصوصی (قیمت عمده، هزینه تمام‌شده، private listing) در این صفحه نمایش داده نمی‌شود. -->
       }
-    </app-stack>
-  </app-surface>
+    </jip-stack>
+  </jip-surface>
 </div>

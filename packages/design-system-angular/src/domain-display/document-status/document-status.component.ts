@@ -18,6 +18,7 @@ type DocumentStatus = 'draft' | 'posted' | 'reversed';
   styleUrl: './document-status.component.scss',
 })
 export class DocumentStatusComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly status = input<DocumentStatus>('draft');
   readonly label = input<string>('');
 

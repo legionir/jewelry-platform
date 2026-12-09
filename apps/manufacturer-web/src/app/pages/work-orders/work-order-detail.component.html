@@ -1,5 +1,5 @@
 <div class="page">
-  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+  <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
   <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
 
   <ng-container *ngIf="!loading() && order()">
@@ -38,7 +38,7 @@
               *ngIf="op.status === 'pending'"
               class="assign-select"
               [value]="assignKarigarId()"
-              (change)="assignKarigarId.set(($event.target as HTMLSelectElement).value)"
+              (change)="assignKarigarId.set($any($event.target).value)"
               aria-label="انتخاب استادکار"
             >
               <option value="">انتخاب استادکار...</option>

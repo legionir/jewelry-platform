@@ -16,6 +16,7 @@ import { tokens } from '../../foundations/tokens';
   styleUrl: './dialog.component.scss',
 })
 export class DialogComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly title = input<string>('');
   readonly open = input(false);
 

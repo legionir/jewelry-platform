@@ -55,8 +55,8 @@ import type { Rfq, RfqLine } from '../../core/wholesaler-api.service';
             @for (r of items(); track r.id) {
               <tr>
                 <td>{{ r.code }}</td>
-                <td>{{ r.sourceOrganizationId }}</td>
-                <td>{{ r.status }}</td>
+                <td class="mono">{{ shortId(r.sourceOrganizationId) }}</td>
+                <td>{{ rfqStatusFa(r.status) }}</td>
                 <td>{{ r.lines.length }}</td>
                 <td class="actions">
                   @if (r.status === 'draft') {
@@ -116,6 +116,15 @@ export class RfqsComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  shortId(id: string): string {
+    return '#' + id.slice(0, 8);
+  }
+
+  rfqStatusFa(status: string): string {
+    const label: Record<string, string> = { draft: 'پیش‌نویس', submitted: 'ثبت‌شده', cancelled: 'لغوشده', closed: 'بسته‌شده' };
+    return label[status] ?? status;
   }
 
   addLine(skuId: string, quantity: string): void {

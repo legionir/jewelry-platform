@@ -26,6 +26,7 @@ interface TableRow {
   styleUrl: './table.component.scss',
 })
 export class TableComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly caption = input<string>('');
   readonly columns = input<TableColumn[]>([]);
   readonly rows = input<TableRow[]>([]);

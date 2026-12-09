@@ -3,6 +3,12 @@ import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { PosTransaction } from '../../core/keifi-api.service';
 
+const POS_TYPE_LABEL: Record<string, string> = {
+  sale: 'فروش',
+  return: 'مرجوعی',
+  conversion: 'تبدیل',
+};
+
 /**
  * صفحه صندوق کیفی: فروش، مرجوعی و تبدیل. هر تراکنش، دفتر مالی و
  * وزنی را با reference صحیح به‌روزرسانی می‌کند و به سند مبنا متصل است.
@@ -47,9 +53,9 @@ import type { PosTransaction } from '../../core/keifi-api.service';
           <tbody>
             @for (t of items(); track t.id) {
               <tr>
-                <td class="mono">{{ t.id }}</td>
-                <td>{{ t.type }}</td>
-                <td>{{ t.total_amount }}</td>
+                <td class="mono">{{ shortId(t.id) }}</td>
+                <td>{{ posTypeFa(t.type) }}</td>
+                <td>{{ t.totalAmount ?? '—' }}</td>
               </tr>
             }
           </tbody>
@@ -82,6 +88,14 @@ export class PosComponent implements OnInit {
   readonly loading = signal(false);
   readonly creating = signal(false);
   readonly error = signal<string | null>(null);
+
+  shortId(id: string): string {
+    return '#' + id.slice(0, 8);
+  }
+
+  posTypeFa(type: string): string {
+    return POS_TYPE_LABEL[type] ?? type;
+  }
 
   ngOnInit(): void {
     void this.refresh();

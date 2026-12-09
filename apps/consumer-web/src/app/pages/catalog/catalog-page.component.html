@@ -1,8 +1,8 @@
 <div class="catalog-page" dir="rtl">
-  <app-surface>
-    <app-stack direction="vertical" gap="4">
-      <app-text variant="heading">کاتالوگ عمومی</app-text>
-      <app-text variant="body">جستجو و مشاهده محصولات عمومی — بدون نمایش اطلاعات خصوصی.</app-text>
+  <jip-surface>
+    <jip-stack direction="column" gap="4">
+      <jip-text variant="heading">کاتالوگ عمومی</jip-text>
+      <jip-text variant="body">جستجو و مشاهده محصولات عمومی — بدون نمایش اطلاعات خصوصی.</jip-text>
 
       <div class="filters">
         <input
@@ -17,38 +17,38 @@
             <option [value]="opt.id" [selected]="opt.id === familyId()">{{ opt.label }}</option>
           }
         </select>
-        <app-button variant="primary" (click)="page.set(0); search()">جستجو</app-button>
+        <jip-button variant="primary" (click)="page.set(0); search()">جستجو</jip-button>
       </div>
 
       @if (error()) {
-        <app-alert variant="error">{{ error() }}</app-alert>
+        <jip-alert variant="danger">{{ error() }}</jip-alert>
       }
 
       @if (loading()) {
-        <app-text variant="body">در حال بارگذاری…</app-text>
+        <jip-text variant="body">در حال بارگذاری…</jip-text>
       }
 
       @if (items().length === 0 && !loading() && !error()) {
-        <app-alert variant="info">محصولی یافت نشد.</app-alert>
+        <jip-alert variant="info">محصولی یافت نشد.</jip-alert>
       }
 
       <div class="grid">
         @for (item of items(); track item.sku) {
           <a class="card" [routerLink]="['/catalog', item.sku]">
-            <app-text variant="heading">{{ item.name }}</app-text>
-            <app-text variant="body">SKU: {{ item.sku }}</app-text>
-            @if (item.familyId) {
-              <app-text variant="body">{{ item.familyId }}</app-text>
+            <jip-text variant="heading">{{ item.name }}</jip-text>
+            <jip-text variant="body">{{ item.sku }}</jip-text>
+            @if (item.familyName ?? item.familyId) {
+              <jip-text variant="body">دسته: {{ item.familyName ?? item.familyId }}</jip-text>
             }
           </a>
         }
       </div>
 
       <div class="pager">
-        <app-button variant="secondary" [disabled]="page() === 0" (click)="prevPage()">قبلی</app-button>
-        <app-text variant="body">{{ page() + 1 }} از {{ totalPages() }}</app-text>
-        <app-button variant="secondary" [disabled]="page() + 1 >= totalPages()" (click)="nextPage()">بعدی</app-button>
+        <jip-button variant="secondary" [disabled]="page() === 0" (click)="prevPage()">قبلی</jip-button>
+        <jip-text variant="body">{{ page() + 1 }} از {{ totalPages() }}</jip-text>
+        <jip-button variant="secondary" [disabled]="page() + 1 >= totalPages()" (click)="nextPage()">بعدی</jip-button>
       </div>
-    </app-stack>
-  </app-surface>
+    </jip-stack>
+  </jip-surface>
 </div>

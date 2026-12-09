@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+console.log('tables count: ' + fs.readdirSync('packages/database/src/tables').length);
+const f = fs.readdirSync('packages/database/src/tables').filter(x => /sensitive|approval/.test(x));
+console.log('sens files: ' + f.join(','));
+const one = f[0] || fs.readdirSync('packages/database/src/tables')[0];
+console.log('===== ' + one + ' =====');
+console.log(fs.readFileSync('packages/database/src/tables/' + one, 'utf8').slice(0, 1200));
+console.log('===== memberships migration slice =====');
+const m = fs.readFileSync('packages/database/src/migrations/001_initial.ts', 'utf8');
+const i = m.indexOf('memberships');
+console.log(m.slice(Math.max(0, i - 100), i + 1400));

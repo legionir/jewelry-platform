@@ -18,6 +18,7 @@ type SkeletonShape = 'circle' | 'rect' | 'line';
   styleUrl: './skeleton.component.scss',
 })
 export class SkeletonComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly shape = input<SkeletonShape>('rect');
   readonly width = input<string>('100%');
   readonly height = input<string>('16px');

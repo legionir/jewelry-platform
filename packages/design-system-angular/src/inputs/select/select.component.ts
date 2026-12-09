@@ -22,6 +22,7 @@ interface SelectOption {
   styleUrl: './select.component.scss',
 })
 export class SelectComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly options = input<SelectOption[]>([]);
   readonly label = input<string>('');
   readonly placeholder = input<string>('انتخاب کنید');

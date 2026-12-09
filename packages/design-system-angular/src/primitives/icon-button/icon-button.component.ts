@@ -23,8 +23,8 @@ export class IconButtonComponent {
   readonly ariaLabel = input('');
   readonly clicked = output<void>();
 
-  readonly variantClass = computed(() => `ib--${this.variant()}`);
-  readonly sizeClass = computed(() => `ib--${this.size()}`);
+  readonly variantClass = computed(() => `jip-icon-button--${this.variant()}`);
+  readonly sizeClass = computed(() => `jip-icon-button--${this.size()}`);
 
   onClick(event: MouseEvent): void {
     if (this.disabled()) {

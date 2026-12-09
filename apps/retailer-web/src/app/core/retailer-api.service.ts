@@ -12,8 +12,8 @@ import { SessionService } from './session.service';
 export interface PosTransaction {
   id: string;
   type: string;
-  total_amount: string;
-  rate_snapshot?: string;
+  totalAmount: string;
+  rateSnapshot?: string;
   status?: string;
 }
 
@@ -38,6 +38,7 @@ export interface PublicCatalogItem {
   sku: string;
   name: string;
   familyId?: string;
+  familyName?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -151,10 +152,38 @@ export class RetailerApiService {
 
   // ---- Public catalog ----
   async searchCatalog(q: string): Promise<PublicCatalogItem[]> {
-    const res = await this.request<{ items: PublicCatalogItem[] }>(
+    const params = new URLSearchParams();
+    const needle = q.trim();
+    if (needle.length > 0) {
+      params.set('q', needle);
+    }
+    params.set('limit', '50');
+    const res = await this.request<{ items: unknown[] }>(
       'GET',
-      '/catalog/public?q=' + encodeURIComponent(q) + '&limit=50',
+      '/catalog/public?' + params.toString(),
     );
-    return res.items;
+    const raw = Array.isArray(res.items) ? res.items : [];
+    return raw.map((entry) => toCatalogView(entry));
   }
+}
+
+/**
+ * نگاشت projection بک‌اند ({family, design, sku, variants}) به نمای تخت
+ * {sku, name, familyId} که جدول ویترین انتظار دارد.
+ */
+function toCatalogView(entry: unknown): PublicCatalogItem {
+  if (entry !== null && typeof entry === 'object' && 'sku' in entry) {
+    const e = entry as {
+      sku?: { skuCode?: unknown };
+      design?: { name?: unknown };
+      family?: { code?: unknown; name?: unknown };
+    };
+    const sku = typeof e.sku?.skuCode === 'string' ? e.sku.skuCode : '';
+    const name =
+      typeof e.design?.name === 'string' && e.design.name.length > 0 ? e.design.name : sku;
+    const familyId = typeof e.family?.code === 'string' ? e.family.code : undefined;
+    const familyName = typeof e.family?.name === 'string' ? e.family.name : undefined;
+    return { sku: sku, name: name, familyId: familyId, familyName: familyName };
+  }
+  return entry as PublicCatalogItem;
 }

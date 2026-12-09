@@ -16,6 +16,7 @@ import { tokens } from '../../foundations/tokens';
   styleUrl: './avatar.component.scss',
 })
 export class AvatarComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly src = input<string>('');
   readonly initials = input<string>('');
   readonly size = input<'sm' | 'md' | 'lg'>('md');

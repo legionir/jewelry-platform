@@ -4,7 +4,7 @@
     <a *ngIf="perms.can(ProductionPermissions.ordersCreate)" routerLink="new" class="btn-link">دستور تولید جدید</a>
   </div>
 
-  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+  <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
   <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
 
   <div class="filters" *ngIf="!loading()">

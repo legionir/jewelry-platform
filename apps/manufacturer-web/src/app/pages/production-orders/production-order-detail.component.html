@@ -1,5 +1,5 @@
 <div class="page">
-  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+  <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
   <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
 
   <ng-container *ngIf="!loading() && order()">
@@ -23,8 +23,8 @@
       <div class="row"><dt>محصول</dt><dd>{{ order()!.productId }}</dd></div>
       <div class="row"><dt>تعداد</dt><dd>{{ formatNumber(Number(order()!.quantity)) }}</dd></div>
       <div class="row"><dt>اولویت</dt><dd>{{ priorityLabel() }}</dd></div>
-      <div class="row"><dt>تاریخ درخواست</dt><dd>{{ formatDateJalali(order()!.requestedDate) }}</dd></div>
-      <div class="row"><dt>تاریخ موعد</dt><dd>{{ order()!.promisedDate ? formatDateJalali(order()!.promisedDate) : '—' }}</dd></div>
+      <div class="row"><dt>تاریخ درخواست</dt><dd>{{ formatDateJalali(order()!.requestedDate!) }}</dd></div>
+      <div class="row"><dt>تاریخ موعد</dt><dd>{{ order()!.promisedDate ? formatDateJalali(order()!.promisedDate!) : '—' }}</dd></div>
       <div class="row"><dt>نسخه BOM</dt><dd>{{ order()!.bomVersionId ?? '—' }}</dd></div>
       <div class="row"><dt>نسخه Routing</dt><dd>{{ order()!.routingVersionId ?? '—' }}</dd></div>
       <div class="row" *ngIf="order()!.notes"><dt>یادداشت</dt><dd>{{ order()!.notes }}</dd></div>

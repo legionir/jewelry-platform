@@ -4,6 +4,17 @@ import { formatFineness, formatWeight } from '@jip/formatting';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { Trade, TradeTemplate } from '../../core/keifi-api.service';
 
+const TRADE_STATUS_LABEL: Record<string, string> = {
+  draft: 'پیش‌نویس',
+  submitted: 'ثبت‌شده',
+  confirmed: 'تأییدشده',
+  in_progress: 'در جریان',
+  delivered: 'تحویل‌شده',
+  completed: 'تکمیل‌شده',
+  cancelled: 'لغوشده',
+  disputed: 'مورد اختلاف',
+};
+
 /**
  * صفحه معاملات کیفی: ثبت معامله با وزن/عیار اعلامی، تأیید دوطرفه و
  * ثبت/تأیید تحویل. اختلاف عیار/وزن در وضعیت مستقل ثبت می‌شود و توافق
@@ -51,9 +62,9 @@ import type { Trade, TradeTemplate } from '../../core/keifi-api.service';
             @for (t of items(); track t.id) {
               <tr>
                 <td>{{ t.title }}</td>
-                <td>{{ formatWeightGram(t.declared_weight_g) }}</td>
-                <td>{{ formatFinenessValue(t.declared_fineness) }}</td>
-                <td>{{ t.status }}</td>
+                <td>{{ formatWeightGram(t.declaredWeightG) }}</td>
+                <td>{{ formatFinenessValue(t.declaredFineness) }}</td>
+                <td>{{ tradeStatusFa(t.status) }}</td>
                 <td class="actions">
                   <button type="button" class="btn-outline" (click)="confirm(t.id)">تأیید معامله</button>
                   <button type="button" class="btn-link" (click)="selectForDelivery(t.id)">تحویل…</button>
@@ -66,7 +77,7 @@ import type { Trade, TradeTemplate } from '../../core/keifi-api.service';
     </div>
     @if (deliveryFor() !== null) {
       <div class="card">
-        <h3>ثبت تحویل برای معامله <span class="mono">{{ deliveryFor() }}</span></h3>
+        <h3>ثبت تحویل برای معامله <span class="mono">{{ shortDeliveryFor() }}</span></h3>
         <div class="form-row">
           <label>وزن تحویل (گرم) <input #dweight placeholder="10.4" inputmode="decimal" /></label>
           <label>عیار تحویل <input #dfin placeholder="750" inputmode="numeric" /></label>
@@ -106,6 +117,19 @@ export class TradesComponent implements OnInit {
   readonly loading = signal(false);
   readonly creating = signal(false);
   readonly error = signal<string | null>(null);
+
+  shortId(id: string): string {
+    return '#' + id.slice(0, 8);
+  }
+
+  shortDeliveryFor(): string {
+    const id = this.deliveryFor();
+    return id === null ? '—' : this.shortId(id);
+  }
+
+  tradeStatusFa(status: string): string {
+    return TRADE_STATUS_LABEL[status] ?? status;
+  }
 
   formatWeightGram(weightG: string): string {
     const value = Number(weightG);

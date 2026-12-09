@@ -1,5 +1,5 @@
 <div class="page">
-  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+  <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
 
   <div class="page-header">
     <h2>ایجاد پروفایل استادکار</h2>

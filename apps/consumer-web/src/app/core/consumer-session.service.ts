@@ -41,7 +41,7 @@ function makeGuestKey(): string {
 @Injectable({ providedIn: 'root' })
 export class ConsumerSessionService {
   readonly consumerKey = signal<string>(readStored(CONSUMER_KEY_STORAGE, makeGuestKey()));
-  readonly organizationId = signal<string>(readStored(CONSUMER_ORG_STORAGE, 'org-consumer-demo'));
+  readonly organizationId = signal<string>(readStored(CONSUMER_ORG_STORAGE, '22222222-2222-4222-8222-222222222222'));
 
   constructor() {
     writeStored(CONSUMER_KEY_STORAGE, this.consumerKey());

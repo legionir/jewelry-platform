@@ -33,10 +33,10 @@ import type { SalesOrder } from '../../core/wholesaler-api.service';
           <tbody>
             @for (o of items(); track o.id) {
               <tr>
-                <td class="mono">{{ o.id }}</td>
-                <td>{{ o.buyerOrganizationId ?? '—' }}</td>
-                <td>{{ o.status }}</td>
-                <td class="mono">{{ o.sourcePurchaseOrderId ?? '—' }}</td>
+                <td class="mono">{{ o.code ?? shortId(o.id) }}</td>
+                <td class="mono">{{ shortIdOrDash(o.buyerOrganizationId) }}</td>
+                <td>{{ orderStatusFa(o.status) }}</td>
+                <td class="mono">{{ shortIdOrDash(o.sourcePurchaseOrderId) }}</td>
                 <td class="actions">
                   <button type="button" class="btn-outline" (click)="select(o.id)">جزئیات</button>
                 </td>
@@ -49,7 +49,7 @@ import type { SalesOrder } from '../../core/wholesaler-api.service';
     @if (detail() !== null) {
       <div class="card">
         <h3>تغییر وضعیت مشترک</h3>
-        <p class="muted">سفارش: <span class="mono">{{ detail()?.id }}</span> — وضعیت فعلی: {{ detail()?.status }}</p>
+        <p class="muted">سفارش: <span class="mono">{{ detailCode() }}</span> — وضعیت فعلی: {{ detailStatusFa() }}</p>
         <div class="form-row">
           <label>وضعیت جدید
             <select #st>
@@ -92,6 +92,31 @@ export class SalesOrdersComponent implements OnInit {
   readonly detail = signal<SalesOrder | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+
+  shortId(id: string): string {
+    return '#' + id.slice(0, 8);
+  }
+
+  shortIdOrDash(id: string | null | undefined): string {
+    return id === null || id === undefined ? '—' : this.shortId(id);
+  }
+
+  orderStatusFa(status: string): string {
+    const label: Record<string, string> = { draft: 'پیش‌نویس', submitted: 'ثبت‌شده', accepted: 'پذیرفته‌شده', in_progress: 'در جریان', fulfilled: 'تحقق‌یافته', closed: 'بسته‌شده', rejected: 'ردشده', cancelled: 'لغوشده' };
+    return label[status] ?? status;
+  }
+
+  detailCode(): string {
+    const d = this.detail();
+    if (d === null) { return '—'; }
+    return d.code ?? this.shortId(d.id);
+  }
+
+  detailStatusFa(): string {
+    const d = this.detail();
+    if (d === null) { return '—'; }
+    return this.orderStatusFa(d.status);
+  }
 
   ngOnInit(): void {
     void this.refresh();

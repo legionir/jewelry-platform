@@ -1,8 +1,8 @@
 <nav class="jip-breadcrumb" [class]="breadcrumbClasses()" [attr.dir]="dir()" [attr.aria-label]="ariaLabel()">
   <ol class="jip-breadcrumb-list">
     <li *ngFor="let item of items(); let last = last" class="jip-breadcrumb-item" [class.jip-breadcrumb-item--current]="last">
-      <a *ngIf="!last && item.link" class="jip-breadcrumb-link" [attr.href]="item.link" [attr.dir]="'ltr'">{{ item.label }}</a>
-      <span *ngIf="last || !item.link" class="jip-breadcrumb-text" [attr.dir]="'ltr'">{{ item.label }}</span>
+      <a *ngIf="!last && item.link" class="jip-breadcrumb-link" [routerLink]="item.link" [attr.dir]="dir()">{{ item.label }}</a>
+      <span *ngIf="last || !item.link" class="jip-breadcrumb-text" [attr.dir]="dir()">{{ item.label }}</span>
       <span *ngIf="!last" class="jip-breadcrumb-separator" aria-hidden="true">{{ separator() }}</span>
     </li>
   </ol>

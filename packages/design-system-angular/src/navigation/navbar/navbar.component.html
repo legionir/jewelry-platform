@@ -1,10 +1,10 @@
 <header class="jip-navbar" [class]="navbarClasses()" [attr.dir]="dir()">
   <div class="jip-navbar-brand">
     <img *ngIf="logo()" class="jip-navbar-logo" [src]="logo()" [attr.alt]="'لوگو سازمان'" />
-    <span class="jip-navbar-brand-text" [attr.dir]="'ltr'">{{ 'JIP' }}</span>
+    <span class="jip-navbar-brand-text" [attr.dir]="dir()">{{ brandLabel() || 'JIP' }}</span>
   </div>
   <div class="jip-navbar-org">
-    <span class="jip-navbar-org-label" [attr.dir]="'ltr'">{{ orgLabel() }}</span>
+    <span class="jip-navbar-org-label" [attr.dir]="dir()">{{ orgLabel() }}</span>
     <span class="jip-navbar-org-arrow" aria-hidden="true">▾</span>
   </div>
   <div class="jip-navbar-search">
@@ -13,20 +13,21 @@
       class="jip-navbar-search-input"
       [attr.placeholder]="searchPlaceholder()"
       [attr.aria-label]="'جستجو'"
-      [attr.dir]="'ltr'"
+      [attr.dir]="dir()"
+      (input)="onSearch($event)"
     />
-    <span class="jip-navbar-search-icon" aria-hidden="true">🔍</span>
+    <svg class="jip-navbar-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
   </div>
   <div class="jip-navbar-actions">
     <button class="jip-navbar-icon-btn" [attr.aria-label]="'اعلان‌ها'" [attr.aria-pressed]="hasNotifications()">
-      <span class="jip-navbar-icon" aria-hidden="true">🔔</span>
+      <svg class="jip-navbar-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
       <span *ngIf="hasNotifications()" class="jip-navbar-badge">{{ notificationsCount() }}</span>
     </button>
     <button class="jip-navbar-icon-btn" [attr.aria-label]="'راهنما'" aria-hidden="false">
-      <span class="jip-navbar-icon" aria-hidden="true">❓</span>
+      <svg class="jip-navbar-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
     </button>
     <button class="jip-navbar-icon-btn" [attr.aria-label]="accountLabel()">
-      <span class="jip-navbar-icon" aria-hidden="true">👤</span>
+      <svg class="jip-navbar-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </button>
   </div>
 </header>

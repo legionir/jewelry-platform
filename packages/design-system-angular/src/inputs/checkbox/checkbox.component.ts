@@ -16,6 +16,7 @@ import { tokens } from '../../foundations/tokens';
   styleUrl: './checkbox.component.scss',
 })
 export class CheckboxComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly label = input<string>('');
   readonly checked = input(false);
   readonly indeterminate = input(false);

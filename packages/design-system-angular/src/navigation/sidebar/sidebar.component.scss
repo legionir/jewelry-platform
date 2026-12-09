@@ -138,3 +138,17 @@
   margin-inline-start: 0;
   margin-inline-end: auto;
 }
+.jip-sidebar-link--active {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: var(--font-weight-semibold);
+}
+.jip-sidebar--collapsed .jip-sidebar-label,
+.jip-sidebar--collapsed .jip-sidebar-sub,
+.jip-sidebar--collapsed .jip-sidebar-group-arrow {
+  display: none;
+}
+
+.jip-sidebar--drawer.jip-sidebar--drawer-open {
+  transform: none;
+}

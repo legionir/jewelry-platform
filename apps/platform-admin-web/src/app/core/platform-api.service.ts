@@ -75,8 +75,8 @@ function writeStored(key: string, value: string): void {
 @Injectable({ providedIn: 'root' })
 export class PlatformApiService {
   private readonly baseUrl = environment.apiBaseUrl;
-  readonly platformKey = signal<string>(readStored('jip.platformKey', 'platform-dev-key'));
-  readonly organizationId = signal<string>(readStored('jip.platformOrgId', 'org-platform'));
+  readonly platformKey = signal<string>(readStored('jip.platformKey', 'dev-platform-key'));
+  readonly organizationId = signal<string>(readStored('jip.platformOrgId', '55555555-5555-4555-8555-555555555555'));
 
   setPlatformKey(key: string): void {
     const trimmed = key.trim();

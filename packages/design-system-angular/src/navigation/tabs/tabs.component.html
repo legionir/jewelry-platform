@@ -1,5 +1,5 @@
 <div class="jip-tabs" [class]="tabsClasses()" [attr.dir]="dir()">
-  <tablist class="jip-tabs-list" role="tablist" [attr.aria-orientation]="'horizontal'">
+  <div class="jip-tabs-list" role="tablist" [attr.aria-orientation]="'horizontal'">
     <button
       *ngFor="let tab of tabs()"
       class="jip-tabs-tab"
@@ -16,7 +16,7 @@
     >
       {{ tab.label }}
     </button>
-  </tablist>
+  </div>
   <div class="jip-tabs-panels">
     <div
       *ngFor="let tab of tabs()"

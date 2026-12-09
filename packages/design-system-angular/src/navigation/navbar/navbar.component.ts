@@ -1,4 +1,4 @@
-import { Component, input, computed } from '@angular/core';
+import { Component, input, output, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { tokens } from '../../foundations/tokens';
 
@@ -16,12 +16,20 @@ import { tokens } from '../../foundations/tokens';
   styleUrl: './navbar.component.scss',
 })
 export class NavbarComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly logo = input<string>('');
   readonly orgLabel = input<string>('سازمان');
+  readonly brandLabel = input<string>('');
   readonly searchPlaceholder = input<string>('جستجو...');
   readonly notificationsCount = input<number>(0);
   readonly accountLabel = input<string>('حساب کاربری');
+  readonly searchChange = output<string>();
 
   readonly navbarClasses = computed(() => ['jip-navbar']);
   readonly hasNotifications = computed(() => this.notificationsCount() > 0);
+
+  onSearch(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.searchChange.emit(target.value);
+  }
 }

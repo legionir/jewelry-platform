@@ -22,6 +22,7 @@ interface Tab {
   styleUrl: './tabs.component.scss',
 })
 export class TabsComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly tabs = input<Tab[]>([]);
   readonly value = input<string>('');
 

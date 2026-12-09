@@ -17,5 +17,11 @@
     "check:locale": "node tools/check-locale.mjs .",
     "check:a11y": "node tools/check-a11y.mjs .",
     "check:env": "node tools/validate-env.mjs"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "22.3.0",
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "playwright": "^1.65.2"
   }
 }

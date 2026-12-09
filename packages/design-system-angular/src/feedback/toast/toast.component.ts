@@ -20,6 +20,7 @@ type ToastVariant = 'success' | 'warning' | 'danger' | 'info';
   styleUrl: './toast.component.scss',
 })
 export class ToastComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly variant = input<ToastVariant>('info');
   readonly message = input<string>('');
   readonly position = input<ToastPosition>('top-right');

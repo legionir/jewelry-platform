@@ -1,47 +1,14 @@
-<header class="topbar" role="banner">
-  <div class="topbar-brand">JIP Retailer</div>
-  <div class="topbar-org">
-    <select class="org-select" aria-label="انتخاب سازمان/شاخه">
-      <option>نمایشگاه تهران</option>
-      <option>نمایشگاه اصفهان</option>
-      <option>نمایشگاه شیراز</option>
-    </select>
+<jip-navbar brandLabel="خرده‌فروشی JIP" orgLabel="طلافروشی مرکزی" searchPlaceholder="جستجو…"></jip-navbar>
+<div class="shell-body">
+  <jip-sidebar [items]="navItems()" [drawer]="narrow()" [open]="drawerOpen()" (openChange)="drawerOpen.set($event)"></jip-sidebar>
+  <div class="shell-main">
+    @if (narrow()) {
+      <button type="button" class="shell-menu-btn" (click)="toggleMenu()" aria-label="باز کردن فهرست">☰ فهرست</button>
+    }
+    <jip-breadcrumb [items]="crumbs()"></jip-breadcrumb>
+    <div class="shell-outlet">
+      <router-outlet></router-outlet>
+    </div>
+    <footer class="shell-footer">سامانه یکپارچه جواهرات (JIP) — خرده‌فروشی</footer>
   </div>
-  <div class="topbar-search">
-    <input type="search" placeholder="جستجوی سراسری..." aria-label="جستجو" />
-  </div>
-  <button class="icon-btn" aria-label="اعلان‌ها">🔔</button>
-  <button class="icon-btn" aria-label="راهنما">❓</button>
-  <button class="icon-btn account" aria-label="حساب کاربری">👤</button>
-</header>
-
-<aside class="sidebar" [class.open]="sidebarOpen()" role="complementary" aria-label="نوار کناری">
-  <button class="sidebar-close" (click)="toggleSidebar()" aria-label="بستن منو">✕</button>
-  <nav>
-    <a routerLink="dashboard">داشبورد</a>
-    <a *ngIf="perms.can(RetailerPermissions.posSell)" routerLink="pos">صندوق فروش</a>
-    <a *ngIf="perms.can(RetailerPermissions.posRefund)" routerLink="refunds">مرجوعی/تعویض</a>
-    <a *ngIf="perms.can(RetailerPermissions.repairsRead)" routerLink="repairs">تعمیرات</a>
-    <a *ngIf="perms.can(RetailerPermissions.repairsManage)" routerLink="custom-orders">سفارش ساخت</a>
-    <a *ngIf="perms.can(RetailerPermissions.purchasesRead)" routerLink="purchases">خرید/رسید</a>
-    <a *ngIf="perms.can(RetailerPermissions.productsRead)" routerLink="catalog">کاتالوگ</a>
-    <a *ngIf="perms.can(RetailerPermissions.reportsRead)" routerLink="finance">گزارش مالی/وزنی</a>
-  </nav>
-</aside>
-
-<main class="shell-main">
-  <nav class="breadcrumb" aria-label="نشان‌مر">
-    <ol>
-      <li><a>خانه</a></li>
-      <li>داشبورد</li>
-    </ol>
-  </nav>
-  <h1 class="page-title">داشبورد طلافروش</h1>
-  <div class="action-bar">
-    <button class="btn-primary">جدید</button>
-    <button class="btn-outline">برون‌بری</button>
-  </div>
-  <div class="page-content">
-    <router-outlet></router-outlet>
-  </div>
-</main>
+</div>

@@ -1,5 +1,5 @@
 <div class="jip-select-wrapper" [class]="selectClasses()" [attr.dir]="dir()">
-  <label *ngIf="label()" class="jip-select-label" [attr.for]="selectId()" [attr.dir]="'ltr'">{{ label() }}</label>
+  <label *ngIf="label()" class="jip-select-label" [attr.for]="selectId()" [attr.dir]="dir()">{{ label() }}</label>
   <div class="jip-select-control" [class.jip-select-control--disabled]="disabled()" [attr.aria-expanded]="isOpen()">
     <select
       class="jip-select-field"
@@ -7,7 +7,7 @@
       [attr.name]="name() || null"
       [attr.aria-label]="label() || null"
       [disabled]="disabled()"
-      [readonly]="readonly()"
+      [attr.readonly]="readonly() || null"
       (change)="onChange($event)"
     >
       <option value="" [attr.selected]="!value() || null" [attr.disabled]="true" [attr.hidden]="true">{{ placeholder() }}</option>

@@ -19,6 +19,7 @@ type MoneyUnit = 'rial' | 'toman';
   templateUrl: './money-display.component.html',
 })
 export class MoneyDisplayComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   /** مبلغ پایه، همیشه به ریال (string برای BIGINT یا number). */
   readonly amount = input.required<string | number>();
   readonly unit = input<MoneyUnit>('rial');

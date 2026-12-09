@@ -16,6 +16,7 @@ import { tokens } from '../../foundations/tokens';
   styleUrl: './textarea.component.scss',
 })
 export class TextareaComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly label = input<string>('');
   readonly helperText = input<string>('');
   readonly errorText = input<string>('');

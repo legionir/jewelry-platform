@@ -1,5 +1,5 @@
 <div class="page">
-  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+  <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
   <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
 
   <ng-container *ngIf="!loading() && ticket()">
@@ -17,8 +17,8 @@
       <div class="row"><dt>دستور کار</dt><dd>{{ ticket()!.workOrderId }}</dd></div>
       <div class="row"><dt>دستور تولید</dt><dd>{{ ticket()!.productionOrderId }}</dd></div>
       <div class="row"><dt>استادکار</dt><dd>{{ ticket()!.karigarId }}</dd></div>
-      <div class="row"><dt>تاریخ ایجاد</dt><dd>{{ formatDateJalali(ticket()!.createdAt) }}</dd></div>
-      <div class="row" *ngIf="ticket()!.closedAt"><dt>تاریخ بستن</dt><dd>{{ formatDateJalali(ticket()!.closedAt) }}</dd></div>
+      <div class="row"><dt>تاریخ ایجاد</dt><dd>{{ formatDateJalali(ticket()!.createdAt!) }}</dd></div>
+      <div class="row" *ngIf="ticket()!.closedAt"><dt>تاریخ بستن</dt><dd>{{ formatDateJalali(ticket()!.closedAt!) }}</dd></div>
       <div class="row" *ngIf="ticket()!.closeReason"><dt>دلیل بستن</dt><dd>{{ ticket()!.closeReason }}</dd></div>
     </dl>
 
@@ -42,7 +42,7 @@
                 type="number"
                 class="qty-input"
                 [value]="returnQuantity()"
-                (input)="returnQuantity.set(($event.target as HTMLInputElement).value)"
+                (input)="returnQuantity.set($any($event.target).value)"
                 placeholder="مقدار"
                 aria-label="مقدار برگشت"
               />

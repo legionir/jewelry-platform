@@ -1,11 +1,11 @@
 <ul class="jip-list" [class]="listClasses()" [attr.dir]="dir()">
   <li *ngFor="let item of items()" class="jip-list-item">
-    <span *ngIf="item.leading" class="jip-list-leading" [attr.dir]="'ltr'">{{ item.leading }}</span>
+    <span *ngIf="item.leading" class="jip-list-leading" [attr.dir]="dir()">{{ item.leading }}</span>
     <img *ngIf="item.avatar" class="jip-list-avatar" [src]="item.avatar" [attr.alt]="item.label" />
     <div class="jip-list-content">
       <span class="jip-list-label" [attr.dir]="dir()">{{ item.label }}</span>
       <span *ngIf="item.subLabel" class="jip-list-sublabel" [attr.dir]="dir()">{{ item.subLabel }}</span>
     </div>
-    <span *ngIf="item.trailing" class="jip-list-trailing" [attr.dir]="'ltr'">{{ item.trailing }}</span>
+    <span *ngIf="item.trailing" class="jip-list-trailing" [attr.dir]="dir()">{{ item.trailing }}</span>
   </li>
 </ul>

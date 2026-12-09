@@ -1,8 +1,8 @@
 <div class="jip-input-wrapper" [class]="inputClasses()" [attr.dir]="dir()">
-  <label *ngIf="label()" class="jip-input-label" [attr.for]="inputId()" [attr.dir]="'ltr'">{{ label() }}</label>
+  <label *ngIf="label()" class="jip-input-label" [attr.for]="inputId()" [attr.dir]="dir()">{{ label() }}</label>
   <div class="jip-input-control" [class.jip-input-control--error]="hasError()" [class.jip-input-control--disabled]="disabled()">
     <input
-      *ngIf="type() !== 'password' || !showPasswordToggle()"
+      *ngIf="type() !== 'password' || !showPassword()"
       class="jip-input-field"
       [attr.type]="type()"
       [attr.id]="inputId()"
@@ -18,7 +18,7 @@
       (input)="onInput($event)"
     />
     <input
-      *ngIf="type() === 'password' && showPasswordToggle()"
+      *ngIf="type() === 'password' && showPassword()"
       class="jip-input-field"
       type="text"
       [attr.id]="inputId()"
@@ -40,9 +40,9 @@
       [attr.aria-label]="'نمایش/مخفی کردن رمز عبور'"
       [disabled]="disabled()"
     >
-      <span class="jip-input-password-icon" aria-hidden="true">👁</span>
+      <svg class="jip-input-password-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
   </div>
-  <span *ngIf="helperText()" class="jip-input-helper-text" [attr.id]="helperId()" [attr.dir]="'ltr'">{{ helperText() }}</span>
-  <span *ngIf="hasError()" class="jip-input-error-text" [attr.id]="errorId()" role="alert" [attr.dir]="'ltr'">{{ errorText() }}</span>
+  <span *ngIf="helperText()" class="jip-input-helper-text" [attr.id]="helperId()" [attr.dir]="dir()">{{ helperText() }}</span>
+  <span *ngIf="hasError()" class="jip-input-error-text" [attr.id]="errorId()" role="alert" [attr.dir]="dir()">{{ errorText() }}</span>
 </div>

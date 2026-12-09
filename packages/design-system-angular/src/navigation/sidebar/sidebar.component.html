@@ -7,18 +7,18 @@
   <nav class="jip-sidebar-nav" id="jip-sidebar-nav">
     <ul class="jip-sidebar-list">
       <li *ngFor="let item of items()" class="jip-sidebar-item">
-        <a *ngIf="!item.children?.length && item.link" class="jip-sidebar-link" [attr.href]="item.link" [attr.dir]="'ltr'">
+        <a *ngIf="!item.children?.length && item.link" class="jip-sidebar-link" [routerLink]="item.link" routerLinkActive="jip-sidebar-link--active" [attr.dir]="dir()">
           <span *ngIf="item.icon" class="jip-sidebar-icon" aria-hidden="true">{{ item.icon }}</span>
-          <span class="jip-sidebar-label" [attr.dir]="'ltr'">{{ item.label }}</span>
+          <span class="jip-sidebar-label" [attr.dir]="dir()">{{ item.label }}</span>
         </a>
         <button *ngIf="item.children?.length" class="jip-sidebar-group-btn" [attr.aria-expanded]="false">
           <span *ngIf="item.icon" class="jip-sidebar-icon" aria-hidden="true">{{ item.icon }}</span>
-          <span class="jip-sidebar-label" [attr.dir]="'ltr'">{{ item.label }}</span>
+          <span class="jip-sidebar-label" [attr.dir]="dir()">{{ item.label }}</span>
           <span class="jip-sidebar-group-arrow" aria-hidden="true">▾</span>
         </button>
         <ul *ngIf="item.children?.length" class="jip-sidebar-sub">
           <li *ngFor="let child of item.children" class="jip-sidebar-sub-item">
-            <a class="jip-sidebar-sub-link" [attr.href]="child.link || '#'" [attr.dir]="'ltr'">{{ child.label }}</a>
+            <a class="jip-sidebar-sub-link" [routerLink]="child.link || '/'" routerLinkActive="jip-sidebar-link--active" [attr.dir]="dir()">{{ child.label }}</a>
           </li>
         </ul>
       </li>

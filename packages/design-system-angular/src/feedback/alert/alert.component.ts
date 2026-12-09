@@ -2,7 +2,7 @@ import { Component, input, output, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { tokens } from '../../foundations/tokens';
 
-type AlertVariant = 'success' | 'warning' | 'danger' | 'info';
+type AlertVariant = 'success' | 'warning' | 'danger' | 'info' | 'error';
 
 /**
  * jip-alert — Inline alert.
@@ -18,13 +18,16 @@ type AlertVariant = 'success' | 'warning' | 'danger' | 'info';
   styleUrl: './alert.component.scss',
 })
 export class AlertComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly variant = input<AlertVariant>('info');
   readonly message = input<string>('');
   readonly dismissible = input(false);
 
   readonly dismiss = output<void>();
 
-  readonly alertClasses = computed(() => ['jip-alert', 'jip-alert--' + this.variant()]);
+  readonly resolvedVariant = computed(() => (this.variant() === 'error' ? 'danger' : this.variant()));
+
+  readonly alertClasses = computed(() => ['jip-alert', 'jip-alert--' + this.resolvedVariant()]);
   readonly visible = computed(() => true);
 
   onDismiss(): void {

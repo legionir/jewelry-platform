@@ -23,8 +23,8 @@ export class ButtonComponent {
   readonly disabled = input(false);
   readonly clicked = output<void>();
 
-  readonly variantClass = computed(() => `btn--${this.variant()}`);
-  readonly sizeClass = computed(() => `btn--${this.size()}`);
+  readonly variantClass = computed(() => `jip-button--${this.variant()}`);
+  readonly sizeClass = computed(() => `jip-button--${this.size()}`);
 
   onClick(event: MouseEvent): void {
     if (this.disabled()) {

@@ -11,10 +11,10 @@ export class SessionService {
   private readonly ACTOR_KEY = 'jip.actorId';
 
   readonly organizationId = signal<string>(
-    globalThis.localStorage?.getItem(this.ORG_KEY) ?? 'org-retailer',
+    globalThis.localStorage?.getItem(this.ORG_KEY) ?? '22222222-2222-4222-8222-222222222222',
   );
   readonly actorId = signal<string>(
-    globalThis.localStorage?.getItem(this.ACTOR_KEY) ?? 'actor-retailer',
+    globalThis.localStorage?.getItem(this.ACTOR_KEY) ?? '77777777-7777-4777-8777-777777777777',
   );
 
   setOrganization(id: string): void {

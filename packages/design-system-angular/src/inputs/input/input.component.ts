@@ -1,4 +1,4 @@
-import { Component, input, output, computed } from '@angular/core';
+import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { tokens } from '../../foundations/tokens';
 
@@ -18,6 +18,7 @@ type InputType = 'text' | 'email' | 'number' | 'password';
   styleUrl: './input.component.scss',
 })
 export class InputComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly type = input<InputType>('text');
   readonly label = input<string>('');
   readonly helperText = input<string>('');
@@ -32,7 +33,8 @@ export class InputComponent {
 
   readonly inputClasses = computed(() => ['jip-input']);
   readonly hasError = computed(() => this.errorText().length > 0);
-  readonly showPassword = computed(() => this.type() === 'password');
+  readonly revealed = signal(false);
+  readonly showPassword = computed(() => this.type() === 'password' && this.revealed());
 
   readonly inputId = computed(() => 'jip-input-' + this.name());
   readonly helperId = computed(() => 'jip-input-helper-' + this.name());
@@ -44,6 +46,6 @@ export class InputComponent {
   }
 
   togglePasswordVisibility(): void {
-    // Password toggle handled by type binding in template
+    this.revealed.update((v) => !v);
   }
 }

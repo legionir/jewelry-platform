@@ -6,7 +6,5 @@ packages:
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
-
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - esbuild
+  lmdb: true
+  msgpackr-extract: true

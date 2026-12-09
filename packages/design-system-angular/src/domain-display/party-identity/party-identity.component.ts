@@ -18,6 +18,7 @@ type PartyType = 'person' | 'company';
   styleUrl: './party-identity.component.scss',
 })
 export class PartyIdentityComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly name = input<string>('');
   readonly identifier = input<string>('');
   readonly partyType = input<PartyType>('person');

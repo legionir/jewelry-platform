@@ -18,6 +18,7 @@ type BadgeVariant = 'success' | 'warning' | 'danger' | 'info';
   styleUrl: './badge.component.scss',
 })
 export class BadgeComponent {
+  readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly variant = input<BadgeVariant>('info');
   readonly label = input<string>('');
   readonly pill = input(false);

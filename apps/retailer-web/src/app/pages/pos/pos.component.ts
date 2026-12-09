@@ -41,9 +41,9 @@ import type { PosTransaction } from '../../core/retailer-api.service';
           <tbody>
             @for (t of sales(); track t.id) {
               <tr>
-                <td class="mono">{{ t.id }}</td>
-                <td>{{ formatAmount(t.total_amount) }}</td>
-                <td>{{ t.rate_snapshot ?? '—' }}</td>
+                <td class="mono">{{ shortId(t.id) }}</td>
+                <td>{{ formatAmount(t.totalAmount) }}</td>
+                <td>{{ t.rateSnapshot ?? '—' }}</td>
               </tr>
             }
           </tbody>
@@ -90,6 +90,10 @@ export class PosComponent implements OnInit {
   formatAmount(totalRial: string): string {
     const pair = formatMoneyPair(totalRial);
     return pair.toman + ' / ' + pair.rial;
+  }
+
+  shortId(id: string): string {
+    return '#' + id.slice(0, 8);
   }
 
   async refresh(): Promise<void> {

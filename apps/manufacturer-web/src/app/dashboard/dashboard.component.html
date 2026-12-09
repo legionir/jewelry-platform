@@ -1,0 +1,53 @@
+<div class="dash" dir="rtl">
+  <jip-text variant="heading">داشبورد تولید</jip-text>
+  <jip-text variant="body" [muted]="true">نمای زنده سفارش‌ها، استادکاران و تیکت‌های تولیدخانه</jip-text>
+
+  @if (error()) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+    <div><jip-button variant="secondary" (clicked)="load()">تلاش مجدد</jip-button></div>
+  }
+
+  @if (loading()) {
+    <jip-grid gap="4">
+      <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
+      <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
+      <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
+      <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
+    </jip-grid>
+    <jip-spinner label="در حال بارگذاری داشبورد…"></jip-spinner>
+  } @else {
+    <jip-grid gap="4">
+      <jip-card padding="lg">
+        <div class="stat-value">{{ orderTotal() }}</div>
+        <jip-text variant="body" [muted]="true">دستور تولید</jip-text>
+      </jip-card>
+      <jip-card padding="lg">
+        <div class="stat-value">{{ karigarTotal() }}</div>
+        <jip-text variant="body" [muted]="true">استادکار فعال</jip-text>
+      </jip-card>
+      <jip-card padding="lg">
+        <div class="stat-value">{{ workOrderTotal() }}</div>
+        <jip-text variant="body" [muted]="true">دستور کار</jip-text>
+      </jip-card>
+      <jip-card padding="lg">
+        <div class="stat-value">{{ openTicketTotal() }}</div>
+        <jip-text variant="body" [muted]="true">تیکت باز</jip-text>
+      </jip-card>
+    </jip-grid>
+
+    <div class="dash-actions">
+      <jip-button variant="primary" (clicked)="go('/production-orders/new')">دستور تولید جدید</jip-button>
+      <jip-button variant="secondary" (clicked)="go('/production-orders')">مشاهده دستورها</jip-button>
+      <jip-button variant="ghost" (clicked)="go('/karigars/new')">استادکار جدید</jip-button>
+    </div>
+
+    <jip-card padding="lg">
+      <jip-text variant="heading">آخرین دستورهای تولید</jip-text>
+      @if (hasRecent()) {
+        <jip-table [columns]="columns" [rows]="recent()"></jip-table>
+      } @else {
+        <jip-alert variant="info" message="هنوز دستور تولیدی ثبت نشده است."></jip-alert>
+      }
+    </jip-card>
+  }
+</div>
