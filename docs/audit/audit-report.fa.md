@@ -304,3 +304,10 @@
 - **BE-INV-02 (مهم، رفع شد):** ناسازگاری نوع ستون‌های مرجع/کاربر با API در Postgres (`reference_id`/`posted_by`/`lots.source_id` از uuid به text، migration `035`).
 - **BE-FIN-01 (بحرانی، باقی):** financial-accounting هنوز in-memory در production است.
 - سایر بخش‌ها (procurement/production/QC، keifi/POS، notifications، compliance، discovery، authorization) هم همچنان in-memory هستند و در گام‌های بعدی مهاجرت می‌کنند.
+
+### ۱۴.۶ وضعیت اصلاح — ریپوهای واقعی PostgreSQL (گام ۲: financial-accounting)
+
+- **BE-FIN-01 (بحرانی، رفع شد):** حساب‌ها، دفتر روزنامه/خطوط، معین طرف حساب، رسیدها و پرداخت‌ها اکنون روی Postgres با ریپوهای Kysely اجرا می‌شوند؛ پیش‌تر در production در حافظه بودند.
+- **BE-FIN-02 (مهم، رفع شد):** migration `036` ستون‌های بازیگر/بازبینی را به text تغییر داد و ستون‌های گمشدهٔ دامنه (`reopen_*`، `location/method/difference_rial/note`) را افزود.
+- **BE-FIN-03 (مهم، رفع شد):** migration `037` ستون‌های `party_id` و `parent_account_id` را با قرارداد رشتهٔ آزاد API هم‌راستا کرد (پیش‌تر درج رسید/پرداخت با شناسه غیر-UUID خطای ۵۰۰ می‌داد).
+- **BE-FIN-04 (جزئی، باقی):** مسیرهای HTTP برای دوره‌های مالی، مغایرت‌گیری و بازبینی سند هنوز در `financial.routes.ts` ثبت نشده‌اند؛ use caseها و ریپوهای آن‌ها آماده‌اند.

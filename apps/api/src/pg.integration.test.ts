@@ -385,4 +385,112 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     expect(lots).toHaveLength(1);
     expect(stockRows.length).toBeGreaterThanOrEqual(1);
   });
+  it('financial accounting persists through Kysely repositories in PostgreSQL', async () => {
+    const { token, orgId } = await login();
+    const headers = { authorization: 'Bearer ' + token, 'x-organization-id': orgId };
+    const codeSeed = String(parseInt(suffix, 36) % 90000 + 10000);
+    const plan = await app.inject({
+      method: 'POST', url: '/plans', headers,
+      payload: { code: 'FIN-' + suffix, name: 'پلن مالی', priceRial: 500000, billingCycle: 'monthly', trialDays: 0 },
+    });
+    expect(plan.statusCode, JSON.stringify(plan.json())).toBe(201);
+    const sub = await app.inject({
+      method: 'POST', url: `/organizations/${orgId}/subscription`, headers,
+      payload: { planId: plan.json().id, startAsTrial: false },
+    });
+    expect(sub.statusCode, JSON.stringify(sub.json())).toBe(200);
+
+    const ensureAccount = async (code: string, name: string, type: string): Promise<string> => {
+      const created = await app.inject({ method: 'POST', url: '/accounts', headers, payload: { code, name, type } });
+      if (created.statusCode === 201) return created.json().data.id as string;
+      expect([409, 422], JSON.stringify(created.json())).toContain(created.statusCode);
+      const listed = await app.inject({ method: 'GET', url: '/accounts', headers });
+      expect(listed.statusCode, JSON.stringify(listed.json())).toBe(200);
+      const found = (listed.json().data as Array<{ id: string; code: string }>).find((a) => a.code === code);
+      expect(found, 'account ' + code).toBeDefined();
+      return found!.id;
+    };
+    // حساب‌های سیستمی لازم برای رسید/پرداخت (کدهای ثابت دامنه) + دو حساب آزمایشی.
+    const cashId = await ensureAccount('1000', 'صندوق', 'asset');
+    await ensureAccount('1100', 'بانک', 'asset');
+    await ensureAccount('1200', 'حساب‌های دریافتنی', 'asset');
+    await ensureAccount('1300', 'حساب‌های پرداختنی', 'liability');
+    const cash = await app.inject({
+      method: 'POST', url: '/accounts', headers,
+      payload: { code: '2' + codeSeed, name: 'صندوق شعبه', type: 'asset' },
+    });
+    expect(cash.statusCode, JSON.stringify(cash.json())).toBe(201);
+    const revenue = await app.inject({
+      method: 'POST', url: '/accounts', headers,
+      payload: { code: '4' + codeSeed, name: 'درآمد فروش', type: 'revenue' },
+    });
+    expect(revenue.statusCode, JSON.stringify(revenue.json())).toBe(201);
+    const accountList = await app.inject({ method: 'GET', url: '/accounts', headers });
+    expect(accountList.json().data.length).toBeGreaterThanOrEqual(6);
+
+    const entry = await app.inject({
+      method: 'POST', url: '/journal-entries', headers,
+      payload: {
+        number: 'JE-' + suffix, date: '2026-12-23', description: 'فروش طلا',
+        lines: [
+          { accountId: cash.json().data.id, direction: 'debit', amountRial: '5000000', description: 'نقد' },
+          { accountId: revenue.json().data.id, direction: 'credit', amountRial: '5000000', description: 'درآمد' },
+        ],
+      },
+    });
+    expect(entry.statusCode, JSON.stringify(entry.json())).toBe(201);
+    const entryId = entry.json().data.id as string;
+
+    const posted = await app.inject({
+      method: 'POST', url: `/journal-entries/${entryId}/post`, headers, payload: { postedBy: 'user-1' },
+    });
+    expect(posted.statusCode, JSON.stringify(posted.json())).toBe(200);
+    expect(posted.json().data.status).toBe('posted');
+
+    const fetched = await app.inject({ method: 'GET', url: `/journal-entries/${entryId}`, headers });
+    expect(fetched.statusCode, JSON.stringify(fetched.json())).toBe(200);
+    expect(fetched.json().data.lines).toHaveLength(2);
+    expect(fetched.json().data.date).toBe('2026-12-23');
+
+    const reversed = await app.inject({
+      method: 'POST', url: `/journal-entries/${entryId}/reverse`, headers, payload: { postedBy: 'user-1' },
+    });
+    expect(reversed.statusCode, JSON.stringify(reversed.json())).toBe(201);
+    const list = await app.inject({ method: 'GET', url: '/journal-entries', headers });
+    expect(list.json().data.length).toBeGreaterThanOrEqual(2);
+
+    const partyId = 'party-' + suffix;
+    const receipt = await app.inject({
+      method: 'POST', url: '/receipts', headers,
+      payload: {
+        partyId, amountRial: '1500000', method: 'cheque', chequeNumber: 'CH-1',
+        chequeDueDate: '2027-01-10', description: 'دریافت چک', postedBy: 'user-1',
+        number: 'RC-' + suffix, date: '2026-12-23',
+      },
+    });
+    expect(receipt.statusCode, JSON.stringify(receipt.json())).toBe(201);
+    const payment = await app.inject({
+      method: 'POST', url: '/payments', headers,
+      payload: {
+        partyId, amountRial: '700000', method: 'cash', description: 'پرداخت نقدی',
+        postedBy: 'user-1', number: 'PY-' + suffix, date: '2026-12-23',
+      },
+    });
+    expect(payment.statusCode, JSON.stringify(payment.json())).toBe(201);
+
+    const ledger = await app.inject({ method: 'GET', url: `/parties/${partyId}/ledger`, headers });
+    expect(ledger.statusCode, JSON.stringify(ledger.json())).toBe(200);
+    const balance = await app.inject({ method: 'GET', url: `/parties/${partyId}/balance`, headers });
+    expect(balance.statusCode, JSON.stringify(balance.json())).toBe(200);
+
+    // شواهد پایداری در PostgreSQL.
+    const entries = await db.selectFrom('journal_entries').select('id').where('id', '=', entryId).execute();
+    const lines = await db.selectFrom('journal_lines').select('id').where('journal_entry_id', '=', entryId).execute();
+    const receipts = await db.selectFrom('fa_receipts').select('id').where('party_id', '=', partyId).execute();
+    const ledgerRows = await db.selectFrom('party_ledger_entries').select('id').where('party_id', '=', partyId).execute();
+    expect(entries).toHaveLength(1);
+    expect(lines).toHaveLength(2);
+    expect(receipts).toHaveLength(1);
+    expect(ledgerRows.length).toBeGreaterThanOrEqual(1);
+  });
 });

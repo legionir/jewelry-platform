@@ -47,6 +47,8 @@ import { migration as invoiceNumberSequence } from './032_invoice_number_sequenc
 import { migration as publicReadPolicies } from './033_public_read_policies.ts';
 import { migration as subscriptionRenewals } from './034_subscription_renewals.ts';
 import { migration as textRefsInventoryGold } from './035_text_refs_inventory_gold.ts';
+import { migration as financialAlignment } from './036_financial_alignment.ts';
+import { migration as financialPartyText } from './037_financial_party_text.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -83,6 +85,8 @@ export const migrations: readonly Migration[] = [
   publicReadPolicies,
   subscriptionRenewals,
   textRefsInventoryGold,
+  financialAlignment,
+  financialPartyText,
 ];
 
 export { runMigrations } from './runner.ts';

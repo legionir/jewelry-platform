@@ -52,6 +52,13 @@ import {
   type FinancialRoutesDeps,
 } from '../contexts/financial-accounting/presentation/financial.routes.js';
 import {
+  KyselyAccountRepository,
+  KyselyFaPaymentRepository,
+  KyselyFaReceiptRepository,
+  KyselyJournalEntryRepository,
+  KyselyPartyLedgerRepository,
+} from '../contexts/financial-accounting/infrastructure/kysely.repositories.js';
+import {
   InMemoryAccountRepository,
   InMemoryJournalEntryRepository,
   InMemoryPartyLedgerRepository,
@@ -164,11 +171,15 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
   registerGoldLedgerRoutes(app, goldLedgerDeps);
 
   const financialDeps: FinancialRoutesDeps = {
-    accountRepository: new InMemoryAccountRepository(),
-    journalEntryRepository: new InMemoryJournalEntryRepository(),
-    partyLedgerRepository: new InMemoryPartyLedgerRepository(),
-    receiptRepository: new InMemoryReceiptRepository(),
-    paymentRepository: new InMemoryFaPaymentRepository(),
+    accountRepository: db !== undefined ? new KyselyAccountRepository(db) : new InMemoryAccountRepository(),
+    journalEntryRepository: db !== undefined
+      ? new KyselyJournalEntryRepository(db)
+      : new InMemoryJournalEntryRepository(),
+    partyLedgerRepository: db !== undefined
+      ? new KyselyPartyLedgerRepository(db)
+      : new InMemoryPartyLedgerRepository(),
+    receiptRepository: db !== undefined ? new KyselyFaReceiptRepository(db) : new InMemoryReceiptRepository(),
+    paymentRepository: db !== undefined ? new KyselyFaPaymentRepository(db) : new InMemoryFaPaymentRepository(),
   };
   registerFinancialRoutes(app, financialDeps);
 

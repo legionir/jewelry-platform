@@ -125,3 +125,12 @@
 - ✅ migration `035_text_refs_inventory_gold`: ستون‌های `metal_movements.reference_id`, `metal_movements.posted_by`, `stock_movements.posted_by`, `lots.source_id` از uuid به text تغییر کردند تا با قرارداد API (رشتهٔ آزاد مثل `manual`/`system`) سازگار باشند؛ این باگ فقط در مسیر واقعی Postgres دیده می‌شد.
 - ✅ تست هفتم `pg.integration.test.ts`: ساخت حساب فلز + حرکت + مانده، انبار + مکان + لات + حرکت موجودی + رزرو + سطح موجودی روی Postgres واقعی و شواهد پایداری با کوئری مستقیم؛ ۷ تست PG سبز، کل مجموعه API ۵۷۸ تست سبز.
 - ⏳ باقی: financial-accounting (۹ ریپو)، procurement/production/QC، keifi/POS، notifications، compliance، discovery، authorization؛ سپس صفحه‌بندی باقی‌مانده و صفحات Stitch.
+
+### به‌روزرسانی ریپوهای PostgreSQL — گام ۲ (financial-accounting)
+
+- ✅ ۹ ریپوی Kysely برای financial-accounting: حساب‌ها، دفتر روزنامه (سرسند + خطوط، درج اتمیک در یک تراکنش، خطای `AlreadyPostedError`)، دفتر معین طرف حساب، رسیدها، پرداخت‌ها، دوره‌های مالی، مغایرت‌گیری (شمارش + اصلاح)، دفتر ممیزی زنجیره‌ای و بازبینی دفتر روزنامه.
+- ✅ سیم‌کشی مسیرهای مالی در `organization-suite-routes`: با `db` حاضر از Kysely، در غیر این صورت in-memory.
+- ✅ migration `036_financial_alignment` (ستون‌های بازیگر به text؛ افزودن `reopen_*` به `fiscal_periods` و `location`/`method`/`difference_rial`/`note` به `reconciliation_counts`) و `037_financial_party_text` (`party_id`ها و `parent_account_id` به text).
+- ✅ تست هشتم `pg.integration.test.ts`: حساب‌ها، سند دستی، ثبت (post)، برگشت (reverse)، فهرست، رسید چکی و پرداخت نقدی، دفتر و مانده طرف حساب روی Postgres واقعی به‌علاوهٔ بررسی مستقیم ردیف‌ها؛ ۸ تست PG سبز، ۵۷۸ تست API سبز.
+- 📄 تصمیم‌های اتخاذشده در `docs/audit/decisions.fa.md` ثبت شد.
+- ⏳ باقی: procurement/production/QC، keifi/POS، notifications، compliance، discovery، authorization؛ سپس باقی‌مانده‌های فاز ۷، صفحه‌بندی، UI.
