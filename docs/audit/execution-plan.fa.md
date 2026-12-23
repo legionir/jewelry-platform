@@ -183,3 +183,11 @@
 - ✅ D-14 (policy `membership_self_read` + `withUserScope`) و D-15 (policy `platform_scope` + `withPlatformScope`، worker جعبهٔ خروجی).
 - ⏳ فاز ۷ باقی‌مانده: ارسال واقعی یادآوری اعلان‌ها، تلاش مجدد خودکار پرداخت ناموفق، تاریخ اعتبار زمان‌بندی‌شدهٔ قیمت، صفحهٔ ادمین درآمد، بنر اشتراک/CTA تمدید، ماتریس نقش×بخش×پلن.
 - ⏳ UI/UX: ۱۰۶ خطای typecheck (UI-TS-01) و ارتقای UI هفت بخش با Stitch.
+
+## به‌روزرسانی وضعیت — دور پایانی (۲۰۲۶-۱۲-۲۳)
+- 7.10 (BIZ-11): ✅ پیاده‌سازی شد (کامیت `879df76` → ریموت `324db2c0`): بسته‌ی `@jip/subscription-banner` + اتصال در چهار اپ صنفی + نگاشت ۴۰۳ `SUBSCRIPTION_INACTIVE`؛ ۱۷ تست واحد و `ng build` چهار اپ سبز. اسکرین‌شات مرورگر باقی است.
+- 7.11 (BIZ-10): ⏳ باقی (ماتریس در `docs/security/auth-rbac.md`).
+- 7.8 (BIZ-08): endpoint ✅؛ صفحه‌ی ادمین ⏳.
+- BE-CMP-03: ⏳ (ریپوی حافظه‌ای ReportInventoryRepository).
+- بخش ۴ (Stitch): ابزارهای MCP stitch اکنون قابل فراخوانی‌اند؛ تولید صفحات مرجع و اعمال دیزاین‌سیستم در فاز UI باقی است.
+- تست‌ها: `pnpm typecheck` (ریشه) سبز، `pnpm build` سبز، `pnpm lint` بدون خطا، `check:lines` (۱۴۲۱ فایل، سقف ۶۰۰) سبز، `check:locale` و `check:a11y` سبز، ۱۷ تست جدید بسته‌ی بنر سبز.

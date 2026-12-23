@@ -94,3 +94,22 @@
 - **تغییر تست‌ها:** شواهد مستقیم `db.selectFrom` در تست‌ها به `withTenant(db, orgId, ...)` منتقل شد تا خودِ تست هم به RLS پایبند باشد.
 - **CI:** job جدید `pg-rls` در `.github/workflows/ci.yml` با سرویس postgres:16، اجرای migration با مالک، ساخت نقش و اجرای تست‌ها با `jip_app`.
 - **باقی‌مانده مرتبط:** فعال شدن GitHub Actions همچنان به رفع مانع صورت‌حساب حساب بسته است؛ اجرای محلی job شبیه‌سازی شد.
+
+## D-17 — بنر وضعیت اشتراک و CTA تمدید (BIZ-11) — انجام شد
+- بسته‌ی مشترک `@jip/subscription-banner` (منطق خالص `subscription-notice.ts`، کلاینت `subscription-api.ts`، فروشگاه `SubscriptionInactiveStore`، کامپوننت `<jip-subscription-banner>`).
+- `jip-alert` در دیزاین‌سیستم ورودی `actionLabel` و خروجی `action` گرفت (دکمه‌ی اقدام درون‌خطی، سازگار با قبل).
+- هر چهار اپ صنفی (طلافروش، عمده‌فروش، تولیدکننده، کیفی): `app.config` (توکن `SUBSCRIPTION_AUTH_SOURCE` با `useExisting: AuthService` + `provideSubscriptionBanner(environment.apiBaseUrl)`)، بنر بالای محتوا در AppShell، و در کلاینت API پاسخ ۴۰۳ با کد `SUBSCRIPTION_INACTIVE` به `notifyInactive()` نگاشت می‌شود.
+- آستانه‌ی هشدار ۷ روز (`SUBSCRIPTION_WARNING_DAYS`)؛ فقط اطلاع‌رسانی است و خواندن داده مسدود نمی‌شود.
+- شاهد: ۱۷ تست واحد (منطق + کلاینت) سبز؛ `ng build` هر چهار اپ سبز (اعتبارسنجی قالب)؛ `pnpm typecheck`/`build`/`lint`/`check:lines`/`check:locale`/`check:a11y` سبز. کامیت `879df76` → ریموت `324db2c0`.
+
+## D-18 — Stitch — در دسترس شد، تولید صفحه به فاز بعد موکول شد
+- ابزارهای MCP سفارشی stitch این دور قابل فراخوانی شدند: `generate_screen_from_text`، `generate_variants`، `apply_design_system`، `create_design_system_from_design_md`، `update_project` (پروژه `15487870864316202677`، دیزاین‌سیستم `15039334011766806749`).
+- ارتقای UI تا این لحظه کد-محور و با همان توکن‌های دیزاین‌سیستم موجود انجام شده (بنر اشتراک با توکن‌های `--color-*`/`--space-*`/`--radius-*` و ریسپانسیو زیر ۶۴۰px). تولید صفحات مرجع هفت بخش و اعمال دیزاین‌سیستم Stitch به‌عنوان کار باقی‌مانده‌ی فاز UI ثبت می‌شود.
+
+## D-19 — مانع Billing گیت‌هاب
+- GitHub Actions همچنان به‌دلیل مشکل صورت‌حساب حساب گیت‌هاب اجرا نمی‌شود (اقدام کاربر). این دور دوباره بررسی نشد؛ طبق دستور فقط ثبت شد. `pnpm lint` به‌دلیل نبود `typescript-eslint` بررسی تایپ‌اسکریپت را رد می‌کند، بنابراین typecheck از ریشه جدا اجرا شد.
+
+## D-20 — کارهای باقی‌مانده‌ی این دور
+- BIZ-10: ماتریس نقش×بخش×قابلیت پلن در `docs/security/auth-rbac.md` هنوز نوشته نشده (پیشنهاد محتوا: نقش‌های عضویت owner/admin/manager/accountant/warehouse/viewer × بخش‌های تولیدکننده/طلافروش/عمده‌فروش/کیفی/مصرف‌کننده/ادمین × قابلیت‌های پلن `core, inventory, pos, accounting, network, reports, api` و سقف‌های `maxUsers, maxLocations, maxSkus, maxMonthlyOrders`).
+- BIZ-08: صفحه‌ی گزارش درآمد ادمین (مصرف `GET /billing/revenue`) در `platform-admin-web` هنوز ساخته نشده؛ endpoint و تست PG آن آماده است.
+- BE-CMP-03: پیاده‌سازی حافظه‌ای `ReportInventoryRepository` برای تست‌ها هنوز اضافه نشده.
