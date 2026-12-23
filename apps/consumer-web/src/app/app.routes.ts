@@ -15,6 +15,7 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', loadComponent: () => import('./dashboard/dashboard.component').then((m) => m.DashboardComponent) },
+      { path: 'orders', loadComponent: () => import('./pages/orders/orders-page.component').then((m) => m.OrdersPageComponent), canActivate: [consumerPageGuard] },
       {
         path: 'catalog',
         loadComponent: () => import('./pages/catalog/catalog-page.component').then((m) => m.CatalogPageComponent),
@@ -32,7 +33,7 @@ export const routes: Routes = [
       },
       {
         path: 'sellers/:orgId',
-        loadComponent: () => import('./pages/sellers/seller-detail.component').then((m) => m.SellerDetailComponent),
+        loadComponent: () => import('./pages/sellers/seller-detail.component').then((m) => m.SellerDetailPageComponent),
         canActivate: [consumerPageGuard],
       },
       {
