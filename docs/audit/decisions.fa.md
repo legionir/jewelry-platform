@@ -173,3 +173,31 @@
 - **راستی‌آزمایی**: `ng build` هر ۶ اپ (Angular compiler) سبز، `pnpm typecheck` و `pnpm lint` و `check:lines` (۱۴۴۲ فایل) و `check:a11y` سبز.
 - **کامیت‌ها**: محلی `4096a6d`/`98c3abd`/`edd72f7`/`5c53e38`/`8201b4e` → ریموت `abfb064`/`915e4a5`/`003e66e`/`36d82ce`/`65dcdd9`؛ کامیت این دور (platform-admin-web) در ادامه push می‌شود.
 - **باقی‌مانده**: صفحه‌بندی فهرست‌های باقی‌مانده، صفحات مرجع هفت‌بخشی کد-محور (Stitch تکرار نمی‌شود؛ D-24)، اسکرین‌شات مرورگر بنر اشتراک/صفحه درآمد در صورت وجود ابزار، و به‌روزرسانی نهایی `audit-report.fa.md`/`execution-plan.fa.md` در storage.
+
+## D-28 — صفحات مرجع هفت‌بخشی کد-محور به‌جای Stitch (۲۰۲۶-۱۲-۲۳)
+
+- **تصمیم**: Stitch دیگر تکرار نمی‌شود (D-24). صفحات مرجع هفت بخش با همان توکن‌های `packages/design-tokens/src/tokens.css` به‌صورت HTML استاتیک ساخته شدند.
+- **خروجی**: `tools/build-design-reference.mjs` (تولید بازتولیدپذیر) + `docs/design/reference/{index,core,manufacturer,retailer,wholesaler,keifi,consumer,admin}.html` + `reference.css` + کپی `tokens.css`. هر فایل ≤ ۹۷ خط؛ RTL؛ بدون رنگ خام.
+- **راستی‌آزمایی**: `check-file-lines`، `check-locale`، `check-a11y`، `pnpm lint` سبز. کامیت `69cd2eb`.
+
+## D-29 — رفع دو باگ ریسپانسیو DS: دراور RTL و نوار ناوبری (۲۰۲۶-۱۲-۲۳)
+
+- **باگ ۱ (دراور موبایل)**: `jip-sidebar--drawer` با `inset-inline-end:0` و `translateX(100%)` در RTL به‌جای خارج‌شدن از صفحه، ۱۳۰px داخل ویوپورت می‌ماند و کلیک‌ها را می‌گرفت (کشف از اسکرین‌شات/کلیک ناموفق «نمایش گزارش» در ۳۹۰px). رفع: قاعدهٔ `.jip-sidebar--drawer[dir='rtl'] { transform: translateX(-100%); }` (Specificity برابر با حالت open که بعدتر می‌آید و باز هم برنده است).
+- **باگ ۲ (نوار ناوبری)**: `jip-navbar` در عرض کم سرریز افقی داشت (retailer dashboard: scrollWidth ۷۲۲ در ۳۹۰px). رفع: زیر ۹۰۰px جستجو مخفی، زیر ۶۰۰px چیپ سازمان مخفی + برند با ellipsis و padding کمتر.
+- **ابزار پذیرش**: `tools/check-responsive.mjs` — دو صفحه (داشبورد طلافروش، گزارش درآمد ادمین) در ۳۹۰/۷۶۸/۱۴۴۰px: نبود سرریز افقی و خارج‌بودن دراور بسته از صفحه. نتیجه: هر ۶ بررسی ok.
+- **راستی‌آزمایی**: `ng build` واقعی retailer-web و platform-admin-web، `pnpm typecheck`، `pnpm lint`، `check-file-lines` (۱۴۵۵ فایل)، `check-a11y`، `check-locale` سبز. کامیت `c5e70ac`.
+
+## D-30 — اسکرین‌شات مرورگر بنر اشتراک و صفحهٔ درآمد (۲۰۲۶-۱۲-۲۳)
+
+- Chromium Playwright در محیط نصب شد (`npx playwright install chromium`)؛ مانع قبلی رفع شد.
+- `tools/capture-screenshots.mjs`: سرور استاتیک داخلی + intercept API با fixture + localStorage؛ چهار تصویر در `docs/audit/screenshots/`: بنر اشتراک (دسکتاپ/موبایل، با متن «دوره آزمایشی در شرف پایان است» و CTA «تمدید اشتراک») و گزارش درآمد ادمین (دسکتاپ/موبایل، با MRR/ARR/دریافتی/طلب باز/۳ معوق و جدول ۷ وضعیت).
+- نکتهٔ فنی: فرم گزارش در بارگذاری اولیه داده نمی‌گیرد؛ اسکریپت دکمهٔ «نمایش گزارش» را با `dispatchEvent('click')` می‌زند (کلیک فیزیکی در موبایل به‌خاطر باگ دراور D-29 مسدود می‌شد).
+- کامیت `8f9258b`.
+
+## D-31 — صفحه‌بندی opt-in فهرست‌های باقی‌مانده (۲۰۲۶-۱۲-۲۳، API-B-09)
+
+- **الگو**: همان `sliceList` مشترک (`apps/api/src/common-api/pagination.ts`) با `limit` (۱..۵۰۰) و `offset`≥۰ به‌صورت **اختیاری**؛ بدون پارامترها رفتار قبلی حفظ می‌شود (سازگاری کلاینت‌ها). پاسخ‌ها فیلدهای `total/limit/offset/hasMore` می‌گیرند و کلید اصلی (`data`/`items`/`versions`/`locations`/`capabilities`) حفظ شده است.
+- **مسیرهای پوشش‌داده‌شده**: `GET /auth/approvals`، `GET /api/v1/compliance/rulebooks/versions`، `GET /accounts`، `GET /journal-entries` (با schema Status)، `GET /warehouses`، `GET /metal-accounts`، `GET /network/relationships`، `GET /network/consents`، `GET /network/trade-references`، `GET /organizations/:id/locations`، `GET /organizations/:id/capabilities`، `GET /parties/:id/contacts` (اکنون `{data,total,...}`)، `GET /parties` documents، `GET /organizations/:id/invitations`، `GET /organizations/:id/members`، `GET /me/memberships`.
+- **از قبل صفحه‌بندی‌شده بودند**: production-orders/karigars، parties (`page/pageSize`)، templates/documents، pricing، keifi/POS، catalog (cursor) و سایر موارد دورهای قبل؛ `planning-board` و `reports/*` گزارش تجمیعی‌اند نه فهرست.
+- **راستی‌آزمایی**: `pnpm typecheck` و `pnpm lint` سبز. توجه: در این محیط باینری `vitest` در PATH نیست؛ تست‌های واحد API در این دور اجرا نشدند و باید در CI/محیط دارای vitest اجرا شوند.
+- **کامیت**: `5d10966`.
