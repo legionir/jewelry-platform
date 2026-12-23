@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BillingApiService } from '../../core/billing-api.service';
@@ -9,7 +9,7 @@ import type { Subscription } from '../../core/billing-api.service';
 @Component({
   selector: 'app-subscription-detail',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page"><jip-page-header title="جزئیات اشتراک"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (sub() === null) {<p class="muted">اشتراکی یافت نشد.</p>} @else {<jip-card><p>سازمان: <span class="mono">{{ sub()?.organizationId }}</span></p><p>وضعیت: <strong>{{ sub()?.status }}</strong></p><p>پایان دوره: {{ sub()?.currentPeriodEnd ?? '—' }}</p><div class="form-row"><jip-button variant="secondary" [disabled]='saving()' (clicked)='cancel()'>لغو</jip-button><jip-button variant="secondary" [disabled]='saving()' (clicked)='reactivate()'>فعال‌سازی مجدد</jip-button></div></jip-card><jip-card><h3>اعمال رویداد</h3><div class="form-row"><label>رویداد<select [value]='event()' (change)='event.set($any($event.target).value)'><option value='PAYMENT_SUCCEEDED'>PAYMENT_SUCCEEDED</option><option value='PAYMENT_FAILED'>PAYMENT_FAILED</option><option value='TRIAL_ENDED'>TRIAL_ENDED</option><option value='GRACE_ENDED'>GRACE_ENDED</option><option value='PERIOD_RENEWED'>PERIOD_RENEWED</option><option value='CANCEL_REQUESTED'>CANCEL_REQUESTED</option><option value='REACTIVATE_REQUESTED'>REACTIVATE_REQUESTED</option></select></label><jip-button variant="primary" [disabled]='saving()' (clicked)='applyEvent()'>اعمال</jip-button></div></jip-card>}</section>
   `,

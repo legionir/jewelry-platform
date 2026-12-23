@@ -1,13 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import {
-  AlertComponent,
-  ButtonComponent,
-  CardComponent,
-  GridComponent,
-  SkeletonComponent,
-  TableComponent,
-  TextComponent,
-} from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, SkeletonComponent, TableComponent, TextComponent } from '@jip/design-system-angular';
 import { formatDateJalali, formatRial, toPersianDigits } from '@jip/formatting';
 import { BillingApiService } from '../../core/billing-api.service';
 import type { RevenueReport } from '../../core/billing-api.service';
@@ -43,15 +35,7 @@ const STATUS_LABELS: Record<keyof RevenueReport['counts'], string> = {
 @Component({
   selector: 'app-billing-reports',
   standalone: true,
-  imports: [
-    AlertComponent,
-    ButtonComponent,
-    CardComponent,
-    GridComponent,
-    SkeletonComponent,
-    TableComponent,
-    TextComponent,
-  ],
+  imports: [AlertComponent, ButtonComponent, CardComponent, SkeletonComponent, TableComponent, TextComponent],
   templateUrl: './billing-reports.component.html',
   styleUrl: './billing-reports.component.scss',
   host: { dir: 'rtl' },

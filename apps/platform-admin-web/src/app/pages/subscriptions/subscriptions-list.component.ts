@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent } from '@jip/design-system-angular';
 import { Router } from '@angular/router';
 import { BillingApiService } from '../../core/billing-api.service';
 import type { Subscription } from '../../core/billing-api.service';
@@ -8,7 +8,7 @@ import type { Subscription } from '../../core/billing-api.service';
 @Component({
   selector: 'app-subscriptions-list',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent],
   template: `
   <section class="page"><jip-page-header title="اشتراک‌ها"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><h3>یافتن اشتراک سازمان</h3><div class="form-row"><label>شناسه سازمان<input placeholder='org-...' [value]='orgId()' (input)='orgId.set($any($event.target).value)' /></label><jip-button variant="secondary" (clicked)='lookup()'>یافتن</jip-button></div>@if (sub() !== null) {<p>وضعیت: <strong>{{ sub()?.status }}</strong> — <jip-button variant="secondary" (clicked)='openDetail()'>جزئیات</jip-button></p>} @else if (lookedUp()) {<p class="muted">اشتراکی برای این سازمان یافت نشد.</p>}</jip-card><jip-card><h3>ساخت اشتراک</h3><div class="form-row"><label>شناسه سازمان<input [value]='newOrg()' (input)='newOrg.set($any($event.target).value)' /></label><label>شناسه پلن<input placeholder='uuid پلن' [value]='newPlan()' (input)='newPlan.set($any($event.target).value)' /></label><label><input type='checkbox' [checked]='trial()' (change)='trial.set($any($event.target).checked)' /> شروع آزمایشی</label><jip-button variant="primary" [disabled]='saving()' (clicked)='create()'>ساخت</jip-button></div></jip-card></section>
   `,
