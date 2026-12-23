@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { NavbarComponent, SidebarComponent, BreadcrumbComponent, ToastContainerComponent, PageAnimateDirective } from '@jip/design-system-angular';
+import { SubscriptionBannerComponent } from '@jip/subscription-banner';
 import { AuthService } from '../core/auth.service';
 import { PermissionService, WholesalerPermissions } from '../core/permission.guard';
 
@@ -21,7 +22,7 @@ const SECTION_NAMES: Record<string, string> = {
 @Component({
   selector: 'app-app-shell',
   standalone: true,
-  imports: [RouterOutlet, NavbarComponent, SidebarComponent, BreadcrumbComponent, ToastContainerComponent, PageAnimateDirective],
+  imports: [RouterOutlet, NavbarComponent, SidebarComponent, BreadcrumbComponent, ToastContainerComponent, PageAnimateDirective, SubscriptionBannerComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
 })

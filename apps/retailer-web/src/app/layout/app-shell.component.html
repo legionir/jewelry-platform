@@ -5,6 +5,7 @@
     @if (narrow()) {
       <button type="button" class="shell-menu-btn" (click)="toggleMenu()" aria-label="باز کردن فهرست">☰ فهرست</button>
     }
+    <jip-subscription-banner></jip-subscription-banner>
     <jip-breadcrumb [items]="crumbs()"></jip-breadcrumb>
     <div class="shell-outlet" jipPageAnimate>
       <router-outlet></router-outlet>

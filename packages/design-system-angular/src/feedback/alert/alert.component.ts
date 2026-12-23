@@ -21,8 +21,13 @@ export class AlertComponent {
   readonly variant = input<AlertVariant>('info');
   readonly message = input<string>('');
   readonly dismissible = input(false);
+  /** برچسب دکمه‌ی اقدام (مثلاً «تمدید اشتراک»)؛ خالی یعنی بدون دکمه. */
+  readonly actionLabel = input<string>('');
+  /** آیکون اختیاری کنار برچسب اقدام (اختیاری؛ بدون آیکون هم کار می‌کند). */
+  readonly actionVariant = input<'solid' | 'ghost'>('solid');
 
   readonly dismiss = output<void>();
+  readonly action = output<void>();
 
   readonly resolvedVariant = computed(() => (this.variant() === 'error' ? 'danger' : this.variant()));
 
@@ -31,5 +36,9 @@ export class AlertComponent {
 
   onDismiss(): void {
     this.dismiss.emit();
+  }
+
+  onAction(): void {
+    this.action.emit();
   }
 }

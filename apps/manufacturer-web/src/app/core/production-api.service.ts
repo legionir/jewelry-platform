@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { SessionService } from './session.service';
+import { SubscriptionInactiveStore } from '@jip/subscription-banner';
 import { AuthService } from './auth.service';
 
 // --- Production domain types (mirror of API context) ---
@@ -159,6 +160,7 @@ export interface StoredFileMeta {
 export class ProductionApiService {
   private readonly session = inject(SessionService);
   private readonly auth = inject(AuthService);
+  private readonly subscriptionInactive = inject(SubscriptionInactiveStore);
   private readonly baseUrl = environment.apiBaseUrl;
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -167,11 +169,16 @@ export class ProductionApiService {
     const res = await fetch(`${this.baseUrl}${path}`, init);
     if (!res.ok) {
       let detail = '';
+      let code = '';
       try {
-        const j = (await res.json()) as { message?: string };
-        detail = j.message ?? '';
+        const j = (await res.json()) as { message?: string; error?: { message?: string; code?: string } };
+        detail = j.message ?? (j.error !== undefined && typeof j.error.message === 'string' ? j.error.message : '');
+        code = j.error !== undefined && typeof j.error.code === 'string' ? j.error.code : '';
       } catch {
         /* ignore parse errors */
+      }
+      if (code === 'SUBSCRIPTION_INACTIVE') {
+        this.subscriptionInactive.notifyInactive(detail === '' ? null : detail);
       }
       throw new Error(`HTTP ${res.status} ${detail}`.trim());
     }

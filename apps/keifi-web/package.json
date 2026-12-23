@@ -14,7 +14,8 @@
     "@angular/platform-browser-dynamic": "^22.0.0",
     "@angular/router": "^22.0.0",
     "@jip/design-system-angular": "workspace:*",
-    "@jip/formatting": "workspace:*"
+    "@jip/formatting": "workspace:*",
+    "@jip/subscription-banner": "workspace:*"
   },
   "devDependencies": {
     "sass": "^1.80.0",

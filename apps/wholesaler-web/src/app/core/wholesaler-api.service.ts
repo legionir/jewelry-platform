@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { SessionService } from './session.service';
+import { SubscriptionInactiveStore } from '@jip/subscription-banner';
 import { AuthService } from './auth.service';
 
 /**
@@ -93,6 +94,7 @@ interface DataEnvelope<T> {
 export class WholesalerApiService {
   private readonly session = inject(SessionService);
   private readonly auth = inject(AuthService);
+  private readonly subscriptionInactive = inject(SubscriptionInactiveStore);
   private readonly baseUrl = environment.apiBaseUrl;
 
   readonly backendAvailable = true;
@@ -104,15 +106,25 @@ export class WholesalerApiService {
     const res = await fetch(this.baseUrl + path, init);
     if (res.ok === false) {
       let detail = '';
+      let code = '';
       try {
-        const parsed = (await res.json()) as { message?: string; error?: { message?: string } };
+        const parsed = (await res.json()) as {
+          message?: string;
+          error?: { message?: string; code?: string };
+        };
         if (typeof parsed.message === 'string') {
           detail = parsed.message;
         } else if (parsed.error !== undefined && typeof parsed.error.message === 'string') {
           detail = parsed.error.message;
         }
+        if (parsed.error !== undefined && typeof parsed.error.code === 'string') {
+          code = parsed.error.code;
+        }
       } catch {
         // بدنه خطا JSON نیست
+      }
+      if (code === 'SUBSCRIPTION_INACTIVE') {
+        this.subscriptionInactive.notifyInactive(detail === '' ? null : detail);
       }
       throw new Error('HTTP ' + res.status + ' ' + detail);
     }
