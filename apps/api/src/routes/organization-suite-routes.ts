@@ -93,6 +93,7 @@ import {
   registerNotificationRoutes,
   type NotificationRoutesDeps,
 } from '../contexts/notifications/presentation/notification.routes.js';
+import { KyselyNotificationRepository } from '../contexts/notifications/infrastructure/kysely.repositories.js';
 import { InMemoryNotificationRepository } from '../contexts/notifications/infrastructure/in-memory.repositories.js';
 
 
@@ -208,7 +209,9 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
   registerNetworkRoutes(app, networkDeps);
 
   const notificationDeps: NotificationRoutesDeps = {
-    notificationRepository: new InMemoryNotificationRepository(),
+    notificationRepository: db !== undefined
+      ? new KyselyNotificationRepository(db)
+      : new InMemoryNotificationRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };

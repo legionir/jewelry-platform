@@ -113,7 +113,7 @@ export async function issueInvoiceUseCase(
   deps: InvoiceDeps,
   input: IssueInvoiceInput,
 ): Promise<{ invoice: Invoice }> {
-  const invoice = await deps.invoiceRepository.findById(input.invoiceId);
+  const invoice = await deps.invoiceRepository.findById(input.invoiceId, input.organizationId);
   if (!invoice || invoice.organizationId !== input.organizationId) {
     throw new InvoiceNotFoundError(input.invoiceId);
   }
@@ -144,7 +144,7 @@ export async function getInvoiceUseCase(
   deps: InvoiceDeps,
   input: { organizationId: string; invoiceId: string },
 ): Promise<{ invoice: Invoice }> {
-  const invoice = await deps.invoiceRepository.findById(input.invoiceId);
+  const invoice = await deps.invoiceRepository.findById(input.invoiceId, input.organizationId);
   if (!invoice || invoice.organizationId !== input.organizationId) {
     throw new InvoiceNotFoundError(input.invoiceId);
   }

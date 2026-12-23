@@ -184,6 +184,7 @@ import {
   registerComplianceRoutes,
   type ComplianceRoutesDeps,
 } from '../contexts/compliance/presentation/compliance.routes.js';
+import { KyselyRulebookRepository, KyselyComplianceInvoiceRepository } from '../contexts/compliance/infrastructure/kysely.repositories.js';
 import {
   InMemoryRulebookRepository,
   InMemoryInvoiceRepository as InMemoryComplianceInvoiceRepository,
@@ -485,8 +486,12 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
 
 
   const complianceDeps: ComplianceRoutesDeps = {
-    rulebookRepository: new InMemoryRulebookRepository(),
-    invoiceRepository: new InMemoryComplianceInvoiceRepository(),
+    rulebookRepository: opts?.db !== undefined
+      ? new KyselyRulebookRepository(opts.db)
+      : new InMemoryRulebookRepository(),
+    invoiceRepository: opts?.db !== undefined
+      ? new KyselyComplianceInvoiceRepository(opts.db)
+      : new InMemoryComplianceInvoiceRepository(),
     transactionRepository: new InMemoryPosTransactionRepository(),
     inventoryRepository: new InMemoryReportInventoryRepository(),
     ...complianceAdaptersFromProcessEnv(process.env),

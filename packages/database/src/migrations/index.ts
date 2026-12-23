@@ -52,6 +52,8 @@ import { migration as financialPartyText } from './037_financial_party_text.ts';
 import { migration as procurementAlignment } from './038_procurement_alignment.ts';
 import { migration as productionActorText } from './039_production_actor_text.ts';
 import { migration as keifiAuthActorText } from './040_keifi_auth_actor_text.ts';
+import { migration as notificationsUserText } from './041_notifications_user_text.ts';
+import { migration as complianceActorText } from './042_compliance_actor_text.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -93,6 +95,8 @@ export const migrations: readonly Migration[] = [
   procurementAlignment,
   productionActorText,
   keifiAuthActorText,
+  notificationsUserText,
+  complianceActorText,
 ];
 
 export { runMigrations } from './runner.ts';

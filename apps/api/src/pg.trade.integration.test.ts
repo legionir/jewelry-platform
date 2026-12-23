@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, destroyDb, migrations, runMigrations, type JipDb } from '@jip/database';
 import { buildApp } from './app.js';
 import type { Env } from './env.js';
+import { KyselyNotificationRepository } from './contexts/notifications/infrastructure/kysely.repositories.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 const describePg = databaseUrl !== undefined && /^postgres(ql)?:\/\//.test(databaseUrl) ? describe : describe.skip;
@@ -368,5 +369,111 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
       .where('organization_id', '=', who.orgId).where('role_code', '=', 'viewer').execute();
     expect(overrideRows).toHaveLength(1);
     expect(overrideRows[0]?.effect).toBe('deny');
+  });
+
+  it('notifications persist and paginate/filter through Kysely repository', async () => {
+    const who = await login();
+    const h = { authorization: 'Bearer ' + who.token, 'x-organization-id': who.orgId };
+    const repo = new KyselyNotificationRepository(db);
+    const now = new Date();
+    const personalId = crypto.randomUUID();
+    const broadcastId = crypto.randomUUID();
+    await repo.create({
+      id: personalId, organizationId: who.orgId, userId: 'user-a', type: 'payment.received',
+      title: 'پرداخت دریافت شد', body: 'متن اعلان', data: { amount: 1000 }, readAt: null, createdAt: now,
+    });
+    await repo.create({
+      id: broadcastId, organizationId: who.orgId, userId: null, type: 'organization.announcement',
+      title: 'اطلاعیه', body: 'متن اطلاعیه', data: {}, readAt: null, createdAt: now,
+    });
+
+    const mine = await app.inject({ method: 'GET', url: '/notifications?userId=user-a&limit=1', headers: h });
+    expect(mine.statusCode, mine.body).toBe(200);
+    expect(mine.json().total).toBe(1);
+    expect(mine.json().items[0].data.amount).toBe(1000);
+
+    const all = await app.inject({ method: 'GET', url: '/notifications?limit=1&offset=1', headers: h });
+    expect(all.json().total).toBe(2);
+    expect(all.json().items).toHaveLength(1);
+
+    const unread = await app.inject({ method: 'GET', url: '/notifications/unread-count?userId=user-a', headers: h });
+    expect(unread.statusCode, unread.body).toBe(200);
+    expect(unread.json().unreadCount).toBe(1);
+
+    const read = await app.inject({ method: 'POST', url: `/notifications/${personalId}/read`, headers: h });
+    expect(read.statusCode, read.body).toBe(200);
+    expect(read.json().notification.readAt).not.toBeNull();
+
+    const afterRead = await app.inject({
+      method: 'GET', url: '/notifications?userId=user-a&unreadOnly=true', headers: h,
+    });
+    expect(afterRead.json().total).toBe(0);
+
+    const readAll = await app.inject({ method: 'POST', url: '/notifications/read-all?userId=user-b', headers: h });
+    expect(readAll.statusCode, readAll.body).toBe(200);
+
+    const row = await db.selectFrom('notifications').select(['user_id', 'read_at'])
+      .where('id', '=', personalId).executeTakeFirst();
+    expect(row?.user_id).toBe('user-a');
+    expect(row?.read_at).not.toBeNull();
+  });
+
+  it('compliance rulebooks and invoices persist and issue through Kysely repositories', async () => {
+    const who = await login();
+    const h = { authorization: 'Bearer ' + who.token, 'x-organization-id': who.orgId };
+    const post = (url: string, payload: Record<string, unknown> = {}) =>
+      app.inject({ method: 'POST', url, headers: h, payload });
+    const get = (url: string) => app.inject({ method: 'GET', url, headers: h });
+
+    const created = await post('/api/v1/compliance/rulebooks/versions', {
+      code: 'RB-' + suffix, content: 'متن نسخهٔ اول',
+    });
+    expect(created.statusCode, created.body).toBe(201);
+    const versionId = created.json().version.id as string;
+    expect(created.json().version.status).toBe('draft');
+
+    const active = await post(`/api/v1/compliance/rulebooks/versions/${versionId}/activate`, {
+      effective_from: '2026-01-01T00:00:00.000Z',
+    });
+    expect(active.statusCode, active.body).toBe(200);
+    expect(active.json().version.status).toBe('active');
+
+    const fetched = await get(`/api/v1/compliance/rulebooks/versions/${versionId}`);
+    expect(fetched.statusCode, fetched.body).toBe(200);
+    expect(fetched.json().version.content).toBe('متن نسخهٔ اول');
+    const listed = await get('/api/v1/compliance/rulebooks/versions?code=RB-' + suffix);
+    expect(listed.json().versions).toHaveLength(1);
+
+    const invoice = await post('/api/v1/compliance/invoices', {
+      items: [{
+        sku_id: 'sku-1', weight_g: '1', fineness: 750, rate_snapshot: '50',
+        wage_amount: '10', tax_amount: '5', line_total: '65',
+      }],
+    });
+    expect(invoice.statusCode, invoice.body).toBe(201);
+    const invoiceId = invoice.json().invoice.id as string;
+    expect(Number(invoice.json().invoice.total_amount)).toBe(65);
+
+    const issued = await post(`/api/v1/compliance/invoices/${invoiceId}/issue`, {
+      invoice_number: 'INV-' + suffix,
+    });
+    expect(issued.statusCode, issued.body).toBe(200);
+    expect(issued.json().invoice.status).toBe('issued');
+    expect(issued.json().invoice.invoice_number).toBe('INV-' + suffix);
+
+    const readBack = await get(`/api/v1/compliance/invoices/${invoiceId}`);
+    expect(readBack.statusCode, readBack.body).toBe(200);
+    expect(readBack.json().invoice.items).toHaveLength(1);
+    expect(Number(readBack.json().invoice.total_amount)).toBe(65);
+
+    const rbRow = await db.selectFrom('rulebook_versions').select('status')
+      .where('id', '=', versionId).executeTakeFirst();
+    expect(rbRow?.status).toBe('active');
+    const invRow = await db.selectFrom('compliance_invoices').select(['status', 'invoice_number'])
+      .where('id', '=', invoiceId).executeTakeFirst();
+    expect(invRow?.invoice_number).toBe('INV-' + suffix);
+    const itemRows = await db.selectFrom('compliance_invoice_items').select('id')
+      .where('invoice_id', '=', invoiceId).execute();
+    expect(itemRows).toHaveLength(1);
   });
 });
