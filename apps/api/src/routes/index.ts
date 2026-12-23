@@ -153,6 +153,10 @@ import {
   type AuthorizationRoutesDeps,
 } from '../contexts/authorization/presentation/authorization.routes.js';
 import { InMemoryRolePermissionRepository } from '../contexts/authorization/infrastructure/role-permission.repository.js';
+import {
+  KyselyApprovalRepository,
+  KyselyRolePermissionRepository,
+} from '../contexts/authorization/infrastructure/kysely.repositories.js';
 import type { AuthorizationRole } from '../contexts/authorization/domain/permissions.js';
 import { InMemoryApprovalRepository } from '../contexts/authorization/infrastructure/in-memory.repositories.js';
 import {
@@ -461,8 +465,12 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
       : new InMemoryMembershipRepository());
 
   const authorizationDeps: AuthorizationRoutesDeps = {
-    approvals: new InMemoryApprovalRepository(),
-    rolePermissions: new InMemoryRolePermissionRepository(),
+    approvals: opts?.db !== undefined
+      ? new KyselyApprovalRepository(opts.db)
+      : new InMemoryApprovalRepository(),
+    rolePermissions: opts?.db !== undefined
+      ? new KyselyRolePermissionRepository(opts.db)
+      : new InMemoryRolePermissionRepository(),
     roleResolver: async ({ organizationId, userId }) => {
       const membership = await membershipRepository.findByOrganizationAndUser(organizationId, userId);
       if (membership === null || membership.status !== 'active') {
@@ -487,7 +495,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   };
   registerComplianceRoutes(app, complianceDeps);
 
-  registerOperationalRoutes(app, { catalogDeps, complianceDeps });
+  registerOperationalRoutes(app, { catalogDeps, complianceDeps, ...(opts?.db !== undefined ? { db: opts.db } : {}) });
 
 
   const organizationRepository = opts?.db !== undefined

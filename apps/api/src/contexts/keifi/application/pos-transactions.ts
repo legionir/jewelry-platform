@@ -106,7 +106,7 @@ export async function createPosTransactionUseCase(
     if (!input.referenceDocumentId) {
       throw new InvalidReferenceDocumentError('-');
     }
-    const trade = await deps.tradeRepository.findById(input.referenceDocumentId);
+    const trade = await deps.tradeRepository.findById(input.referenceDocumentId, input.organizationId);
     if (!trade || trade.organizationId !== input.organizationId) {
       throw new TradeNotFoundError(input.referenceDocumentId);
     }
@@ -135,8 +135,9 @@ export async function createPosTransactionUseCase(
 export async function getPosTransactionUseCase(
   deps: PosTransactionDeps,
   id: string,
+  organizationId?: string,
 ): Promise<PosTransaction> {
-  const transaction = await deps.posTransactionRepository.findById(id);
+  const transaction = await deps.posTransactionRepository.findById(id, organizationId);
   if (!transaction) {
     throw new TradeNotFoundError(id);
   }

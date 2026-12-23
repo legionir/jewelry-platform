@@ -221,11 +221,12 @@ export function registerKeifiRoutes(app: FastifyInstance, deps: KeifiRoutesDeps)
   });
 
   app.post('/api/v1/keifi/trades/:id/confirm', async (request, reply) => {
+    const organizationId = requireOrganizationId(request);
     const { id } = request.params as { id: string };
     const body = tradeConfirmBodySchema.parse(request.body);
     const result = await confirmTradeUseCase(
       { tradeRepository: deps.tradeRepository },
-      { tradeId: id, confirmedByUserId: body.confirmed_by_user_id },
+      { organizationId, tradeId: id, confirmedByUserId: body.confirmed_by_user_id },
     );
     return reply.send({ trade: result.trade });
   });
@@ -255,6 +256,7 @@ export function registerKeifiRoutes(app: FastifyInstance, deps: KeifiRoutesDeps)
   });
 
   app.post('/api/v1/keifi/deliveries/:id/confirm', async (request, reply) => {
+    const organizationId = requireOrganizationId(request);
     const body = deliveryConfirmBodySchema.parse(request.body);
     const { id } = request.params as { id: string };
     const result = await confirmDeliveryUseCase(
@@ -264,7 +266,7 @@ export function registerKeifiRoutes(app: FastifyInstance, deps: KeifiRoutesDeps)
         clock: deps.clock,
         idGenerator: deps.idGenerator,
       },
-      { deliveryId: id, confirmedByUserId: body.confirmed_by_user_id },
+      { organizationId, deliveryId: id, confirmedByUserId: body.confirmed_by_user_id },
     );
     return reply.send({ delivery: result.delivery, trade_status: result.tradeStatus });
   });
@@ -337,6 +339,7 @@ export function registerKeifiRoutes(app: FastifyInstance, deps: KeifiRoutesDeps)
   });
 
   app.post('/api/v1/keifi/repair-orders/:id/transition', async (request, reply) => {
+    const organizationId = requireOrganizationId(request);
     const body = repairTransitionBodySchema.parse(request.body);
     const { id } = request.params as { id: string };
     const result = await transitionRepairOrderUseCase(
@@ -345,7 +348,7 @@ export function registerKeifiRoutes(app: FastifyInstance, deps: KeifiRoutesDeps)
         clock: deps.clock,
         idGenerator: deps.idGenerator,
       },
-      { orderId: id, to: body.to as RepairOrderStatus },
+      { organizationId, orderId: id, to: body.to as RepairOrderStatus },
     );
     return reply.send({ order: result.order });
   });

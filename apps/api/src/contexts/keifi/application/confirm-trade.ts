@@ -20,6 +20,8 @@ export interface ConfirmTradeDeps {
 
 /** ورودی use case. */
 export interface ConfirmTradeInput {
+  /** برای اعمال RLS سازمانی روی خواندن معامله (اختیاری برای سازگاری). */
+  organizationId?: string;
   tradeId: string;
   confirmedByUserId: string;
 }
@@ -34,7 +36,7 @@ export async function confirmTradeUseCase(
   deps: ConfirmTradeDeps,
   input: ConfirmTradeInput,
 ): Promise<ConfirmTradeOutput> {
-  const trade = await deps.tradeRepository.findById(input.tradeId);
+  const trade = await deps.tradeRepository.findById(input.tradeId, input.organizationId);
   if (!trade) {
     throw new TradeNotFoundError(input.tradeId);
   }

@@ -326,3 +326,13 @@
 - **BE-PRD-03 (مهم، رفع شد):** فیلتر `skill` فهرست استادکاران در پیاده‌سازی Kysely با `skills @> [...]` روی jsonb اعمال می‌شود (وگرنه فیلتر بی‌صدا نادیده گرفته می‌شد).
 - **راستی‌آزمایی:** تست یکپارچهٔ PG شمارهٔ ۱۰ کل چرخهٔ تولید (BOM/مسیر → سفارش → انتشار → دستور کار → تخصیص/وضعیت عملیات → برگهٔ کار → تحویل مواد → بستن → QC → رسید کالا با idempotencyKey تکراری → فهرست‌ها و assert مستقیم DB) را پوشش می‌دهد. ۱۰/۱۰ تست PG، ۵۷۸ تست واحد API، typecheck و `check:lines` سبز.
 - **BE-PRD-04 (مهم، باقی):** عدم بررسی ماشین‌محور سقف نسخه‌های BOM/مسیر در هم‌زمانی، و اثبات RLS با نقش غیر-superuser (مثل BE-PRC-04).
+
+### ۱۴.۹ وضعیت اصلاح — ریپوهای واقعی PostgreSQL (گام ۵: keifi/POS و authorization)
+
+- **BE-KEI-01 (بحرانی، رفع شد):** پنج ریپوی keifi (قالب معامله، معامله، تحویل، POS، تعمیر/سفارشی) در حضور `db` روی Kysely/Postgres اجرا می‌شوند.
+- **BE-KEI-02 (بحرانی، رفع شد):** ستون‌های کاربر/مشتری/سند مرجع در جداول keifi از uuid به text تغییر کرد (migration `040`)؛ شناسه‌های آزاد `x-user-id` دیگر خطای ۵۰۰ نمی‌دهند.
+- **BE-AUTH-01 (بحرانی، رفع شد):** تاییدیه‌های حساس و overrideهای نقش روی Postgres پایدار شدند؛ `requested_by`/`decided_by`/`updated_by` به text تغییر کرد (migration `040`).
+- **BE-KEI-03 (مهم، رفع شد):** مسیرهای تأیید معامله/تحویل و انتقال سفارش تعمیر اکنون سازمان را از هدر می‌گیرند تا خواندن با RLS ممکن باشد؛ نسخهٔ in-memory بدون تغییر سازگار ماند.
+- **راستی‌آزمایی:** تست‌های PG ۱۱ و ۱۲ (۱۲/۱۲ سبز)، ۵۷۸ تست واحد API سبز، typecheck مسیرهای API سبز.
+- **BE-KEI-04 (جزئی، باقی):** `listByTrade` و `getPosTransactionUseCase` هنوز مسیر HTTP ندارند؛ صفحه‌بندی فهرست‌های keifi (trades/POS/repair/templates) `limit/offset/total` ندارد.
+- **UI-TS-01 (مهم، باقی):** `tsc -b tsconfig.base.json` روی کل مونوریپو ۱۰۶ خطا می‌دهد (۵۷ خطا در `packages/design-system-angular` و ۴۹ خطا در هفت اپ وب: عمدتاً `exactOptionalPropertyTypes` در `BodyInit`/`RequestInit` و نبود lib دام در کامپوننت‌های design-system). `pnpm typecheck` ریشه پیش از ارتقای UI باید سبز شود.

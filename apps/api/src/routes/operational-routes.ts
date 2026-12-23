@@ -4,6 +4,8 @@
  */
 
 import type { FastifyInstance } from 'fastify';
+import type { Kysely } from 'kysely';
+import type { Database } from '@jip/database';
 import type { CatalogRoutesDeps } from '../contexts/catalog/presentation/catalog.routes.js';
 import type { ComplianceRoutesDeps } from '../contexts/compliance/presentation/compliance.routes.js';
 import { systemClock, uuidGenerator } from '../contexts/memberships/application/ports.js';
@@ -24,6 +26,13 @@ import {
   InMemoryPosTransactionRepository,
   InMemoryRepairOrderRepository,
 } from '../contexts/keifi/infrastructure/in-memory.repositories.js';
+import {
+  KyselyTradeTemplateRepository,
+  KyselyTradeRepository,
+  KyselyDeliveryRepository,
+  KyselyPosTransactionRepository,
+  KyselyRepairOrderRepository,
+} from '../contexts/keifi/infrastructure/kysely.repositories.js';
 import {
   registerImportRoutes,
   type ImportRoutesDeps,
@@ -48,17 +57,24 @@ import { createOptionalSnapshotSource } from '../contexts/ops/application/snapsh
 export interface OperationalRoutesDeps {
   catalogDeps: CatalogRoutesDeps;
   complianceDeps: ComplianceRoutesDeps;
+  /** در صورت حضور، keifi روی Postgres (Kysely) اجرا می‌شود. */
+  db?: Kysely<Database>;
 }
 
 export function registerOperationalRoutes(app: FastifyInstance, deps: OperationalRoutesDeps): void {
-  const { catalogDeps, complianceDeps } = deps;
+  const { catalogDeps, complianceDeps, db } = deps;
 
   const keifiDeps: KeifiRoutesDeps = {
-    templateRepository: new InMemoryTradeTemplateRepository(),
-    tradeRepository: new InMemoryTradeRepository(),
-    deliveryRepository: new InMemoryDeliveryRepository(),
-    posTransactionRepository: new InMemoryPosTransactionRepository(),
-    repairOrderRepository: new InMemoryRepairOrderRepository(),
+    templateRepository: db !== undefined
+      ? new KyselyTradeTemplateRepository(db) : new InMemoryTradeTemplateRepository(),
+    tradeRepository: db !== undefined
+      ? new KyselyTradeRepository(db) : new InMemoryTradeRepository(),
+    deliveryRepository: db !== undefined
+      ? new KyselyDeliveryRepository(db) : new InMemoryDeliveryRepository(),
+    posTransactionRepository: db !== undefined
+      ? new KyselyPosTransactionRepository(db) : new InMemoryPosTransactionRepository(),
+    repairOrderRepository: db !== undefined
+      ? new KyselyRepairOrderRepository(db) : new InMemoryRepairOrderRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };

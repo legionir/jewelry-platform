@@ -50,6 +50,8 @@ export interface CreateDeliveryInput {
 
 /** ورودی use case تأیید تحویل. */
 export interface ConfirmDeliveryInput {
+  /** برای اعمال RLS سازمانی روی خواندن تحویل و معامله. */
+  organizationId?: string;
   deliveryId: string;
   confirmedByUserId: string;
 }
@@ -72,7 +74,7 @@ export async function createDeliveryUseCase(
     throw new InvalidFinenessError(input.fineness);
   }
 
-  const trade = await deps.tradeRepository.findById(input.tradeId);
+  const trade = await deps.tradeRepository.findById(input.tradeId, input.organizationId);
   if (!trade || trade.organizationId !== input.organizationId) {
     throw new TradeNotFoundError(input.tradeId);
   }
@@ -96,12 +98,12 @@ export async function confirmDeliveryUseCase(
   deps: CreateDeliveryDeps,
   input: ConfirmDeliveryInput,
 ): Promise<DeliveryOutput> {
-  const delivery = await deps.deliveryRepository.findById(input.deliveryId);
+  const delivery = await deps.deliveryRepository.findById(input.deliveryId, input.organizationId);
   if (!delivery) {
     throw new TradeNotFoundError(input.deliveryId);
   }
 
-  const trade = await deps.tradeRepository.findById(delivery.tradeId);
+  const trade = await deps.tradeRepository.findById(delivery.tradeId, input.organizationId ?? delivery.organizationId);
   if (!trade) {
     throw new TradeNotFoundError(delivery.tradeId);
   }

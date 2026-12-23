@@ -256,4 +256,117 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
       .where('idempotency_key', '=', fgKey).execute();
     expect(fgRows).toHaveLength(1);
   });
+
+  it('keifi trades, deliveries, POS and repair orders persist through Kysely repositories', async () => {
+    const who = await login();
+    const h = { authorization: 'Bearer ' + who.token, 'x-organization-id': who.orgId };
+    const post = (url: string, payload: Record<string, unknown> = {}) =>
+      app.inject({ method: 'POST', url, headers: h, payload });
+    const get = (url: string) => app.inject({ method: 'GET', url, headers: h });
+
+    const template = await post('/api/v1/keifi/trade-templates', {
+      code: 'TT-' + suffix, title: 'قالب خرید طلا',
+      fields: [{ name: 'note', type: 'text', required: false }],
+    });
+    expect(template.statusCode, template.body).toBe(201);
+    const templateId = template.json().template.id as string;
+
+    const trade = await post('/api/v1/keifi/trades', {
+      template_id: templateId, title: 'معاملهٔ آزمایشی', declared_weight_g: '5.250',
+      declared_fineness: 750, counterparty_user_id: 'customer-1',
+    });
+    expect(trade.statusCode, trade.body).toBe(201);
+    const tradeId = trade.json().trade.id as string;
+
+    const delivery = await post(`/api/v1/keifi/trades/${tradeId}/deliveries`, {
+      weight_g: '5.250', fineness: 750,
+    });
+    expect(delivery.statusCode, delivery.body).toBe(201);
+    const deliveryId = delivery.json().delivery.id as string;
+    const confirmedDelivery = await post(`/api/v1/keifi/deliveries/${deliveryId}/confirm`, {
+      confirmed_by_user_id: 'customer-1',
+    });
+    expect(confirmedDelivery.statusCode, confirmedDelivery.body).toBe(200);
+    expect(confirmedDelivery.json().delivery.status).toBe('confirmed');
+
+    const confirmedTrade = await post(`/api/v1/keifi/trades/${tradeId}/confirm`, {
+      confirmed_by_user_id: 'customer-1',
+    });
+    expect(confirmedTrade.statusCode, confirmedTrade.body).toBe(200);
+    expect(confirmedTrade.json().trade.status).toBe('confirmed');
+
+    const pos = await post('/api/v1/keifi/pos/transactions', {
+      type: 'conversion', total_amount: '1000', rate_snapshot: '50', reference_document_id: tradeId,
+      items: [{ sku_id: 'sku-1', weight_g: '1', fineness: 750, quantity: 1, unit_amount: '1000' }],
+    });
+    expect(pos.statusCode, pos.body).toBe(201);
+    const posList = await get('/api/v1/keifi/pos/transactions');
+    expect(posList.json().total).toBeGreaterThanOrEqual(1);
+
+    const repair = await post('/api/v1/keifi/repair-orders', {
+      kind: 'repair', title: 'تعمیر انگشتر', description: 'سایز', weight_g: '2', fineness: 750,
+      estimated_cost: '500', customer_id: 'customer-1',
+    });
+    expect(repair.statusCode, repair.body).toBe(201);
+    const repairId = repair.json().order.id as string;
+    const moved = await post(`/api/v1/keifi/repair-orders/${repairId}/transition`, { to: 'in_progress' });
+    expect(moved.statusCode, moved.body).toBe(200);
+    expect(moved.json().order.status).toBe('in_progress');
+    const repairs = await get('/api/v1/keifi/repair-orders');
+    expect(repairs.json().items[0].status).toBe('in_progress');
+
+    const tradeRow = await db.selectFrom('trades').select(['id', 'status'])
+      .where('id', '=', tradeId).executeTakeFirst();
+    expect(tradeRow?.status).toBe('confirmed');
+    const deliveryRows = await db.selectFrom('deliveries').select('id')
+      .where('trade_id', '=', tradeId).execute();
+    expect(deliveryRows).toHaveLength(1);
+    const repairRow = await db.selectFrom('repair_orders').select('status')
+      .where('id', '=', repairId).executeTakeFirst();
+    expect(repairRow?.status).toBe('in_progress');
+  });
+
+  it('authorization approvals and role overrides persist through Kysely repositories', async () => {
+    const who = await login();
+    const h = { authorization: 'Bearer ' + who.token, 'x-organization-id': who.orgId };
+    const post = (url: string, payload: Record<string, unknown> = {}) =>
+      app.inject({ method: 'POST', url, headers: h, payload });
+    const get = (url: string) => app.inject({ method: 'GET', url, headers: h });
+
+    const requested = await post('/auth/approvals', {
+      action: 'ledger:adjust', payload: { note: 'اصلاح آزمایشی' }, requestedBy: 'requester-1',
+    });
+    expect(requested.statusCode, requested.body).toBe(201);
+    const approvalId = requested.json().data.id as string;
+    expect(requested.json().data.status).toBe('pending');
+
+    const pending = await get('/auth/approvals?status=pending');
+    expect(pending.statusCode, pending.body).toBe(200);
+    expect(pending.json().total).toBeGreaterThanOrEqual(1);
+
+    const decided = await post(`/auth/approvals/${approvalId}/decide`, {
+      decidedBy: 'approver-2', decision: 'approve', reason: 'تأیید آزمایشی',
+    });
+    expect(decided.statusCode, decided.body).toBe(200);
+    expect(decided.json().data.status).toBe('approved');
+    expect(decided.json().data.decidedBy).toBe('approver-2');
+
+    const override = await app.inject({
+      method: 'PUT', url: '/auth/roles/viewer/permissions', headers: h,
+      payload: { permissionCode: 'catalog:read', effect: 'deny' },
+    });
+    expect(override.statusCode, override.body).toBe(200);
+    const after = await get('/auth/roles/viewer/permissions');
+    expect(after.statusCode, after.body).toBe(200);
+    expect(after.json().data.permissions).not.toContain('catalog:read');
+
+    const approvalRow = await db.selectFrom('sensitive_approvals').select(['status', 'decided_by'])
+      .where('id', '=', approvalId).executeTakeFirst();
+    expect(approvalRow?.status).toBe('approved');
+    expect(approvalRow?.decided_by).toBe('approver-2');
+    const overrideRows = await db.selectFrom('role_permissions').select(['role_code', 'effect'])
+      .where('organization_id', '=', who.orgId).where('role_code', '=', 'viewer').execute();
+    expect(overrideRows).toHaveLength(1);
+    expect(overrideRows[0]?.effect).toBe('deny');
+  });
 });

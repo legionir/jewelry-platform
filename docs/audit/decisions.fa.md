@@ -47,3 +47,10 @@
 - **اثر:** اثر انگشت بازیگر در سوابق قابل‌ردیابی تولید/کیفیت حفظ می‌شود. **ریسک:** نبود FK روی این ستون‌ها (قبلاً هم برای UUIDها نبود).
 - **مکمل ساختاری:** تست‌های PG تجاری/تولیدی به `pg.trade.integration.test.ts` منتقل و سیم‌کشی تولید به `routes/production-wiring.ts` منتقل شد تا هر فایل زیر ۶۰۰ خط بماند.
 - **مکمل (فیلتر مهارت):** فیلتر `skill` در `GET /karigars` با عملگر `@>` روی jsonb پیاده شد و در تست PG با `skills` واقعی تأیید شد.
+
+## D-10 — ۲۰۲۶-۱۲-۲۳ — keifi و authorization روی Postgres؛ سازمان اختیاری در findById
+- **موضوع:** ریپوهای keifi (قالب معامله، معامله، تحویل، تراکنش POS، سفارش تعمیر) و authorization (تاییدیهٔ حساس، override نقش) in-memory بودند؛ ستون‌های `*_user_id`/`customer_id`/`reference_document_id`/`requested_by`/`decided_by`/`updated_by` از نوع uuid بودند و شناسه‌های آزاد مسیرها را رد می‌کردند.
+- **انتخاب ۱:** migration `040_keifi_auth_actor_text` این ده ستون را به text تغییر داد.
+- **انتخاب ۲:** امضای `findById(id, organizationId?)` و `listByTrade(tradeId, organizationId?)` در پورت‌های keifi اختیاریِ سازمان گرفت؛ use caseها سازمان را از ورودی/هدر پاس می‌دهند و در نبود آن ریپوی Kysely `null`/`[]` برمی‌گرداند (بدون نشت بین‌سازمانی). برای همین سه مسیر `trades/:id/confirm`، `deliveries/:id/confirm` و `repair-orders/:id/transition` اکنون `x-organization-id` را الزامی می‌خوانند (سازگار با بقیهٔ مسیرها).
+- **ریسک:** فراخوان‌های مستقیم ریپوی Kysely بدون سازمان نتیجهٔ خالی می‌گیرند؛ نسخهٔ in-memory دست‌نخورده و سازگار با تست‌های واحد است.
+- **راستی‌آزمایی:** تست‌های PG ۱۱ (چرخهٔ قالب→معامله→تحویل→تأیید→POS تبدیل→تعمیر→انتقال وضعیت + assert مستقیم جداول) و ۱۲ (درخواست/تصمیم تاییدیه + override نقش + assert جداول). مجموع ۱۲/۱۲ تست PG، ۵۷۸ تست واحد API، typecheck مسیرهای API و `check:lines` سبز.

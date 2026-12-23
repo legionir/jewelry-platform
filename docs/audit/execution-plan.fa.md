@@ -156,3 +156,10 @@
 - ⏳ **UI/UX:** ارتقای UI با سیستم طراحی Stitch (پروژهٔ `projects/15487870864316202677`) روی هفت بخش، رفع شکاف‌های ریسپانسیو/دسترس‌پذیری، حالت‌های خالی/خطا/بارگذاری.
 - ⏳ **صفحه‌بندی:** باقی‌ماندهٔ فهرست‌ها (limit/offset/total).
 - ⏳ **CI:** فعال شدن GitHub Actions منوط به رفع مانع صورت‌حساب حساب است؛ `typescript-eslint` نصب نیست و لینت TS اجرا نمی‌شود.
+
+### به‌روزرسانی گام ۳ — keifi/POS و authorization (۲۰۲۶-۱۲-۲۳)
+
+- ✅ ۵ ریپوی keifi + ۲ ریپوی authorization روی Postgres (Kysely)، migration `040`، تست‌های PG ۱۱ و ۱۲. وضعیت: انجام‌شده.
+- ⏳ باقی ریپوهای Postgres: notifications (۱)، compliance (۳)، consumer-discovery (۴).
+- ⏳ یافتهٔ جدید UI-TS-01: ۱۰۶ خطای typecheck در `packages/design-system-angular` و هفت اپ وب (پیش‌نیاز ارتقای UI/Stitch).
+- معیار پذیرش این بخش: «تست PG سبز با assert مستقیم جداول، نبود ریپوی in-memory در مسیر production هنگام وجود `db`، سبز بودن تست‌های واحد و `check:lines`» — محقق شد.
