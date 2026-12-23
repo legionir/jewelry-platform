@@ -24,7 +24,7 @@
 **سه ریسک اصلی که فعلاً مانع عرضه عمومی هستند:**
 
 1. **هیچ داده‌ای در پایگاه‌داده ذخیره نمی‌شود.** ترکیب وابستگی‌ها در `apps/api/src/routes/index.ts` همه مخازن را InMemory می‌سازد و `createDatabase`/`runMigrations` در هیچ‌کجای `apps/api` صدا زده نمی‌شوند؛ بنابراین `DATABASE_URL` بی‌استفاده است و همه داده‌ها با هر ری‌استارت از بین می‌روند.
-2. **احراز هویت و مجوزدهی عملاً وجود ندارد.** هویت کاربر از هدرهای خوداظهار (`x-user-id`، `x-role`، `x-organization-id`، `x-platform-key`) خوانده می‌شود؛ `verifyAccessToken` تعریف شده ولی در هیچ مسیری استفاده نشده است.
+2. **احراز هویت و مجوزدهی عملاً وجود ندارد.** *(به‌روزرسانی فاز ۰.۵: این مورد رفع شد — `auth-guard` توکن JWT را روی مسیرهای خصوصی الزامی می‌کند و `access-control` عضویت فعال + مجوز نقش را روی هر درخواست سازمانی بررسی می‌کند؛ هدر `x-user-id` دیگر منبع هویت نیست. جزئیات و موارد باقی‌مانده در بخش ۱۲.)*
 3. **پرداخت و ادمین پلتفرم fail-open هستند.** callback پرداخت فقط با `gatewayRef` و درگاه Fake کار می‌کند، چند endpoint ادمین و ops بدون کلید پلتفرم در دسترس‌اند و کلید پیش‌فرض `dev-platform-key` در نبود متغیر محیطی فعال می‌شود.
 
 موازی با این‌ها، **قالب UI در همهٔ اپ‌ها ضعیف است**: متغیرهای `--jip-*` به‌کاررفته در استایل اپ‌ها در `tokens.css` تعریف نشده‌اند (نام‌ها `--color-*` هستند) و ۴۷۰ رنگ هگز هاردکد در کامپوننت‌ها وجود دارد؛ نتیجه اینکه توکن‌های طراحی و تم تیره در عمل اعمال نمی‌شوند.
@@ -214,3 +214,32 @@
 3. **P2 (تجربه و کیفیت):** بازطراحی UI با DS و Stitch (UI-04..10)، تست‌ها (QLT-01/02/03)، مستندسازی spec coverage.
 
 جزئیات اجرایی، معیارهای پذیرش و وضعیت پیاده‌سازی در `docs/audit/execution-plan.fa.md` آمده است.
+
+---
+
+## ۱۲) به‌روزرسانی امنیتی (دور دوم — بازبینی روی پایهٔ جدید master)
+
+- **پایهٔ بازبینی:** `master@88f3dc8` (شامل `plugins/auth-guard.ts` و صفحه‌های ورود اپ‌ها) + شاخهٔ `feat/prod-readiness-phase-1`
+- **دامنه:** احراز هویت/مجوزدهی API، composition ریشه، CI، قرمزی بیلد master.
+- **روش:** بازبینی کد مسیرهای auth/tenant/membership و همهٔ readerهای هدر هویت؛ تست یکپارچه روی `buildApp` واقعی.
+
+### ۱۲.۱ یافته‌های رفع‌شده
+
+| شناسه | شدت | شواهد اصلاح (فایل:خط) | یافتهٔ قبلی | وضعیت |
+|---|---|---|---|---|
+| API-B-02 | بحرانی | `apps/api/src/plugins/auth-guard.ts:55-57,83,115-124`؛ `apps/api/src/plugins/access-control.ts:157-192`؛ `apps/api/src/app.ts:87` | هویت از هدر `x-user-id` و نقش از `x-role` | ✅ رفع شد: JWT روی مسیرهای خصوصی الزامی است؛ نقش از عضویت فعال سازمان خوانده می‌شود؛ `x-user-id`/`x-actor-id` در حضور guard نادیده گرفته می‌شوند (`identity.routes.ts`، `membership.routes.ts`، `pricing.routes.ts`، `keifi.routes.ts`، `compliance.routes.ts`، `production.routes.ts`). تست‌ها: `access-control.test.ts` (۹ تست) و `app.auth-rbac.test.ts` (۲ تست e2e روی اپ واقعی). |
+| API-B-03 / API-B-19 | بحرانی/مهم | `access-control.ts:69-141,180-190`؛ `contexts/authorization/domain/permissions.ts` | اعتماد به `x-organization-id` و نقش اعلامی کلاینت | ✅ بخش عمده رفع شد: عضویت فعال + نگاشت مسیر→مجوز (جدول `DOMAIN_POLICIES`) + بررسی ماتریس نقش؛ پیشوندهای نام‌نگاشت‌شده برای نوشتن fail-closed (فقط owner/admin). مستند: `docs/security/auth-rbac.md`. |
+| ADM-B-02 (بخش auth) | بحرانی | `auth-guard.ts:50-57,83`؛ `platform-admin.routes.ts:43-51` | `/admin/*` فاقد مرز احراز هویت یکنواخت | ✅ بخشی: `/admin/*` از JWT معاف ولی همهٔ routeها با `x-platform-key` fail-closed (۵۰۳ در نبود کلید) و مقایسه timing-safe محافظت می‌شوند؛ مهاجرت به JWT ادمین پلتفرم باقی است. |
+| QLT-03 (بیلد master) | مهم | `apps/api/src/routes/index.ts` (۶۹۳ → ۵۳۳ خط)؛ `routes/operational-routes.ts`؛ `routes/organization-suite-routes.ts`؛ `packages/design-system-showcase/app.config.ts` | `routes/index.ts` بالای سقف ۶۰۰ خط؛ بیلد `design-system-showcase` قرمز | ✅ رفع شد: `check:lines` سبز (۱۳۵۲ فایل، سقف ۶۰۰)؛ `pnpm build` سبز. |
+| QLT-03 (CI) | مهم | `.github/workflows/ci.yml` (`branches: [main, master]` برای push و pull_request) | CI فقط `main` را پوشش می‌داد | ✅ بخشی: چک‌ها روی PRها به `master` و push به `master` هم اجرا می‌شوند. |
+
+### ۱۲.۲ یافته‌های جدید / باقی‌مانده
+
+| شناسه | شدت | شواهد (فایل:خط) | یافته | تاثیر | پیشنهاد |
+|---|---|---|---|---|---|
+| API-B-20 | مهم | `plugins/auth-guard.ts:55-57`؛ `platform-admin.routes.ts:43-51` | مسیرهای `/admin/*` با یک کلید ثابت مشترک محافظت می‌شوند، نه هویت ادمین؛ کلید در هدر ارسالی از اپ `platform-admin-web` در localStorage نگه داشته می‌شود (ADM-F-01). | بدون audit trail فردی و بدون انقضا/چرخش. | JWT ادمین با نقش `platform_admin` + انقضای کوتاه، ثبت actor در audit، حذف کلید از localStorage. |
+| API-B-21 | مهم | `access-control.ts:173-180` (خواندن عضویت از repository به‌ازای هر درخواست)؛ `routes/organization-suite-routes.ts` | هر درخواست سازمانی یک کوئری عضویت دارد؛ بدون کش/درخواست-اسکوپ؛ در حالت DB واقعی هزینهٔ اضافه دارد اما امن است (fail-closed). | تأخیر اضافه در بار بالا. | کش کوتاه‌مدت (۵–۳۰ ثانیه) با کلید org+user یا بارگذاری در همان query تراکنش؛ ابطال با تغییر عضویت. |
+| API-B-22 | مهم | `apps/api/src/routes/index.ts` (مخازن همچنان InMemory در نبود `db`)؛ `app.ts:82-86` | `buildApp` بدون `db` برای همهٔ contexts (identity، memberships، catalog و…) هنوز InMemory است؛ `DATABASE_URL` در مسیر اجرایی به composition واقعی وصل نشده مگر با تزریق `db`. | با ری‌استارت داده از بین می‌رود؛ رفع نشده و مهم‌ترین مانع عرضه است. | ریشهٔ ترکیب بر اساس env: `db` واقعی → مخازن Kysely؛ اجرای مهاجرت‌ها؛ healthcheck `SELECT 1`. |
+| QLT-09 | مهم | `package.json` (`eslint ^9.15.0`)؛ `eslint.config.js`؛ نبود `typescript-eslint` | لینت TS هنوز فعال نیست: در نبود `typescript-eslint` فایل‌های `.ts/.tsx` ignore می‌شوند (توضیح در کامنت config). | ~۷۸۰ خطای احتمالی لینت دیده نمی‌شود؛ CI سبز است اما بدون لینت کد. | نصب `typescript-eslint`، رفع تدریجی خطاها، سپس حذف ignore. |
+| QLT-10 | جزئی | `permissions` در `authorization/domain/permissions.ts`؛ تست‌های RBAC جدید | پوشش تست RBAC روی نقش‌های اصلی است؛ نقش‌های `accountant/warehouse` و چند پیشوند (`/payments`، `/documents`) تست اختصاصی ندارند. | رگرسیون سیاست‌ها بدون تست. | جدول تست parametrized روی نقش×مسیر×متد. |
+| QLT-11 | جزئی | `docs/security/pentest.md` | چک‌لیست پنتست هنوز «JWT» را در بخش دستی دارد و بخش auth/RBAC جدید را بازتاب نمی‌دهد. | مستند قدیمی. | افزودن سطرهای تست نفوذ برای جعل `x-organization-id`/`x-user-id` و ارجاع به `auth-rbac.md`. |
