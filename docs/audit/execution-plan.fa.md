@@ -163,3 +163,10 @@
 - ⏳ باقی ریپوهای Postgres: notifications (۱)، compliance (۳)، consumer-discovery (۴).
 - ⏳ یافتهٔ جدید UI-TS-01: ۱۰۶ خطای typecheck در `packages/design-system-angular` و هفت اپ وب (پیش‌نیاز ارتقای UI/Stitch).
 - معیار پذیرش این بخش: «تست PG سبز با assert مستقیم جداول، نبود ریپوی in-memory در مسیر production هنگام وجود `db`، سبز بودن تست‌های واحد و `check:lines`» — محقق شد.
+
+### به‌روزرسانی گام ۴ — notifications و compliance (۲۰۲۶-۱۲-۲۳)
+
+- ✅ ریپوی اعلان‌ها و دو ریپوی compliance روی Postgres، migrationهای 041 و 042، تست‌های PG ۱۳ و ۱۴.
+- ⏳ باقی ریپوهای Postgres: consumer-discovery (۴ ریپو: seller profile، استعلام، علاقه‌مندی، گزارش تخلف).
+- ⏳ فاز ۷: صفحه‌بندی فهرست‌های keifi/Trade/POS/تعمیر؛ فیلتر اعلان سازمانی و مسیر ایجاد اعلان.
+- ⏳ اثبات RLS با نقش غیر-superuser در CI؛ ⏳ UI-TS-01 (۱۰۶ خطای typecheck وب‌اپ‌ها و design-system)؛ ⏳ ارتقای UI هفت بخش با Stitch.

@@ -54,3 +54,16 @@
 - **انتخاب ۲:** امضای `findById(id, organizationId?)` و `listByTrade(tradeId, organizationId?)` در پورت‌های keifi اختیاریِ سازمان گرفت؛ use caseها سازمان را از ورودی/هدر پاس می‌دهند و در نبود آن ریپوی Kysely `null`/`[]` برمی‌گرداند (بدون نشت بین‌سازمانی). برای همین سه مسیر `trades/:id/confirm`، `deliveries/:id/confirm` و `repair-orders/:id/transition` اکنون `x-organization-id` را الزامی می‌خوانند (سازگار با بقیهٔ مسیرها).
 - **ریسک:** فراخوان‌های مستقیم ریپوی Kysely بدون سازمان نتیجهٔ خالی می‌گیرند؛ نسخهٔ in-memory دست‌نخورده و سازگار با تست‌های واحد است.
 - **راستی‌آزمایی:** تست‌های PG ۱۱ (چرخهٔ قالب→معامله→تحویل→تأیید→POS تبدیل→تعمیر→انتقال وضعیت + assert مستقیم جداول) و ۱۲ (درخواست/تصمیم تاییدیه + override نقش + assert جداول). مجموع ۱۲/۱۲ تست PG، ۵۷۸ تست واحد API، typecheck مسیرهای API و `check:lines` سبز.
+
+## D-11 — ۲۰۲۶-۱۲-۲۳ — notifications روی Postgres
+- **موضوع:** ریپوی اعلان‌ها in-memory بود و ستون `user_id` از نوع uuid مقادیر رشته‌ای مسیر را رد می‌کرد.
+- **انتخاب:** `KyselyNotificationRepository` (create/findById/save/saveMany/list/countUnread) در `contexts/notifications/infrastructure/kysely.repositories.ts`؛ migration `041_notifications_user_text` ستون `user_id` را به text برد؛ سیم‌کشی در `organization-suite-routes.ts` با `db !== undefined`.
+- **معنای فیلترها:** عیناً مثل in-memory؛ `userId` نامشخص = همه، null = فقط broadcast، رشته = همان کاربر.
+- **یافتهٔ باقی:** فیلتر «فقط اعلان‌های سازمانی» (userId=null) از مسیر HTTP قابل انتخاب نیست چون schema `z.string().min(1)` است؛ مسیر ایجاد اعلان هم HTTP ندارد. ثبت شد برای فاز بعد.
+- **راستی‌آزمایی:** تست PG ۱۳.
+
+## D-12 — ۲۰۲۶-۱۲-۲۳ — compliance روی Postgres
+- **موضوع:** ریپوهای rulebook و صورتحساب‌های مالیاتی in-memory بودند؛ ستون‌های `created_by_user_id` uuid بودند و شناسهٔ کاربر احرازشده/تستی را رد می‌کردند.
+- **انتخاب:** `KyselyRulebookRepository` و `KyselyComplianceInvoiceRepository` (اقلام با delete+insert در هر update، مثل رسیدهای خرید)؛ migration `042_compliance_actor_text`؛ امضای `findById(id, organizationId?)` در پورت‌ها و پاس‌دادن سازمان در چهار فراخوان use case (بدون سازمان → null).
+- **نکته:** `numeric` پستگرس جمع را `'65.00'` برمی‌گرداند در حالی که in-memory `'65'` می‌داد؛ تست‌ها عددی مقایسه می‌کنند. این ناهمگونی قالب رشتهٔ پول بین دو پیاده‌سازی یک یافتهٔ جزئی است.
+- **راستی‌آزمایی:** تست PG ۱۴ (ساخت/فعال‌سازی rulebook + صدور صورتحساب + assert مستقیم سه جدول).

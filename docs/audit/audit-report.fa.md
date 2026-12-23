@@ -336,3 +336,12 @@
 - **راستی‌آزمایی:** تست‌های PG ۱۱ و ۱۲ (۱۲/۱۲ سبز)، ۵۷۸ تست واحد API سبز، typecheck مسیرهای API سبز.
 - **BE-KEI-04 (جزئی، باقی):** `listByTrade` و `getPosTransactionUseCase` هنوز مسیر HTTP ندارند؛ صفحه‌بندی فهرست‌های keifi (trades/POS/repair/templates) `limit/offset/total` ندارد.
 - **UI-TS-01 (مهم، باقی):** `tsc -b tsconfig.base.json` روی کل مونوریپو ۱۰۶ خطا می‌دهد (۵۷ خطا در `packages/design-system-angular` و ۴۹ خطا در هفت اپ وب: عمدتاً `exactOptionalPropertyTypes` در `BodyInit`/`RequestInit` و نبود lib دام در کامپوننت‌های design-system). `pnpm typecheck` ریشه پیش از ارتقای UI باید سبز شود.
+
+### ۱۴.۱۰ وضعیت اصلاح — ریپوهای PostgreSQL (گام ۶: notifications و compliance)
+
+- **BE-NOT-01 (بحرانی، رفع شد):** ریپوی اعلان‌ها روی Kysely/Postgres؛ `user_id` به text (migration 041).
+- **BE-NOT-02 (جزئی، باقی):** مسیر HTTP برای ایجاد اعلان وجود ندارد و فیلتر «فقط سازمانی» از HTTP قابل انتخاب نیست.
+- **BE-CMP-01 (بحرانی، رفع شد):** rulebook و صورتحساب مالیاتی روی Postgres؛ `created_by_user_id` به text (migration 042).
+- **BE-CMP-02 (مهم، رفع شد):** `findById` هر دو ریپو سازمان را می‌گیرد تا RLS برقرار باشد.
+- **BE-CMP-03 (جزئی، باقی):** ناهمگونی قالب رشتهٔ مبلغ (`'65.00'` در PG، `'65'` در in-memory)؛ `ReportInventoryRepository` هنوز in-memory است.
+- **راستی‌آزمایی:** تست‌های PG ۱۳ و ۱۴ (۱۴/۱۴ در دو فایل سبز)، ۵۷۸ تست واحد API، typecheck API، `check:lines` (۱۳۹۸ فایل).
