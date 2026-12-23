@@ -218,4 +218,36 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     expect(after?.status).toBe('sent');
     expect(after?.processedAt).not.toBeNull();
   });
+
+  it('billing lifecycle: due trial expires in PostgreSQL via Kysely listDueForLifecycle + run endpoint', async () => {
+    const { token, orgId } = await login();
+    const headers = { authorization: 'Bearer ' + token, 'x-organization-id': orgId };
+
+    const plan = await app.inject({
+      method: 'POST', url: '/plans', headers,
+      payload: { code: 'LIFE-' + suffix, name: 'پلن چرخه', priceRial: 500000, billingCycle: 'monthly', trialDays: 0 },
+    });
+    expect(plan.statusCode, JSON.stringify(plan.json())).toBe(201);
+    const sub = await app.inject({
+      method: 'POST', url: `/organizations/${orgId}/subscription`, headers, payload: { planId: plan.json().id },
+    });
+    expect(sub.statusCode, JSON.stringify(sub.json())).toBe(200);
+    expect(sub.json().status).toBe('trial');
+
+    const forbidden = await app.inject({ method: 'POST', url: '/billing/lifecycle/run', headers });
+    expect(forbidden.statusCode).toBe(403);
+
+    const run = await app.inject({
+      method: 'POST', url: '/billing/lifecycle/run',
+      headers: { ...headers, 'x-platform-key': 'dev-platform-key' },
+      payload: { limit: 500 },
+    });
+    expect(run.statusCode, JSON.stringify(run.json())).toBe(200);
+    expect(run.json().updated).toBeGreaterThanOrEqual(1);
+    expect(run.json().expired).toBeGreaterThanOrEqual(1);
+
+    const after = await app.inject({ method: 'GET', url: `/organizations/${orgId}/subscription`, headers });
+    expect(after.statusCode, JSON.stringify(after.json())).toBe(200);
+    expect(after.json().status).toBe('expired');
+  });
 });

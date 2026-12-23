@@ -404,3 +404,64 @@ describe('memberships — RBAC', () => {
     expect(hasPermission(MembershipRole.Warehouse, Permission.LedgerWrite)).toBe(false);
   });
 });
+
+describe('memberships — سقف پلن در دعوت عضو (maxUsers)', () => {
+  it('وقتی به سقف کاربران پلن رسیده‌ایم، دعوت رد می‌شود و دعوت یتیمی ثبت نمی‌شود', async () => {
+    const ctx = buildContext();
+    const { InMemoryPlanRepository, InMemorySubscriptionRepository } = await import(
+      '../billing/infrastructure/in-memory.repositories.js'
+    );
+    const { LimitExceededError } = await import('../billing/domain/errors.js');
+    const planRepository = new InMemoryPlanRepository();
+    const subscriptionRepository = new InMemorySubscriptionRepository();
+    const now = new Date('2026-01-01T00:00:00Z');
+    await planRepository.create({
+      id: 'plan-limit-1',
+      code: 'starter',
+      name: 'Starter',
+      priceRial: 100000,
+      billingCycle: 'monthly',
+      trialDays: 14,
+      isActive: true,
+      features: ['maxUsers'],
+      limits: { maxUsers: 1 },
+      createdAt: now,
+      updatedAt: now,
+    });
+    await subscriptionRepository.create({
+      id: 'sub-limit-1',
+      organizationId: ORG,
+      planId: 'plan-limit-1',
+      status: 'active',
+      startedAt: now,
+      currentPeriodStart: now,
+      currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      trialEndsAt: null,
+      graceEndsAt: null,
+      canceledAt: null,
+      suspendedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await expect(
+      inviteMember(
+        {
+          membershipRepository: ctx.membershipRepository,
+          invitationRepository: ctx.invitationRepository,
+          userDirectory: ctx.userDirectory,
+          smsSender: ctx.smsSender,
+          clock: ctx.clock,
+          idGenerator: ctx.idGenerator,
+          planRepository,
+          subscriptionRepository,
+        },
+        { organizationId: ORG, requesterUserId: OWNER, phone: NEW_PHONE, role: MembershipRole.Viewer },
+      ),
+    ).rejects.toBeInstanceOf(LimitExceededError);
+
+    // هیچ دعوتی نباید ثبت شده باشد (قبلاً enforce بعد از create بود و ردیف یتیم می‌ماند).
+    const invitations = await ctx.invitationRepository.listByOrganization(ORG);
+    expect(invitations.length).toBe(0);
+  });
+});

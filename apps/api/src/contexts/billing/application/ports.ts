@@ -25,6 +25,11 @@ export interface SubscriptionRepository {
   findByOrganization(organizationId: string): Promise<Subscription | null>;
   create(subscription: Subscription): Promise<Subscription>;
   update(subscription: Subscription): Promise<Subscription>;
+  /**
+   * اشتراک‌هایی که در زمان `now` نیاز به ارزیابی چرخه حیات دارند
+   * (trial منقضی، دوره active گذشته، یا مهلت past_due/grace تمام‌شده).
+   */
+  listDueForLifecycle(now: Date, limit: number): Promise<Subscription[]>;
 }
 
 /** تولید شناسه یکتا (تزریق‌شده تا تست‌ها قابل پیش‌بینی باشند). */

@@ -53,3 +53,14 @@ export {
   enforceLimit,
 } from './entitlement-enforcement.js';
 export type { EntitlementEnforcementDeps } from './entitlement-enforcement.js';
+
+export {
+  evaluateDueSubscriptions,
+  evaluateSubscriptionById,
+  evaluateSubscriptionForOrganization,
+} from './evaluate-subscriptions.js';
+export type {
+  EvaluateSubscriptionsDeps,
+  EvaluateSubscriptionsInput,
+  EvaluateSubscriptionsOutput,
+} from './evaluate-subscriptions.js';

@@ -264,6 +264,10 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   };
   registerOutboxRoutes(app, outboxDeps);
 
+  const billingPlatformKey =
+    opts?.platformAdminKey ??
+    process.env.PLATFORM_ADMIN_KEY ??
+    (process.env.NODE_ENV === 'production' ? '' : 'dev-platform-key');
   const billingDeps: BillingRoutesDeps = {
     planRepository: opts?.db !== undefined ? new KyselyPlanRepository(opts.db) : new InMemoryPlanRepository(),
     subscriptionRepository: opts?.db !== undefined
@@ -280,6 +284,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     }),
     clock: systemClock,
     idGenerator: uuidGenerator,
+    ...(billingPlatformKey !== '' ? { platformKey: billingPlatformKey } : {}),
   };
   registerBillingRoutes(app, billingDeps);
 

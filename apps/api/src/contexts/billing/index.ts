@@ -69,3 +69,15 @@ export {
   enforceLimit,
 } from './application/entitlement-enforcement.js';
 export type { EntitlementEnforcementDeps } from './application/entitlement-enforcement.js';
+export {
+  evaluateDueSubscriptions,
+  evaluateSubscriptionById,
+  evaluateSubscriptionForOrganization,
+} from './application/evaluate-subscriptions.js';
+export type {
+  EvaluateSubscriptionsDeps,
+  EvaluateSubscriptionsInput,
+  EvaluateSubscriptionsOutput,
+} from './application/evaluate-subscriptions.js';
+export { DEFAULT_GRACE_DAYS, hasPaidAccess, evaluateLifecycle } from './domain/lifecycle.js';
+export type { LifecyclePolicy, LifecycleEvaluation } from './domain/lifecycle.js';

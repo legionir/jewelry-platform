@@ -28,6 +28,10 @@ import { getInvoice } from '../application/get-invoice.js';
 import { initiatePaymentUseCase } from '../application/initiate-payment.js';
 import { handlePaymentCallbackUseCase } from '../application/handle-payment-callback.js';
 import { voidInvoiceUseCase } from '../application/void-invoice.js';
+import {
+  evaluateDueSubscriptions,
+  evaluateSubscriptionForOrganization,
+} from '../application/evaluate-subscriptions.js';
 import type {
   Clock,
   IdGenerator,
@@ -47,6 +51,8 @@ export interface BillingRoutesDeps {
   paymentGateway: PaymentGateway;
   clock: Clock;
   idGenerator: IdGenerator;
+  /** کلید ادمین پلتفرم برای routeهای ops مثل اجرای ارزیابی چرخه حیات. */
+  platformKey?: string;
 }
 
 /** schema ایجاد پلن. */
@@ -183,9 +189,31 @@ export function registerBillingRoutes(
 
   app.get('/organizations/:organizationId/subscription', async (request) => {
     const params = organizationParamsSchema.parse(request.params);
+    // ارزیابی تنبل: اگر trial/دوره/مهلت گذشته باشد، وضعیت همان لحظه اصلاح می‌شود.
+    await evaluateSubscriptionForOrganization(
+      { subscriptionRepository: deps.subscriptionRepository, clock: deps.clock },
+      params.organizationId,
+    );
     return getSubscriptionByOrganization(
       { subscriptionRepository: deps.subscriptionRepository },
       params.organizationId,
+    );
+  });
+
+  // اجرای سررسید اشتراک‌ها (trial/period/grace) — عملیات ادمین پلتفرم.
+  // برای cron/Scheduler هم قابل فراخوانی است؛ idempotent.
+  app.post('/billing/lifecycle/run', async (request, reply) => {
+    const key = request.headers['x-platform-key'];
+    if (deps.platformKey === undefined || deps.platformKey === '' || typeof key !== 'string' || key !== deps.platformKey) {
+      return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'دسترسی ادمین پلتفرم لازم است.' } });
+    }
+    const body = z
+      .object({ limit: z.coerce.number().int().min(1).max(1000).optional() })
+      .optional()
+      .parse(request.body ?? undefined);
+    return evaluateDueSubscriptions(
+      { subscriptionRepository: deps.subscriptionRepository, clock: deps.clock },
+      body?.limit !== undefined ? { limit: body.limit } : {},
     );
   });
 

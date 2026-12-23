@@ -87,6 +87,27 @@ export class InMemorySubscriptionRepository implements SubscriptionRepository {
     this.subscriptions.set(subscription.id, subscription);
     return subscription;
   }
+
+  async listDueForLifecycle(now: Date, limit: number): Promise<Subscription[]> {
+    const due: Subscription[] = [];
+    for (const sub of this.subscriptions.values()) {
+      const trialDue =
+        sub.status === 'trial' && sub.trialEndsAt !== null && sub.trialEndsAt.getTime() <= now.getTime();
+      const periodDue =
+        sub.status === 'active' &&
+        sub.currentPeriodEnd !== null &&
+        sub.currentPeriodEnd.getTime() <= now.getTime();
+      const graceDue =
+        (sub.status === 'past_due' || sub.status === 'grace') &&
+        sub.graceEndsAt !== null &&
+        sub.graceEndsAt.getTime() <= now.getTime();
+      if (trialDue || periodDue || graceDue) {
+        due.push(sub);
+        if (due.length >= limit) break;
+      }
+    }
+    return due;
+  }
 }
 
 /** repository فاکتور‌ها در حافظه. */

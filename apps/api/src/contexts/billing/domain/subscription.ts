@@ -115,7 +115,8 @@ const TRANSITIONS: Record<
     PAYMENT_FAILED: 'grace',
     CANCEL_REQUESTED: 'canceled',
     TRIAL_ENDED: null,
-    GRACE_ENDED: null,
+    // پایان مهلت (graceEndsAt) در past_due هم به تعلیق منتهی می‌شود.
+    GRACE_ENDED: 'suspended',
     REACTIVATE_REQUESTED: null,
     PERIOD_RENEWED: null,
   },

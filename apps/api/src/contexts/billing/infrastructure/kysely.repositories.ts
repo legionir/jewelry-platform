@@ -201,6 +201,26 @@ export class KyselySubscriptionRepository implements SubscriptionRepository {
     });
     return subscription;
   }
+
+  async listDueForLifecycle(now: Date, limit: number): Promise<Subscription[]> {
+    // ارزیابی چرخه حیات یک عملیات سراسری پلتفرم است؛ بدون tenant اجرا می‌شود.
+    const rows = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx
+        .selectFrom('subscriptions')
+        .selectAll()
+        .where((eb: any) =>
+          eb.or([
+            eb.and([eb('status', '=', 'trial'), eb('trial_ends_at', '<=', now)]),
+            eb.and([eb('status', '=', 'active'), eb('current_period_end', '<=', now)]),
+            eb.and([eb('status', 'in', ['past_due', 'grace']), eb('grace_ends_at', '<=', now)]),
+          ]),
+        )
+        .orderBy('updated_at', 'asc')
+        .limit(limit)
+        .execute();
+    });
+    return rows.map((row: any) => toSubscription(row));
+  }
 }
 
 function toInvoice(row: unknown): Invoice {
