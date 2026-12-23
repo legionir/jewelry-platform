@@ -285,3 +285,15 @@
 
 - پروژه Stitch ساخته شد: `projects/15487870864316202677` با عنوان «Jewelry Platform — Persian RTL Design System»؛ فایل `DESIGN.md` (خلاصه فارسی/RTL از `jewelry-platform-spec/DESIGN_SYSTEM.md`) بارگذاری و سیستم طراحی `assets/15039334011766806749` («Jewelry Platform Gold RTL»: رنگ برند `#b58a2a`، تم روشن، گردی ۸px، فونت عددی مونو) ایجاد شد.
 - گام بعد: تولید صفحات مرجع (داشبورد هر بخش + جدول + فرم + حالت‌های خالی/خطا/انقضای اشتراک) با `generate_screen_from_text` روی همین سیستم طراحی و همسان‌سازی توکن‌های `packages/design-tokens` با خروجی.
+
+### ۱۴.۴ وضعیت اصلاح (کامیت `b9c38a2` روی PR #1)
+
+| شناسه | وضعیت | آنچه انجام شد / باقی‌مانده |
+|------|-------|---------------------------|
+| BIZ-05 | ✅ رفع شد | هنگام `POST /organizations` (و رویت سازمان) اشتراک trial خودکار با پلن `starter` (یا اولین پلن فعال) ساخته می‌شود؛ خطای آنبوردینگ ثبت لاگ می‌شود و ساخت سازمان را نمی‌شکند. تست: `routes/auto-trial.test.ts`. باقی: در production بهتر است این کار در همان تراکنش با outbox انجام شود (وابستگی فاز ۱). |
+| BIZ-06 | 🟡 بخشی | `POST /organizations/:id/subscription/change-plan` با proration روزهای باقی‌مانده (فقط مابه‌التفاوت مثبت فاکتور می‌شود؛ trial/تنزل بدون فاکتور)؛ `cancelAtPeriodEnd` در لغو و چرخه عمر (لغو در پایان دوره بدون ورود به مهلت)؛ تاریخ اعتبار قیمت به‌صورت snapshot در `subscriptions.price_rial` قفل می‌شود (تغییر قیمت پلن روی اشتراک‌های موجود اثر ندارد). باقی: زمان‌بندی قیمت آینده (`plan_prices.effective_from/to`) پیاده نشده است. |
+| BIZ-07 | 🟡 بخشی | `POST /billing/renewals/run` (کلید پلتفرم): یادآوری `trial_ending`/`renewal_due` در خروجی، صدور یک‌بارهٔ فاکتور دورهٔ بعد (idempotent بر اساس فاکتور باز با `issuedAt >= currentPeriodStart`)، نهایی‌کردن لغو. باقی: ارسال واقعی یادآوری‌ها (push/SMS/outbox) و تلاش مجدد خودکار پرداخت ناموفق طبق backoff. |
+| BIZ-08 | 🟡 بخشی | `GET /billing/revenue` (کلید پلتفرم): `mrrRial`, `arrRial`, `collectedRial`, `outstandingRial`, `overdueCount`, `counts` به تفکیک وضعیت در بازه. باقی: صفحه/کارت‌های داشبورد ادمین و تفکیک به‌ازای هر پلن. |
+| BIZ-09 | ✅ رفع شد | `pnpm --filter @jip/api seed:plans` — سه پلن پیش‌فرض idempotent؛ در همین مسیر باگ JSONB در درج پلن‌های Kysely (نیاز به `JSON.stringify` برای `features/limits`) نیز رفع شد. |
+| BIZ-10 | ⏳ باقی | ماتریس نقش×بخش×قابلیت پلن. |
+| BIZ-11 | ⏳ باقی | بنر وضعیت اشتراک و تبدیل ۴۰۳ به CTA تمدید در UI. |

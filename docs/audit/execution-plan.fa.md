@@ -90,11 +90,11 @@
 | 7.2 | چرخه عمر خودکار اشتراک (پایان trial/دوره/مهلت → expired/past_due/suspended) | BIZ-02 | M | — | trial منقضی → `expired`؛ دوره فعال منقضی → `past_due` با `graceEndsAt=+7d`؛ پایان مهلت → `suspended`؛ اجرای دوباره بدون تغییر (idempotent)؛ مسیر `POST /billing/lifecycle/run` بدون کلید پلتفرم → ۴۰۳ | `lifecycle.test.ts` (۱۱ تست) + تست PostgreSQL واقعی | ✅ انجام شد |
 | 7.3 | ارزیابی زمان‌محور entitlement (trial/active/grace) | BIZ-03 | S | 7.2 | `enforceFeature/enforceLimit` با تاریخ سرآمده → ۴۰۳؛ در مهلت grace → مجاز؛ پس از مهلت → ۴۰۳ | تست‌های `lifecycle.test.ts` | ✅ انجام شد |
 | 7.4 | اصلاح ترتیب enforce سقف کاربران در دعوت | BIZ-04 | S | — | رسیدن به `maxUsers` → خطای `LimitExceededError` و صفر دعوت ثبت‌شده | تست `memberships.test.ts` | ✅ انجام شد |
-| 7.5 | ایجاد خودکار trial هنگام ساخت سازمان/پذیرش مالکیت | BIZ-05 | M | 7.2 | سازمان جدید بلافاصله اشتراک `trial` با پلن پیش‌فرض و `trialEndsAt = now + trialDays` دارد؛ پس از پایان، `expired` | تست یکپارچه organizational + billing | ⏳ |
-| 7.6 | تغییر پلن با proration، لغو در پایان دوره و تاریخ اعتبار قیمت | BIZ-06 | L | 7.5 | ارتقا وسط دوره فقط مابه‌التفاوت را فاکتور می‌کند؛ `cancelAtPeriodEnd` تا پایان دوره فعال می‌ماند؛ تغییر قیمت روی اشتراک‌های قبلی اثر ندارد | تست‌های محاسبه + migration | ⏳ |
-| 7.7 | تمدید خودکار، یادآوری‌ها، تلاش مجدد پرداخت و فاکتور دوره‌ای | BIZ-07 | L | 7.2, 1.3 | job `renewals:run` پیش از سررسید یادآوری و فاکتور می‌سازد؛ پرداخت ناموفق طبق backoff تکرار می‌شود؛ پس از مهلت → `suspended` | تست + اجرای worker روی Postgres | ⏳ |
-| 7.8 | گزارش درآمد پلتفرم برای ادمین (MRR، دریافتی، معوق، تفکیک پلن) | BIZ-08 | M | — | endpoint گزارش با بازه تاریخ؛ اعداد با فاکتورها و پرداخت‌ها تراز است؛ فقط با احراز ادمین پلتفرم | تست + صفحه ادمین | ⏳ |
-| 7.9 | seed پلن‌های پیش‌فرض (idempotent) | BIZ-09 | S | — | اجرای seed دوباره پلن تکراری نمی‌سازد | تست + دستور CLI | ⏳ |
+| 7.5 | ایجاد خودکار trial هنگام ساخت سازمان/پذیرش مالکیت | BIZ-05 | M | 7.2 | سازمان جدید بلافاصله اشتراک `trial` با پلن پیش‌فرض و `trialEndsAt = now + trialDays` دارد؛ پس از پایان، `expired` | تست یکپارچه organizational + billing | ✅ انجام شد (`routes/auto-trial.test.ts`) |
+| 7.6 | تغییر پلن با proration، لغو در پایان دوره و تاریخ اعتبار قیمت | BIZ-06 | L | 7.5 | ارتقا وسط دوره فقط مابه‌التفاوت را فاکتور می‌کند؛ `cancelAtPeriodEnd` تا پایان دوره فعال می‌ماند؛ تغییر قیمت روی اشتراک‌های قبلی اثر ندارد | تست‌های محاسبه + migration | ✅ بخشی: proration + `cancelAtPeriodEnd` + قفل قیمت در `price_rial`؛ تاریخ اعتبار زمان‌بندی‌شدهٔ قیمت باقی |
+| 7.7 | تمدید خودکار، یادآوری‌ها، تلاش مجدد پرداخت و فاکتور دوره‌ای | BIZ-07 | L | 7.2, 1.3 | job `renewals:run` پیش از سررسید یادآوری و فاکتور می‌سازد؛ پرداخت ناموفق طبق backoff تکرار می‌شود؛ پس از مهلت → `suspended` | تست + اجرای worker روی Postgres | ✅ بخشی: `run-renewals` (یادآوری در خروجی، فاکتور یک‌باره، نهایی‌سازی لغو) + تست PG؛ ارسال واقعی اعلان و retry پرداخت باقی |
+| 7.8 | گزارش درآمد پلتفرم برای ادمین (MRR، دریافتی، معوق، تفکیک پلن) | BIZ-08 | M | — | endpoint گزارش با بازه تاریخ؛ اعداد با فاکتورها و پرداخت‌ها تراز است؛ فقط با احراز ادمین پلتفرم | تست + صفحه ادمین | ✅ endpoint (تست PG)؛ صفحه ادمین باقی |
+| 7.9 | seed پلن‌های پیش‌فرض (idempotent) | BIZ-09 | S | — | اجرای seed دوباره پلن تکراری نمی‌سازد | تست + دستور CLI | ✅ انجام شد (`seed:plans`؛ اجرا دوباره → skip) |
 | 7.10 | نمایش وضعیت اشتراک و CTA تمدید در UI همه اپ‌ها | BIZ-11 | M | 7.1 | بنر trial در شرف پایان/مهلت/انقضا در AppShell؛ پاسخ ۴۰۳ `SUBSCRIPTION_INACTIVE` به بنر تمدید تبدیل شود؛ خواندن داده همچنان ممکن | تست کامپوننت + اسکرین‌شات | ⏳ |
 | 7.11 | مستندسازی ماتریس نقش×بخش و قابلیت‌های پلن | BIZ-10 | S | — | جدول در `docs/security/auth-rbac.md` و `docs/product-spec` | بازبینی | ⏳ |
 
@@ -111,3 +111,10 @@
 - ✅ ریپوی واقعی Kysely (pricing، sales، documents، billing، catalog، parties، network، outbox/inbox)، migration 033، `MIGRATIONS_ON_START`، worker `outbox`، تست یکپارچه PostgreSQL (۵ تست).
 - ✅ فاز ۷: ۷.۱ تا ۷.۴ پیاده شد (بخش ۱۴ گزارش آدیت).
 - ⏳ باقی‌مانده Kysely: keifi/POS، notifications، compliance، discovery، procurement/production/QC، inventory، gold-ledger، financial، authorization؛ صفحه‌بندی چند لیست؛ فاز ۷ آیتم‌های ۷.۵ به بعد.
+
+### به‌روزرسانی فاز ۷ (کامیت `b9c38a2` روی PR #1 — ۱۴۰۵/۱۰/۰۲ ش ۲۰۲۶-۱۲-۲۳)
+
+- ✅ **۷.۵، ۷.۶ (بخشی)، ۷.۷ (بخشی)، ۷.۸ (بخشی)، ۷.۹** پیاده شد؛ migration `034_subscription_renewals` روی Postgres پوسته اجرا شد.
+- ✅ تست‌ها: `phase7.test.ts` (۷ تست)، `routes/auto-trial.test.ts`، تست ششم PostgreSQL (تغییر پلن/لغو پایان دوره/run renewals/گزارش درآمد) — کل مجموعه API: ۷۷ فایل سبز (۵۷۸ تست).
+- ✅ رفع باگ جانبی: درج JSONB پلن در Kysely؛ سقف rate-limit با env `RATE_LIMIT_MAX` قابل تنظیم شد.
+- ⏳ باقی‌مانده فاز ۷: ۷.۱۰ (UI وضعیت اشتراک + CTA تمدید)، ۷.۱۱ (ماتریس نقش×بخش)، ارسال واقعی یادآوری‌ها، retry خودکار پرداخت، تاریخ اعتبار زمان‌بندی‌شدهٔ قیمت، صفحه ادمین درآمد.
