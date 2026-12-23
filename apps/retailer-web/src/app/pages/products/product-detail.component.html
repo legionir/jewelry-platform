@@ -77,7 +77,7 @@
                 @if (privatePreviews()[f.id] !== undefined) {
                   <img class="preview" [src]="privatePreviews()[f.id]" [alt]="f.fileName" />
                 } @else {
-                  <button type="button" class="btn-link" (click)="previewPrivate(f)">نمایش</button>
+                  <jip-button variant="ghost" size="sm" (clicked)="previewPrivate(f)">نمایش</jip-button>
                 }
               } @else {
                 <span class="badge-ok">عمومی</span>
@@ -121,7 +121,7 @@
               @if (l.visibility === 'private') {
                 <jip-button variant="secondary" [disabled]="saving()" (clicked)="askPublish(l.id)">انتشار</jip-button>
               } @else {
-                <button type="button" class="btn-link" [disabled]="saving()" (click)="unpublish(l.id)">لغو انتشار</button>
+                <jip-button variant="ghost" size="sm" [disabled]="saving()" (clicked)="unpublish(l.id)">لغو انتشار</jip-button>
               }
             </li>
           }

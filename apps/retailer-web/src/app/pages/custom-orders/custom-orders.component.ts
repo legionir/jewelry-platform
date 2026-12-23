@@ -62,7 +62,7 @@ import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertCompone
                 <tr class="photos-row">
                   <td colspan="4">
                     @if (photosLoading()) {
-                      <p class="muted">در حال بارگذاری تصاویر…</p>
+                      <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری تصاویر…"></jip-spinner></div>
                     } @else if (photos().length === 0) {
                       <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
                     } @else {

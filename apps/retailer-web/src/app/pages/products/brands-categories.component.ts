@@ -32,7 +32,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
           <div>
             <h3>برندها</h3>
             @if (brands().length === 0) {
-              <p class="muted">هنوز برندی ثبت نشده است.</p>
+              <jip-empty-state title="هنوز برندی ثبت نشده است."></jip-empty-state>
             } @else {
               <ul class="lines">
                 @for (b of brands(); track b.id) {

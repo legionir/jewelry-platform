@@ -34,7 +34,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
         <ul class="lines">
           @for (l of lines(); track l.skuId) {
             <li>{{ l.skuId }} — {{ l.quantity }} × {{ l.unitPriceRial }} ریال
-              <button type="button" class="btn-link" (click)="removeLine(l.skuId)">حذف</button>
+              <jip-button variant="ghost" size="sm" (clicked)="removeLine(l.skuId)">حذف</jip-button>
             </li>
           }
         </ul>

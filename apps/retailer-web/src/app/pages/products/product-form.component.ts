@@ -95,7 +95,7 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
         <ul class="lines">
           @for (v of variants(); track v.attributeKey + '=' + v.attributeValue) {
             <li>{{ v.attributeKey }}: {{ v.attributeValue }}
-              <button type="button" class="btn-link" (click)="removeVariant(v.attributeKey, v.attributeValue)">حذف</button>
+              <jip-button variant="ghost" size="sm" (clicked)="removeVariant(v.attributeKey, v.attributeValue)">حذف</jip-button>
             </li>
           }
         </ul>
