@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import type { JipDb } from '@jip/database';
 import { systemClock, uuidGenerator } from '../contexts/memberships/application/ports.js';
 import { registerHealthRoutes } from './health.js';
 import {
@@ -8,6 +9,7 @@ import {
 import {
   InMemoryAuditRepository,
 } from '../contexts/audit/infrastructure/in-memory.repositories.js';
+import { createKyselyAuditRepository } from '../contexts/audit/infrastructure/kysely.repositories.js';
 import {
   registerOutboxRoutes,
   type OutboxRoutesDeps,
@@ -16,6 +18,10 @@ import {
   InMemoryOutboxRepository,
   InMemoryInboxRepository,
 } from '../contexts/outbox/infrastructure/in-memory.repositories.js';
+import {
+  createKyselyOutboxRepository,
+  createKyselyInboxRepository,
+} from '../contexts/outbox/infrastructure/kysely.repositories.js';
 import {
   registerBillingRoutes,
   type BillingRoutesDeps,
@@ -38,8 +44,8 @@ import {
   InMemorySubscriptionRepository,
   InMemoryInvoiceRepository,
   InMemoryPaymentRepository,
-  FakePaymentGateway,
 } from '../contexts/billing/infrastructure/in-memory.repositories.js';
+import { createPaymentGateway } from '../contexts/billing/infrastructure/payment-gateway.js';
 import {
   registerPartyRoutes,
   type PartyRoutesDeps,
@@ -123,11 +129,13 @@ import {
   InMemoryProviderRepository,
   InMemoryAdminAuditRepository,
 } from '../contexts/platform-admin/infrastructure/in-memory.repositories.js';
+import { KyselyTenantRepository } from '../contexts/platform-admin/infrastructure/kysely.repositories.js';
 import {
   registerAuthorizationRoutes,
   type AuthorizationRoutesDeps,
 } from '../contexts/authorization/presentation/authorization.routes.js';
 import { InMemoryRolePermissionRepository } from '../contexts/authorization/infrastructure/role-permission.repository.js';
+import type { AuthorizationRole } from '../contexts/authorization/domain/permissions.js';
 import {
   InMemoryApprovalRepository,
 } from '../contexts/authorization/infrastructure/in-memory.repositories.js';
@@ -196,12 +204,21 @@ import {
  */
 import { registerIdentityRoutes, type IdentityRoutesDeps } from '../contexts/identity/presentation/identity.routes.js';
 import { InMemoryUserRepository, InMemoryOtpRepository, InMemorySessionRepository } from '../contexts/identity/infrastructure/in-memory.repositories.js';
+import { createKyselyOtpRepository } from '../contexts/identity/infrastructure/otp.repository.js';
+import { createKyselySessionRepository } from '../contexts/identity/infrastructure/session.repository.js';
+import { createKyselyUserRepository } from '../contexts/identity/infrastructure/user.repository.js';
 import { InMemoryCredentialRepository } from '../contexts/identity/infrastructure/credential.repository.js';
-import { FakeSmsProvider } from '../contexts/identity/infrastructure/sms-provider.js';
+import { createSmsProvider } from '../contexts/identity/infrastructure/sms-provider.js';
 import { registerOrganizationRoutes, type OrganizationRoutesDeps } from '../contexts/organizations/presentation/organizations.routes.js';
 import { InMemoryOrganizationRepository, InMemoryLocationRepository, InMemoryCapabilityRepository } from '../contexts/organizations/infrastructure/in-memory.repositories.js';
+import { KyselyOrganizationRepository } from '../contexts/organizations/infrastructure/kysely.repositories.js';
 import { registerMembershipRoutes, type MembershipRoutesDeps } from '../contexts/memberships/presentation/membership.routes.js';
 import { InMemoryMembershipRepository, InMemoryInvitationRepository, InMemoryUserDirectory } from '../contexts/memberships/infrastructure/in-memory.repositories.js';
+import {
+  createKyselyMembershipRepository,
+  createKyselyInvitationRepository,
+  createKyselyUserDirectory,
+} from '../contexts/memberships/infrastructure/kysely.repositories.js';
 import { FakeInvitationSmsSender } from '../contexts/memberships/infrastructure/fake-sms-sender.js';
 import { InMemoryMembershipRoleRepository } from '../contexts/memberships/infrastructure/membership-role.repository.js';
 import { registerGoldLedgerRoutes, type GoldLedgerRoutesDeps } from '../contexts/gold-ledger/presentation/gold-ledger.routes.js';
@@ -221,6 +238,13 @@ export interface RegisterRoutesOptions {
   otpSecret?: string;
   /** secret امضای JWT (env JWT_SECRET)؛ بدون آن routeهای identity سوار نمی‌شوند. */
   jwtSecret?: string;
+  /** کلید ادمین پلتفرم (env PLATFORM_ADMIN_KEY)؛ بدون آن routeهای ادمین سوار نمی‌شوند. */
+  platformAdminKey?: string;
+  /**
+   * اتصال Kysely. وقتی داده شود، repositoryهای دارای پیاده‌سازی Kysely
+   * (audit، outbox، identity، memberships) از پایگاه‌داده واقعی می‌خوانند.
+   */
+  db?: JipDb;
 }
 
 export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOptions): void {
@@ -233,15 +257,21 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerHealthRoutes(app);
 
   const auditDeps: AuditRoutesDeps = {
-    auditRepository: new InMemoryAuditRepository(),
+    auditRepository: opts?.db !== undefined
+      ? createKyselyAuditRepository(opts.db)
+      : new InMemoryAuditRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
   registerAuditRoutes(app, auditDeps);
 
   const outboxDeps: OutboxRoutesDeps = {
-    outboxRepository: new InMemoryOutboxRepository(),
-    inboxRepository: new InMemoryInboxRepository(),
+    outboxRepository: opts?.db !== undefined
+      ? createKyselyOutboxRepository(opts.db)
+      : new InMemoryOutboxRepository(),
+    inboxRepository: opts?.db !== undefined
+      ? createKyselyInboxRepository(opts.db)
+      : new InMemoryInboxRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
@@ -252,7 +282,13 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     subscriptionRepository: new InMemorySubscriptionRepository(),
     invoiceRepository: new InMemoryInvoiceRepository(),
     paymentRepository: new InMemoryPaymentRepository(),
-    paymentGateway: new FakePaymentGateway(),
+    paymentGateway: createPaymentGateway({
+      nodeEnv: process.env.NODE_ENV,
+      paymentProvider: process.env.PAYMENT_PROVIDER,
+      paymentBaseUrl: process.env.PAYMENT_PROVIDER_BASE_URL,
+      paymentApiKey: process.env.PAYMENT_PROVIDER_API_KEY,
+      paymentTimeoutMs: Number(process.env.PAYMENT_PROVIDER_TIMEOUT_MS ?? 5000),
+    }),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
@@ -386,7 +422,9 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerDiscoveryRoutes(app, discoveryDeps);
 
   const platformAdminDeps: PlatformAdminRoutesDeps = {
-    tenants: new InMemoryTenantRepository(),
+    tenants: opts?.db !== undefined
+      ? new KyselyTenantRepository(opts.db)
+      : new InMemoryTenantRepository(),
     support: new InMemorySupportRepository(),
     providers: new InMemoryProviderRepository(),
     audit: new InMemoryAdminAuditRepository(),
@@ -428,13 +466,25 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     },
     clock: systemClock,
     idGenerator: uuidGenerator,
-    platformKey: process.env.PLATFORM_ADMIN_KEY ?? 'dev-platform-key',
+    platformKey: opts?.platformAdminKey ?? process.env.PLATFORM_ADMIN_KEY ?? 'dev-platform-key',
   };
   registerPlatformAdminRoutes(app, platformAdminDeps);
+
+  // یک نمونه مشترک عضویت: هم routeهای memberships و هم roleResolver مجوزها از آن می‌خوانند.
+  const membershipRepository = opts?.db !== undefined
+    ? createKyselyMembershipRepository(opts.db)
+    : new InMemoryMembershipRepository();
 
   const authorizationDeps: AuthorizationRoutesDeps = {
     approvals: new InMemoryApprovalRepository(),
     rolePermissions: new InMemoryRolePermissionRepository(),
+    roleResolver: async ({ organizationId, userId }) => {
+      const membership = await membershipRepository.findByOrganizationAndUser(organizationId, userId);
+      if (membership === null || membership.status !== 'active') {
+        return null;
+      }
+      return membership.role as AuthorizationRole;
+    },
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
@@ -501,24 +551,74 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     clock: () => systemClock.now(),
   };
 
+  const organizationRepository = opts?.db !== undefined
+    ? new KyselyOrganizationRepository(opts.db)
+    : new InMemoryOrganizationRepository();
+
   // Identity: OTP/session (SPEC API §3). بدون secrets سوار نمی‌شود.
   if (opts !== undefined && opts.otpSecret !== undefined && opts.jwtSecret !== undefined) {
     const identityDeps: IdentityRoutesDeps = {
-      otpRepository: new InMemoryOtpRepository(),
-      userRepository: new InMemoryUserRepository(),
-      sessionRepository: new InMemorySessionRepository(),
-      smsProvider: new FakeSmsProvider(),
+      otpRepository: opts.db !== undefined
+        ? createKyselyOtpRepository(opts.db)
+        : new InMemoryOtpRepository(),
+      userRepository: opts.db !== undefined
+        ? createKyselyUserRepository(opts.db)
+        : new InMemoryUserRepository(),
+      sessionRepository: opts.db !== undefined
+        ? createKyselySessionRepository(opts.db)
+        : new InMemorySessionRepository(),
+      smsProvider: createSmsProvider({
+        nodeEnv: process.env.NODE_ENV,
+        smsProvider: process.env.SMS_PROVIDER,
+        smsBaseUrl: process.env.SMS_PROVIDER_BASE_URL,
+        smsApiKey: process.env.SMS_PROVIDER_API_KEY,
+        smsTimeoutMs: Number(process.env.SMS_PROVIDER_TIMEOUT_MS ?? 5000),
+      }),
       credentialRepository: new InMemoryCredentialRepository(),
       clock: systemClock,
       idGenerator: uuidGenerator,
       otpSecret: opts.otpSecret,
       jwtSecret: opts.jwtSecret,
+      // فقط در dev/test: کد OTP در پاسخ برگردانده می‌شود تا بدون پیامک واقعی بتوان وارد شد.
+      exposeDevCode: process.env.NODE_ENV !== 'production',
+      // کاربر تازه: سازمان شخصی + عضویت owner تا پس از ورود سازمانی برای کار داشته باشد.
+      provisionNewUser: async ({ userId, phone }) => {
+        const existing = await membershipRepository.listByUser?.(userId);
+        if (existing !== undefined && existing.length > 0) {
+          return;
+        }
+        const slugBase = 'personal-' + phone.slice(-4);
+        const slug = (await organizationRepository.findBySlug(slugBase)) === null
+          ? slugBase
+          : slugBase + '-' + uuidGenerator.generate().slice(0, 6);
+        const org = await organizationRepository.create({
+          id: uuidGenerator.generate(),
+          name: 'سازمان شخصی ' + phone,
+          slug,
+          type: 'retailer',
+          status: 'active',
+          createdAt: systemClock.now(),
+          updatedAt: systemClock.now(),
+        });
+        await membershipRepository.create({
+          id: uuidGenerator.generate(),
+          organizationId: org.id,
+          userId,
+          role: 'owner',
+          status: 'active',
+          invitedBy: null,
+          invitedAt: null,
+          acceptedAt: systemClock.now(),
+          createdAt: systemClock.now(),
+          updatedAt: systemClock.now(),
+        });
+      },
     };
     registerIdentityRoutes(app, identityDeps);
   }
 
   const organizationDeps: OrganizationRoutesDeps = {
-    organizationRepository: new InMemoryOrganizationRepository(),
+    organizationRepository,
     locationRepository: new InMemoryLocationRepository(),
     capabilityRepository: new InMemoryCapabilityRepository(),
     clock: systemClock,
@@ -527,9 +627,13 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerOrganizationRoutes(app, organizationDeps);
 
   const membershipDeps: MembershipRoutesDeps = {
-    membershipRepository: new InMemoryMembershipRepository(),
-    invitationRepository: new InMemoryInvitationRepository(),
-    userDirectory: new InMemoryUserDirectory(),
+    membershipRepository,
+    invitationRepository: opts?.db !== undefined
+      ? createKyselyInvitationRepository(opts.db)
+      : new InMemoryInvitationRepository(),
+    userDirectory: opts?.db !== undefined
+      ? createKyselyUserDirectory(opts.db)
+      : new InMemoryUserDirectory(),
     smsSender: new FakeInvitationSmsSender(),
     roleRepository: new InMemoryMembershipRoleRepository(),
     clock: systemClock,

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { SessionService } from './session.service';
+import { AuthService } from './auth.service';
 
 /**
  * Keifi API client — لایه ارتباط اپ کیفی با backend.
@@ -60,17 +61,14 @@ export interface StoredFileMeta {
 @Injectable({ providedIn: 'root' })
 export class KeifiApiService {
   private readonly session = inject(SessionService);
+  private readonly auth = inject(AuthService);
   private readonly baseUrl = environment.apiBaseUrl;
   private readonly prefix = '/api/v1/keifi';
 
   readonly backendAvailable = true;
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const headers: Record<string, string> = {
-      'x-organization-id': this.session.organizationId(),
-      'x-user-id': this.session.userId(),
-      'Content-Type': 'application/json',
-    };
+    const headers: Record<string, string> = this.auth.authHeaders();
     const res = await fetch(this.baseUrl + path, {
       method,
       headers,
@@ -258,10 +256,7 @@ export class KeifiApiService {
 
   async fetchPrivateFileObjectUrl(fileId: string): Promise<string> {
     const res = await fetch(this.baseUrl + '/documents/files/' + fileId + '/content', {
-      headers: {
-        'x-organization-id': this.session.organizationId(),
-        'x-user-id': this.session.userId(),
-      },
+      headers: this.auth.authHeaders(),
     });
     if (res.ok === false) {
       throw new Error('HTTP ' + res.status);

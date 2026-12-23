@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type { CanActivateFn } from '@angular/router';
+import { AuthService } from './auth.service';
 
 /**
  * کدهای permission مربوط به اپ طلافروشی خرده‌فروش (همسو با APPLICATIONS.md §4 و
@@ -42,39 +43,31 @@ const ROLE_PERMISSIONS: Record<RetailerRole, readonly RetailerPermCode[]> = {
 
 /**
  * سرویس permission سمت اپ retailer.
- * تا وقتی backend/سشن نقش واقعی کاربر را ارائه نکرده، نقش از localStorage
- * خوانده می‌شود (کلید `retailer.role`)؛ هنگام اتصال به API جایگزین می‌شود.
+ * نقش از عضویت واقعی کاربر (AuthService.role) خوانده می‌شود؛ بدون نقش
+ * شناخته‌شده هیچ مجوزی صادر نمی‌شود (fail-closed).
  */
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
-  private role_: RetailerRole = roleFromLocation();
+  private readonly auth = inject(AuthService);
 
-  get role(): RetailerRole {
-    return this.role_;
-  }
-
-  setRole(role: RetailerRole): void {
-    this.role_ = role;
+  get role(): RetailerRole | null {
+    const value = this.auth.role();
+    if (value === 'owner' || value === 'manager' || value === 'cashier') {
+      return value;
+    }
+    return null;
   }
 
   /**
    * آیا کاربر مجاز به دسترسی به کد permission داده‌شده است؟
    */
   can(permission: RetailerPermCode): boolean {
-    return ROLE_PERMISSIONS[this.role_].includes(permission);
-  }
-}
-
-function roleFromLocation(): RetailerRole {
-  try {
-    const stored = globalThis.localStorage?.getItem('retailer.role');
-    if (stored === 'owner' || stored === 'manager' || stored === 'cashier') {
-      return stored;
+    const role = this.role;
+    if (role === null) {
+      return false;
     }
-  } catch {
-    // localStorage در دسترس نیست (مثلا SSR) — نقش پیش‌فرض
+    return ROLE_PERMISSIONS[role].includes(permission);
   }
-  return 'owner';
 }
 
 /**

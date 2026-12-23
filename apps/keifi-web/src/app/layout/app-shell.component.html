@@ -1,4 +1,4 @@
-<jip-navbar brandLabel="کیفی JIP" orgLabel="شعبه مرکزی کیفی" searchPlaceholder="جستجو…"></jip-navbar>
+<jip-navbar brandLabel="کیفی JIP" orgLabel="شعبه مرکزی کیفی" searchPlaceholder="جستجو…" (logout)="onLogout()"></jip-navbar>
 <div class="shell-body">
   <jip-sidebar [items]="navItems()" [drawer]="narrow()" [open]="drawerOpen()" (openChange)="drawerOpen.set($event)"></jip-sidebar>
   <div class="shell-main">

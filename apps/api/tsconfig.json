@@ -9,5 +9,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts", "../../packages/database/src/**/*.ts", "../../packages/formatting/src/**/*.ts"],
-  "exclude": ["dist", "node_modules", "src/contexts/identity/infrastructure/otp.repository.ts", "src/contexts/identity/infrastructure/user.repository.ts", "src/contexts/identity/infrastructure/session.repository.ts"]
+  "exclude": ["dist", "node_modules"]
 }

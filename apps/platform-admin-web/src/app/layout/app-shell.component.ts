@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { AuthService } from '../core/auth.service';
 import { NavbarComponent, SidebarComponent, BreadcrumbComponent, ToastContainerComponent, PageAnimateDirective } from '@jip/design-system-angular';
 
 
@@ -29,6 +30,7 @@ const SECTION_NAMES: Record<string, string> = {
 })
 export class AppShellComponent {
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
 
   readonly narrow = signal(false);
   readonly drawerOpen = signal(false);
@@ -60,6 +62,12 @@ export class AppShellComponent {
         this.updateCrumbs(e.urlAfterRedirects);
       }
     });
+  }
+
+  /** خروج: پاک کردن توکن‌ها و بازگشت به صفحه ورود. */
+  async onLogout(): Promise<void> {
+    await this.auth.logout();
+    await this.router.navigateByUrl('/login');
   }
 
   toggleMenu(): void {

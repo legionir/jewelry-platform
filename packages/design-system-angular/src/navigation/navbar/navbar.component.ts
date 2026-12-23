@@ -23,7 +23,10 @@ export class NavbarComponent {
   readonly searchPlaceholder = input<string>('جستجو...');
   readonly notificationsCount = input<number>(0);
   readonly accountLabel = input<string>('حساب کاربری');
+  /** برچسب دکمه خروج؛ خالی = دکمه نمایش داده نمی‌شود. */
+  readonly logoutLabel = input<string>('خروج');
   readonly searchChange = output<string>();
+  readonly logout = output<void>();
 
   readonly navbarClasses = computed(() => ['jip-navbar']);
   readonly hasNotifications = computed(() => this.notificationsCount() > 0);

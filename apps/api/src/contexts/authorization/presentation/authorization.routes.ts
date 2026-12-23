@@ -36,6 +36,11 @@ import {
 export interface AuthorizationRoutesDeps {
   approvals: ApprovalRepository;
   rolePermissions?: RolePermissionRepository;
+  /** نقش کاربر در سازمان را از منبع واقعی عضویت resolve می‌کند. */
+  roleResolver: (input: {
+    organizationId: string;
+    userId: string;
+  }) => Promise<AuthorizationRole | null>;
   clock: Clock;
   idGenerator: IdGenerator;
 }
@@ -51,16 +56,28 @@ function orgOf(request: { headers: Record<string, unknown> }): string {
   return h;
 }
 
-function roleOf(request: { headers: Record<string, unknown> }): AuthorizationRole {
-  const h = request.headers['x-role'];
-  if (typeof h !== 'string') {
-    throw new InvalidApprovalError('هدر x-role معتبر نیست (موقت: owner|admin|manager|accountant|warehouse|viewer).', 400);
+/**
+ * نقش فراخوان از عضویت واقعی او در سازمان خوانده می‌شود؛ هدر x-role دیگر
+ * منبع هویت نیست. کاربر بدون عضویت فعال ۴۰۳ می‌گیرد.
+ */
+async function roleOf(
+  request: { user?: { id: string } | null; headers: Record<string, unknown> },
+  organizationId: string,
+  deps: AuthorizationRoutesDeps,
+): Promise<AuthorizationRole> {
+  const userId = request.user?.id;
+  if (typeof userId !== 'string' || userId.length === 0) {
+    throw new AuthorizationError('UNAUTHENTICATED', 'کاربر احرازشده الزامی است.', 401);
   }
-  const known = AUTHORIZATION_ROLES.indexOf(h as AuthorizationRole) >= 0;
+  const role = await deps.roleResolver({ organizationId, userId });
+  if (role === null) {
+    throw new AuthorizationError('FORBIDDEN', 'کاربر عضو این سازمان نیست.', 403);
+  }
+  const known = AUTHORIZATION_ROLES.indexOf(role) >= 0;
   if (known === false) {
-    throw new InvalidApprovalError('هدر x-role معتبر نیست (موقت: owner|admin|manager|accountant|warehouse|viewer).', 400);
+    throw new AuthorizationError('INVALID_ROLE', 'نقش نامعتبر است.', 403);
   }
-  return h as AuthorizationRole;
+  return role;
 }
 
 /** schema بدنه override نقش. */
@@ -102,7 +119,7 @@ export function registerAuthorizationRoutes(app: FastifyInstance, deps: Authoriz
 
   app.post('/auth/approvals', async (request, reply) => {
     const organizationId = orgOf(request);
-    const requesterRole = roleOf(request);
+    const requesterRole = await roleOf(request, organizationId, deps);
     const body = requestApprovalSchema.parse(request.body);
     const approval = await requestApprovalUseCase(ctx, {
       organizationId,
@@ -124,7 +141,7 @@ export function registerAuthorizationRoutes(app: FastifyInstance, deps: Authoriz
 
   app.post('/auth/approvals/:id/decide', async (request) => {
     const organizationId = orgOf(request);
-    const deciderRole = roleOf(request);
+    const deciderRole = await roleOf(request, organizationId, deps);
     const params = request.params as { id: string };
     const body = decideApprovalSchema.parse(request.body);
     const approval = await decideApprovalUseCase(ctx, {

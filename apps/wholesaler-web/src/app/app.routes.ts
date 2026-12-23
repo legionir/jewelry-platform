@@ -1,11 +1,17 @@
 import type { Routes } from '@angular/router';
 import { AppShellComponent } from './layout/app-shell.component';
+import { authGuard } from './core/auth.guard';
 import { permissionGuard, WholesalerPermissions } from './core/permission.guard';
 
 export const routes: Routes = [
   {
+    path: 'login',
+    loadComponent: () => import('./pages/login/login.component').then((m) => m.LoginComponent),
+  },
+  {
     path: '',
     component: AppShellComponent,
+    canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', loadComponent: () => import('./dashboard/dashboard.component').then((m) => m.DashboardComponent) },

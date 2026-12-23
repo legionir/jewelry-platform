@@ -147,10 +147,17 @@ function requireOrganizationId(request: {
   return value;
 }
 
-/** خواندن شناسه کاربر جاری از هدر. */
-function requireUserId(request: { headers: Record<string, unknown> }): string {
-  const raw = request.headers['x-user-id'];
-  const value = typeof raw === 'string' ? raw : undefined;
+/** خواندن شناسه کاربر جاری: اولویت با کاربر احرازشده از توکن، سپس هدر (تست). */
+function requireUserId(request: {
+  user?: { id: string } | null;
+  headers: Record<string, unknown>;
+}): string {
+  const value =
+    request.user !== undefined && request.user !== null
+      ? request.user.id
+      : typeof request.headers['x-user-id'] === 'string'
+        ? (request.headers['x-user-id'] as string)
+        : undefined;
   if (!value) {
     const error = new Error('هدر x-user-id الزامی است.') as Error & {
       statusCode: number;

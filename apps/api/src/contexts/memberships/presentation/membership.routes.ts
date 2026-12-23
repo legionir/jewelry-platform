@@ -91,11 +91,17 @@ export interface MembershipRoutesDeps {
   idGenerator: IdGenerator;
 }
 
-/** استخراج شناسه کاربر جاری از هدر (تا P3.10). */
-function currentUserId(request: { headers: Record<string, unknown> }): string {
-  const raw = request.headers['x-user-id'];
+/** استخراج شناسه کاربر جاری: اولویت با کاربر احرازشده از توکن، سپس هدر (تست). */
+function currentUserId(request: {
+  user?: { id: string } | null;
+  headers: Record<string, unknown>;
+}): string {
+  const raw =
+    request.user !== undefined && request.user !== null
+      ? request.user.id
+      : request.headers['x-user-id'];
   if (typeof raw !== 'string' || raw.length === 0) {
-    throw new UnauthorizedError('هدر x-user-id الزامی است.');
+    throw new UnauthorizedError('کاربر احرازشده الزامی است.');
   }
   return raw;
 }
@@ -342,5 +348,23 @@ export function registerMembershipRoutes(
       { organizationId: params.id, userId: params.userId, roleCode: body.role, scopeType: body.scopeType },
     );
     return reply.status(200).send({ data: assignment });
+  });
+
+  // GET /me/memberships — سازمان‌های کاربر جاری (برای انتخاب سازمان پس از ورود).
+  app.get('/me/memberships', async (request) => {
+    const userId = currentUserId(request);
+    const memberships =
+      deps.membershipRepository.listByUser !== undefined
+        ? await deps.membershipRepository.listByUser(userId)
+        : [];
+    const active = memberships.filter((m) => m.status === 'active');
+    return {
+      data: active.map((m) => ({
+        organizationId: m.organizationId,
+        role: m.role,
+        status: m.status,
+      })),
+      total: active.length,
+    };
   });
 }

@@ -4,9 +4,11 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 
 import type { Env } from './env.js';
+import type { JipDb } from '@jip/database';
 import { registerErrorHandler } from './plugins/error-handler.js';
 import { registerRequestContext } from './plugins/request-context.js';
 import { registerTenantContext } from './plugins/tenant-context.js';
+import { registerAuthGuard } from './plugins/auth-guard.js';
 import { registerTracing } from './plugins/tracing.js';
 import { registerSwagger } from './plugins/swagger.js';
 import { registerRoutes } from './routes/index.js';
@@ -15,6 +17,8 @@ import { InMemoryMetricsRegistry } from './contexts/ops/domain/metrics.js';
 
 export interface BuildAppOptions {
   env: Env;
+  /** اتصال Kysely اختیاری؛ در تست‌ها بدون آن repositoryهای in-memory استفاده می‌شوند. */
+  db?: JipDb;
 }
 
 /**
@@ -57,6 +61,8 @@ export async function buildApp(options: BuildAppOptions) {
   registerRequestContext(app);
   registerTenantContext(app);
   registerTracing(app);
+  // احراز هویت: هر مسیر به‌جز allowlist عمومی نیازمند Bearer JWT معتبر است.
+  registerAuthGuard(app, { jwtSecret: env.JWT_SECRET });
 
   registerObservability(app, {
     metricsRegistry: new InMemoryMetricsRegistry(),
@@ -65,7 +71,12 @@ export async function buildApp(options: BuildAppOptions) {
     rateLimitPrefixes: ['/catalog/public', '/discovery/', '/ops/', '/auth/'],
   });
 
-  registerRoutes(app, { otpSecret: env.OTP_SECRET, jwtSecret: env.JWT_SECRET });
+  registerRoutes(app, {
+    otpSecret: env.OTP_SECRET,
+    jwtSecret: env.JWT_SECRET,
+    ...(env.PLATFORM_ADMIN_KEY !== undefined ? { platformAdminKey: env.PLATFORM_ADMIN_KEY } : {}),
+    ...(options.db !== undefined ? { db: options.db } : {}),
+  });
 
   return app;
 }

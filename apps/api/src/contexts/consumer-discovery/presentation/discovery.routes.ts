@@ -22,18 +22,32 @@ function sellerOrgOf(request: { headers: Record<string, unknown> }): string {
   return h;
 }
 
+/**
+ * قالب کلید مصرف‌کننده: `guest-<base36>` (ساخته‌شده در مرورگر) یا شناسه
+ * کاربر احرازشده. هر مقدار دیگری رد می‌شود تا کلید دلخواه پذیرفته نشود.
+ */
+const CONSUMER_KEY_PATTERN =
+  /^((guest|user)-[a-z0-9]{1,64}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+function isValidConsumerKey(value: unknown): value is string {
+  return typeof value === 'string' && CONSUMER_KEY_PATTERN.test(value);
+}
+
 function consumerOf(request: { headers: Record<string, unknown> }): string {
   const h = request.headers['x-consumer-key'];
-  if (typeof h !== 'string' || h.length < 4) {
-    throw new DiscoveryError('CONSUMER_KEY_REQUIRED', 'هدر x-consumer-key الزامی است.', 400);
+  if (!isValidConsumerKey(h)) {
+    throw new DiscoveryError(
+      'CONSUMER_KEY_REQUIRED',
+      'هدر x-consumer-key الزامی است (قالب guest-<id> یا شناسه کاربر).',
+      400,
+    );
   }
   return h;
 }
 
 function optionalConsumer(request: { headers: Record<string, unknown> }): string | null {
   const h = request.headers['x-consumer-key'];
-  if (typeof h !== 'string' || h.length < 4) return null;
-  return h;
+  return isValidConsumerKey(h) ? h : null;
 }
 
 export function registerDiscoveryRoutes(app: FastifyInstance, deps: DiscoveryRoutesDeps): void {

@@ -1,4 +1,4 @@
-<jip-navbar brandLabel="تولیدکننده JIP" orgLabel="تولیدخانه مرکزی" searchPlaceholder="جستجوی سراسری…"></jip-navbar>
+<jip-navbar brandLabel="تولیدکننده JIP" orgLabel="تولیدخانه مرکزی" searchPlaceholder="جستجوی سراسری…" (logout)="onLogout()"></jip-navbar>
 <div class="shell-body">
   <jip-sidebar [items]="navItems()" [drawer]="narrow()" [open]="drawerOpen()" (openChange)="drawerOpen.set($event)"></jip-sidebar>
   <div class="shell-main">

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { SessionService } from './session.service';
+import { AuthService } from './auth.service';
 
 // --- Production domain types (mirror of API context) ---
 
@@ -157,16 +158,13 @@ export interface StoredFileMeta {
 @Injectable({ providedIn: 'root' })
 export class ProductionApiService {
   private readonly session = inject(SessionService);
+  private readonly auth = inject(AuthService);
   private readonly baseUrl = environment.apiBaseUrl;
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const res = await fetch(`${this.baseUrl}${path}`, {
       method,
-      headers: {
-        'x-organization-id': this.session.organizationId(),
-        'x-actor-id': this.session.actorId(),
-        'Content-Type': 'application/json',
-      },
+      headers: this.auth.authHeaders(),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (!res.ok) {
@@ -356,10 +354,7 @@ export class ProductionApiService {
 
   async fetchPrivateFileObjectUrl(fileId: string): Promise<string> {
     const res = await fetch(this.baseUrl + '/documents/files/' + fileId + '/content', {
-      headers: {
-        'x-organization-id': this.session.organizationId(),
-        'x-actor-id': this.session.actorId(),
-      },
+      headers: this.auth.authHeaders(),
     });
     if (res.ok === false) {
       throw new Error('HTTP ' + res.status);

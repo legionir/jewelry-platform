@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 
 /** نمای پلن اشتراک (تاریخ‌ها رشته ISO از JSON). */
@@ -78,11 +79,12 @@ export interface SubscriptionEventInput {
 @Injectable({ providedIn: 'root' })
 export class BillingApiService {
   private readonly baseUrl = environment.apiBaseUrl;
+  private readonly auth = inject(AuthService);
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const res = await fetch(this.baseUrl + path, {
       method: method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: this.auth.authHeaders(),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (res.status === 404) {

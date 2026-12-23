@@ -113,7 +113,7 @@ export class TenantsComponent implements OnInit {
   }
 
   operatorOrg(): string {
-    return this.api.organizationId();
+    return this.api.organizationId() ?? '';
   }
 
   onKey(value: string): void {

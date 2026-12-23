@@ -4,7 +4,7 @@
  * فقط هش کد در DB ذخیره می‌شود؛ کد خام هرگز persist نمی‌شود.
  */
 
-import type { Kysely } from 'kysely';
+import { sql, type Kysely } from 'kysely';
 import type { Database } from '@jip/database';
 import type { OtpChallenge, OtpRepository } from '../application/ports.js';
 
@@ -77,7 +77,7 @@ export function createKyselyOtpRepository(db: Kysely<Database>): OtpRepository {
     async incrementAttempts(id): Promise<number> {
       const updated = await db
         .updateTable('otp_challenges')
-        .set((eb) => ({ attempts: eb('attempts') + 1 }))
+        .set((eb) => ({ attempts: sql<number>`${eb.ref('attempts')} + 1` }))
         .where('id', '=', id)
         .returningAll()
         .executeTakeFirstOrThrow();

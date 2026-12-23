@@ -40,3 +40,5 @@ Thumbs.db
 infra/data/
 
 # Lockfile: DO NOT ignore (pnpm-lock.yaml must be committed)
+jewelry-platform-20261209-6ef93e7.zip
+.perch/*

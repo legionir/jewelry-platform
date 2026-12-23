@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type { CanActivateFn } from '@angular/router';
+import { AuthService } from './auth.service';
 
 /**
  * کدهای permission اپ بنکدار (B2B). هر route در app.routes.ts با یکی
@@ -51,31 +52,23 @@ const ROLE_PERMISSIONS: Record<WholesalerRole, readonly WholesalerPermCode[]> = 
 
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
-  private role_: WholesalerRole = roleFromLocation();
+  private readonly auth = inject(AuthService);
 
-  get role(): WholesalerRole {
-    return this.role_;
-  }
-
-  setRole(role: WholesalerRole): void {
-    this.role_ = role;
+  get role(): WholesalerRole | null {
+    const value = this.auth.role();
+    if (value === 'owner' || value === 'manager' || value === 'clerk') {
+      return value;
+    }
+    return null;
   }
 
   can(permission: WholesalerPermCode): boolean {
-    return ROLE_PERMISSIONS[this.role_].includes(permission);
-  }
-}
-
-function roleFromLocation(): WholesalerRole {
-  try {
-    const stored = globalThis.localStorage?.getItem('wholesaler.role');
-    if (stored === 'owner' || stored === 'manager' || stored === 'clerk') {
-      return stored;
+    const role = this.role;
+    if (role === null) {
+      return false;
     }
-  } catch {
-    // localStorage در دسترس نیست — نقش پیش‌فرض
+    return ROLE_PERMISSIONS[role].includes(permission);
   }
-  return 'owner';
 }
 
 /** Route guard — مسیر را با یک کد permission محافظت می‌کند. */

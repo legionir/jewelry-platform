@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { ConsumerSessionService } from './consumer-session.service';
+import { AuthService } from './auth.service';
 
 /** نمای عمومی فروشنده — فقط فیلدهای عمومی، بدون داده مالی/داخلی. */
 export interface SellerProfileView {
@@ -49,6 +50,7 @@ export interface SellerSearchResult {
 @Injectable({ providedIn: 'root' })
 export class DiscoveryApiService {
   private readonly session = inject(ConsumerSessionService);
+  private readonly auth = inject(AuthService);
   private readonly baseUrl = environment.apiBaseUrl;
 
   private async request<T>(method: string, path: string, headers: Record<string, string>, body?: unknown): Promise<T> {
@@ -84,11 +86,11 @@ export class DiscoveryApiService {
   }
 
   private consumerHeaders(): Record<string, string> {
-    return { 'Content-Type': 'application/json', 'x-consumer-key': this.session.consumerKey() };
+    return { ...this.auth.authHeaders(), 'x-consumer-key': this.session.consumerKey() };
   }
 
   private sellerHeaders(): Record<string, string> {
-    return { 'Content-Type': 'application/json', 'x-organization-id': this.session.organizationId() };
+    return { ...this.auth.authHeaders(), 'x-organization-id': this.session.organizationId() };
   }
 
   async searchSellers(input: { q?: string; city?: string; capability?: string; verified?: boolean; limit?: number; offset?: number }): Promise<SellerSearchResult> {

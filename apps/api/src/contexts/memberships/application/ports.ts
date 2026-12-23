@@ -22,6 +22,11 @@ export interface MembershipRepository {
     organizationId: string,
     options?: { includeRemoved?: boolean },
   ): Promise<Membership[]>;
+  /**
+   * فهرست عضویت‌های یک کاربر در همه سازمان‌ها (برای انتخاب سازمان پس از ورود).
+   * اختیاری است تا stubهای تست قدیمی نشکنند.
+   */
+  listByUser?(userId: string): Promise<Membership[]>;
   update(membership: Membership): Promise<Membership>;
 }
 

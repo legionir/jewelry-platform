@@ -28,6 +28,11 @@ export interface RequestOtpDeps {
   idGenerator: IdGenerator;
   /** secret برای هش کردن کد (pepper). */
   otpSecret: string;
+  /**
+   * فقط در محیط dev/test: کد خام در خروجی برگردانده می‌شود تا بدون
+   * سرویس پیامک واقعی بتوان وارد شد. در production هرگز true نیست.
+   */
+  exposeDevCode?: boolean;
 }
 
 /** ورودی use case. */
@@ -41,6 +46,8 @@ export interface RequestOtpOutput {
   phone: string;
   /** مدت اعتبار کد به ثانیه. */
   expiresInSec: number;
+  /** فقط در dev/test: کد خام برای ورود بدون پیامک. */
+  devCode?: string;
 }
 
 /**
@@ -99,5 +106,9 @@ export async function requestOtp(
   // ارسال کد خام فقط از طریق provider؛ در FakeSmsProvider برای dev/test نگه داشته می‌شود.
   await deps.smsProvider.sendOtp(phone, code);
 
-  return { phone, expiresInSec: Math.floor(OTP_TTL_MS / 1000) };
+  const output: RequestOtpOutput = { phone, expiresInSec: Math.floor(OTP_TTL_MS / 1000) };
+  if (deps.exposeDevCode === true) {
+    output.devCode = code;
+  }
+  return output;
 }

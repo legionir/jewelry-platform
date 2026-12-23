@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { SessionService } from './session.service';
+import { AuthService } from './auth.service';
 
 /**
  * Retailer API client — لایه ارتباط اپ خرده‌فروش با backend واقعی.
@@ -167,14 +168,14 @@ export interface PublicProductImage {
 @Injectable({ providedIn: 'root' })
 export class RetailerApiService {
   private readonly session = inject(SessionService);
+  private readonly auth = inject(AuthService);
   private readonly baseUrl = environment.apiBaseUrl;
 
   readonly backendAvailable = true;
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const headers: Record<string, string> = {
-      'x-organization-id': this.session.organizationId(),
-      'x-user-id': this.session.actorId(),
+      ...this.auth.authHeaders(),
       'Content-Type': 'application/json',
     };
     const res = await fetch(this.baseUrl + path, {
@@ -483,10 +484,7 @@ export class RetailerApiService {
 
   async fetchPrivateFileObjectUrl(fileId: string): Promise<string> {
     const res = await fetch(this.baseUrl + '/documents/files/' + fileId + '/content', {
-      headers: {
-        'x-organization-id': this.session.organizationId(),
-        'x-user-id': this.session.actorId(),
-      },
+      headers: this.auth.authHeaders(),
     });
     if (res.ok === false) {
       throw new Error('HTTP ' + res.status);

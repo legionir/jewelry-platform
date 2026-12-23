@@ -8,6 +8,11 @@
     "node": ">=20"
   },
   "scripts": {
+    "start": "node tools/start-all.mjs",
+    "start:all": "node tools/start-all.mjs",
+    "start:build": "node tools/start-all.mjs --build",
+    "start:infra": "node tools/start-all.mjs --with-infra",
+    "start:full": "node tools/start-all.mjs --with-infra --build --seed",
     "setup": "pnpm install --frozen-lockfile",
     "lint": "eslint .",
     "typecheck": "tsc -b tsconfig.base.json",

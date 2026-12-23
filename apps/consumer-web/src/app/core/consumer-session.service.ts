@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { AuthService } from './auth.service';
 
 const CONSUMER_KEY_STORAGE = 'jip.consumerKey';
 const CONSUMER_ORG_STORAGE = 'jip.consumerOrgId';
@@ -40,12 +41,13 @@ function makeGuestKey(): string {
  */
 @Injectable({ providedIn: 'root' })
 export class ConsumerSessionService {
+  private readonly auth = inject(AuthService);
   readonly consumerKey = signal<string>(readStored(CONSUMER_KEY_STORAGE, makeGuestKey()));
-  readonly organizationId = signal<string>(readStored(CONSUMER_ORG_STORAGE, '22222222-2222-4222-8222-222222222222'));
+  /** سازمان فروشنده از عضویت کاربر احرازشده می‌آید؛ بدون ورود خالی است. */
+  readonly organizationId = computed(() => this.auth.organizationId() ?? '');
 
   constructor() {
     writeStored(CONSUMER_KEY_STORAGE, this.consumerKey());
-    writeStored(CONSUMER_ORG_STORAGE, this.organizationId());
   }
 
   setConsumerKey(key: string): void {
@@ -62,7 +64,6 @@ export class ConsumerSessionService {
     if (trimmed.length === 0) {
       return;
     }
-    this.organizationId.set(trimmed);
-    writeStored(CONSUMER_ORG_STORAGE, trimmed);
+    this.auth.setOrganization(trimmed);
   }
 }

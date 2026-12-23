@@ -13,12 +13,13 @@
 import { sql, type Kysely } from 'kysely';
 import type { Database } from '../schema.ts';
 import type { Migration } from './runner.ts';
+import { enableChildRls } from './rls.ts';
 
 /** شناسه policy RLS برای جداول tenant-scoped. */
 const TENANT_POLICY = 'tenant_isolation';
 
-/** جداول tenant-scoped این migration. */
-const TENANT_TABLES = ['families', 'designs', 'skus', 'variants'] as const;
+/** جداول tenant-scoped این migration (والد مستقیم organization_id دارند). */
+const TENANT_TABLES = ['families', 'designs', 'skus'] as const;
 
 export const migration: Migration = {
   name: '004_catalog',
@@ -133,4 +134,7 @@ async function enableRowLevelSecurity(db: Kysely<Database>): Promise<void> {
       )
     `.execute(db);
   }
+
+  // variants ستون organization_id ندارد؛ RLS آن از طریق والد (skus) اعمال می‌شود.
+  await enableChildRls(db, 'variants', 'skus', 'id', 'sku_id');
 }

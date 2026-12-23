@@ -124,6 +124,18 @@ export function createKyselyMembershipRepository(
       });
     },
 
+    async listByUser(userId: string): Promise<Membership[]> {
+      // بدون tenant context: کاربر پیش از انتخاب سازمان باید عضویت‌هایش را ببیند.
+      const rows = await db
+        .selectFrom('memberships')
+        .selectAll()
+        .where('user_id', '=', userId)
+        .where('status', '!=', 'removed')
+        .orderBy('created_at', 'asc')
+        .execute();
+      return rows.map(membershipToDomain);
+    },
+
     async listByOrganization(
       organizationId: string,
       options?: { includeRemoved?: boolean },

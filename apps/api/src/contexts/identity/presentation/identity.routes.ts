@@ -58,6 +58,13 @@ export interface IdentityRoutesDeps {
   idGenerator: IdGenerator;
   otpSecret: string;
   jwtSecret: string;
+  /**
+   * فقط در dev/test: کد OTP در پاسخ /auth/otp/request برگردانده می‌شود.
+   * در production باید false/undefined باشد.
+   */
+  exposeDevCode?: boolean;
+  /** برای کاربر تازه: ساخت سازمان شخصی + عضویت owner. */
+  provisionNewUser?: (input: { userId: string; phone: string }) => Promise<void>;
 }
 
 /** ثبت routeهای identity روی instance. */
@@ -85,8 +92,14 @@ function credentialRepoOf(deps: { credentialRepository?: CredentialRepository })
   return deps.credentialRepository;
 }
 
-function userIdOf(request: { headers: Record<string, unknown> }): string {
-  const h = request.headers['x-user-id'];
+function userIdOf(request: {
+  user?: { id: string } | null;
+  headers: Record<string, unknown>;
+}): string {
+  const h =
+    request.user !== undefined && request.user !== null
+      ? request.user.id
+      : request.headers['x-user-id'];
   if (typeof h !== 'string' || h.length === 0) {
     throw new CredentialUserRequiredError();
   }
@@ -109,12 +122,14 @@ export function registerIdentityRoutes(
           clock: deps.clock,
           idGenerator: deps.idGenerator,
           otpSecret: deps.otpSecret,
+          ...(deps.exposeDevCode === true ? { exposeDevCode: true } : {}),
         },
         { phone: body.phone },
       );
       return reply.status(200).send({
         phone: result.phone,
         expiresInSec: result.expiresInSec,
+        ...(result.devCode !== undefined ? { devCode: result.devCode } : {}),
       });
     },
   });
@@ -133,6 +148,7 @@ export function registerIdentityRoutes(
           idGenerator: deps.idGenerator,
           otpSecret: deps.otpSecret,
           jwtSecret: deps.jwtSecret,
+          ...(deps.provisionNewUser !== undefined ? { provisionNewUser: deps.provisionNewUser } : {}),
         },
         {
           phone: body.phone,

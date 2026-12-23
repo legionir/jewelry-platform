@@ -52,6 +52,9 @@ const envSchema = z.object({
         .map((origin) => origin.trim())
         .filter((origin) => origin.length > 0),
     ),
+
+  /** کلید دسترسی ادمین پلتفرم (هدر x-platform-key). در production الزامی است. */
+  PLATFORM_ADMIN_KEY: z.string().min(16).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -65,6 +68,13 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
       .join('\n');
     throw new Error(
       `Environment validation failed. Fix the following and restart:\n${details}`,
+    );
+  }
+
+  // در production کلید ادمین پلتفرم باید صریحاً تنظیم شده باشد؛ هیچ fallback شناخته‌شده‌ای مجاز نیست.
+  if (result.data.NODE_ENV === 'production' && result.data.PLATFORM_ADMIN_KEY === undefined) {
+    throw new Error(
+      'Environment validation failed. Fix the following and restart:\n- PLATFORM_ADMIN_KEY: در محیط production الزامی است.',
     );
   }
 

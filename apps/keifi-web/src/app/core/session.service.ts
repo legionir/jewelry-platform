@@ -1,29 +1,18 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
+import { AuthService } from './auth.service';
 
 /**
- * SessionService — نشست جاری اپ کیفی (سازمان/کاربر).
- * orgId/userId در localStorage نگه‌داری می‌شوند و به هدرهای
- * x-organization-id / x-user-id درخواست‌ها نگاشت می‌شوند.
+ * SessionService — نمای سازگاری نشست سازمان/کاربر جاری.
+ * منبع حقیقت AuthService است؛ هیچ UUID پیش‌فرض دمویی وجود ندارد.
  */
 @Injectable({ providedIn: 'root' })
 export class SessionService {
-  private readonly ORG_KEY = 'jip.orgId';
-  private readonly USER_KEY = 'jip.userId';
+  private readonly auth = inject(AuthService);
 
-  readonly organizationId = signal<string>(
-    globalThis.localStorage?.getItem(this.ORG_KEY) ?? '66666666-6666-4666-8666-666666666666',
-  );
-  readonly userId = signal<string>(
-    globalThis.localStorage?.getItem(this.USER_KEY) ?? '77777777-7777-4777-8777-777777777777',
-  );
+  readonly organizationId = computed(() => this.auth.organizationId() ?? '');
+  readonly userId = computed(() => this.auth.userId() ?? '');
 
   setOrganization(id: string): void {
-    this.organizationId.set(id);
-    globalThis.localStorage?.setItem(this.ORG_KEY, id);
-  }
-
-  setUser(id: string): void {
-    this.userId.set(id);
-    globalThis.localStorage?.setItem(this.USER_KEY, id);
+    this.auth.setOrganization(id);
   }
 }

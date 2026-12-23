@@ -112,7 +112,8 @@ async function createIndexes(db: Kysely<Database>): Promise<void> {
  */
 async function enableRowLevelSecurity(db: Kysely<Database>): Promise<void> {
   // مقدار ثابت و تحت کنترل کد؛ هیچ ورودی کاربر در SQL جایگذاری نمی‌شود.
-  const currentOrganization = sql`NULLIF(current_setting(${TENANT_SETTING}, true), '')::uuid`;
+  // نام تنظیم با sql.raw درج می‌شود چون CREATE POLICY پارامتر bind نمی‌پذیرد.
+  const currentOrganization = sql`NULLIF(current_setting(${sql.raw("'" + TENANT_SETTING + "'")}, true), '')::uuid`;
 
   await sql`ALTER TABLE IF EXISTS ${sql.id('business_relationships')} ENABLE ROW LEVEL SECURITY`.execute(db);
   await sql`ALTER TABLE IF EXISTS ${sql.id('business_relationships')} FORCE ROW LEVEL SECURITY`.execute(db);

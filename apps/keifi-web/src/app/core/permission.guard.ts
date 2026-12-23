@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type { CanActivateFn } from '@angular/router';
+import { AuthService } from './auth.service';
 
 /**
  * کدهای permission اپ کیفی. نقش‌ها تا اتصال سشن واقعی از localStorage
@@ -41,31 +42,23 @@ const ROLE_PERMISSIONS: Record<KeifiRole, readonly KeifiPermCode[]> = {
 
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
-  private role_: KeifiRole = roleFromLocation();
+  private readonly auth = inject(AuthService);
 
-  get role(): KeifiRole {
-    return this.role_;
-  }
-
-  setRole(role: KeifiRole): void {
-    this.role_ = role;
+  get role(): KeifiRole | null {
+    const value = this.auth.role();
+    if (value === 'owner' || value === 'manager' || value === 'clerk') {
+      return value;
+    }
+    return null;
   }
 
   can(permission: KeifiPermCode): boolean {
-    return ROLE_PERMISSIONS[this.role_].includes(permission);
-  }
-}
-
-function roleFromLocation(): KeifiRole {
-  try {
-    const stored = globalThis.localStorage?.getItem('keifi.role');
-    if (stored === 'owner' || stored === 'manager' || stored === 'clerk') {
-      return stored;
+    const role = this.role;
+    if (role === null) {
+      return false;
     }
-  } catch {
-    // localStorage در دسترس نیست — نقش پیش‌فرض
+    return ROLE_PERMISSIONS[role].includes(permission);
   }
-  return 'owner';
 }
 
 /** Route guard — مسیر را با یک کد permission محافظت می‌کند. */

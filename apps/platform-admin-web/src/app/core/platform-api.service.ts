@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 
 /** نمای رکورد مستاجر در سطح پلتفرم. */
@@ -59,6 +60,22 @@ function readStored(key: string, fallback: string): string {
   return fallback;
 }
 
+/**
+ * کلید پلتفرم: مقدار ذخیره‌شده کاربر، در نبود آن کلید محیط dev.
+ * (در production کلید از env واقعی می‌آید و این fallback وجود ندارد.)
+ */
+function readStoredPlatformKey(): string {
+  try {
+    const value = globalThis.localStorage?.getItem('jip.platformKey');
+    if (typeof value === 'string' && value.length > 0) {
+      return value;
+    }
+  } catch {
+    // localStorage در دسترس نیست
+  }
+  return environment.platformKey;
+}
+
 function writeStored(key: string, value: string): void {
   try {
     globalThis.localStorage?.setItem(key, value);
@@ -75,8 +92,9 @@ function writeStored(key: string, value: string): void {
 @Injectable({ providedIn: 'root' })
 export class PlatformApiService {
   private readonly baseUrl = environment.apiBaseUrl;
-  readonly platformKey = signal<string>(readStored('jip.platformKey', 'dev-platform-key'));
-  readonly organizationId = signal<string>(readStored('jip.platformOrgId', '55555555-5555-4555-8555-555555555555'));
+  private readonly auth = inject(AuthService);
+  readonly platformKey = signal<string>(readStoredPlatformKey());
+  readonly organizationId = this.auth.organizationId;
 
   setPlatformKey(key: string): void {
     const trimmed = key.trim();
@@ -92,16 +110,17 @@ export class PlatformApiService {
     if (trimmed.length === 0) {
       return;
     }
-    this.organizationId.set(trimmed);
-    writeStored('jip.platformOrgId', trimmed);
+    // منبع حقیقت AuthService است تا هدر x-organization-id در همه سرویس‌ها یکی باشد.
+    this.auth.setOrganization(trimmed);
   }
 
   private headers(): Record<string, string> {
-    return {
-      'Content-Type': 'application/json',
-      'x-organization-id': this.organizationId(),
-      'x-platform-key': this.platformKey(),
-    };
+    const headers = this.auth.authHeaders();
+    const key = this.platformKey();
+    if (key.length > 0) {
+      headers['x-platform-key'] = key;
+    }
+    return headers;
   }
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {

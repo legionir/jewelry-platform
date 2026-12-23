@@ -55,6 +55,16 @@ export class InMemoryMembershipRepository implements MembershipRepository {
     return result.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   }
 
+  async listByUser(userId: string): Promise<Membership[]> {
+    const result: Membership[] = [];
+    for (const membership of this.memberships.values()) {
+      if (membership.userId !== userId) continue;
+      if (membership.status === 'removed') continue;
+      result.push(membership);
+    }
+    return result.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+
   async update(membership: Membership): Promise<Membership> {
     this.memberships.set(membership.id, membership);
     return membership;

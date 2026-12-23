@@ -43,9 +43,15 @@ const latestObservationQuerySchema = z.object({
   at: z.string().datetime().optional(),
 });
 
-/** تأییدکننده از هدر موقت x-user-id. */
-function approvedByOf(request: { headers: Record<string, unknown> }): string {
-  const h = request.headers['x-user-id'];
+/** تأییدکننده: اولویت با کاربر احرازشده از توکن، سپس هدر (تست). */
+function approvedByOf(request: {
+  user?: { id: string } | null;
+  headers: Record<string, unknown>;
+}): string {
+  const h =
+    request.user !== undefined && request.user !== null
+      ? request.user.id
+      : request.headers['x-user-id'];
   if (typeof h !== 'string' || h.length === 0) throw new PricingError('APPROVER_REQUIRED', 'شناسه تأییدکننده الزامی است.', 401);
   return h;
 }

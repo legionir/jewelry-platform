@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type { CanActivateFn } from '@angular/router';
+import { AuthService } from './auth.service';
 
 /**
  * کدهای permission مربوط به context تولید (همسو با PERMISSIONS_MATRIX.md).
@@ -29,15 +30,6 @@ export function roleFromQuery(query: Record<string, string | undefined>): Role {
   return 'admin';
 }
 
-/**
- * نقش جاری را از URL (query param) می‌خواند. این فقط برای توسعه/دمو است و
- * هرگز به‌عنوان امنیت استفاده نمی‌شود؛ enforce نهایی در API انجام می‌شود.
- */
-function roleFromLocation(): Role {
-  if (typeof window === 'undefined') return 'admin';
-  const params = new URLSearchParams(window.location.search);
-  return roleFromQuery({ role: params.get('role') ?? undefined });
-}
 
 /**
  * PermissionService — نگه‌داری حاکمیت دسترسی در UI.
@@ -49,20 +41,23 @@ function roleFromLocation(): Role {
  */
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
-  /** نقش جاری — از query param (dev/demo) خوانده می‌شود؛ پیش‌فرض admin. */
-  private role: Role = roleFromLocation();
+  private readonly auth = inject(AuthService);
 
-  setRole(role: Role): void {
-    this.role = role;
+  /** نقش جاری از عضویت واقعی کاربر؛ بدون نقش شناخته‌شده هیچ مجوزی صادر نمی‌شود. */
+  get role(): Role | null {
+    const value = this.auth.role();
+    if (value === 'owner' || value === 'admin' || value === 'karigar') {
+      return value;
+    }
+    return null;
   }
 
-  /**
-   * آیا کاربر مجاز به دسترسی به کد permission داده‌شده است؟
-   * نقش owner به همه‌چیز تولید دسترسی دارد؛ admin همه به‌جز موارد
-   * «مدیریتی/تأیید» را دارد؛ karigar فقط مشاهدهٔ دستورهای کار و job ticket.
-   */
   can(permission: PermCode): boolean {
-    switch (this.role) {
+    const role = this.role;
+    if (role === null) {
+      return false;
+    }
+    switch (role) {
       case 'owner':
         return true;
       case 'admin':

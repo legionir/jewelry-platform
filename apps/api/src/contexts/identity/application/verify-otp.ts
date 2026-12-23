@@ -42,6 +42,11 @@ export interface VerifyOtpDeps {
   refreshTtlMs?: number;
   /** مدت اعتبار access token (اختیاری؛ پیش‌فرض ۱۵ دقیقه). */
   accessTtlMs?: number;
+  /**
+   * برای کاربر تازه‌ساخته‌شده: ساخت سازمان شخصی و عضویت owner تا کاربر
+   * بدون عضویت رها نشود (وگرنه هیچ سازمانی برای انتخاب ندارد).
+   */
+  provisionNewUser?: (input: { userId: string; phone: string }) => Promise<void>;
 }
 
 /** ورودی use case. */
@@ -109,6 +114,12 @@ export async function verifyOtp(
 
   if (!isLoginAllowed(user)) {
     throw new UserBlockedError();
+  }
+
+  // هر کاربری که هیچ عضویتی ندارد (تازه یا قدیمی) سازمان شخصی + عضویت owner می‌گیرد
+  // تا پس از ورود، سازمانی برای کار داشته باشد و درخواست‌ها 400 نگیرند.
+  if (deps.provisionNewUser !== undefined) {
+    await deps.provisionNewUser({ userId: user.id, phone: user.phone });
   }
   if (user.status !== UserStatus.Active) {
     await deps.userRepository.updateStatus(user.id, UserStatus.Active);
