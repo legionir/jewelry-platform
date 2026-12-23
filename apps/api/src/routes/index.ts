@@ -120,6 +120,11 @@ import {
   InMemoryTemplateVersionRepository,
   InMemoryStoredFileRepository,
 } from '../contexts/documents/infrastructure/in-memory.repositories.js';
+import {
+  KyselyFileRepository,
+  KyselyTemplateRepository,
+  KyselyTemplateVersionRepository,
+} from '../contexts/documents/infrastructure/kysely.repositories.js';
 import { LocalFileService } from '../contexts/documents/infrastructure/file-service.js';
 import {
   registerReportingRoutes,
@@ -164,9 +169,19 @@ import {
 } from '../contexts/pricing/infrastructure/in-memory.repositories.js';
 import { InMemoryRateObservationRepository } from '../contexts/pricing/infrastructure/observation.repository.js';
 import {
+  KyselyPriceListRepository,
+  KyselyRateObservationRepository,
+  KyselyRuleRepository,
+  KyselySnapshotRepository,
+} from '../contexts/pricing/infrastructure/kysely.repositories.js';
+import {
   InMemoryShipmentRepository,
   InMemoryReturnRepository,
 } from '../contexts/sales/infrastructure/in-memory.repositories.js';
+import {
+  KyselyReturnRepository,
+  KyselyShipmentRepository,
+} from '../contexts/sales/infrastructure/kysely.repositories.js';
 import { InMemoryPosTransactionRepository } from '../contexts/keifi/infrastructure/in-memory.repositories.js';
 import {
   registerComplianceRoutes,
@@ -321,27 +336,27 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerProcurementRoutes(app, procurementDeps);
 
   const salesDeps: SalesRoutesDeps = {
-    shipmentRepository: new InMemoryShipmentRepository(),
-    returnRepository: new InMemoryReturnRepository(),
+    shipmentRepository: db !== undefined ? new KyselyShipmentRepository(db) : new InMemoryShipmentRepository(),
+    returnRepository: db !== undefined ? new KyselyReturnRepository(db) : new InMemoryReturnRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
   registerSalesRoutes(app, salesDeps);
 
   const pricingDeps: PricingRoutesDeps = {
-    priceLists: new InMemoryPriceListRepository(),
-    rules: new InMemoryRuleRepository(),
-    snapshots: new InMemoryPricingSnapshotRepository(),
-    observations: new InMemoryRateObservationRepository(),
+    priceLists: db !== undefined ? new KyselyPriceListRepository(db) : new InMemoryPriceListRepository(),
+    rules: db !== undefined ? new KyselyRuleRepository(db) : new InMemoryRuleRepository(),
+    snapshots: db !== undefined ? new KyselySnapshotRepository(db) : new InMemoryPricingSnapshotRepository(),
+    observations: db !== undefined ? new KyselyRateObservationRepository(db) : new InMemoryRateObservationRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
   registerPricingRoutes(app, pricingDeps);
 
   const documentsDeps: DocumentsRoutesDeps = {
-    templates: new InMemoryDocumentTemplateRepository(),
-    versions: new InMemoryTemplateVersionRepository(),
-    files: new InMemoryStoredFileRepository(),
+    templates: db !== undefined ? new KyselyTemplateRepository(db) : new InMemoryDocumentTemplateRepository(),
+    versions: db !== undefined ? new KyselyTemplateVersionRepository(db) : new InMemoryTemplateVersionRepository(),
+    files: db !== undefined ? new KyselyFileRepository(db) : new InMemoryStoredFileRepository(),
     storage: new LocalFileService(),
     clock: systemClock,
     idGenerator: uuidGenerator,
