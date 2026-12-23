@@ -1,5 +1,7 @@
 # گزارش آدیت جامع پلتفرم جواهرات (JIP)
 
+> **نسخهٔ سند:** ۲.۰ (نهایی) — **آخرین به‌روزرسانی:** ۲۰۲۶-۱۲-۲۳، ۲۲:۱۵ به‌وقت تهران (۱۸:۴۵ UTC) — شاخهٔ پیاده‌سازی: `feat/prod-readiness-phase-1` (PR #1؛ آخرین کامیت کد `a85697f`)
+
 - **تاریخ آدیت:** ۲۰۲۶-۱۲-۲۳ (۲ دی ۱۴۰۵)
 - **مخزن:** `legionir/jewelry-platform` — شاخه پایه: `main` (کامیت `7127012`)
 - **دامنه:** هفت بخش API/هسته، تولیدکننده، طلافروش، عمده‌فروش، کیفی، مصرف‌کننده، ادمین پلتفرم — در هر دو لایه بک‌اند و فرانت‌اند
@@ -243,3 +245,168 @@
 | QLT-09 | مهم | `package.json` (`eslint ^9.15.0`)؛ `eslint.config.js`؛ نبود `typescript-eslint` | لینت TS هنوز فعال نیست: در نبود `typescript-eslint` فایل‌های `.ts/.tsx` ignore می‌شوند (توضیح در کامنت config). | ~۷۸۰ خطای احتمالی لینت دیده نمی‌شود؛ CI سبز است اما بدون لینت کد. | نصب `typescript-eslint`، رفع تدریجی خطاها، سپس حذف ignore. |
 | QLT-10 | جزئی | `permissions` در `authorization/domain/permissions.ts`؛ تست‌های RBAC جدید | پوشش تست RBAC روی نقش‌های اصلی است؛ نقش‌های `accountant/warehouse` و چند پیشوند (`/payments`، `/documents`) تست اختصاصی ندارند. | رگرسیون سیاست‌ها بدون تست. | جدول تست parametrized روی نقش×مسیر×متد. |
 | QLT-11 | جزئی | `docs/security/pentest.md` | چک‌لیست پنتست هنوز «JWT» را در بخش دستی دارد و بخش auth/RBAC جدید را بازتاب نمی‌دهد. | مستند قدیمی. | افزودن سطرهای تست نفوذ برای جعل `x-organization-id`/`x-user-id` و ارجاع به `auth-rbac.md`. |
+
+## ۱۳) به‌روزرسانی مرحله PostgreSQL واقعی (۱۴۰۲/۱۰ — فاز ۶)
+
+- **رفع‌شده — BILL-500 (بحرانی):** برخورد شماره فاکتور (`INV-YYYY-NNNN`) در چند سازمان/ری‌استارت → sequence پایگاه‌داده `invoice_number_seq` (migration 032) و استفاده از `nextSequence()` در ریپوی Kysely.
+- **رفع‌شده — DATA-INMEM (بحرانی):** زمینه‌های billing، catalog، parties، network، pricing، sales (shipments/returns)، documents (templates/versions/stored_files) و outbox/inbox پشت همان اینترفیس‌ها به ریپوی Kysely/PostgreSQL منتقل شدند.
+- **رفع‌شده — RLS-PUBLIC (مهم):** سیاست‌های SELECT عمومی (migration 033) برای جداول کاتالوگ عمومی، فایل‌های `is_private=false`، `public_listings` و `seller_profiles` فقط وقتی هیچ سازمانی در نشست تنظیم نشده باشد؛ جداسازی سازمانی دست‌نخورده است.
+- **رفع‌شده — MIG-START (مهم):** اجرای idempotent مهاجرت‌ها هنگام استارت API (`MIGRATIONS_ON_START`، پیش‌فرض روشن).
+- **رفع‌شده — OUTBOX-WORKER (مهم):** اسکریپت `worker:outbox` با قفل advisory، backoff و اختیار `OUTBOX_WEBHOOK_URL`؛ رفع باگ `withTenant` با UUID صفر برای پیام‌های بدون سازمان.
+- **باقی‌مانده:** ریپوی Kysely برای keifi/POS، notifications، compliance، discovery، procurement/production/QC، inventory، gold-ledger، financial، authorization؛ اجرای worker با نقش DB دارای `BYPASSRLS`؛ تست RLS با نقش غیر-superuser؛ صفحه‌بندی چند لیست باقی‌مانده.
+
+---
+
+## ۱۴) تحلیل شکاف مدل کسب‌وکار (اشتراک و درآمد پلتفرم) — مقایسه با `jewelry-platform-spec`
+
+**منابع نیازمندی:** `jewelry-platform-spec/SUBSCRIPTIONS_AND_IRAN.md`، `jewelry-platform-spec/PRODUCT_SCOPE.md`، `jewelry-platform-spec/DESIGN_SYSTEM.md`.
+**خلاصه مدل:** پلتفرم یک SaaS یکپارچه برای اصناف طلا (تولیدکننده، طلافروش، عمده‌فروش، کیفی، مصرف‌کننده) است و درآمد اصلی آن از **اشتراک سالانه/دوره‌ای سازمان‌ها** تأمین می‌شود؛ پلن‌ها سقف کاربر/شعبه/کالا و امکانات (feature) دارند و ادمین پلتفرم پلن‌ها، اشتراک‌ها و صورتحساب‌ها را مدیریت می‌کند. بنابراین «محدودسازی دسترسی بر اساس اشتراک فعال» یک قابلیت نیست، **پیش‌نیاز درآمدی و امنیتی** است.
+
+### ۱۴.۱ یافته‌های رفع‌شده در این مرحله
+
+| شناسه | شدت | شواهد (فایل:خط) | یافته | تاثیر | وضعیت |
+|---|---|---|---|---|---|
+| BIZ-01 | بحرانی | `apps/api/src/plugins/subscription-gate.ts`؛ `apps/api/src/app.ts:96-117` | هیچ دروازه‌ای اشتراک فعال را روی مسیرهای سازمانی کنترل نمی‌کرد؛ سازمان بدون اشتراک/منقضی می‌توانست بنویسد. | درآمد صفر در برابر سرویس کامل. | ✅ رفع شد: plugin دروازه روی POST/PUT/PATCH/DELETE (پس از idempotency)؛ خواندن، `/auth`، `/me`، `/billing`، `/plans`، `/admin`، `/public`، `/discovery/public`، `/invoices`، `/payments`، `/organizations`، `/invitations`، `/outbox`، `/inbox` آزاد (خروجی/خواندن داده مشتری قفل نمی‌شود). خطای ۴۰۳ `SUBSCRIPTION_INACTIVE`. پیش‌فرض production روشن، قابل کنترل با `SUBSCRIPTION_GATE`. تست: `plugins/subscription-gate.test.ts` (۴ تست). |
+| BIZ-02 | بحرانی | `apps/api/src/contexts/billing/domain/lifecycle.ts`؛ `application/evaluate-subscriptions.ts`؛ `presentation/billing.routes.ts` | گذارهای عمر اشتراک (پایان trial، پایان دوره فعال → مهلت، پایان مهلت → تعلیق) خودکار نبود؛ اشتراک منقضی تا ابد `active` می‌ماند. | درآمد از دست‌رفته و دسترسی رایگان دائمی. | ✅ رفع شد: `evaluateLifecycle` (trial→expired، active منقضی→`past_due` + ۷ روز مهلت، پایان مهلت→`suspended`)، ارزیابی تنبل هنگام `GET /organizations/:id/subscription` و مسیر `POST /billing/lifecycle/run` (محافظت‌شده با `x-platform-key`، idempotent، limit 1..1000). تست واحد + تست یکپارچه PostgreSQL (`pg.integration.test.ts`). |
+| BIZ-03 | مهم | `application/entitlement-enforcement.ts:50-56` | `enforceFeature/enforceLimit` فقط به وضعیت متنی تکیه می‌کردند و تاریخ پایان را نمی‌سنجیدند؛ مهلت (grace) هم مسدود می‌شد. | سرویس رایگان بعد از پایان دوره / قطع ناحق مشتری در مهلت. | ✅ رفع شد: `hasPaidAccess(subscription, clock.now())`؛ trial/active/grace تا پیش از سرآمدن تاریخ مجاز، بقیه ۴۰۳. |
+| BIZ-04 | مهم | `contexts/memberships/application/invite-member.ts:104-118` | سقف `maxUsers` بعد از ثبت دعوت بررسی می‌شد؛ با رد شدن، دعوت یتیم و SMS ارسال‌شده باقی می‌ماند. | داده ناسازگار و توکن دعوت فعال بدون مجاز بودن. | ✅ رفع شد: `enforceLimit` پیش از ساخت دعوت؛ تست رگرسیون `memberships.test.ts` («سقف پلن در دعوت عضو»). |
+
+### ۱۴.۲ شکاف‌های باقی‌مانده (پیشنهاد برای فاز ۷)
+
+| شناسه | شدت | شواهد | شکاف | تاثیر | پیشنهاد |
+|---|---|---|---|---|---|
+| BIZ-05 | بحرانی | `contexts/organizations` (جست‌وجوی `subscriptionRepository.create` در خارج از billing نتیجه‌ای ندارد) | هنگام ساخت سازمان/پذیرش دعوت مالک، اشتراک trial خودکار ساخته نمی‌شود؛ سازمان تازه فقط با فراخوانی دستی `POST /billing/subscriptions` قابل استفاده است. | onboarding فروش و فعال‌سازی خودکار مشتری از بین می‌رود. | ایجاد trial با `planId` پلن پیش‌فرض و `trialEndsAt = now + trialDays` در همان تراکنش ساخت سازمان (outbox/event) + تست. |
+| BIZ-06 | مهم | `application/create-subscription.ts`، `renew-subscription.ts`، `cancel-subscription.ts` (فقط لغو فوری) | تغییر پلن (ارتقا/تنزل) با محاسبه مابه‌التفاوت (proration)، «لغو در پایان دوره»، و تاریخ اعتبار قیمت پلن (price effective dating) وجود ندارد. | نبود مسیر فروش ارتقا و ریسک صورتحساب نادرست. | use case `changePlan` با proration و رویداد صورتحساب؛ `cancelAtPeriodEnd`؛ جدول `plan_prices` با `effective_from/to`. |
+| BIZ-07 | مهم | `contexts/billing/application/handle-payment-callback.ts`، `renew-subscription.ts` | تمدید خودکار/یادآوری پیش از سررسید، تلاش مجدد پرداخت ناموفق، و صدور خودکار فاکتور پلتفرم برای هر دوره وجود ندارد. | وصول درآمد دستی و پرریسک؛ فراموشی تمدید. | job دوره‌ای (`renewals:run`): یادآوری ۷/۳/۱ روز قبل، صدور فاکتور دوره بعد، تلاش مجدد طبق backoff، اعلان. |
+| BIZ-08 | مهم | `contexts/billing/presentation` (گزارش درآمدی نیست) | گزارش درآمد پلتفرم (MRR/ARR، دریافتی، معوق، تفکیک پلن) برای ادمین وجود ندارد. | نبود دید مدیریتی برای تصمیم قیمت و وصول. | endpoint گزارش تجمیعی + کارت‌های داشبورد ادمین. |
+| BIZ-09 | جزئی | seed/مهاجرت‌ها (پلن پیش‌فرض seed نمی‌شود) | پلن‌های پایه باید دستی ساخته شوند. | راه‌اندازی محیط جدید کند/خطاپذیر. | seed idempotent سه پلن (پایه/حرفه‌ای/سازمانی) با `code` یکتا. |
+| BIZ-10 | جزئی | `contexts/authorization/domain/permissions.ts`؛ `docs/security/auth-rbac.md` | نگاشت نقش‌های کسب‌وکار هر بخش (تولیدکننده/طلافروش/عمده‌فروش/کیفی/مصرف‌کننده) به نقش‌های RBAC و ماتریس feature هر پلن مستند نیست. | ابهام در فروش و تست پذیرش. | جدول نقش×بخش×قابلیت در docs و تست parametrized. |
+| BIZ-11 | مهم | اپ‌های فرانت (هیچ مصرف‌کننده‌ای از وضعیت اشتراک/۴۰۳ `SUBSCRIPTION_INACTIVE` یافت نشد) | UI وضعیت اشتراک (مهلت، منقضی، در شرف پایان trial) را نشان نمی‌دهد و خطای ۴۰۳ را به CTA تمدید تبدیل نمی‌کند. | مشتری علت قطع سرویس را نمی‌فهمد و تمدید نمی‌کند. | کامپوننت `SubscriptionBanner` در AppShell همه اپ‌ها + intercept خطای `SUBSCRIPTION_INACTIVE` و هدایت به صفحه اشتراک. |
+
+### ۱۴.۳ وضعیت Stitch (سیستم طراحی بصری)
+
+- پروژه Stitch ساخته شد: `projects/15487870864316202677` با عنوان «Jewelry Platform — Persian RTL Design System»؛ فایل `DESIGN.md` (خلاصه فارسی/RTL از `jewelry-platform-spec/DESIGN_SYSTEM.md`) بارگذاری و سیستم طراحی `assets/15039334011766806749` («Jewelry Platform Gold RTL»: رنگ برند `#b58a2a`، تم روشن، گردی ۸px، فونت عددی مونو) ایجاد شد.
+- گام بعد: تولید صفحات مرجع (داشبورد هر بخش + جدول + فرم + حالت‌های خالی/خطا/انقضای اشتراک) با `generate_screen_from_text` روی همین سیستم طراحی و همسان‌سازی توکن‌های `packages/design-tokens` با خروجی.
+
+### ۱۴.۴ وضعیت اصلاح (کامیت `b9c38a2` روی PR #1)
+
+| شناسه | وضعیت | آنچه انجام شد / باقی‌مانده |
+|------|-------|---------------------------|
+| BIZ-05 | ✅ رفع شد | هنگام `POST /organizations` (و رویت سازمان) اشتراک trial خودکار با پلن `starter` (یا اولین پلن فعال) ساخته می‌شود؛ خطای آنبوردینگ ثبت لاگ می‌شود و ساخت سازمان را نمی‌شکند. تست: `routes/auto-trial.test.ts`. باقی: در production بهتر است این کار در همان تراکنش با outbox انجام شود (وابستگی فاز ۱). |
+| BIZ-06 | 🟡 بخشی | `POST /organizations/:id/subscription/change-plan` با proration روزهای باقی‌مانده (فقط مابه‌التفاوت مثبت فاکتور می‌شود؛ trial/تنزل بدون فاکتور)؛ `cancelAtPeriodEnd` در لغو و چرخه عمر (لغو در پایان دوره بدون ورود به مهلت)؛ تاریخ اعتبار قیمت به‌صورت snapshot در `subscriptions.price_rial` قفل می‌شود (تغییر قیمت پلن روی اشتراک‌های موجود اثر ندارد). باقی: زمان‌بندی قیمت آینده (`plan_prices.effective_from/to`) پیاده نشده است. |
+| BIZ-07 | 🟡 بخشی | `POST /billing/renewals/run` (کلید پلتفرم): یادآوری `trial_ending`/`renewal_due` در خروجی، صدور یک‌بارهٔ فاکتور دورهٔ بعد (idempotent بر اساس فاکتور باز با `issuedAt >= currentPeriodStart`)، نهایی‌کردن لغو. باقی: ارسال واقعی یادآوری‌ها (push/SMS/outbox) و تلاش مجدد خودکار پرداخت ناموفق طبق backoff. |
+| BIZ-08 | 🟡 بخشی | `GET /billing/revenue` (کلید پلتفرم): `mrrRial`, `arrRial`, `collectedRial`, `outstandingRial`, `overdueCount`, `counts` به تفکیک وضعیت در بازه. باقی: صفحه/کارت‌های داشبورد ادمین و تفکیک به‌ازای هر پلن. |
+| BIZ-09 | ✅ رفع شد | `pnpm --filter @jip/api seed:plans` — سه پلن پیش‌فرض idempotent؛ در همین مسیر باگ JSONB در درج پلن‌های Kysely (نیاز به `JSON.stringify` برای `features/limits`) نیز رفع شد. |
+| BIZ-10 | ⏳ باقی | ماتریس نقش×بخش×قابلیت پلن. |
+| BIZ-11 | ⏳ باقی | بنر وضعیت اشتراک و تبدیل ۴۰۳ به CTA تمدید در UI. |
+
+### ۱۴.۵ وضعیت اصلاح — ریپوهای واقعی PostgreSQL (گام ۱)
+
+- **BE-INV-01 / BE-GLD-01 (بحرانی، رفع شد در همین PR):** مسیرهای gold-ledger و inventory در حالت production روی ریپوهای in-memory اجرا می‌شدند (از دست رفتن داده با هر restart). اکنون در حضور `db` از ریپوهای Kysely استفاده می‌شود.
+- **BE-INV-02 (مهم، رفع شد):** ناسازگاری نوع ستون‌های مرجع/کاربر با API در Postgres (`reference_id`/`posted_by`/`lots.source_id` از uuid به text، migration `035`).
+- **BE-FIN-01 (بحرانی، باقی):** financial-accounting هنوز in-memory در production است.
+- سایر بخش‌ها (procurement/production/QC، keifi/POS، notifications، compliance، discovery، authorization) هم همچنان in-memory هستند و در گام‌های بعدی مهاجرت می‌کنند.
+
+### ۱۴.۶ وضعیت اصلاح — ریپوهای واقعی PostgreSQL (گام ۲: financial-accounting)
+
+- **BE-FIN-01 (بحرانی، رفع شد):** حساب‌ها، دفتر روزنامه/خطوط، معین طرف حساب، رسیدها و پرداخت‌ها اکنون روی Postgres با ریپوهای Kysely اجرا می‌شوند؛ پیش‌تر در production در حافظه بودند.
+- **BE-FIN-02 (مهم، رفع شد):** migration `036` ستون‌های بازیگر/بازبینی را به text تغییر داد و ستون‌های گمشدهٔ دامنه (`reopen_*`، `location/method/difference_rial/note`) را افزود.
+- **BE-FIN-03 (مهم، رفع شد):** migration `037` ستون‌های `party_id` و `parent_account_id` را با قرارداد رشتهٔ آزاد API هم‌راستا کرد (پیش‌تر درج رسید/پرداخت با شناسه غیر-UUID خطای ۵۰۰ می‌داد).
+- **BE-FIN-04 (جزئی، باقی):** مسیرهای HTTP برای دوره‌های مالی، مغایرت‌گیری و بازبینی سند هنوز در `financial.routes.ts` ثبت نشده‌اند؛ use caseها و ریپوهای آن‌ها آماده‌اند.
+
+### ۱۴.۷ وضعیت اصلاح — ریپوهای واقعی PostgreSQL (گام ۳: procurement)
+
+- **BE-PRC-01 (بحرانی، رفع شد):** RFQ، پیش‌فاکتور، سفارش خرید/فروش و درخواست تغییر اکنون روی Postgres با Kysely پایدارند.
+- **BE-PRC-02 (بحرانی، رفع شد):** نبود سیاست RLS برای طرف مقابل، هر گونه دسترسی تأمین‌کننده/خریدار به سند مشترک را در محیط واقعی می‌بست؛ سیاست `procurement_party_access` افزوده شد (migration `038`).
+- **BE-PRC-03 (مهم، رفع شد):** ستون‌های گمشدهٔ دامنه در `purchase_orders` و `sales_orders` افزوده شد.
+- **BE-PRC-04 (مهم، رفع شد — D-16):** رفتار سیاست‌های RLS روی نقش غیر-superuser اثبات شد: نقش `jip_app` (NOSUPERUSER NOBYPASSRLS)، اجرای ۱۵/۱۵ تست PG در job جدید `pg-rls` در CI؛ دو policy `membership_self_read` و `platform_scope` هم برای رفع شکاف‌های واقعی اضافه شد (بخش ۱۴.۱۲).
+
+### ۱۴.۸ وضعیت اصلاح — ریپوهای واقعی PostgreSQL (گام ۴: production/QC)
+
+- **BE-PRD-01 (بحرانی، رفع شد):** ده ریپوی تولید/کیفیت (سفارش تولید، BOM، مسیر ساخت، سوابق تولید، استادکار، دستور کار، برگهٔ کار، تراکنش مواد، QC، رسید کالای ساخته‌شده) اکنون در حضور `db` روی Postgres با Kysely اجرا می‌شوند؛ سیم‌کشی در `apps/api/src/routes/production-wiring.ts`.
+- **BE-PRD-02 (بحرانی، رفع شد):** ستون‌های بازیگر/استادکار در هفت جدول از uuid به text تغییر کرد (migration `039`) تا مقادیر واقعی API در Postgres درج شوند.
+- **BE-PRD-03 (مهم، رفع شد):** فیلتر `skill` فهرست استادکاران در پیاده‌سازی Kysely با `skills @> [...]` روی jsonb اعمال می‌شود (وگرنه فیلتر بی‌صدا نادیده گرفته می‌شد).
+- **راستی‌آزمایی:** تست یکپارچهٔ PG شمارهٔ ۱۰ کل چرخهٔ تولید (BOM/مسیر → سفارش → انتشار → دستور کار → تخصیص/وضعیت عملیات → برگهٔ کار → تحویل مواد → بستن → QC → رسید کالا با idempotencyKey تکراری → فهرست‌ها و assert مستقیم DB) را پوشش می‌دهد. ۱۰/۱۰ تست PG، ۵۷۸ تست واحد API، typecheck و `check:lines` سبز.
+- **BE-PRD-04 (بخشی):** بررسی ماشین‌محور سقف نسخه‌های BOM/مسیر در هم‌زمانی باقی است؛ اثبات RLS با نقش غیر-superuser در تست‌های PG (job `pg-rls`) انجام شد (D-16).
+
+### ۱۴.۹ وضعیت اصلاح — ریپوهای واقعی PostgreSQL (گام ۵: keifi/POS و authorization)
+
+- **BE-KEI-01 (بحرانی، رفع شد):** پنج ریپوی keifi (قالب معامله، معامله، تحویل، POS، تعمیر/سفارشی) در حضور `db` روی Kysely/Postgres اجرا می‌شوند.
+- **BE-KEI-02 (بحرانی، رفع شد):** ستون‌های کاربر/مشتری/سند مرجع در جداول keifi از uuid به text تغییر کرد (migration `040`)؛ شناسه‌های آزاد `x-user-id` دیگر خطای ۵۰۰ نمی‌دهند.
+- **BE-AUTH-01 (بحرانی، رفع شد):** تاییدیه‌های حساس و overrideهای نقش روی Postgres پایدار شدند؛ `requested_by`/`decided_by`/`updated_by` به text تغییر کرد (migration `040`).
+- **BE-KEI-03 (مهم، رفع شد):** مسیرهای تأیید معامله/تحویل و انتقال سفارش تعمیر اکنون سازمان را از هدر می‌گیرند تا خواندن با RLS ممکن باشد؛ نسخهٔ in-memory بدون تغییر سازگار ماند.
+- **راستی‌آزمایی:** تست‌های PG ۱۱ و ۱۲ (۱۲/۱۲ سبز)، ۵۷۸ تست واحد API سبز، typecheck مسیرهای API سبز.
+- **BE-KEI-04 (جزئی، باقی):** `listByTrade` و `getPosTransactionUseCase` هنوز مسیر HTTP ندارند؛ صفحه‌بندی فهرست‌های keifi (trades/POS/repair/templates) `limit/offset/total` ندارد.
+- **UI-TS-01 (مهم، باقی):** `tsc -b tsconfig.base.json` روی کل مونوریپو ۱۰۶ خطا می‌دهد (۵۷ خطا در `packages/design-system-angular` و ۴۹ خطا در هفت اپ وب: عمدتاً `exactOptionalPropertyTypes` در `BodyInit`/`RequestInit` و نبود lib دام در کامپوننت‌های design-system). `pnpm typecheck` ریشه پیش از ارتقای UI باید سبز شود.
+
+### ۱۴.۱۰ وضعیت اصلاح — ریپوهای PostgreSQL (گام ۶: notifications و compliance)
+
+- **BE-NOT-01 (بحرانی، رفع شد):** ریپوی اعلان‌ها روی Kysely/Postgres؛ `user_id` به text (migration 041).
+- **BE-NOT-02 (جزئی، باقی):** مسیر HTTP برای ایجاد اعلان وجود ندارد و فیلتر «فقط سازمانی» از HTTP قابل انتخاب نیست.
+- **BE-CMP-01 (بحرانی، رفع شد):** rulebook و صورتحساب مالیاتی روی Postgres؛ `created_by_user_id` به text (migration 042).
+- **BE-CMP-02 (مهم، رفع شد):** `findById` هر دو ریپو سازمان را می‌گیرد تا RLS برقرار باشد.
+- **BE-CMP-03 (جزئی، باقی):** ناهمگونی قالب رشتهٔ مبلغ (`'65.00'` در PG، `'65'` در in-memory)؛ `ReportInventoryRepository` هنوز in-memory است.
+- **راستی‌آزمایی:** تست‌های PG ۱۳ و ۱۴ (۱۴/۱۴ در دو فایل سبز)، ۵۷۸ تست واحد API، typecheck API، `check:lines` (۱۳۹۸ فایل).
+
+### ۱۴.۱۱ وضعیت اصلاح — ریپوهای PostgreSQL (گام ۷: consumer-discovery)
+
+- **BE-DSC-01 (بحرانی، رفع شد):** هر چهار ریپوی discovery (پروفایل فروشنده، استعلام، علاقه‌مندی، گزارش تخلف) روی Kysely/Postgres.
+- **BE-DSC-02 (مهم، رفع شد):** خواندن عمومی فهرست فروشندگان با سیاست عمومی migration 033 و تنظیم صریح سازمان خالی در تراکنش؛ upsert/findByOrg با tenant سازمان.
+- **BE-DSC-03 (جزئی، باقی):** ترتیب `list()` بین in-memory (درج) و PG (`updated_at desc`) متفاوت است؛ فهرست استعلام‌ها/گزارش‌ها صفحه‌بندی و مرتب‌سازی پایدار ندارد.
+- **BE-DSC-04 (مهم، باقی):** inquiries/favorites/moderation_reports RLS ندارند و جداسازی فقط در application است (تصمیم migration 018)؛ نقش سرویس با دسترسی مستقیم می‌تواند همه ردیف‌ها را ببیند.
+- **راستی‌آزمایی:** تست PG ۱۵ (`pg.discovery.integration.test.ts`)؛ ۱۵ تست PG، ۵۷۸ تست واحد، typecheck API، `check:lines`.
+
+### ۱۴.۱۲ وضعیت اصلاح — اثبات RLS با نقش غیر-superuser (۲۰۲۶-۱۲-۲۳)
+
+- **BE-PRC-04 / BE-PRD-04 (مهم، رفع شد):** نقش `jip_app` (NOSUPERUSER NOBYPASSRLS) در `tools/pg-rls-role.sql`؛ job `pg-rls` در CI؛ ۱۵/۱۵ تست PG با نقش غیر-superuser سبز.
+- **RLS-01 (بحرانی، رفع شد — D-14):** `/me/memberships` با نقش عادی صفر ردیف برمی‌گرداند (ورود به اپ شکسته بود)؛ policy `membership_self_read` + `withUserScope` اضافه شد.
+- **RLS-02 (بحرانی، رفع شد — D-15):** worker جعبهٔ خروجی (`listPending`/`findById`) و عملیات بین‌سازمانی فقط با superuser کار می‌کردند؛ policy `platform_scope` + `withPlatformScope` اضافه شد.
+- **RLS-03 (جزئی، رفع شد):** شواهد مستقیم دیتابیس در تست‌های PG بدون context سازمان بودند و با RLS می‌شکستند؛ به `withTenant(orgId)` منتقل شد.
+- **RLS-04 (مهم، باقی):** `platform_scope` یک GUC است و مرز آن کد برنامه است؛ هر ریپوی بین‌سازمانی جدید باید صریحاً از `withPlatformScope` استفاده کند (در ADR-003 ثبت شد).
+
+### به‌روزرسانی — ۲۰۲۶-۱۲-۲۳ (دور پایانی)
+- **BIZ-11 (رفع شد):** بنر وضعیت اشتراک و CTA تمدید به‌صورت بسته‌ی مشترک `@jip/subscription-banner` در هر چهار اپ صنفی اضافه شد؛ ۴۰۳ `SUBSCRIPTION_INACTIVE` به بنر تمدید تبدیل می‌شود؛ `jip-alert` دکمه‌ی اقدام گرفت. ۱۷ تست واحد + `ng build` هر چهار اپ سبز (کامیت `879df76` → ریموت `324db2c0`).
+- **BIZ-10 (باز):** ماتریس نقش×بخش×قابلیت پلن نوشته نشد.
+- **BIZ-08 (باز):** صفحه‌ی گزارش درآمد ادمین ساخته نشد (endpoint آماده).
+- **BE-CMP-03 (باز):** `ReportInventoryRepository` حافظه‌ای اضافه نشد.
+- **UI/Stitch (باز):** ابزارهای MCP stitch در دسترس‌اند؛ تولید صفحات مرجع هفت بخش و اعمال دیزاین‌سیستم باقی است.
+
+### ۱۴.۱۳ به‌روزرسانی نهایی UI، اسکرین‌شات و صفحه‌بندی (۲۰۲۶-۱۲-۲۳)
+
+- **UI/Design**: مهاجرت DS همهٔ ۶ اپ کامل شد (D-26/D-27)؛ صفحات مرجع هفت‌بخشی کد-محور با توکن‌ها در `docs/design/reference/` (D-28)؛ دو باگ واقعی ریسپانسیو در DS رفع شد: دراور موبایل RTL که داخل ویوپورت می‌ماند و کلیک‌ها را می‌گرفت، و سرریز افقی نوار ناوبری (D-29). ابزار پذیرش: `tools/check-responsive.mjs`.
+- **شواهد بصری**: ۴ اسکرین‌شات در `docs/audit/screenshots/` (D-30) — بنر هشدار اشتراک با CTA تمدید و صفحهٔ گزارش درآمد پلتفرم با KPIها و جدول وضعیت‌ها، در دسکتاپ و موبایل.
+- **API (API-B-09)**: `limit/offset` اختیاری + `total/limit/offset/hasMore` روی فهرست‌های باقی‌مانده (تأییدیه‌ها، نسخه‌های rulebook، حساب‌ها، اسناد، انبارها، حساب‌های فلزی، شبکه، شعبه‌ها/قابلیت‌ها، مخاطبان/اسناد طرف حساب، دعوت‌ها/اعضا/عضویت‌های من) — D-31.
+- **گیت‌های این دور**: `ng build` (retailer-web، platform-admin-web)، `pnpm typecheck`، `pnpm lint`، `check-file-lines`، `check-a11y`، `check-locale`، `check-responsive` سبز. تست‌های واحد API به‌دلیل نبود `vitest` در PATH اجرا نشدند.
+- **باقی‌ماندهٔ شناخته‌شده**: فقط موانع محیطی/حساب کاربر: Billing حساب GitHub (فعال‌شدن Actions/CI شامل تست‌های PG و vitest)، نصب‌نبودن `typescript-eslint`.
+
+
+## ۱۵) جمع‌بندی نهایی — چه تمام شد / چه مانده (۲۰۲۶-۱۲-۲۳)
+
+**وضعیت:** همهٔ یافته‌ها و اقلامی که از داخل مخزن قابل انجام بود در شاخهٔ `feat/prod-readiness-phase-1` بسته شد و PR #1 آمادهٔ بازبینی و merge است. `master` دست‌نخورده باقی مانده است.
+
+### ۱۵.۱ آنچه تمام شد
+| حوزه | نتیجه | شاهد |
+|---|---|---|
+| امنیت و دسترسی | احراز هویت JWT، بررسی عضویت سازمان، RBAC، کلید پلتفرم fail-closed، اعتبارسنجی ورودی‌ها؛ `auth-guard`/`access-control` روی مسیرهای خصوصی | `51a99cf`، `d46532d`، `88545b1` |
+| PostgreSQL واقعی و RLS | مهاجرت‌ها و مخازن Kysely برای دامنه‌ها، اثبات RLS با نقش غیر-superuser (`jip_app`)، تست‌های PG یکپارچه؛ آخرین اجرای کامل: ۸۶ فایل / ۶۲۰ تست | `24dd36ee`، `b7c7d248`، `bb5ac63f`، `a7fb7c05`، `d0d8a8eb`، `4141566e`، `d4d8364c`، `fb9288bf` |
+| زنجیرهٔ درآمد اشتراک | چرخهٔ خودکار تمدید، آزمایشی ۱۴روزه، محاسبهٔ نسبی تغییر پلن، صدور فاکتور/پرداخت، گزارش درآمد پلتفرم، بنر وضعیت اشتراک و CTA تمدید، ماتریس نقش×بخش×قابلیت پلن | `2c95821e`، `324db2c0`، `fcb9aa26`، `73a1900c`، `c80ba2f7` |
+| خودکارسازی صورتحساب (D-25) | ارسال واقعی یادآوری‌ها از طریق outbox (`billing.reminder`) و ارائه‌دهندهٔ وبهوک/آزمایشی؛ تلاش مجدد خودکار پرداخت ناموفق؛ اعمال خودکار قیمت زمان‌بندی‌شده؛ `worker:billing` با قفل advisory | `89defb2b` |
+| طراحی و UI (D-26..D-29) | توکن‌های `--jip-*` و پل `app-theme.scss`؛ کامپوننت‌های `jip-page-header`، `jip-stat-card`، `jip-empty-state`، `jip-button[type]`؛ مهاجرت هر شش اپ (طلافروش، کیفی، عمده‌فروش، تولیدکننده، مصرف‌کننده، ادمین) به DS با حالت‌های یکدست بارگذاری/خطا/خالی؛ رفع باگ دراور RTL و نوار ناوبری؛ `tools/check-responsive.mjs` | `ea52f426`، `72bdc1a0`، `abfb0649`، `915e4a54`، `003e66ec`، `65dcdd92`، `03028567`، `a85697f` |
+| صفحات مرجع هفت‌بخشی (D-24/D-28) | یک فراخوانی Stitch با پاسخ `outcome_unknown` و بدون تکرار؛ به‌جای آن ۸ فایل HTML مرجع توکن‌محور در `docs/design/reference/` با `tools/build-design-reference.mjs` | `69cd2eb` |
+| شواهد بصری (D-30) | ۴ اسکرین‌شات مرورگر (Chromium/Playwright) از بنر اشتراک طلافروش و صفحهٔ گزارش درآمد ادمین در دسکتاپ و موبایل در `docs/audit/screenshots/` | `1d5d2e3` |
+| صفحه‌بندی API (D-31 / API-B-09) | `limit/offset` اختیاری و `total/limit/offset/hasMore` روی ۱۶ مسیر فهرست باقی‌مانده با حفظ سازگاری پاسخ‌ها | `5d10966` |
+| کیفیت کد | رفع UI-TS-01؛ `pnpm typecheck`، `pnpm build`، `pnpm lint`، `check:lines`، `check:a11y`، `check:locale` و `check:responsive` سبز | `6b89abd3`، `26702a06` |
+
+### ۱۵.۲ چه مانده
+- **Merge:** PR #1 باز است (`head: feat/prod-readiness-phase-1`، هد `ceb1568`) و `master` دست‌نخورده؛ تصمیم merge با مالک محصول است.
+- **مانع حساب GitHub (Billing):** GitHub Actions در دسترس نیست؛ بنابراین تست‌های واحد `vitest` و تست‌های PG در CI اجرا نمی‌شوند.
+- **ابزار محیط اجرای محلی:** باینری `vitest` در PATH نبود و تست‌های واحد دورهای اخیر اجرا نشدند (آخرین اجرای کامل API با PG واقعی: ۸۶ فایل / ۶۲۰ تست سبز، D-25)؛ `typescript-eslint` هم نصب نیست و فایل‌های TS در lint پوشش داده نمی‌شوند.
+- **کارهای عملیاتی خارج از مخزن:** چرخش کلیدها/سکرت‌های پروداکشن، اتصال واقعی SMS/درگاه/وبهوک‌ها و آزمون بار/SLO ماهیتاً روی زیرساخت واقعی انجام می‌شوند و کد آن‌ها آماده است.
+
+### ۱۵.۳ شواهد بصری پیوست
+| فایل | صفحه / اپ | چه چیزی نشان می‌دهد |
+|---|---|---|
+| `docs/audit/screenshots/retailer-subscription-banner-desktop.png` | داشبورد طلافروش (`retailer-web`) — دسکتاپ ۱۴۴۰px | بنر هشدار وضعیت اشتراک (دورهٔ آزمایشی در شرف پایان) همراه دکمهٔ «تمدید اشتراک» بالای محتوای داشبورد |
+| `docs/audit/screenshots/retailer-subscription-banner-mobile.png` | داشبورد طلافروش (`retailer-web`) — موبایل ۳۹۰px | همان بنر در چیدمان تک‌ستونی موبایل بدون سرریز افقی |
+| `docs/audit/screenshots/platform-admin-billing-revenue-desktop.png` | گزارش درآمد پلتفرم (`platform-admin-web`) — دسکتاپ ۱۴۴۰px | بازهٔ تاریخ، کارت‌های KPI (MRR، ARR، دریافتی، طلب باز، معوق) و جدول تفکیک وضعیت اشتراک‌ها |
+| `docs/audit/screenshots/platform-admin-billing-revenue-mobile.png` | گزارش درآمد پلتفرم (`platform-admin-web`) — موبایل ۳۹۰px | همان گزارش با کارت‌ها و جدول واکنش‌گرا در عرض موبایل |

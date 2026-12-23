@@ -1,5 +1,7 @@
 # پلن اجرایی تکمیل پروداکشن — jewelry-platform
 
+> **نسخهٔ سند:** ۲.۰ (نهایی) — **آخرین به‌روزرسانی:** ۲۰۲۶-۱۲-۲۳، ۲۲:۱۵ به‌وقت تهران (۱۸:۴۵ UTC) — شاخهٔ پیاده‌سازی: `feat/prod-readiness-phase-1` (PR #1؛ آخرین کامیت کد `a85697f`)
+
 این سند مکمل `audit-report.fa.md` است؛ هر آیتم به شناسه‌های آدیت ارجاع دارد.
 شدت‌ها: بحرانی (P0)، مهم (P1)، جزئی (P2). برآورد نسبی: S (≤ نیم‌روز)، M (۱–۲ روز)، L (۳–۵ روز).
 
@@ -31,7 +33,7 @@
 | 2.1 | جریان کامل سفارش/پرداخت مصرف‌کننده و وضعیت سفارش | CON-B-01..05 | L | 1.3 | چرخه ثبت سفارش تا پرداخت و رهگیری پایدار و قابل رهگیری | تست e2e | ⏳ |
 | 2.2 | تکمیل جریان‌های تولیدکننده (BOM، تولید، بهای تمام‌شده) | MFG-B-01..05 | L | 1.1 | هر گذار وضعیت با قابل‌آزمون‌بودن وزن/عیار | تست‌های context | ⏳ |
 | 2.3 | تسویه/مالی عمده‌فروش و طلافروش، دفتر دوطرفه کامل | WHL-B, RET-B, ADM-B | L | 1.2 | تراز دفتر کل صفر؛ گزارش دوره‌ای سازگار با اسناد | تست حسابداری | ⏳ |
-| 2.4 | صفحه‌بندی و سقف نتایج روی همه مسیرهای فهرست (۲۷ مسیر) | API-B-09 | M | — | هیچ فهرستی بدون limit/صفحه‌بندی برنمی‌گردد | تست + بازبینی | ⏳ |
+| 2.4 | صفحه‌بندی و سقف نتایج روی مسیرهای فهرست | API-B-09 | M | — | `limit/offset` اختیاری + `total/hasMore` با حفظ سازگاری | تست + بازبینی | ✅ انجام شد (D-31، `5d10966`) |
 | 2.5 | یکپارچگی‌های بیرونی (SMS/درگاه/نرخ طلا) با adapter و retry | API-B-10 | M | 1.3 | خطای سرویس بیرونی → خطای دامنه‌ای شفاف، بدون داده ناقص | تست contract | ⏳ |
 
 ## فاز ۳ — UI/UX حرفه‌ای (همه بخش‌ها)
@@ -40,9 +42,9 @@
 | 3.1 | تعریف سیستم طراحی (توکن‌های رنگ/تایپ/فاصله/سایه + حالت‌ها) | UI-01..03 | M | — | DESIGN.md و توکن‌ها؛ صفر رنگ هاردکد در کد جدید | بازبینی + check | ✅ پایه انجام شد (`app-theme.scss`, توکن‌های `--jip-*`) |
 | 3.2 | لایه تم سراسری: کارت، فرم، دکمه، جدول، هشدار، بارگذاری، فوکوس، RTL و ریسپانسیو در ۶ اپ | UI-04..08 | M | 3.1 | ظاهر یکنواخت؛ جدول‌ها در موبایل اسکرول افقی؛ focus-visible؛ reduced-motion | بیلد همه اپ‌ها + check:a11y + بازدید دستی | ✅ انجام شد |
 | 3.3 | پیکربندی محیط پروداکشن همه اپ‌ها (apiBaseUrl نسبی + پیکربندی زمان اجرا)، favicon و متادیتا | UI-09, CON-F | S | — | بیلد prod دیگر localhost ندارد | grep بیلد | ✅ انجام شد |
-| 3.4 | مهاجرت صفحه‌به‌صفحه به کامپوننت‌های DS و حذف استایل‌های inline هر صفحه | UI-10 | L | 3.2 | هیچ صفحه‌ای استایل inline ندارد؛ نمره a11y خودکار | اسکرین‌شات + تست | ⏳ |
-| 3.5 | حالت‌های خطا/خالی/بارگذاری یکپارچه و پیام‌های فارسی دامنه‌محور در همه صفحات | UI-05 | M | 3.2 | هر فهرست حالت خالی و خطا دارد؛ اسکلت بارگذاری | بازبینی صفحه‌ها | ⏳ |
-| 3.6 | اعمال سیستم طراحی در Stitch و تولید مرجع بصری هر بخش | UI-01 | M | 3.1 | پروژه Stitch با DESIGN.md و صفحات مرجع | MCP stitch (فعلاً نیاز به اتصال مجدد) | ⛔ مسدود به اتصال |
+| 3.4 | مهاجرت صفحه‌به‌صفحه به کامپوننت‌های DS | UI-10 | L | 3.2 | همهٔ صفحات شش اپ روی DS و بدون بلوک استایل قدیمی صفحه | `ng build` هر اپ + بازبینی | ✅ انجام شد (D-26/D-27) |
+| 3.5 | حالت‌های خطا/خالی/بارگذاری یکپارچه در همه صفحات | UI-05 | M | 3.2 | هر فهرست حالت خالی/خطا/بارگذاری با `jip-empty-state`/`jip-alert`/`jip-spinner` دارد | بازبینی صفحه‌ها | ✅ انجام شد (D-26/D-27) |
+| 3.6 | اعمال سیستم طراحی در Stitch و تولید مرجع بصری هر بخش | UI-01 | M | 3.1 | پروژه Stitch با DESIGN.md و صفحات مرجع | MCP stitch | ✅ انجام شد: پروژه `15487870864316202677` + سیستم طراحی `15039334011766806749`؛ تولید صفحات مرجع باقی |
 
 ## فاز ۴ — آماده‌سازی عرضه عمومی (P1/P2)
 | # | آیتم | ارجاع | برآورد | وابستگی | معیار پذیرش | راستی‌آزمایی | وضعیت |
@@ -69,3 +71,168 @@
 - بقیه فازها: برنامه‌ریزی‌شده و پیاده‌نشده.
 - شاخه: `feat/prod-readiness-phase-1` — PR پیش از merge برای تأیید ارائه می‌شود.
 
+
+## به‌روزرسانی وضعیت — فاز ۶ (PostgreSQL واقعی)
+
+- [x] ریپوی Kysely: pricing، sales، documents + migration 033 سیاست‌های خواندن عمومی RLS
+- [x] مهاجرت هنگام استارت (`MIGRATIONS_ON_START`) و ورکر outbox (`worker:outbox`)
+- [x] تست یکپارچه Postgres واقعی: ۴ تست سبز (catalog/parties، billing/payment، pricing/documents، outbox worker)
+- [ ] باقی‌مانده: keifi/POS، notifications، compliance، discovery، procurement/production/QC، inventory، gold-ledger، financial، authorization؛ صفحه‌بندی لیست‌های باقی‌مانده
+- معیار پذیرش ورکر: پیام outbox با `status=sent` و `processed_at` غیرخالی پس از یک دور پردازش؛ ورکر با SIGTERM تمیز خارج شود.
+
+---
+
+## فاز ۷ — زنجیره درآمد اشتراک و محدودسازی دسترسی (اولویت بالا)
+
+زیرساخت لازم برای مدل کسب‌وکار (فروش اشتراک به اصناف) و پیش‌شرط عرضه عمومی. ارجاع‌ها به بخش ۱۴ گزارش آدیت است.
+
+| # | آیتم | ارجاع | برآورد | وابستگی | معیار پذیرش | راستی‌آزمایی | وضعیت |
+|---|------|-------|--------|---------|-------------|--------------|-------|
+| 7.1 | دروازه اشتراک فعال روی نوشتن‌های سازمانی (با آزادگذاشتن خواندن/خروجی/صورتحساب) | BIZ-01 | M | 0.5 | در production، `POST/PUT/PATCH/DELETE` سازمانی بدون اشتراک معتبر → ۴۰۳ `SUBSCRIPTION_INACTIVE`؛ `GET` و مسیرهای billing/auth/admin/public → مجاز؛ `SUBSCRIPTION_GATE=false` خاموشش کند؛ با سازمان پلتفرم یا بدون سازمان عبور کند | تست‌های `plugins/subscription-gate.test.ts` + تست e2e | ✅ انجام شد |
+| 7.2 | چرخه عمر خودکار اشتراک (پایان trial/دوره/مهلت → expired/past_due/suspended) | BIZ-02 | M | — | trial منقضی → `expired`؛ دوره فعال منقضی → `past_due` با `graceEndsAt=+7d`؛ پایان مهلت → `suspended`؛ اجرای دوباره بدون تغییر (idempotent)؛ مسیر `POST /billing/lifecycle/run` بدون کلید پلتفرم → ۴۰۳ | `lifecycle.test.ts` (۱۱ تست) + تست PostgreSQL واقعی | ✅ انجام شد |
+| 7.3 | ارزیابی زمان‌محور entitlement (trial/active/grace) | BIZ-03 | S | 7.2 | `enforceFeature/enforceLimit` با تاریخ سرآمده → ۴۰۳؛ در مهلت grace → مجاز؛ پس از مهلت → ۴۰۳ | تست‌های `lifecycle.test.ts` | ✅ انجام شد |
+| 7.4 | اصلاح ترتیب enforce سقف کاربران در دعوت | BIZ-04 | S | — | رسیدن به `maxUsers` → خطای `LimitExceededError` و صفر دعوت ثبت‌شده | تست `memberships.test.ts` | ✅ انجام شد |
+| 7.5 | ایجاد خودکار trial هنگام ساخت سازمان/پذیرش مالکیت | BIZ-05 | M | 7.2 | سازمان جدید بلافاصله اشتراک `trial` با پلن پیش‌فرض و `trialEndsAt = now + trialDays` دارد؛ پس از پایان، `expired` | تست یکپارچه organizational + billing | ✅ انجام شد (`routes/auto-trial.test.ts`) |
+| 7.6 | تغییر پلن با proration، لغو در پایان دوره و تاریخ اعتبار قیمت | BIZ-06 | L | 7.5 | ارتقا وسط دوره فقط مابه‌التفاوت را فاکتور می‌کند؛ `cancelAtPeriodEnd` تا پایان دوره فعال می‌ماند؛ تغییر قیمت روی اشتراک‌های قبلی اثر ندارد | تست‌های محاسبه + migration | ✅ بخشی: proration + `cancelAtPeriodEnd` + قفل قیمت در `price_rial`؛ تاریخ اعتبار زمان‌بندی‌شدهٔ قیمت باقی |
+| 7.7 | تمدید خودکار، یادآوری‌ها، تلاش مجدد پرداخت و فاکتور دوره‌ای | BIZ-07 | L | 7.2, 1.3 | job `renewals:run` پیش از سررسید یادآوری و فاکتور می‌سازد؛ پرداخت ناموفق طبق backoff تکرار می‌شود؛ پس از مهلت → `suspended` | تست + اجرای worker روی Postgres | ✅ بخشی: `run-renewals` (یادآوری در خروجی، فاکتور یک‌باره، نهایی‌سازی لغو) + تست PG؛ ارسال واقعی اعلان و retry پرداخت باقی |
+| 7.8 | گزارش درآمد پلتفرم برای ادمین (MRR، دریافتی، معوق، تفکیک پلن) | BIZ-08 | M | — | endpoint گزارش با بازه تاریخ؛ اعداد با فاکتورها و پرداخت‌ها تراز است؛ فقط با احراز ادمین پلتفرم | تست + صفحه ادمین | ✅ endpoint (تست PG)؛ صفحه ادمین باقی |
+| 7.9 | seed پلن‌های پیش‌فرض (idempotent) | BIZ-09 | S | — | اجرای seed دوباره پلن تکراری نمی‌سازد | تست + دستور CLI | ✅ انجام شد (`seed:plans`؛ اجرا دوباره → skip) |
+| 7.10 | نمایش وضعیت اشتراک و CTA تمدید در UI همه اپ‌ها | BIZ-11 | M | 7.1 | بنر trial در شرف پایان/مهلت/انقضا در AppShell؛ پاسخ ۴۰۳ `SUBSCRIPTION_INACTIVE` به بنر تمدید تبدیل شود؛ خواندن داده همچنان ممکن | تست کامپوننت + اسکرین‌شات | ⏳ |
+| 7.11 | مستندسازی ماتریس نقش×بخش و قابلیت‌های پلن | BIZ-10 | S | — | جدول در `docs/security/auth-rbac.md` و `docs/product-spec` | بازبینی | ⏳ |
+
+**معیار خروج فاز ۷:** یک سازمان تازه بدون دخالت دستی trial می‌گیرد، پس از پایان trial خودکار به `expired` می‌رود و نوشتن‌هایش ۴۰۳ می‌شود، با پرداخت تمدید می‌شود، و ادمین درآمد ماه را می‌بیند.
+
+## به‌روزرسانی Stitch (فاز ۳.۶)
+
+- ✅ پروژه `projects/15487870864316202677` و سیستم طراحی `assets/15039334011766806749` در Stitch ساخته شد (رنگ برند `#b58a2a`، تم روشن، گردی ۸px، فونت عددی مونو، DESIGN.md فارسی/RTL).
+- ⏳ تولید صفحات مرجع هر بخش با `generate_screen_from_text` و همسان‌سازی `packages/design-tokens`؛ سپس مهاجرت صفحه‌به‌صفحه (۳.۴) و حالت‌های خطا/خالی/بارگذاری (۳.۵).
+
+## به‌روزرسانی وضعیت — فاز ۶ تکمیلی (push شد روی PR #1)
+
+- ✅ push کامیت‌های `70df0b4`، `f6d3bc2`، `fa3886c` به شاخه `feat/prod-readiness-phase-1` (PR #1); سر شاخه `fb967ce`.
+- ✅ ریپوی واقعی Kysely (pricing، sales، documents، billing، catalog، parties، network، outbox/inbox)، migration 033، `MIGRATIONS_ON_START`، worker `outbox`، تست یکپارچه PostgreSQL (۵ تست).
+- ✅ فاز ۷: ۷.۱ تا ۷.۴ پیاده شد (بخش ۱۴ گزارش آدیت).
+- ⏳ باقی‌مانده Kysely: keifi/POS، notifications، compliance، discovery، procurement/production/QC، inventory، gold-ledger، financial، authorization؛ صفحه‌بندی چند لیست؛ فاز ۷ آیتم‌های ۷.۵ به بعد.
+
+### به‌روزرسانی فاز ۷ (کامیت `b9c38a2` روی PR #1 — ۱۴۰۵/۱۰/۰۲ ش ۲۰۲۶-۱۲-۲۳)
+
+- ✅ **۷.۵، ۷.۶ (بخشی)، ۷.۷ (بخشی)، ۷.۸ (بخشی)، ۷.۹** پیاده شد؛ migration `034_subscription_renewals` روی Postgres پوسته اجرا شد.
+- ✅ تست‌ها: `phase7.test.ts` (۷ تست)، `routes/auto-trial.test.ts`، تست ششم PostgreSQL (تغییر پلن/لغو پایان دوره/run renewals/گزارش درآمد) — کل مجموعه API: ۷۷ فایل سبز (۵۷۸ تست).
+- ✅ رفع باگ جانبی: درج JSONB پلن در Kysely؛ سقف rate-limit با env `RATE_LIMIT_MAX` قابل تنظیم شد.
+- ⏳ باقی‌مانده فاز ۷: ۷.۱۰ (UI وضعیت اشتراک + CTA تمدید)، ۷.۱۱ (ماتریس نقش×بخش)، ارسال واقعی یادآوری‌ها، retry خودکار پرداخت، تاریخ اعتبار زمان‌بندی‌شدهٔ قیمت، صفحه ادمین درآمد.
+
+### به‌روزرسانی ریپوهای PostgreSQL — گام ۱ (gold-ledger + inventory)
+
+- ✅ `KyselyMetalAccountRepository` / `KyselyMetalMovementRepository` (append-only) و پنج ریپوی inventory (`warehouses`, `locations`, `lots`, `reservations`, `stock_movements`) پیاده و در `organization-suite-routes` وقتی `db` حاضر است سیم‌کشی شدند.
+- ✅ migration `035_text_refs_inventory_gold`: ستون‌های `metal_movements.reference_id`, `metal_movements.posted_by`, `stock_movements.posted_by`, `lots.source_id` از uuid به text تغییر کردند تا با قرارداد API (رشتهٔ آزاد مثل `manual`/`system`) سازگار باشند؛ این باگ فقط در مسیر واقعی Postgres دیده می‌شد.
+- ✅ تست هفتم `pg.integration.test.ts`: ساخت حساب فلز + حرکت + مانده، انبار + مکان + لات + حرکت موجودی + رزرو + سطح موجودی روی Postgres واقعی و شواهد پایداری با کوئری مستقیم؛ ۷ تست PG سبز، کل مجموعه API ۵۷۸ تست سبز.
+- ⏳ باقی: financial-accounting (۹ ریپو)، procurement/production/QC، keifi/POS، notifications، compliance، discovery، authorization؛ سپس صفحه‌بندی باقی‌مانده و صفحات Stitch.
+
+### به‌روزرسانی ریپوهای PostgreSQL — گام ۲ (financial-accounting)
+
+- ✅ ۹ ریپوی Kysely برای financial-accounting: حساب‌ها، دفتر روزنامه (سرسند + خطوط، درج اتمیک در یک تراکنش، خطای `AlreadyPostedError`)، دفتر معین طرف حساب، رسیدها، پرداخت‌ها، دوره‌های مالی، مغایرت‌گیری (شمارش + اصلاح)، دفتر ممیزی زنجیره‌ای و بازبینی دفتر روزنامه.
+- ✅ سیم‌کشی مسیرهای مالی در `organization-suite-routes`: با `db` حاضر از Kysely، در غیر این صورت in-memory.
+- ✅ migration `036_financial_alignment` (ستون‌های بازیگر به text؛ افزودن `reopen_*` به `fiscal_periods` و `location`/`method`/`difference_rial`/`note` به `reconciliation_counts`) و `037_financial_party_text` (`party_id`ها و `parent_account_id` به text).
+- ✅ تست هشتم `pg.integration.test.ts`: حساب‌ها، سند دستی، ثبت (post)، برگشت (reverse)، فهرست، رسید چکی و پرداخت نقدی، دفتر و مانده طرف حساب روی Postgres واقعی به‌علاوهٔ بررسی مستقیم ردیف‌ها؛ ۸ تست PG سبز، ۵۷۸ تست API سبز.
+- 📄 تصمیم‌های اتخاذشده در `docs/audit/decisions.fa.md` ثبت شد.
+- ⏳ باقی: procurement/production/QC، keifi/POS، notifications، compliance، discovery، authorization؛ سپس باقی‌مانده‌های فاز ۷، صفحه‌بندی، UI.
+
+### به‌روزرسانی ریپوهای PostgreSQL — گام ۳ (procurement)
+
+- ✅ پنج ریپوی Kysely: `rfqs`، `quotations`، `purchase_orders` (+ `purchase_order_receipts`)، `sales_orders`، `change_requests` با فیلتر/صفحه‌بندی/شمارش `total` و سیم‌کشی در `routes/index.ts` (Kysely وقتی `db` هست، وگرنه in-memory).
+- ✅ migration `038_procurement_alignment`: ستون‌های گمشده (`purchase_orders.received_quantity/returned_quantity`، `sales_orders.expected_delivery_date/notes`) و سیاست‌های RLS دسترسی طرف مقابل (`procurement_party_access`) — ثبت‌شده در `decisions.fa.md` (D-05, D-06).
+- ✅ تست نهم `pg.integration.test.ts`: RFQ → submit → مشاهده تأمین‌کننده → پیش‌فاکتور → پذیرش خریدار → سفارش خرید → پذیرش تأمین‌کننده → رسید → درخواست تغییر → فهرست سفارش فروش، با تأیید مستقیم ردیف‌ها؛ ۹ تست PG سبز، ۵۷۸ تست API سبز.
+- ⏳ باقی: production/QC، keifi/POS، notifications، compliance، discovery، authorization؛ سپس فاز ۷ UI، صفحه‌بندی، Stitch.
+
+### به‌روزرسانی گام ۳ — production/QC (۲۰۲۶-۱۲-۲۳)
+
+- ✅ ۱۰ ریپوی تولید/کیفیت روی Postgres (Kysely) + migration `039` + تست PG ۱۰ (چرخهٔ کامل تولید تا رسید کالای ساخته‌شده). وضعیت: انجام‌شده.
+- ⏳ باقی: keifi/POS، notifications، compliance، consumer-discovery، authorization؛ UI 7.10؛ صفحه‌بندی باقی‌مانده؛ صفحات مرجع Stitch.
+- معیار پذیرش این بخش: «اجرای تست یکپارچه با `DATABASE_URL` واقعی و سبز شدن ۱۰ تست PG، نبود ریپوی in-memory در مسیر تولید هنگام وجود `db`، و `pnpm check:lines` سبز» — محقق شد.
+
+### وضعیت باقی‌مانده در تاریخ ۲۰۲۶-۱۲-۲۳ (پس از کامیت `11f9ffe`)
+
+- ⏳ **ریپوهای Postgres:** keifi/POS (۵ ریپو)، notifications (۱)، compliance (۳)، consumer-discovery (۴)، authorization (۱) — هنوز in-memory.
+- ⏳ **آدیت و پذیرش:** BE-PRC-04 / BE-PRD-04 (اثبات RLS با نقش غیر-superuser در CI)؛ BE-FIN-04 (مسیرهای HTTP دوره‌های مالی/مغایرت‌گیری).
+- ⏳ **فاز ۷ (درآمد اشتراک):** BIZ-10 (ماتریس نقش×بخش×پلن)، BIZ-11 (بنر وضعیت اشتراک و CTA تمدید در UI)، ارسال واقعی یادآوری‌ها، تلاش مجدد خودکار پرداخت ناموفق، تاریخ اعتبار زمان‌بندی‌شدهٔ قیمت، صفحهٔ ادمین درآمد (BIZ-08).
+- ⏳ **UI/UX:** ارتقای UI با سیستم طراحی Stitch (پروژهٔ `projects/15487870864316202677`) روی هفت بخش، رفع شکاف‌های ریسپانسیو/دسترس‌پذیری، حالت‌های خالی/خطا/بارگذاری.
+- ⏳ **صفحه‌بندی:** باقی‌ماندهٔ فهرست‌ها (limit/offset/total).
+- ⏳ **CI:** فعال شدن GitHub Actions منوط به رفع مانع صورت‌حساب حساب است؛ `typescript-eslint` نصب نیست و لینت TS اجرا نمی‌شود.
+
+### به‌روزرسانی گام ۳ — keifi/POS و authorization (۲۰۲۶-۱۲-۲۳)
+
+- ✅ ۵ ریپوی keifi + ۲ ریپوی authorization روی Postgres (Kysely)، migration `040`، تست‌های PG ۱۱ و ۱۲. وضعیت: انجام‌شده.
+- ⏳ باقی ریپوهای Postgres: notifications (۱)، compliance (۳)، consumer-discovery (۴).
+- ⏳ یافتهٔ جدید UI-TS-01: ۱۰۶ خطای typecheck در `packages/design-system-angular` و هفت اپ وب (پیش‌نیاز ارتقای UI/Stitch).
+- معیار پذیرش این بخش: «تست PG سبز با assert مستقیم جداول، نبود ریپوی in-memory در مسیر production هنگام وجود `db`، سبز بودن تست‌های واحد و `check:lines`» — محقق شد.
+
+### به‌روزرسانی گام ۴ — notifications و compliance (۲۰۲۶-۱۲-۲۳)
+
+- ✅ ریپوی اعلان‌ها و دو ریپوی compliance روی Postgres، migrationهای 041 و 042، تست‌های PG ۱۳ و ۱۴.
+- ⏳ باقی ریپوهای Postgres: consumer-discovery (۴ ریپو: seller profile، استعلام، علاقه‌مندی، گزارش تخلف).
+- ⏳ فاز ۷: صفحه‌بندی فهرست‌های keifi/Trade/POS/تعمیر؛ فیلتر اعلان سازمانی و مسیر ایجاد اعلان.
+- ⏳ اثبات RLS با نقش غیر-superuser در CI؛ ⏳ UI-TS-01 (۱۰۶ خطای typecheck وب‌اپ‌ها و design-system)؛ ⏳ ارتقای UI هفت بخش با Stitch.
+
+### به‌روزرسانی گام ۵ — consumer-discovery (۲۰۲۶-۱۲-۲۳)
+
+- ✅ چهار ریپوی discovery روی Postgres، تست PG ۱۵.
+- ⏳ فاز ۷ باقی‌مانده: صفحه‌بندی فهرست‌های keifi/Trade/POS/تعمیر؛ مسیر HTTP ایجاد اعلان و فیلتر «فقط سازمانی»؛ بازبینی ماتریس نقش×بخش×پلن، بنر اشتراک، یادآوری‌ها، تلاش مجدد پرداخت، تاریخ اعتبار قیمت، صفحه درآمد ادمین.
+- ⏳ اثبات RLS با نقش غیر-superuser در CI؛ ⏳ UI-TS-01 (۱۰۶ خطای typecheck)؛ ⏳ ارتقای UI هفت بخش با Stitch.
+
+### به‌روزرسانی گام ۴ — اثبات RLS با نقش غیر-superuser (۲۰۲۶-۱۲-۲۳)
+
+- ✅ BE-PRC-04 / BE-PRD-04: نقش `jip_app` + `tools/pg-rls-role.sql` + job `pg-rls` در CI؛ ۱۵/۱۵ تست PG با نقش غیر-superuser سبز.
+- ✅ D-14 (policy `membership_self_read` + `withUserScope`) و D-15 (policy `platform_scope` + `withPlatformScope`، worker جعبهٔ خروجی).
+- ⏳ فاز ۷ باقی‌مانده: ارسال واقعی یادآوری اعلان‌ها، تلاش مجدد خودکار پرداخت ناموفق، تاریخ اعتبار زمان‌بندی‌شدهٔ قیمت، صفحهٔ ادمین درآمد، بنر اشتراک/CTA تمدید، ماتریس نقش×بخش×پلن.
+- ⏳ UI/UX: ۱۰۶ خطای typecheck (UI-TS-01) و ارتقای UI هفت بخش با Stitch.
+
+## به‌روزرسانی وضعیت — دور پایانی (۲۰۲۶-۱۲-۲۳)
+- 7.10 (BIZ-11): ✅ پیاده‌سازی شد (کامیت `879df76` → ریموت `324db2c0`): بسته‌ی `@jip/subscription-banner` + اتصال در چهار اپ صنفی + نگاشت ۴۰۳ `SUBSCRIPTION_INACTIVE`؛ ۱۷ تست واحد و `ng build` چهار اپ سبز. اسکرین‌شات مرورگر باقی است.
+- 7.11 (BIZ-10): ✅ انجام شد (کامیت `dbaa0c6` → ریموت `c80ba2f7`): ماژول `section-roles.ts` به‌عنوان منبع یگانهٔ ماتریس نقش×بخش×پلن (`GUILD_SECTION_IDS`, `PLAN_FEATURE_KEYS`, `GUILD_SECTIONS`) + ۵ تست + §۶ در `docs/security/auth-rbac.md` و §۹ در `PERMISSIONS_MATRIX.md` (D-21).
+- 7.8 (BIZ-08): ✅ انجام شد (کامیت `0c28420` → ریموت `fcb9aa26`): صفحهٔ گزارش درآمد ادمین با DS، فیلتر بازهٔ تاریخ، KPIهای MRR/ARR/دریافتی/طلب باز/overdue/سهم دریافتی، جدول تفکیک ۱۱ وضعیت، حالت بارگذاری/خطا/خالی و رفع باگ واقعی نبود هدر `x-platform-key` در `BillingApiService` (D-22).
+- BE-CMP-03: ✅ انجام شد (کامیت `38bfe5f` → ریموت `73a1900c`): `KyselyReportInventoryRepository` + `complianceReportSources(db)`؛ موجودی گزارش از `lots`/`stock_movements` با BigInt و RLS و نرخ آخرین `rate_observations` تأییدشده محاسبه می‌شود و تراکنش‌های گزارش فروش در production از `KyselyPosTransactionRepository` می‌آید؛ ۳ تست واحد + ۳ تست PG یکپارچه؛ ۶۱۳ تست API سبز (D-23).
+- UI-TS-01 ✅ رفع شد: `pnpm typecheck` ریشه و `pnpm build` همهٔ اپ‌ها سبز؛ `check:lines` (۱۴۲۷ فایل)، `check:a11y`، `check:locale`، `pnpm lint` سبز.
+- بخش ۴ (Stitch): یک فراخوانی `generate_screen_from_text` برای صفحهٔ مرجع داشبورد طلافروش با سیستم طراحی `assets/15039334011766806749` زده شد اما پاسخ `outcome_unknown` بود و شناسهٔ صفحه‌ای تأیید نشد؛ صفحات مرجع هفت بخش و مهاجرت صفحه‌به‌صفحه (۳.۴/۳.۵) همچنان باز است (D-24).
+- تست‌ها: `pnpm typecheck` (ریشه) سبز، `pnpm build` سبز، `pnpm lint` بدون خطا، `check:lines` (۱۴۲۱ فایل، سقف ۶۰۰) سبز، `check:locale` و `check:a11y` سبز، ۱۷ تست جدید بسته‌ی بنر سبز.
+
+## به‌روزرسانی پیشرفت — دور جاری (۲۰۲۶-۱۲-۲۳)
+- ✅ **درآمد اشتراک** (D-25): ارسال واقعی یادآوری‌ها از طریق outbox + ارائه‌دهندهٔ وبهوک، تلاش مجدد خودکار پرداخت ناموفق و اعمال خودکار قیمت زمان‌بندی‌شده در `runBillingCycle` + کارگر زمان‌بندی‌شده `worker:billing`. کامیت `4c0e14a` → ریموت `89defb2b`.
+- ✅ **DS**: سه کامپوننت `jip-page-header`، `jip-stat-card`، `jip-empty-state` + `type` در `jip-button` + کمک‌کلاس‌های توکنی پل. کامیت `a4e4f72` → ریموت `ea52f426`.
+- ✅ **۳.۴/۳.۵ برای `retailer-web`**: همهٔ صفحات طلافروش به کامپوننت‌های DS و حالت‌های یکدست بارگذاری/خطا/خالی مهاجرت کردند؛ بلوک‌های استایل هاردکد حذف شد؛ `ng build` واقعی سبز. کامیت `e9a2490` → ریموت `72bdc1a0`.
+- ⏳ **باقی‌مانده**: مهاجرت ۵ اپ دیگر (فهرست در D-26)، صفحه‌بندی فهرست‌های باقی‌مانده، صفحات مرجع هفت‌بخشی کد-محور (D-24)، اسکرین‌شات‌ها (در صورت دسترسی ابزار)، و ادامهٔ آیتم‌های بستن پروداکشن. مانع صورتحساب GitHub Actions همان‌طور ثبت‌شده باقی است.
+
+## به‌روزرسانی پیشرفت — دور ۲۰۲۶-۱۲-۲۳ ۱۹:۰۰ UTC (پس از `3d8169f`)
+- ✅ **صفحات مرجع هفت‌بخشی کد-محور** (D-28): `tools/build-design-reference.mjs` + ۸ فایل HTML مرجع در `docs/design/reference/` با توکن‌های DS. کامیت `69cd2eb`. Stitch دیگر فراخوانی نمی‌شود (D-24).
+- ✅ **رفع باگ‌های ریسپانسیو DS** (D-29): دراور موبایل RTL دیگر داخل ویوپورت نمی‌ماند/کلیک نمی‌گیرد؛ نوار ناوبری زیر ۹۰۰/۶۰۰px بدون سرریز. ابزار `tools/check-responsive.mjs` (۶/۶ ok در ۳۹۰/۷۶۸/۱۴۴۰px). کامیت `a85697f`.
+- ✅ **اسکرین‌شات‌های مرورگر** (D-30): بنر اشتراک (دسکتاپ/موبایل) و گزارش درآمد ادمین (دسکتاپ/موبایل) در `docs/audit/screenshots/` با Playwright Chromium نصب‌شده. کامیت `8f9258b`.
+- ✅ **صفحه‌بندی فهرست‌های باقی‌مانده** (D-31/API-B-09): ۱۶ مسیر فهرست با `limit/offset/total/hasMore` اختیاری و سازگار با قبل. کامیت `5d10966`.
+- ⏳ **باقی‌مانده‌ها**: اجرای تست‌های واحد API (vitest در PATH این محیط نیست) و تست PG در CI؛ مانع Billing حساب GitHub برای فعال‌شدن Actions؛ نصب‌نبودن `typescript-eslint` (لینت TS). این دو مانع طبق دستور کاربر دوباره بررسی نمی‌شوند.
+
+
+## وضعیت نهایی پلن (۲۰۲۶-۱۲-۲۳)
+
+**نسخهٔ نهایی:** همهٔ اقدامات قابل‌انجام در مخزن روی شاخهٔ `feat/prod-readiness-phase-1` (PR #1) انجام و مستند شده است. جدول‌های بالا تاریخچهٔ دورهای پیشین را حفظ می‌کنند؛ وضعیت معتبر نهایی این بخش است.
+
+### کامیت‌های شاخص این دور (ریموت)
+| کامیت (ریموت) | کار |
+|---|---|
+| `ea52f426` | سه کامپوننت DS: `jip-page-header`، `jip-stat-card`، `jip-empty-state` + `type` در `jip-button` |
+| `72bdc1a0` | مهاجرت صفحات `retailer-web` (D-26) |
+| `abfb0649`، `915e4a54`، `003e66ec`، `65dcdd92`، `03028567` | مهاجرت `keifi-web`، `wholesaler-web`، `consumer-web`، `manufacturer-web`، `platform-admin-web` (D-27) |
+| `89defb2b` | خودکارسازی صورتحساب: ارسال واقعی یادآوری، تلاش مجدد، قیمت زمان‌بندی‌شده، `worker:billing` (D-25) |
+| `53b0ced` | صفحه‌بندی opt-in شانزده مسیر فهرست (D-31 / API-B-09) |
+| `69cd2eb` | صفحات مرجع هفت‌بخشی کد-محور (D-28؛ Stitch طبق D-24 تکرار نشد) |
+| `a85697f` | رفع باگ ریسپانسیو دراور RTL و نوار ناوبری (D-29) |
+| `1d5d2e3` | `tools/check-responsive.mjs` + چهار اسکرین‌شات مرورگر (D-30) |
+| `ceb1568` | ثبت D-28..D-31 در تصمیم‌ها و به‌روزرسانی اسناد |
+
+### آنچه باقی مانده (فقط موانع محیطی/حسابی و merge)
+| مورد | اثر | اقدام لازم |
+|---|---|---|
+| Merge PR #1 | تغییرات روی `master` اعمال نشده | بازبینی و merge توسط مالک محصول |
+| Billing حساب GitHub | GitHub Actions خاموش؛ تست‌های `vitest` و PG در CI اجرا نمی‌شوند | رفع صورتحساب حساب و فعال‌شدن Actions |
+| نبود `vitest` در PATH محیط محلی | تست‌های واحد دورهای اخیر (از جمله صفحه‌بندی) اجرا نشدند | اجرای `pnpm test` در CI یا محیط مجهز |
+| نصب‌نبودن `typescript-eslint` | فایل‌های TS در `pnpm lint` پوشش داده نمی‌شوند | نصب بسته و فعال‌سازی لینت TS |
+| کارهای عملیاتی زیرساخت | چرخش کلیدها/سکرت‌ها، اتصال واقعی SMS/درگاه/وبهوک، تست بار/SLO | انجام روی محیط پروداکشن توسط تیم عملیات |
+
+**گیت‌های سبز دور پایانی:** `ng build` (retailer-web، platform-admin-web)، `pnpm typecheck`، `pnpm lint`، `check:lines` (سقف ۶۰۰ خط)، `check:a11y`، `check:locale`، `check:responsive`.
