@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { formatMoneyPair } from '@jip/formatting';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.service';
-import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه پیش‌فاکتورها (پذیرش/رد + صدور برای RFQ).
@@ -12,15 +12,14 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
 @Component({
   selector: 'app-quotations',
   standalone: true,
-  imports: [ConfirmDialogComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>پیش‌فاکتورها</h2>
-    <p class="page-desc">صدور پیش‌فاکتور برای درخواست خرید و پذیرش/رد آن‌ها.</p>
+    <jip-page-header title="پیش‌فاکتورها" subtitle="صدور پیش‌فاکتور برای درخواست خرید و پذیرش/رد آن‌ها."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <h3>صدور پیش‌فاکتور برای RFQ</h3>
       <div class="form-row">
         <label>RFQ
@@ -36,31 +35,31 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
         <label>SKU <input #qsku placeholder="sku-1" /></label>
         <label>مقدار <input #qqty placeholder="10" inputmode="decimal" /></label>
         <label>قیمت واحد (ریال) <input #qprice placeholder="100000" inputmode="numeric" /></label>
-        <button type="button" class="btn-outline" (click)="addLine(qsku.value, qqty.value, qprice.value); qsku.value=''; qqty.value=''; qprice.value=''">افزودن قلم</button>
+        <jip-button variant="secondary" (clicked)="addLine(qsku.value, qqty.value, qprice.value); qsku.value=''; qqty.value=''; qprice.value=''">افزودن قلم</jip-button>
       </div>
       @if (lines().length > 0) {
         <ul class="lines">
           @for (l of lines(); track l.skuId) {
             <li>{{ l.skuId }} — {{ l.quantity }} × {{ formatPrice(l.unitPriceRial) }}
-              <button type="button" class="btn-link" (click)="removeLine(l.skuId)">حذف</button>
+              <jip-button variant="ghost" size="sm" (clicked)="removeLine(l.skuId)">حذف</jip-button>
             </li>
           }
         </ul>
       }
-      <button type="button" class="btn-primary" [disabled]="issuing()" (click)="issue(rfqSel.value, qcode.value)">
+      <jip-button variant="primary" [disabled]="issuing()" (clicked)="issue(rfqSel.value, qcode.value)">
         {{ issuing() ? 'در حال صدور…' : 'صدور پیش‌فاکتور' }}
-      </button>
-    </div>
-    <div class="card">
+      </jip-button>
+    </jip-card>
+    <jip-card>
       <h3>فهرست پیش‌فاکتورها</h3>
       <div class="form-row">
         <label>پالایش با RFQ <input #fq placeholder="rfq id (خالی = همه)" /></label>
-        <button type="button" class="btn-outline" (click)="refresh(fq.value)">به‌روزرسانی</button>
+        <jip-button variant="secondary" (clicked)="refresh(fq.value)">به‌روزرسانی</jip-button>
       </div>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (items().length === 0) {
-        <p class="muted">پیش‌فاکتوری یافت نشد.</p>
+        <jip-empty-state title="پیش‌فاکتوری یافت نشد."></jip-empty-state>
       } @else {
         <table class="tbl">
           <thead><tr><th>کد</th><th>RFQ</th><th>وضعیت</th><th>اقلام</th><th>اقدام</th></tr></thead>
@@ -73,8 +72,8 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
                 <td>{{ q.lines.length }}</td>
                 <td class="actions">
                   @if (q.status === 'issued' || q.status === 'draft') {
-                    <button type="button" class="btn-outline" (click)="pendingDecision.set({ id: q.id, approve: true })">پذیرش</button>
-                    <button type="button" class="btn-link" (click)="pendingDecision.set({ id: q.id, approve: false })">رد</button>
+                    <jip-button variant="secondary" (clicked)="pendingDecision.set({ id: q.id, approve: true })">پذیرش</jip-button>
+                    <jip-button variant="ghost" size="sm" (clicked)="pendingDecision.set({ id: q.id, approve: false })">رد</jip-button>
                   }
                 </td>
               </tr>
@@ -82,7 +81,7 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
           </tbody>
         </table>
       }
-    </div>
+    </jip-card>
     <jip-confirm-dialog
       [open]="pendingDecision() !== null"
       [title]="pendingDecision()?.approve ? 'پذیرش پیش‌فاکتور' : 'رد پیش‌فاکتور'"
@@ -95,24 +94,6 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
       (cancel)="pendingDecision.set(null)"
     ></jip-confirm-dialog>
   </section>
-  `,
-  styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.btn-link { background: none; border: none; color: #a33; cursor: pointer; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }
-.actions { display: flex; gap: 0.4rem; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
-.lines { margin: 0; padding-inline-start: 1.2rem; }
   `,
   host: { dir: 'rtl' },
 })

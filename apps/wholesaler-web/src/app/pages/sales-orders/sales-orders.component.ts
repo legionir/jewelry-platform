@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { SalesOrder } from '../../core/wholesaler-api.service';
-import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه سفارش‌های فروش (آینه سفارش خرید طرف مقابل).
@@ -13,22 +13,21 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
 @Component({
   selector: 'app-sales-orders',
   standalone: true,
-  imports: [ConfirmDialogComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>سفارش‌های فروش (آینه)</h2>
-    <p class="page-desc">نمای فروشنده از سفارش‌های دوطرفه به‌همراه ارجاع تجاری به سفارش خرید.</p>
+    <jip-page-header title="سفارش‌های فروش (آینه)" subtitle="نمای فروشنده از سفارش‌های دوطرفه به‌همراه ارجاع تجاری به سفارش خرید."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <div class="form-row">
-        <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+        <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       </div>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (items().length === 0) {
-        <p class="muted">سفارش فروشی ثبت نشده است.</p>
+        <jip-empty-state title="سفارش فروشی ثبت نشده است."></jip-empty-state>
       } @else {
         <table class="tbl">
           <thead><tr><th>شناسه</th><th>خریدار</th><th>وضعیت</th><th>ارجاع خرید</th><th>اقدام</th></tr></thead>
@@ -40,16 +39,16 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
                 <td>{{ orderStatusFa(o.status) }}</td>
                 <td class="mono">{{ shortIdOrDash(o.sourcePurchaseOrderId) }}</td>
                 <td class="actions">
-                  <button type="button" class="btn-outline" (click)="select(o.id)">جزئیات</button>
+                  <jip-button variant="secondary" (clicked)="select(o.id)">جزئیات</jip-button>
                 </td>
               </tr>
             }
           </tbody>
         </table>
       }
-    </div>
+    </jip-card>
     @if (detail() !== null) {
-      <div class="card">
+      <jip-card>
         <h3>تغییر وضعیت مشترک</h3>
         <p class="muted">سفارش: <span class="mono">{{ detailCode() }}</span> — وضعیت فعلی: {{ detailStatusFa() }}</p>
         <div class="form-row">
@@ -63,9 +62,9 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
               <option value="cancelled">لغو</option>
             </select>
           </label>
-          <button type="button" class="btn-primary" (click)="askTransition(st.value)">اعمال وضعیت</button>
+          <jip-button variant="primary" (clicked)="askTransition(st.value)">اعمال وضعیت</jip-button>
         </div>
-      </div>
+      </jip-card>
     }
     <jip-confirm-dialog
       [open]="pendingStatus() !== null"
@@ -79,22 +78,6 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
       (cancel)="pendingStatus.set(null)"
     ></jip-confirm-dialog>
   </section>
-  `,
-  styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }
-.actions { display: flex; gap: 0.4rem; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
   `,
   host: { dir: 'rtl' },
 })

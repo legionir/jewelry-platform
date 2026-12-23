@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Shipment, StoredFileMeta } from '../../core/wholesaler-api.service';
-import { ConfirmDialogComponent, DialogComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه ارسال‌ها (دفتر فروشنده): ثبت محموله جزئی/کامل، تغییر وضعیت
@@ -11,15 +11,14 @@ import { ConfirmDialogComponent, DialogComponent, FileUploadComponent, ToastServ
 @Component({
   selector: 'app-shipments',
   standalone: true,
-  imports: [ConfirmDialogComponent, DialogComponent, FileUploadComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>ارسال‌ها</h2>
-    <p class="page-desc">ثبت محموله برای سفارش فروش، پیگیری ارسال جزئی و مرجوعی.</p>
+    <jip-page-header title="ارسال‌ها" subtitle="ثبت محموله برای سفارش فروش، پیگیری ارسال جزئی و مرجوعی."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <h3>ثبت محموله جدید</h3>
       <div class="form-row">
         <label>کد <input #scode placeholder="SH-001" /></label>
@@ -33,16 +32,16 @@ import { ConfirmDialogComponent, DialogComponent, FileUploadComponent, ToastServ
         <label>مقدار سفارش <input #sord placeholder="10" inputmode="decimal" /></label>
         <label>مقدار ارسال <input #sshp placeholder="4" inputmode="decimal" /></label>
         <label>قیمت واحد (ریال) <input #sup placeholder="100000" inputmode="numeric" /></label>
-        <button type="button" class="btn-primary" (click)="create(scode.value, sbuyer.value, sso.value, spo.value, sline.value, ssku.value, sord.value, sshp.value, sup.value)">ثبت محموله</button>
+        <jip-button variant="primary" (clicked)="create(scode.value, sbuyer.value, sso.value, spo.value, sline.value, ssku.value, sord.value, sshp.value, sup.value)">ثبت محموله</jip-button>
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>فهرست محموله‌ها</h3>
-      <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+      <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (items().length === 0) {
-        <p class="muted">محموله‌ای ثبت نشده است.</p>
+        <jip-empty-state title="محموله‌ای ثبت نشده است."></jip-empty-state>
       } @else {
         <table class="tbl">
           <thead><tr><th>کد</th><th>سفارش فروش</th><th>وضعیت</th><th>اقدام</th></tr></thead>
@@ -63,18 +62,18 @@ import { ConfirmDialogComponent, DialogComponent, FileUploadComponent, ToastServ
                       <option value="cancelled">لغو</option>
                     </select>
                   </label>
-                  <button type="button" class="btn-outline" (click)="askTransition(s.id, ts.value)">اعمال</button>
-                  <button type="button" class="btn-link" (click)="openReturn(s.id)">مرجوعی</button>
-                  <button type="button" class="btn-outline" (click)="togglePhotos(s.id)">{{ expandedId() === s.id ? 'بستن تصاویر' : 'تصاویر' }}</button>
+                  <jip-button variant="secondary" (clicked)="askTransition(s.id, ts.value)">اعمال</jip-button>
+                  <jip-button variant="ghost" size="sm" (clicked)="openReturn(s.id)">مرجوعی</jip-button>
+                  <jip-button variant="secondary" (clicked)="togglePhotos(s.id)">{{ expandedId() === s.id ? 'بستن تصاویر' : 'تصاویر' }}</jip-button>
                 </td>
               </tr>
               @if (expandedId() === s.id) {
                 <tr class="photos-row">
                   <td colspan="4">
                     @if (photosLoading()) {
-                      <p class="muted">در حال بارگذاری تصاویر…</p>
+                      <div class="state-loading" aria-busy="true"><jip-spinner size="sm" label="در حال بارگذاری تصاویر…"></jip-spinner></div>
                     } @else if (photos().length === 0) {
-                      <p class="muted">هنوز تصویری ثبت نشده است.</p>
+        <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
                     } @else {
                       <div class="gallery">
                         @for (ph of photos(); track ph.id) {
@@ -103,7 +102,7 @@ import { ConfirmDialogComponent, DialogComponent, FileUploadComponent, ToastServ
           </tbody>
         </table>
       }
-    </div>
+    </jip-card>
     <jip-confirm-dialog
       [open]="pendingStatus() !== null"
       title="تغییر وضعیت محموله"
@@ -128,39 +127,19 @@ import { ConfirmDialogComponent, DialogComponent, FileUploadComponent, ToastServ
         </label>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn-outline" (click)="returnOpen.set(false)">انصراف</button>
-        <button type="button" class="btn-danger" [disabled]="returning()" (click)="doReturn()">{{ returning() ? 'در حال ثبت…' : 'ثبت مرجوعی' }}</button>
+        <jip-button variant="secondary" (clicked)="returnOpen.set(false)">انصراف</jip-button>
+        <jip-button variant="danger" [disabled]="returning()" (clicked)="doReturn()">{{ returning() ? 'در حال ثبت…' : 'ثبت مرجوعی' }}</jip-button>
       </div>
     </jip-dialog>
   </section>
   `,
-  styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.btn-link { background: none; border: none; color: #a33; cursor: pointer; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }
-.actions { display: flex; gap: 0.4rem; align-items: end; }
-.modal-grid { display: grid; gap: 0.6rem; }
-.modal-field { display: grid; gap: 0.3rem; font-size: 0.85rem; margin: 0; }
-.modal-field input { padding: 0.4rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-block-start: 1rem; }
-.btn-danger { background: #c0392b; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
-.photos-row td { background: #fbf6ea; }
-.gallery { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
-.gallery figure { margin: 0; width: 120px; }
-.gallery img { width: 120px; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid #e3d9c2; }
-.gallery figcaption { font-size: 0.7rem; color: #777; word-break: break-all; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
+  styles: `    .modal-field { display: grid; gap: var(--space-1); margin: 0; }
+    .modal-actions { display: flex; gap: var(--space-2); justify-content: flex-end; margin-block-start: var(--space-4); }
+    .modal-grid { display: grid; gap: var(--space-3); }
+    .photos-row td { background: var(--color-surface-sunken); }
+    .gallery figure { margin: 0; display: grid; gap: var(--space-1); }
+    .gallery img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-border); }
+    .gallery figcaption { font-size: var(--font-size-xs); color: var(--color-on-surface-muted); word-break: break-all; }
   `,
   host: { dir: 'rtl' },
 })
