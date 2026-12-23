@@ -252,3 +252,36 @@
 - **رفع‌شده — MIG-START (مهم):** اجرای idempotent مهاجرت‌ها هنگام استارت API (`MIGRATIONS_ON_START`، پیش‌فرض روشن).
 - **رفع‌شده — OUTBOX-WORKER (مهم):** اسکریپت `worker:outbox` با قفل advisory، backoff و اختیار `OUTBOX_WEBHOOK_URL`؛ رفع باگ `withTenant` با UUID صفر برای پیام‌های بدون سازمان.
 - **باقی‌مانده:** ریپوی Kysely برای keifi/POS، notifications، compliance، discovery، procurement/production/QC، inventory، gold-ledger، financial، authorization؛ اجرای worker با نقش DB دارای `BYPASSRLS`؛ تست RLS با نقش غیر-superuser؛ صفحه‌بندی چند لیست باقی‌مانده.
+
+---
+
+## ۱۴) تحلیل شکاف مدل کسب‌وکار (اشتراک و درآمد پلتفرم) — مقایسه با `jewelry-platform-spec`
+
+**منابع نیازمندی:** `jewelry-platform-spec/SUBSCRIPTIONS_AND_IRAN.md`، `jewelry-platform-spec/PRODUCT_SCOPE.md`، `jewelry-platform-spec/DESIGN_SYSTEM.md`.
+**خلاصه مدل:** پلتفرم یک SaaS یکپارچه برای اصناف طلا (تولیدکننده، طلافروش، عمده‌فروش، کیفی، مصرف‌کننده) است و درآمد اصلی آن از **اشتراک سالانه/دوره‌ای سازمان‌ها** تأمین می‌شود؛ پلن‌ها سقف کاربر/شعبه/کالا و امکانات (feature) دارند و ادمین پلتفرم پلن‌ها، اشتراک‌ها و صورتحساب‌ها را مدیریت می‌کند. بنابراین «محدودسازی دسترسی بر اساس اشتراک فعال» یک قابلیت نیست، **پیش‌نیاز درآمدی و امنیتی** است.
+
+### ۱۴.۱ یافته‌های رفع‌شده در این مرحله
+
+| شناسه | شدت | شواهد (فایل:خط) | یافته | تاثیر | وضعیت |
+|---|---|---|---|---|---|
+| BIZ-01 | بحرانی | `apps/api/src/plugins/subscription-gate.ts`؛ `apps/api/src/app.ts:96-117` | هیچ دروازه‌ای اشتراک فعال را روی مسیرهای سازمانی کنترل نمی‌کرد؛ سازمان بدون اشتراک/منقضی می‌توانست بنویسد. | درآمد صفر در برابر سرویس کامل. | ✅ رفع شد: plugin دروازه روی POST/PUT/PATCH/DELETE (پس از idempotency)؛ خواندن، `/auth`، `/me`، `/billing`، `/plans`، `/admin`، `/public`، `/discovery/public`، `/invoices`، `/payments`، `/organizations`، `/invitations`، `/outbox`، `/inbox` آزاد (خروجی/خواندن داده مشتری قفل نمی‌شود). خطای ۴۰۳ `SUBSCRIPTION_INACTIVE`. پیش‌فرض production روشن، قابل کنترل با `SUBSCRIPTION_GATE`. تست: `plugins/subscription-gate.test.ts` (۴ تست). |
+| BIZ-02 | بحرانی | `apps/api/src/contexts/billing/domain/lifecycle.ts`؛ `application/evaluate-subscriptions.ts`؛ `presentation/billing.routes.ts` | گذارهای عمر اشتراک (پایان trial، پایان دوره فعال → مهلت، پایان مهلت → تعلیق) خودکار نبود؛ اشتراک منقضی تا ابد `active` می‌ماند. | درآمد از دست‌رفته و دسترسی رایگان دائمی. | ✅ رفع شد: `evaluateLifecycle` (trial→expired، active منقضی→`past_due` + ۷ روز مهلت، پایان مهلت→`suspended`)، ارزیابی تنبل هنگام `GET /organizations/:id/subscription` و مسیر `POST /billing/lifecycle/run` (محافظت‌شده با `x-platform-key`، idempotent، limit 1..1000). تست واحد + تست یکپارچه PostgreSQL (`pg.integration.test.ts`). |
+| BIZ-03 | مهم | `application/entitlement-enforcement.ts:50-56` | `enforceFeature/enforceLimit` فقط به وضعیت متنی تکیه می‌کردند و تاریخ پایان را نمی‌سنجیدند؛ مهلت (grace) هم مسدود می‌شد. | سرویس رایگان بعد از پایان دوره / قطع ناحق مشتری در مهلت. | ✅ رفع شد: `hasPaidAccess(subscription, clock.now())`؛ trial/active/grace تا پیش از سرآمدن تاریخ مجاز، بقیه ۴۰۳. |
+| BIZ-04 | مهم | `contexts/memberships/application/invite-member.ts:104-118` | سقف `maxUsers` بعد از ثبت دعوت بررسی می‌شد؛ با رد شدن، دعوت یتیم و SMS ارسال‌شده باقی می‌ماند. | داده ناسازگار و توکن دعوت فعال بدون مجاز بودن. | ✅ رفع شد: `enforceLimit` پیش از ساخت دعوت؛ تست رگرسیون `memberships.test.ts` («سقف پلن در دعوت عضو»). |
+
+### ۱۴.۲ شکاف‌های باقی‌مانده (پیشنهاد برای فاز ۷)
+
+| شناسه | شدت | شواهد | شکاف | تاثیر | پیشنهاد |
+|---|---|---|---|---|---|
+| BIZ-05 | بحرانی | `contexts/organizations` (جست‌وجوی `subscriptionRepository.create` در خارج از billing نتیجه‌ای ندارد) | هنگام ساخت سازمان/پذیرش دعوت مالک، اشتراک trial خودکار ساخته نمی‌شود؛ سازمان تازه فقط با فراخوانی دستی `POST /billing/subscriptions` قابل استفاده است. | onboarding فروش و فعال‌سازی خودکار مشتری از بین می‌رود. | ایجاد trial با `planId` پلن پیش‌فرض و `trialEndsAt = now + trialDays` در همان تراکنش ساخت سازمان (outbox/event) + تست. |
+| BIZ-06 | مهم | `application/create-subscription.ts`، `renew-subscription.ts`، `cancel-subscription.ts` (فقط لغو فوری) | تغییر پلن (ارتقا/تنزل) با محاسبه مابه‌التفاوت (proration)، «لغو در پایان دوره»، و تاریخ اعتبار قیمت پلن (price effective dating) وجود ندارد. | نبود مسیر فروش ارتقا و ریسک صورتحساب نادرست. | use case `changePlan` با proration و رویداد صورتحساب؛ `cancelAtPeriodEnd`؛ جدول `plan_prices` با `effective_from/to`. |
+| BIZ-07 | مهم | `contexts/billing/application/handle-payment-callback.ts`، `renew-subscription.ts` | تمدید خودکار/یادآوری پیش از سررسید، تلاش مجدد پرداخت ناموفق، و صدور خودکار فاکتور پلتفرم برای هر دوره وجود ندارد. | وصول درآمد دستی و پرریسک؛ فراموشی تمدید. | job دوره‌ای (`renewals:run`): یادآوری ۷/۳/۱ روز قبل، صدور فاکتور دوره بعد، تلاش مجدد طبق backoff، اعلان. |
+| BIZ-08 | مهم | `contexts/billing/presentation` (گزارش درآمدی نیست) | گزارش درآمد پلتفرم (MRR/ARR، دریافتی، معوق، تفکیک پلن) برای ادمین وجود ندارد. | نبود دید مدیریتی برای تصمیم قیمت و وصول. | endpoint گزارش تجمیعی + کارت‌های داشبورد ادمین. |
+| BIZ-09 | جزئی | seed/مهاجرت‌ها (پلن پیش‌فرض seed نمی‌شود) | پلن‌های پایه باید دستی ساخته شوند. | راه‌اندازی محیط جدید کند/خطاپذیر. | seed idempotent سه پلن (پایه/حرفه‌ای/سازمانی) با `code` یکتا. |
+| BIZ-10 | جزئی | `contexts/authorization/domain/permissions.ts`؛ `docs/security/auth-rbac.md` | نگاشت نقش‌های کسب‌وکار هر بخش (تولیدکننده/طلافروش/عمده‌فروش/کیفی/مصرف‌کننده) به نقش‌های RBAC و ماتریس feature هر پلن مستند نیست. | ابهام در فروش و تست پذیرش. | جدول نقش×بخش×قابلیت در docs و تست parametrized. |
+| BIZ-11 | مهم | اپ‌های فرانت (هیچ مصرف‌کننده‌ای از وضعیت اشتراک/۴۰۳ `SUBSCRIPTION_INACTIVE` یافت نشد) | UI وضعیت اشتراک (مهلت، منقضی، در شرف پایان trial) را نشان نمی‌دهد و خطای ۴۰۳ را به CTA تمدید تبدیل نمی‌کند. | مشتری علت قطع سرویس را نمی‌فهمد و تمدید نمی‌کند. | کامپوننت `SubscriptionBanner` در AppShell همه اپ‌ها + intercept خطای `SUBSCRIPTION_INACTIVE` و هدایت به صفحه اشتراک. |
+
+### ۱۴.۳ وضعیت Stitch (سیستم طراحی بصری)
+
+- پروژه Stitch ساخته شد: `projects/15487870864316202677` با عنوان «Jewelry Platform — Persian RTL Design System»؛ فایل `DESIGN.md` (خلاصه فارسی/RTL از `jewelry-platform-spec/DESIGN_SYSTEM.md`) بارگذاری و سیستم طراحی `assets/15039334011766806749` («Jewelry Platform Gold RTL»: رنگ برند `#b58a2a`، تم روشن، گردی ۸px، فونت عددی مونو) ایجاد شد.
+- گام بعد: تولید صفحات مرجع (داشبورد هر بخش + جدول + فرم + حالت‌های خالی/خطا/انقضای اشتراک) با `generate_screen_from_text` روی همین سیستم طراحی و همسان‌سازی توکن‌های `packages/design-tokens` با خروجی.
