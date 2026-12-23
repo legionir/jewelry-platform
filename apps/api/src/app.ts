@@ -11,6 +11,9 @@ import { registerTenantContext } from './plugins/tenant-context.js';
 import { registerAuthGuard } from './plugins/auth-guard.js';
 import { registerAccessControl } from './plugins/access-control.js';
 import { registerIdempotency } from './plugins/idempotency.js';
+import { registerSubscriptionGate } from './plugins/subscription-gate.js';
+import { InMemorySubscriptionRepository, KyselySubscriptionRepository } from './contexts/billing/infrastructure/index.js';
+import { systemClock } from './contexts/billing/application/ports.js';
 import type { MembershipRepository } from './contexts/memberships/application/ports.js';
 import { InMemoryMembershipRepository } from './contexts/memberships/infrastructure/in-memory.repositories.js';
 import { createKyselyMembershipRepository } from './contexts/memberships/infrastructure/kysely.repositories.js';
@@ -88,6 +91,18 @@ export async function buildApp(options: BuildAppOptions) {
   registerAccessControl(app, { membershipRepository });
   // idempotency اختیاری روی هدر Idempotency-Key برای درخواست‌های نوشتن.
   registerIdempotency(app);
+
+  // دروازه اشتراک: عملیات نوشتن سازمانی بدون اشتراک معتبر مسدود می‌شود.
+  // پیش‌فرض در production روشن و در تست/توسعه خاموش است (با SUBSCRIPTION_GATE قابل تغییر).
+  const subscriptionGateEnabled = env.SUBSCRIPTION_GATE ?? isProduction;
+  registerSubscriptionGate(app, {
+    subscriptionRepository:
+      options.db !== undefined
+        ? new KyselySubscriptionRepository(options.db)
+        : new InMemorySubscriptionRepository(),
+    clock: systemClock,
+    enabled: subscriptionGateEnabled,
+  });
 
   registerObservability(app, {
     metricsRegistry: new InMemoryMetricsRegistry(),

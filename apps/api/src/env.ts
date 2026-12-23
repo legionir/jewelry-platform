@@ -76,6 +76,18 @@ const envSchema = z.object({
 
   /** فاصله polling پایه outbox worker به میلی‌ثانیه (پیش‌فرض ۵۰۰۰). */
   OUTBOX_POLL_MS: z.coerce.number().int().min(100).optional(),
+
+  /**
+   * کنترل دسترسی بر اساس اشتراک فعال برای درخواست‌های نوشتن سازمانی.
+   * پیش‌فرض: در production روشن، در محیط‌های دیگر خاموش. با SUBSCRIPTION_GATE=true/false صریح.
+   */
+  SUBSCRIPTION_GATE: z
+    .string()
+    .optional()
+    .transform((value) =>
+      value === undefined ? undefined : value === 'true' || value === '1',
+    )
+    .optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
