@@ -27,6 +27,7 @@
     "@angular-devkit/build-angular": "22.3.0",
     "@angular/build": "22.3.0",
     "@angular/cli": "22.3.0",
+    "eslint": "^9.39.5",
     "playwright": "^1.65.2"
   }
 }

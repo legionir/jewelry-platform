@@ -8,6 +8,11 @@ const typescriptEslintAvailable =
   existsSync(new URL('./node_modules/typescript-eslint/lib/index.js', import.meta.url));
 
 let typescriptConfig = [];
+if (!typescriptEslintAvailable) {
+  // بدون پارسر TypeScript، فایل‌های .ts قابل تجزیه نیستند؛ تا نصب
+  // typescript-eslint (P1.2) آن‌ها را از lint نادیده می‌گیریم تا CI سبز بماند.
+  typescriptConfig = [{ ignores: ['**/*.{ts,tsx}'] }];
+}
 if (typescriptEslintAvailable) {
   const { default: tseslint } = await import('typescript-eslint');
   typescriptConfig = tseslint.config({

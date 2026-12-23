@@ -6,9 +6,7 @@ import {
   registerAuditRoutes,
   type AuditRoutesDeps,
 } from '../contexts/audit/presentation/audit.routes.js';
-import {
-  InMemoryAuditRepository,
-} from '../contexts/audit/infrastructure/in-memory.repositories.js';
+import { InMemoryAuditRepository } from '../contexts/audit/infrastructure/in-memory.repositories.js';
 import { createKyselyAuditRepository } from '../contexts/audit/infrastructure/kysely.repositories.js';
 import {
   registerOutboxRoutes,
@@ -38,7 +36,10 @@ import {
   InMemorySkuRepository,
   InMemoryVariantRepository,
 } from '../contexts/catalog/infrastructure/in-memory.repositories.js';
-import { InMemoryComplianceDataRepository, InMemoryPublicListingRepository } from '../contexts/catalog/infrastructure/compliance-listing.repository.js';
+import {
+  InMemoryComplianceDataRepository,
+  InMemoryPublicListingRepository,
+} from '../contexts/catalog/infrastructure/compliance-listing.repository.js';
 import {
   InMemoryPlanRepository,
   InMemorySubscriptionRepository,
@@ -136,9 +137,7 @@ import {
 } from '../contexts/authorization/presentation/authorization.routes.js';
 import { InMemoryRolePermissionRepository } from '../contexts/authorization/infrastructure/role-permission.repository.js';
 import type { AuthorizationRole } from '../contexts/authorization/domain/permissions.js';
-import {
-  InMemoryApprovalRepository,
-} from '../contexts/authorization/infrastructure/in-memory.repositories.js';
+import { InMemoryApprovalRepository } from '../contexts/authorization/infrastructure/in-memory.repositories.js';
 import {
   InMemoryPriceListRepository,
   InMemoryRuleRepository,
@@ -149,28 +148,7 @@ import {
   InMemoryShipmentRepository,
   InMemoryReturnRepository,
 } from '../contexts/sales/infrastructure/in-memory.repositories.js';
-import {
-  registerKeifiRoutes,
-  type KeifiRoutesDeps,
-} from '../contexts/keifi/presentation/keifi.routes.js';
-import {
-  InMemoryTradeTemplateRepository,
-  InMemoryTradeRepository,
-  InMemoryDeliveryRepository,
-  InMemoryPosTransactionRepository,
-  InMemoryRepairOrderRepository,
-} from '../contexts/keifi/infrastructure/in-memory.repositories.js';
-import {
-  registerImportRoutes,
-  type ImportRoutesDeps,
-} from '../contexts/import/presentation/import.routes.js';
-import {
-  InMemoryImportBatchRepository,
-  InMemoryImportMappingRepository,
-} from '../contexts/import/infrastructure/in-memory.repositories.js';
-import {
-  createDefaultIntakeRegistry,
-} from '../contexts/import/infrastructure/intake.adapters.js';
+import { InMemoryPosTransactionRepository } from '../contexts/keifi/infrastructure/in-memory.repositories.js';
 import {
   registerComplianceRoutes,
   type ComplianceRoutesDeps,
@@ -180,58 +158,28 @@ import {
   InMemoryInvoiceRepository as InMemoryComplianceInvoiceRepository,
 } from '../contexts/compliance/infrastructure/in-memory.repositories.js';
 import { complianceAdaptersFromProcessEnv } from '../contexts/compliance/infrastructure/adapter-factory.js';
-import {
-  registerOpsRoutes,
-  type OpsRoutesDeps,
-} from '../contexts/ops/presentation/ops.routes.js';
-import {
-  InMemoryMetricsRegistry,
-} from '../contexts/ops/domain/metrics.js';
-import {
-  InMemoryLogRepository,
-  InMemorySnapshotRepository,
-} from '../contexts/ops/infrastructure/in-memory.repositories.js';
-import {
-  createSnapshotSource,
-} from '../contexts/ops/application/snapshot-sources.js';
-import {
-  InMemoryReportInventoryRepository,
-} from '../contexts/compliance/infrastructure/in-memory.repositories.js';
-
+import { InMemoryReportInventoryRepository } from '../contexts/compliance/infrastructure/in-memory.repositories.js';
 /**
  * ثبت همه routeهای سرویس API.
  * routeهای سلامت، حسابرسی، خارجه و صورتحساب در اینجا ثبت می‌شوند.
  */
 import { registerIdentityRoutes, type IdentityRoutesDeps } from '../contexts/identity/presentation/identity.routes.js';
-import { InMemoryUserRepository, InMemoryOtpRepository, InMemorySessionRepository } from '../contexts/identity/infrastructure/in-memory.repositories.js';
+import {
+  InMemoryUserRepository,
+  InMemoryOtpRepository,
+  InMemorySessionRepository,
+} from '../contexts/identity/infrastructure/in-memory.repositories.js';
 import { createKyselyOtpRepository } from '../contexts/identity/infrastructure/otp.repository.js';
 import { createKyselySessionRepository } from '../contexts/identity/infrastructure/session.repository.js';
 import { createKyselyUserRepository } from '../contexts/identity/infrastructure/user.repository.js';
 import { InMemoryCredentialRepository } from '../contexts/identity/infrastructure/credential.repository.js';
 import { createSmsProvider } from '../contexts/identity/infrastructure/sms-provider.js';
-import { registerOrganizationRoutes, type OrganizationRoutesDeps } from '../contexts/organizations/presentation/organizations.routes.js';
-import { InMemoryOrganizationRepository, InMemoryLocationRepository, InMemoryCapabilityRepository } from '../contexts/organizations/infrastructure/in-memory.repositories.js';
+import { InMemoryOrganizationRepository } from '../contexts/organizations/infrastructure/in-memory.repositories.js';
 import { KyselyOrganizationRepository } from '../contexts/organizations/infrastructure/kysely.repositories.js';
-import { registerMembershipRoutes, type MembershipRoutesDeps } from '../contexts/memberships/presentation/membership.routes.js';
-import { InMemoryMembershipRepository, InMemoryInvitationRepository, InMemoryUserDirectory } from '../contexts/memberships/infrastructure/in-memory.repositories.js';
-import {
-  createKyselyMembershipRepository,
-  createKyselyInvitationRepository,
-  createKyselyUserDirectory,
-} from '../contexts/memberships/infrastructure/kysely.repositories.js';
-import { FakeInvitationSmsSender } from '../contexts/memberships/infrastructure/fake-sms-sender.js';
-import { InMemoryMembershipRoleRepository } from '../contexts/memberships/infrastructure/membership-role.repository.js';
-import { registerGoldLedgerRoutes, type GoldLedgerRoutesDeps } from '../contexts/gold-ledger/presentation/gold-ledger.routes.js';
-import { InMemoryMetalAccountRepository, InMemoryMetalMovementRepository } from '../contexts/gold-ledger/infrastructure/in-memory.repositories.js';
-import { registerFinancialRoutes, type FinancialRoutesDeps } from '../contexts/financial-accounting/presentation/financial.routes.js';
-import { InMemoryAccountRepository, InMemoryJournalEntryRepository, InMemoryPartyLedgerRepository, InMemoryReceiptRepository, InMemoryPaymentRepository as InMemoryFaPaymentRepository } from '../contexts/financial-accounting/infrastructure/in-memory.repositories.js';
-import { registerInventoryRoutes, type InventoryRoutesDeps } from '../contexts/inventory/presentation/inventory.routes.js';
-import { InMemoryWarehouseRepository, InMemoryLocationRepository as InMemoryInventoryLocationRepository, InMemoryLotRepository, InMemoryReservationRepository, InMemoryStockMovementRepository } from '../contexts/inventory/infrastructure/in-memory.repositories.js';
-import { registerNetworkRoutes, type NetworkRoutesDeps } from '../contexts/network/presentation/network.routes.js';
-import { InMemoryRelationshipRepository, InMemoryConsentRepository } from '../contexts/network/infrastructure/in-memory.repositories.js';
-import { InMemoryTradeReferenceRepository } from '../contexts/network/infrastructure/trade-reference.repository.js';
-import { registerNotificationRoutes, type NotificationRoutesDeps } from '../contexts/notifications/presentation/notification.routes.js';
-import { InMemoryNotificationRepository } from '../contexts/notifications/infrastructure/in-memory.repositories.js';
+import { InMemoryMembershipRepository } from '../contexts/memberships/infrastructure/in-memory.repositories.js';
+import { createKyselyMembershipRepository } from '../contexts/memberships/infrastructure/kysely.repositories.js';
+import { registerOperationalRoutes } from './operational-routes.js';
+import { registerOrganizationSuite } from './organization-suite-routes.js';
 
 export interface RegisterRoutesOptions {
   /** secret هش OTP (env OTP_SECRET)؛ بدون آن routeهای identity سوار نمی‌شوند. */
@@ -493,30 +441,6 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   };
   registerAuthorizationRoutes(app, authorizationDeps);
 
-  const keifiDeps: KeifiRoutesDeps = {
-    templateRepository: new InMemoryTradeTemplateRepository(),
-    tradeRepository: new InMemoryTradeRepository(),
-    deliveryRepository: new InMemoryDeliveryRepository(),
-    posTransactionRepository: new InMemoryPosTransactionRepository(),
-    repairOrderRepository: new InMemoryRepairOrderRepository(),
-    clock: systemClock,
-    idGenerator: uuidGenerator,
-  };
-  registerKeifiRoutes(app, keifiDeps);
-
-  const importDeps: ImportRoutesDeps = {
-    batchRepository: new InMemoryImportBatchRepository(),
-    mappingRepository: new InMemoryImportMappingRepository(),
-    skuRepository: new InMemorySkuRepository(),
-    designRepository: new InMemoryDesignRepository(),
-    familyRepository: new InMemoryFamilyRepository(),
-    categoryRepository: new InMemoryCategoryRepository(),
-    idGenerator: uuidGenerator,
-    clock: systemClock,
-    parseIntake: (content, mime, filename) =>
-      createDefaultIntakeRegistry().parseIntake(content, mime, filename),
-  };
-  registerImportRoutes(app, importDeps);
 
   const complianceDeps: ComplianceRoutesDeps = {
     rulebookRepository: new InMemoryRulebookRepository(),
@@ -529,30 +453,8 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   };
   registerComplianceRoutes(app, complianceDeps);
 
-  const opsDeps: OpsRoutesDeps = {
-    metricsRegistry: new InMemoryMetricsRegistry(),
-    logRepository: new InMemoryLogRepository(),
-    snapshotRepository: new InMemorySnapshotRepository(),
-    sources: [
-      createSnapshotSource('catalog.brands', catalogDeps.brandRepository),
-      createSnapshotSource('catalog.categories', catalogDeps.categoryRepository),
-      createSnapshotSource('catalog.families', catalogDeps.familyRepository),
-      createSnapshotSource('catalog.designs', catalogDeps.designRepository),
-      createSnapshotSource('catalog.skus', catalogDeps.skuRepository),
-      createSnapshotSource('catalog.variants', catalogDeps.variantRepository),
-      createSnapshotSource('keifi.templates', keifiDeps.templateRepository),
-      createSnapshotSource('keifi.trades', keifiDeps.tradeRepository),
-      createSnapshotSource('keifi.deliveries', keifiDeps.deliveryRepository),
-      createSnapshotSource('keifi.pos_transactions', keifiDeps.posTransactionRepository),
-      createSnapshotSource('keifi.repair_orders', keifiDeps.repairOrderRepository),
-      createSnapshotSource('import.batches', importDeps.batchRepository),
-      createSnapshotSource('compliance.rulebooks', complianceDeps.rulebookRepository),
-      createSnapshotSource('compliance.invoices', complianceDeps.invoiceRepository),
-    ],
-    startedAt: new Date(),
-    idGenerator: () => uuidGenerator.generate(),
-    clock: () => systemClock.now(),
-  };
+  registerOperationalRoutes(app, { catalogDeps, complianceDeps });
+
 
   const organizationRepository = opts?.db !== undefined
     ? new KyselyOrganizationRepository(opts.db)
@@ -619,75 +521,6 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     };
     registerIdentityRoutes(app, identityDeps);
   }
+  registerOrganizationSuite(app, { organizationRepository, membershipRepository, ...(opts?.db !== undefined ? { db: opts.db } : {}) });
 
-  const organizationDeps: OrganizationRoutesDeps = {
-    organizationRepository,
-    locationRepository: new InMemoryLocationRepository(),
-    capabilityRepository: new InMemoryCapabilityRepository(),
-    clock: systemClock,
-    idGenerator: uuidGenerator,
-  };
-  registerOrganizationRoutes(app, organizationDeps);
-
-  const membershipDeps: MembershipRoutesDeps = {
-    membershipRepository,
-    invitationRepository: opts?.db !== undefined
-      ? createKyselyInvitationRepository(opts.db)
-      : new InMemoryInvitationRepository(),
-    userDirectory: opts?.db !== undefined
-      ? createKyselyUserDirectory(opts.db)
-      : new InMemoryUserDirectory(),
-    smsSender: new FakeInvitationSmsSender(),
-    roleRepository: new InMemoryMembershipRoleRepository(),
-    clock: systemClock,
-    idGenerator: uuidGenerator,
-  };
-  registerMembershipRoutes(app, membershipDeps);
-
-  const metalAccountRepository = new InMemoryMetalAccountRepository();
-  const metalMovementRepository = new InMemoryMetalMovementRepository();
-  const goldLedgerDeps: GoldLedgerRoutesDeps = {
-    metalAccountRepository,
-    metalMovementRepository,
-    idGenerator: uuidGenerator,
-    createMetalAccountDeps: { metalAccountRepository, idGenerator: uuidGenerator },
-  };
-  registerGoldLedgerRoutes(app, goldLedgerDeps);
-
-  const financialDeps: FinancialRoutesDeps = {
-    accountRepository: new InMemoryAccountRepository(),
-    journalEntryRepository: new InMemoryJournalEntryRepository(),
-    partyLedgerRepository: new InMemoryPartyLedgerRepository(),
-    receiptRepository: new InMemoryReceiptRepository(),
-    paymentRepository: new InMemoryFaPaymentRepository(),
-  };
-  registerFinancialRoutes(app, financialDeps);
-
-  const inventoryDeps: InventoryRoutesDeps = {
-    warehouseRepository: new InMemoryWarehouseRepository(),
-    locationRepository: new InMemoryInventoryLocationRepository(),
-    lotRepository: new InMemoryLotRepository(),
-    reservationRepository: new InMemoryReservationRepository(),
-    stockMovementRepository: new InMemoryStockMovementRepository(),
-    clock: systemClock,
-    idGenerator: uuidGenerator,
-  };
-  registerInventoryRoutes(app, inventoryDeps);
-
-  const networkDeps: NetworkRoutesDeps = {
-    relationshipRepository: new InMemoryRelationshipRepository(),
-    consentRepository: new InMemoryConsentRepository(),
-    tradeReferences: new InMemoryTradeReferenceRepository(),
-    clock: systemClock,
-    idGenerator: uuidGenerator,
-  };
-  registerNetworkRoutes(app, networkDeps);
-
-  const notificationDeps: NotificationRoutesDeps = {
-    notificationRepository: new InMemoryNotificationRepository(),
-    clock: systemClock,
-    idGenerator: uuidGenerator,
-  };
-  registerNotificationRoutes(app, notificationDeps);
-  registerOpsRoutes(app, opsDeps);
 }

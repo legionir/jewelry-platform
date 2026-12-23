@@ -1,0 +1,155 @@
+/**
+ * @jip/api — ثبت routeهای سازمان، عضویت، دفتر طلا، مالی، انبار، شبکه و اعلان‌ها.
+ * برای رعایت سقف ۶۰۰ خط (ADR-020) از routes/index.ts جدا شده است.
+ */
+
+import type { FastifyInstance } from 'fastify';
+import type { JipDb } from '@jip/database';
+import { systemClock, uuidGenerator } from '../contexts/memberships/application/ports.js';
+import {
+  registerOrganizationRoutes,
+  type OrganizationRoutesDeps,
+} from '../contexts/organizations/presentation/organizations.routes.js';
+import {
+  InMemoryLocationRepository,
+  InMemoryCapabilityRepository,
+} from '../contexts/organizations/infrastructure/in-memory.repositories.js';
+import {
+  registerMembershipRoutes,
+  type MembershipRoutesDeps,
+} from '../contexts/memberships/presentation/membership.routes.js';
+import {
+  InMemoryInvitationRepository,
+  InMemoryUserDirectory,
+} from '../contexts/memberships/infrastructure/in-memory.repositories.js';
+import {
+  createKyselyInvitationRepository,
+  createKyselyUserDirectory,
+} from '../contexts/memberships/infrastructure/kysely.repositories.js';
+import { FakeInvitationSmsSender } from '../contexts/memberships/infrastructure/fake-sms-sender.js';
+import { InMemoryMembershipRoleRepository } from '../contexts/memberships/infrastructure/membership-role.repository.js';
+import {
+  registerGoldLedgerRoutes,
+  type GoldLedgerRoutesDeps,
+} from '../contexts/gold-ledger/presentation/gold-ledger.routes.js';
+import {
+  InMemoryMetalAccountRepository,
+  InMemoryMetalMovementRepository,
+} from '../contexts/gold-ledger/infrastructure/in-memory.repositories.js';
+import {
+  registerFinancialRoutes,
+  type FinancialRoutesDeps,
+} from '../contexts/financial-accounting/presentation/financial.routes.js';
+import {
+  InMemoryAccountRepository,
+  InMemoryJournalEntryRepository,
+  InMemoryPartyLedgerRepository,
+  InMemoryReceiptRepository,
+  InMemoryPaymentRepository as InMemoryFaPaymentRepository,
+} from '../contexts/financial-accounting/infrastructure/in-memory.repositories.js';
+import {
+  registerInventoryRoutes,
+  type InventoryRoutesDeps,
+} from '../contexts/inventory/presentation/inventory.routes.js';
+import {
+  InMemoryWarehouseRepository,
+  InMemoryLocationRepository as InMemoryInventoryLocationRepository,
+  InMemoryLotRepository,
+  InMemoryReservationRepository,
+  InMemoryStockMovementRepository,
+} from '../contexts/inventory/infrastructure/in-memory.repositories.js';
+import {
+  registerNetworkRoutes,
+  type NetworkRoutesDeps,
+} from '../contexts/network/presentation/network.routes.js';
+import {
+  InMemoryRelationshipRepository,
+  InMemoryConsentRepository,
+} from '../contexts/network/infrastructure/in-memory.repositories.js';
+import { InMemoryTradeReferenceRepository } from '../contexts/network/infrastructure/trade-reference.repository.js';
+import {
+  registerNotificationRoutes,
+  type NotificationRoutesDeps,
+} from '../contexts/notifications/presentation/notification.routes.js';
+import { InMemoryNotificationRepository } from '../contexts/notifications/infrastructure/in-memory.repositories.js';
+
+
+export interface OrganizationSuiteDeps {
+  organizationRepository: OrganizationRoutesDeps['organizationRepository'];
+  membershipRepository: MembershipRoutesDeps['membershipRepository'];
+  db?: JipDb;
+}
+
+export function registerOrganizationSuite(app: FastifyInstance, deps: OrganizationSuiteDeps): void {
+  const { organizationRepository, membershipRepository, db } = deps;
+
+  const organizationDeps: OrganizationRoutesDeps = {
+    organizationRepository,
+    locationRepository: new InMemoryLocationRepository(),
+    capabilityRepository: new InMemoryCapabilityRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerOrganizationRoutes(app, organizationDeps);
+
+  const membershipDeps: MembershipRoutesDeps = {
+    membershipRepository,
+    invitationRepository: db !== undefined
+      ? createKyselyInvitationRepository(db)
+      : new InMemoryInvitationRepository(),
+    userDirectory: db !== undefined
+      ? createKyselyUserDirectory(db)
+      : new InMemoryUserDirectory(),
+    smsSender: new FakeInvitationSmsSender(),
+    roleRepository: new InMemoryMembershipRoleRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerMembershipRoutes(app, membershipDeps);
+
+  const metalAccountRepository = new InMemoryMetalAccountRepository();
+  const metalMovementRepository = new InMemoryMetalMovementRepository();
+  const goldLedgerDeps: GoldLedgerRoutesDeps = {
+    metalAccountRepository,
+    metalMovementRepository,
+    idGenerator: uuidGenerator,
+    createMetalAccountDeps: { metalAccountRepository, idGenerator: uuidGenerator },
+  };
+  registerGoldLedgerRoutes(app, goldLedgerDeps);
+
+  const financialDeps: FinancialRoutesDeps = {
+    accountRepository: new InMemoryAccountRepository(),
+    journalEntryRepository: new InMemoryJournalEntryRepository(),
+    partyLedgerRepository: new InMemoryPartyLedgerRepository(),
+    receiptRepository: new InMemoryReceiptRepository(),
+    paymentRepository: new InMemoryFaPaymentRepository(),
+  };
+  registerFinancialRoutes(app, financialDeps);
+
+  const inventoryDeps: InventoryRoutesDeps = {
+    warehouseRepository: new InMemoryWarehouseRepository(),
+    locationRepository: new InMemoryInventoryLocationRepository(),
+    lotRepository: new InMemoryLotRepository(),
+    reservationRepository: new InMemoryReservationRepository(),
+    stockMovementRepository: new InMemoryStockMovementRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerInventoryRoutes(app, inventoryDeps);
+
+  const networkDeps: NetworkRoutesDeps = {
+    relationshipRepository: new InMemoryRelationshipRepository(),
+    consentRepository: new InMemoryConsentRepository(),
+    tradeReferences: new InMemoryTradeReferenceRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerNetworkRoutes(app, networkDeps);
+
+  const notificationDeps: NotificationRoutesDeps = {
+    notificationRepository: new InMemoryNotificationRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerNotificationRoutes(app, notificationDeps);
+}
