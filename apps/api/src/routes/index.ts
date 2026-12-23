@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { JipDb } from '@jip/database';
 import { systemClock, uuidGenerator } from '../contexts/memberships/application/ports.js';
 import { registerHealthRoutes } from './health.js';
-import { keifiTransactionsForReport } from '../contexts/compliance/infrastructure/keifi-pos-report.adapter.js';
+import { complianceReportSources } from '../contexts/compliance/infrastructure/report-sources.js';
 import { buildNotificationDeliveryDeps } from './notification-delivery-deps.js';
 import {
   registerAuditRoutes,
@@ -187,7 +187,6 @@ import {
   KyselyReturnRepository,
   KyselyShipmentRepository,
 } from '../contexts/sales/infrastructure/kysely.repositories.js';
-import { InMemoryPosTransactionRepository } from '../contexts/keifi/infrastructure/in-memory.repositories.js';
 import {
   registerComplianceRoutes,
   type ComplianceRoutesDeps,
@@ -198,7 +197,6 @@ import {
   InMemoryInvoiceRepository as InMemoryComplianceInvoiceRepository,
 } from '../contexts/compliance/infrastructure/in-memory.repositories.js';
 import { complianceAdaptersFromProcessEnv } from '../contexts/compliance/infrastructure/adapter-factory.js';
-import { InMemoryReportInventoryRepository } from '../contexts/compliance/infrastructure/in-memory.repositories.js';
 /**
  * ثبت همه routeهای سرویس API.
  * routeهای سلامت، حسابرسی، خارجه و صورتحساب در اینجا ثبت می‌شوند.
@@ -509,10 +507,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     invoiceRepository: opts?.db !== undefined
       ? new KyselyComplianceInvoiceRepository(opts.db)
       : new InMemoryComplianceInvoiceRepository(),
-    transactionRepository: keifiTransactionsForReport(
-      new InMemoryPosTransactionRepository(),
-    ),
-    inventoryRepository: new InMemoryReportInventoryRepository(),
+    ...complianceReportSources(opts?.db),
     ...complianceAdaptersFromProcessEnv(process.env),
     clock: systemClock,
     idGenerator: uuidGenerator,

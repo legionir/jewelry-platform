@@ -125,3 +125,16 @@
 - رفع باگ واقعی: `BillingApiService.request` قبلاً هدر `x-platform-key` را نمی‌فرستاد (شش مسیر حساس billing از جمله `/billing/revenue` با ۴۰۳ رد می‌شدند). حالا `PlatformApiService.platformKey()` (همان کلید localStorage/محیط) در هدر اضافه می‌شود.
 - صفحه `pages/billing-reports` از نو با دیزاین‌سیستم (`jip-card`, `jip-grid`, `jip-table`, `jip-alert`, `jip-button`, `jip-skeleton`, `jip-text`) و فیلتر بازه تاریخ (پیش‌فرض: ابتدای ماه جاری تا امروز) بازنویسی شد: کارت‌های MRR، ARR، دریافتی، طلب باز، تعداد معوق، سهم دریافتی؛ جدول تفکیک یازده‌وضعیت اشتراک؛ حالت‌های بارگذاری/خطا/خالی/موفق؛ RTL و ریسپانسیو (ستون‌شدن فیلتر زیر ۶۴۰px). فایل‌های یتیم و ناسازگار قبلی (`billing-reports.component.html` قدیمی که به signalهای ناموجود ارجاع می‌داد) بازنویسی و به کامپوننت وصل شدند.
 - راستی‌آزمایی: `ng build --configuration development` برای `platform-admin-web` سبز، `pnpm typecheck`، `build`، `lint`، `check:a11y`، `check:locale`، `check:lines` سبز. تست PG مسیر `/billing/revenue` از قبل موجود است (`billing.routes.test.ts`).
+
+## D-23 — مخزن Postgres برای موجودی گزارش و رفع اتصال حافظه‌ای در production (BE-CMP-03) — انجام شد
+- ریشه باگ: در `apps/api/src/routes/index.ts` (wiring) حتی وقتی `opts.db` موجود بود، `inventoryRepository` (موجودی گزارش) و `transactionRepository` (تراکنش‌های گزارش فروش) هر دو به مخزن‌های حافظه‌ای وصل می‌شدند؛ یعنی در استقرار واقعی، گزارش‌های `GET /compliance/reports/inventory` و `sales` همیشه خالی/صفر برمی‌گرداندند.
+- `apps/api/src/contexts/compliance/infrastructure/report-inventory.kysely.ts`: `KyselyReportInventoryRepository`
+  - لات‌های `source_type='sku'` را از `lots` می‌خواند، وزن فیزیکی هر لات را با `stock_movements` (`in` جمع، `out` تفریق) حساب می‌کند و به ازای هر SKU تجمیع می‌کند؛ لات‌های حساب فلزی کنار گذاشته می‌شوند.
+  - محاسبه وزن با BigInt و مقیاس ۶ اعشار (`weightToMicros`/`microsToWeight`) تا خطای شناور رخ ندهد.
+  - `rateSnapshot`: آخرین `rate_observations` با `status='approved'` و `metal_code='gold'`؛ اول سطح سازمان، در نبود آن سطح پلتفرم (`organization_id IS NULL`)، در نبود هر دو `0.000000`.
+  - همه خواندن‌ها با `withEffectiveTenant` (RLS) انجام می‌شود.
+- `apps/api/src/contexts/compliance/infrastructure/report-sources.ts`: `complianceReportSources(db)` که با `db` موجود `KyselyReportInventoryRepository` و `KyselyPosTransactionRepository` (پوشش‌داده‌شده با `keifiTransactionsForReport`) و در غیر این صورت نسخه‌های حافظه‌ای را برمی‌گرداند؛ `routes/index.ts` فقط همین تابع را صدا می‌زند (طول فایل هم از ۶۰۰ به ۵۹۵ رسید).
+- تست‌ها:
+  - `report-inventory.kysely.test.ts`: ۳ تست واحد برای تبدیل وزن (بدون شناور، برگشت‌پذیر، منفی).
+  - `pg.report-inventory.integration.test.ts`: ۳ تست یکپارچه روی PG واقعی (تجمیع چند لات + حرکت in/out + کنارگذاشتن حساب فلزی؛ انتخاب آخرین نرخ approved و نادیده‌گرفتن pending؛ عدم نشست داده سازمان دیگر و نرخ پیش‌فرض صفر).
+- راستی‌آزمایی: کل تست‌های API با `DATABASE_URL` روی PG واقعی: ۸۴ فایل / ۶۱۳ تست سبز؛ `pnpm typecheck`، `build`، `lint`، `check:lines`، `check:a11y`، `check:locale` سبز.
