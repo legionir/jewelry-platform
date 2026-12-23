@@ -52,3 +52,12 @@ export { systemClock, uuidGenerator } from './application/ports.js';
 export { InMemoryApprovalRepository } from './infrastructure/in-memory.repositories.js';
 export { registerAuthorizationRoutes } from './presentation/authorization.routes.js';
 export type { AuthorizationRoutesDeps } from './presentation/authorization.routes.js';
+export {
+  GUILD_SECTIONS,
+  GUILD_SECTION_IDS,
+  PLAN_FEATURE_KEYS,
+  sectionById,
+  isKnownPermission,
+  isKnownPlanFeature,
+} from './domain/section-roles.js';
+export type { GuildSectionAccess, GuildSectionId, PlanFeatureKey, SectionAuthModel } from './domain/section-roles.js';

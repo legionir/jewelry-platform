@@ -184,3 +184,12 @@ Thresholdها قابل تنظیم، تاریخ‌دار و auditشده باشن�
 - external partner فقط اسناد share شده را ببیند.
 - Platform Support بدون elevated access به محتوای private دسترسی نداشته باشد.
 - تمام grant/revoke/approval/access events در audit ثبت شوند.
+
+## 9. نقشه به پیاده‌سازی (بخش × نقش × پلن)
+
+ماتریس عملیاتی هفت بخش (API، تولیدکننده، طلافروش، عمده‌فروش، کیفی، مصرف‌کننده، ادمین پلتفرم)
+به‌همراه مدل احراز، مجوزهای خواندن/نوشتن و `features` پلن در
+`docs/security/auth-rbac.md` §۶ مستند است. مرجع کد آن
+`apps/api/src/contexts/authorization/domain/section-roles.ts` و تست نگهبان آن
+`apps/api/src/contexts/authorization/section-roles.test.ts` است؛ این جدول‌های template
+جایگزین `PERMISSIONS_MATRIX` در `permissions.ts` نیستند.

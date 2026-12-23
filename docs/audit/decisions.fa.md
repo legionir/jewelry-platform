@@ -113,3 +113,9 @@
 - BIZ-10: ماتریس نقش×بخش×قابلیت پلن در `docs/security/auth-rbac.md` هنوز نوشته نشده (پیشنهاد محتوا: نقش‌های عضویت owner/admin/manager/accountant/warehouse/viewer × بخش‌های تولیدکننده/طلافروش/عمده‌فروش/کیفی/مصرف‌کننده/ادمین × قابلیت‌های پلن `core, inventory, pos, accounting, network, reports, api` و سقف‌های `maxUsers, maxLocations, maxSkus, maxMonthlyOrders`).
 - BIZ-08: صفحه‌ی گزارش درآمد ادمین (مصرف `GET /billing/revenue`) در `platform-admin-web` هنوز ساخته نشده؛ endpoint و تست PG آن آماده است.
 - BE-CMP-03: پیاده‌سازی حافظه‌ای `ReportInventoryRepository` برای تست‌ها هنوز اضافه نشده.
+
+## D-21 — ماتریس بخش×نقش×پلن (BIZ-10) — انجام شد
+- ماژول مرجع کد `contexts/authorization/domain/section-roles.ts`: هفت بخش (`api`, `manufacturer`, `retailer`, `wholesaler`, `keifi`, `consumer`, `platform-admin`) با اپ، مدل احراز (`jwt-membership`/`platform-key`/`public`)، مجوزهای خواندن/نوشتن عضویت و قابلیت‌های پلن؛ از `contexts/authorization/index.ts` هم export شد.
+- `PLAN_FEATURE_KEYS` = همان هفت کلید seed پلن‌ها (`core, inventory, pos, accounting, network, reports, api`).
+- مستند: `docs/security/auth-rbac.md` §۶ (جدول بخش‌ها + جدول نقش×بخش) و ارجاع در `docs/product-spec/PERMISSIONS_MATRIX.md` §۹.
+- تست `section-roles.test.ts` (۵ تست): حضور هفت بخش، شناخته‌بودن مجوزها در `ALL_PERMISSIONS`، هم‌خوانی قابلیت‌ها با `DEFAULT_PLANS`، مالکیت کامل owner/admin، ممنوعیت نوشتن viewer، و داشتن حداقل یک بخش خواندنی برای هر نقش.

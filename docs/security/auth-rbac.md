@@ -81,3 +81,43 @@
 - استخراج نقش پلتفرم برای مسیرهای `/admin/*` در audit trail و دو-مرحله‌ای (approval).
 - جلوگیری از دسترسی هم‌زمان چندسازمانی با توکن‌های scopeدار (اختیاری: claim `org`).
 - افزودن تست contract برای هر route جدید (سیاست پیش‌فرض write فقط owner/admin).
+
+## ۶) ماتریس بخش × نقش × قابلیت پلن (BIZ-10)
+
+مرجع کد: `apps/api/src/contexts/authorization/domain/section-roles.ts` (`GUILD_SECTIONS`،
+`PLAN_FEATURE_KEYS`)؛ تست نگهبان: `apps/api/src/contexts/authorization/section-roles.test.ts`
+(هر مجوز باید در `ALL_PERMISSIONS` و هر قابلیت در seed پلن‌ها موجود باشد).
+
+### ۶.۱ بخش‌ها و مدل دسترسی
+
+| بخش | اپ | مدل احراز | مجوز خواندن | مجوز نوشتن | قابلیت‌های پلن |
+|---|---|---|---|---|---|
+| API (سازمانی) | — | JWT + عضویت | `org:read` `catalog:read` `order:read` `report:read` | `order:write` `catalog:write` `report:write` | `api` |
+| تولیدکننده | `manufacturer-web` | JWT + عضویت | `order:read` `catalog:read` `warehouse:read` `report:read` | `order:write` `catalog:write` `warehouse:write` | `core` `inventory` `reports` |
+| طلافروش | `retailer-web` | JWT + عضویت | `warehouse:read` `catalog:read` `order:read` `ledger:read` | `order:write` `catalog:write` `warehouse:write` | `core` `inventory` `pos` |
+| عمده‌فروش | `wholesaler-web` | JWT + عضویت | `warehouse:read` `catalog:read` `order:read` `report:read` | `order:write` `catalog:write` `warehouse:write` | `core` `inventory` `network` |
+| کیفی (کیف/تعمیرگاه) | `keifi-web` | JWT + عضویت | `order:read` `catalog:read` `warehouse:read` | `order:write` `warehouse:write` | `core` `pos` |
+| مصرف‌کننده | `consumer-web` | عمومی (بدون عضویت) | `discovery:read` | — | `network` |
+| ادمین پلتفرم | `platform-admin-web` | هدر `x-platform-key` (بدون JWT) | `platform:tenant_read` `platform:support_read` `platform:provider_read` `platform:audit_read` | `platform:tenant_write` `platform:support_write` `platform:provider_write` `platform:outbox_replay` (همراه تأیید دو-مرحله‌ای) | — (مدیریت پلتفرم) |
+
+### ۶.۲ نقش عضویت × بخش (برنامه‌ریزی‌شده از `PERMISSIONS_MATRIX`)
+
+`✓` = خواندن و نوشتن بخش، `R` = فقط خواندن، `~` = نوشتن جزئی (زیرمجموعه‌ای از مجوزهای نوشتن)،
+`—` = دسترسی ندارد. نقش‌ها همان شش نقش §۳ هستند.
+
+| نقش | API | تولیدکننده | طلافروش | عمده‌فروش | کیفی | مصرف‌کننده | ادمین پلتفرم |
+|---|---|---|---|---|---|---|---|
+| owner / admin | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | دسترسی با کلید پلتفرم (نقش عضویت بی‌ربط) |
+| manager | ~ (`report:write` ندارد) | ✓ | ✓ | ✓ | ✓ | R | — |
+| accountant | R + `report:write` | R + `report:write` | R (بدون نوشتن انبار/سفارش) | R + `report:write` | R | R | — |
+| warehouse | ~ (فقط `order:write`) | ~ (`warehouse:write`, `catalog:write`) | ~ | ~ | ~ (`order:write`, `warehouse:write`) | R | — |
+| viewer | R | R | R | R | R | R | — |
+
+- نقش هرگز از هدر خوانده نمی‌شود؛ از عضویت فعال سازمان resolve می‌شود (§۳).
+- نوشتن‌های نام‌نگاشت‌شده پیش‌فرض فقط owner/admin (fail-closed §۳).
+- قابلیت‌های پلن (`core`, `inventory`, `pos`, `accounting`, `network`, `reports`, `api`) همان
+  کلیدهای `features` در پلن‌های seedشده (`scripts/seed-plans.ts`) و ماژول `billing/domain/plan.ts`
+  هستند؛ سقف‌های عددی جدا: `maxUsers`, `maxLocations`, `maxSkus`, `maxMonthlyOrders`.
+- وضعیت اشتراک (`SubscriptionInactiveError`) جدا از این ماتریس است: همه نوشتن‌ها (به‌جز
+  مسیرهای معاف) با ۴۰۳ `SUBSCRIPTION_INACTIVE` مسدود و خواندن آزاد می‌ماند؛ بنر تمدید در
+  `@jip/subscription-banner` نمایش داده می‌شود.
