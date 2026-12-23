@@ -152,3 +152,17 @@ export interface ProductionAuditEntriesTable {
   previous_hash: string | null;
   hash: string;
 }
+
+
+/** Immutable costing snapshots attached to production orders. */
+export interface ProductionCostSnapshotsTable {
+  id: string;
+  organization_id: string;
+  production_order_id: string;
+  method: string;
+  lines: unknown;
+  totals_rial: unknown;
+  total_rial: string;
+  actor_id: string;
+  created_at: Date;
+}

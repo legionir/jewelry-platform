@@ -17,6 +17,8 @@ import { systemClock } from './contexts/billing/application/ports.js';
 import type { MembershipRepository } from './contexts/memberships/application/ports.js';
 import { InMemoryMembershipRepository } from './contexts/memberships/infrastructure/in-memory.repositories.js';
 import { createKyselyMembershipRepository } from './contexts/memberships/infrastructure/kysely.repositories.js';
+import { createKyselyUserRepository } from './contexts/identity/infrastructure/user.repository.js';
+import { InMemoryUserRepository } from './contexts/identity/infrastructure/in-memory.repositories.js';
 import { registerTracing } from './plugins/tracing.js';
 import { registerSwagger } from './plugins/swagger.js';
 import { registerRoutes } from './routes/index.js';
@@ -82,7 +84,10 @@ export async function buildApp(options: BuildAppOptions) {
   registerTenantContext(app);
   registerTracing(app);
   // احراز هویت: هر مسیر به‌جز allowlist عمومی نیازمند Bearer JWT معتبر است.
-  registerAuthGuard(app, { jwtSecret: env.JWT_SECRET });
+  const userRepository = options.db !== undefined
+    ? createKyselyUserRepository(options.db)
+    : new InMemoryUserRepository();
+  registerAuthGuard(app, { jwtSecret: env.JWT_SECRET, userRepository });
 
   // کنترل دسترسی: عضویت فعال در سازمان + مجوز نقش (RBAC) برای هر مسیر سازمانی.
   const membershipRepository: MembershipRepository =
@@ -121,6 +126,7 @@ export async function buildApp(options: BuildAppOptions) {
       ? { documentSigningSecret: env.DOCUMENT_SIGNING_SECRET }
       : {}),
     ...(options.db !== undefined ? { db: options.db } : {}),
+    userRepository,
     membershipRepository,
   });
 

@@ -63,6 +63,7 @@ import type {
   PricingRulesTable,
   ProductionAuditEntriesTable,
   ProductionOrdersTable,
+  ProductionCostSnapshotsTable,
   ProviderRecordsTable,
   PurchaseOrderReceiptsTable,
   PurchaseOrdersTable,
@@ -449,6 +450,7 @@ export interface Database {
   journal_reviews: JournalReviewsTable;
   fa_audit_entries: FaAuditEntriesTable;
   production_orders: ProductionOrdersTable;
+  production_cost_snapshots: ProductionCostSnapshotsTable;
   boms: BomsTable;
   routings: RoutingsTable;
   work_orders: WorkOrdersTable;

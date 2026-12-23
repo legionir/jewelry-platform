@@ -6,6 +6,9 @@
  */
 
 import type { User, UserStatus } from '../domain/user.js';
+import type { AccountDeletionRepository } from '../application/ports.js';
+import type { CredentialRepository } from '../application/credentials.js';
+import { revokeCredential } from '../domain/credential.js';
 import type { Session } from '../domain/session.js';
 import type {
   IdGenerator,
@@ -48,6 +51,14 @@ export class InMemoryUserRepository implements UserRepository {
     };
     this.users.set(user.id, user);
     return user;
+  }
+
+  async anonymize(id: string, replacementPhone: string, now: Date): Promise<User | null> {
+    const user = this.users.get(id);
+    if (user === undefined) return null;
+    const updated: User = { ...user, phone: replacementPhone, status: 'deleted', phoneVerifiedAt: null, updatedAt: now };
+    this.users.set(id, updated);
+    return updated;
   }
 
   async updateStatus(id: string, status: UserStatus): Promise<User | null> {
@@ -126,6 +137,12 @@ export class InMemoryOtpRepository implements OtpRepository {
     return attempts;
   }
 
+  async deleteForPhone(phone: string): Promise<void> {
+    for (const [id, challenge] of this.challenges) {
+      if (challenge.phone === phone) this.challenges.delete(id);
+    }
+  }
+
   async countRecent(phone: string, purpose: string, since: Date): Promise<number> {
     let count = 0;
     for (const challenge of this.challenges.values()) {
@@ -200,4 +217,32 @@ export function createSequentialIdGenerator(prefix = 'id-'): IdGenerator {
   return {
     generate: () => `${prefix}${(counter += 1)}`,
   };
+}
+
+
+/** In-memory adapter used by tests and local development only. */
+export class InMemoryAccountDeletionRepository implements AccountDeletionRepository {
+  constructor(
+    private readonly users: UserRepository,
+    private readonly sessions: SessionRepository,
+    private readonly credentials?: CredentialRepository,
+    private readonly otp?: OtpRepository,
+  ) {}
+
+  async deleteAndAnonymize(userId: string, now: Date): Promise<'deleted' | 'already_deleted' | 'not_found'> {
+    const user = await this.users.findById(userId);
+    if (!user) return 'not_found';
+    if (user.status === 'deleted') return 'already_deleted';
+    await this.users.anonymize(userId, `deleted-${userId}`, now);
+    await this.sessions.revokeAllForUser(userId, now);
+    await this.otp?.deleteForPhone(user.phone);
+    if (this.credentials) {
+      for (const credential of await this.credentials.listByUser(userId)) {
+        if (credential.revokedAt === null) {
+          await this.credentials.update(revokeCredential(credential, 'account_deleted', now));
+        }
+      }
+    }
+    return 'deleted';
+  }
 }

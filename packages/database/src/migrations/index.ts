@@ -59,6 +59,7 @@ import { migration as platformScope } from './044_platform_scope.ts';
 import { migration as planPriceSchedule } from './045_plan_price_schedule.ts';
 import { migration as atomicSettlement } from './046_atomic_settlement.ts';
 import { migration as consumerOrders } from './047_consumer_orders.ts';
+import { migration as productionCosting } from './048_production_costing.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -107,6 +108,7 @@ export const migrations: readonly Migration[] = [
   planPriceSchedule,
   atomicSettlement,
   consumerOrders,
+  productionCosting,
 ];
 
 export { runMigrations } from './runner.ts';

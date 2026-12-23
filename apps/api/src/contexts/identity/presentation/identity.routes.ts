@@ -14,6 +14,7 @@ import { requestOtp } from '../application/request-otp.js';
 import { verifyOtp } from '../application/verify-otp.js';
 import { refreshSession } from '../application/refresh-session.js';
 import { logout, logoutAll } from '../application/logout.js';
+import { deleteAccountUseCase } from '../application/delete-account.js';
 import { issueCredentialUseCase, revokeCredentialUseCase, rotateCredentialUseCase, verifyCredentialUseCase } from '../application/credentials.js';
 import type { CredentialRepository } from '../application/credentials.js';
 import { CredentialType, CredentialUserRequiredError } from '../domain/credential.js';
@@ -24,6 +25,7 @@ import type {
   SessionRepository,
   SmsProvider,
   UserRepository,
+  AccountDeletionRepository,
 } from '../application/ports.js';
 
 /** schema ورودی درخواست OTP. */
@@ -54,6 +56,7 @@ export interface IdentityRoutesDeps {
   sessionRepository: SessionRepository;
   smsProvider: SmsProvider;
   credentialRepository?: CredentialRepository;
+  accountDeletionRepository?: AccountDeletionRepository;
   clock: Clock;
   idGenerator: IdGenerator;
   otpSecret: string;
@@ -255,6 +258,27 @@ export function registerIdentityRoutes(
       return reply.status(200).send({ id: result.credential.id, secret: result.secret });
     },
   });
+  // DELETE /auth/account — حذف و ناشناس‌سازی حساب خود کاربر.
+  app.delete('/auth/account', {
+    async handler(request, reply) {
+      const userId = request.user?.id;
+      if (!userId) {
+        return reply.status(401).send({ error: { code: 'UNAUTHENTICATED', message: 'ورود الزامی است.' } });
+      }
+      if (!deps.accountDeletionRepository) {
+        return reply.status(503).send({ error: { code: 'ACCOUNT_DELETION_UNAVAILABLE', message: 'حذف حساب فعلاً در دسترس نیست.' } });
+      }
+      const result = await deleteAccountUseCase(
+        { repository: deps.accountDeletionRepository, clock: deps.clock },
+        { userId },
+      );
+      if (result === 'not_found') {
+        return reply.status(404).send({ error: { code: 'USER_NOT_FOUND', message: 'حساب پیدا نشد.' } });
+      }
+      return reply.status(204).send();
+    },
+  });
+
   // POST /auth/logout-all — خروج از همه نشست‌های کاربر.
   app.post('/auth/logout-all', {
     async handler(request, reply) {

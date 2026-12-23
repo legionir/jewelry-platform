@@ -84,6 +84,10 @@ export function createKyselyOtpRepository(db: Kysely<Database>): OtpRepository {
       return updated.attempts;
     },
 
+    async deleteForPhone(phone): Promise<void> {
+      await db.deleteFrom('otp_challenges').where('phone', '=', phone).execute();
+    },
+
     async countRecent(phone, purpose, since): Promise<number> {
       const rows = await db
         .selectFrom('otp_challenges')

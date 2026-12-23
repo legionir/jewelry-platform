@@ -66,7 +66,8 @@ import {
   InMemoryDocumentStorage,
 } from '../contexts/parties/infrastructure/in-memory.repositories.js';
 import { registerProductionRoutes } from '../contexts/production/presentation/production.routes.js';
-import { buildProductionDeps } from './production-wiring.js';
+import { buildProductionDeps, buildProductionCostDeps } from './production-wiring.js';
+import { registerProductionCostRoutes } from '../contexts/production/presentation/production-cost.routes.js';
 import {
   registerProcurementRoutes,
   type ProcurementRoutesDeps,
@@ -197,7 +198,10 @@ import {
 import { createKyselyOtpRepository } from '../contexts/identity/infrastructure/otp.repository.js';
 import { createKyselySessionRepository } from '../contexts/identity/infrastructure/session.repository.js';
 import { createKyselyUserRepository } from '../contexts/identity/infrastructure/user.repository.js';
+import { KyselyAccountDeletionRepository } from '../contexts/identity/infrastructure/account-deletion.repository.js';
 import { InMemoryCredentialRepository } from '../contexts/identity/infrastructure/credential.repository.js';
+import { InMemoryAccountDeletionRepository } from '../contexts/identity/infrastructure/in-memory.repositories.js';
+import type { UserRepository } from '../contexts/identity/application/ports.js';
 import { createSmsProvider } from '../contexts/identity/infrastructure/sms-provider.js';
 import { InMemoryOrganizationRepository } from '../contexts/organizations/infrastructure/in-memory.repositories.js';
 import { KyselyOrganizationRepository } from '../contexts/organizations/infrastructure/kysely.repositories.js';
@@ -221,6 +225,8 @@ export interface RegisterRoutesOptions {
    * (audit، outbox، identity، memberships) از پایگاه‌داده واقعی می‌خوانند.
    */
   db?: JipDb;
+  /** Identity repository shared with the JWT guard. */
+  userRepository?: UserRepository;
   /**
    * مخزن عضویت مشترک با access-control؛ اگر داده نشود از db یا in-memory ساخته می‌شود.
    */
@@ -290,6 +296,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerPartyRoutes(app, partyDeps);
 
   registerProductionRoutes(app, buildProductionDeps(db));
+  registerProductionCostRoutes(app, buildProductionCostDeps(db));
 
   const procurementDeps: ProcurementRoutesDeps = {
     rfqRepository: db !== undefined ? new KyselyRfqRepository(db) : new InMemoryRfqRepository(),
@@ -494,16 +501,18 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
 
   // Identity: OTP/session (SPEC API §3). بدون secrets سوار نمی‌شود.
   if (opts !== undefined && opts.otpSecret !== undefined && opts.jwtSecret !== undefined) {
+    const identityUserRepository = opts.userRepository ?? (opts.db !== undefined
+      ? createKyselyUserRepository(opts.db)
+      : new InMemoryUserRepository());
+    const identitySessionRepository = opts.db !== undefined
+      ? createKyselySessionRepository(opts.db)
+      : new InMemorySessionRepository();
+    const identityCredentialRepository = new InMemoryCredentialRepository();
+    const identityOtpRepository = opts.db !== undefined ? createKyselyOtpRepository(opts.db) : new InMemoryOtpRepository();
     const identityDeps: IdentityRoutesDeps = {
-      otpRepository: opts.db !== undefined
-        ? createKyselyOtpRepository(opts.db)
-        : new InMemoryOtpRepository(),
-      userRepository: opts.db !== undefined
-        ? createKyselyUserRepository(opts.db)
-        : new InMemoryUserRepository(),
-      sessionRepository: opts.db !== undefined
-        ? createKyselySessionRepository(opts.db)
-        : new InMemorySessionRepository(),
+      otpRepository: identityOtpRepository,
+      userRepository: identityUserRepository,
+      sessionRepository: identitySessionRepository,
       smsProvider: createSmsProvider({
         nodeEnv: process.env.NODE_ENV,
         smsProvider: process.env.SMS_PROVIDER,
@@ -511,7 +520,10 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
         smsApiKey: process.env.SMS_PROVIDER_API_KEY,
         smsTimeoutMs: Number(process.env.SMS_PROVIDER_TIMEOUT_MS ?? 5000),
       }),
-      credentialRepository: new InMemoryCredentialRepository(),
+      credentialRepository: identityCredentialRepository,
+      accountDeletionRepository: opts.db !== undefined
+        ? new KyselyAccountDeletionRepository(opts.db)
+        : new InMemoryAccountDeletionRepository(identityUserRepository, identitySessionRepository, identityCredentialRepository, identityOtpRepository),
       clock: systemClock,
       idGenerator: uuidGenerator,
       otpSecret: opts.otpSecret,

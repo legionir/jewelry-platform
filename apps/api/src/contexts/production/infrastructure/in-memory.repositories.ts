@@ -470,3 +470,21 @@ export class InMemoryFinishedGoodsReceiptRepository implements FinishedGoodsRece
     return found ?? null;
   }
 }
+
+/** Cost snapshots are append-only and tenant-scoped. */
+export class InMemoryProductionCostRepository {
+  private readonly snapshots = new Map<string, import('../domain/costing.js').ProductionCostSnapshot>();
+
+  async append(snapshot: import('../domain/costing.js').ProductionCostSnapshot) {
+    if (this.snapshots.has(snapshot.id)) throw new Error(`Duplicate production cost id: ${snapshot.id}`);
+    this.snapshots.set(snapshot.id, structuredClone(snapshot));
+    return structuredClone(snapshot);
+  }
+
+  async listByOrder(organizationId: string, productionOrderId: string) {
+    return [...this.snapshots.values()]
+      .filter((item) => item.organizationId === organizationId && item.productionOrderId === productionOrderId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map((item) => structuredClone(item));
+  }
+}

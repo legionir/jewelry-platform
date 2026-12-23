@@ -235,3 +235,18 @@
 - سفارش متعلق به سازمان خریدار است (`organization_id` = سازمان شخصی/کاری خریدار، RLS سازمانی بدون استثنا) و `seller_org_id` فقط مرجع است؛ هویت مصرف‌کننده از JWT و فیلتر `consumer_id` اعمال می‌شود.
 - چرخهٔ وضعیت: `pending_payment → paid → fulfilled` و `pending_payment → cancelled`؛ گذارها با UPDATE شرطی روی وضعیت فعلی انجام و پرداخت تکراری با همان `payment_ref` idempotent است (unique سازمان+payment_ref). درگاه واقعی همچنان adapter بیرونی است (ops).
 - ثبت سفارش/پرداخت/تحویل/لغو رویدادهای outbox (`consumer_order.*`) منتشر می‌کند.
+
+## D-44 — صفحهٔ سفارش‌های مصرف‌کننده و پرداخت امن (۲۰۲۶-۱۲-۲۴)
+- صفحهٔ محافظت‌شدهٔ «سفارش‌های من» در `consumer-web` وضعیت/اقلام/مبلغ و حالت‌های بارگذاری/خطا/خالی را نمایش می‌دهد؛ سرویس HTTP برای فهرست و قرارداد پرداخت با ۳ تست پوشش داده شد.
+- تا فراهم‌شدن درگاه واقعی و تأیید server-side، CTA پرداخت آنلاین عمداً غیرفعال می‌ماند. دریافت کد پیگیری دستی و فراخوانی endpoint پرداخت از کلاینت می‌تواند پرداخت جعلی را paid کند؛ UI نباید آن را به‌عنوان پرداخت معتبر نمایش دهد.
+- موارد باقیمانده: اتصال provider/webhook معتبر (مانع بیرونی/ops)، costing (۲.۲) و endpoint حذف/ناشناس‌سازی (۴.۴).
+
+
+## D-45 — بهای تمام‌شدهٔ تولید با snapshot افزایشی (فاز ۲، آیتم ۲.۲)
+- هزینهٔ هر دستور تولید در context تولید به‌صورت snapshot جدید و تغییرناپذیر ثبت می‌شود؛ هیچ snapshot قبلی update/delete نمی‌شود و trigger دیتابیس این قاعده را enforce می‌کند.
+- روش‌ها `weighted_average` و `specific_identification` هستند؛ دسته‌ها metal/labor/stone/overhead/external. مقادیر با bigint ریال و مقدار اعشاری تا ۶ رقم در مقیاس `1e6` محاسبه و گرد می‌شوند؛ نرخ ریالی باید عدد صحیح مثبت و همراه `rateSource` و `rateCapturedAt` باشد.
+- در specific identification، ردیف metal/stone بدون `lotId` با `COSTING_LOT_REQUIRED` رد می‌شود. جدول `production_cost_snapshots` در migration `048_production_costing` زیر RLS سازمانی است؛ routeهای POST/GET و تست‌های unit/route/PG پوشش دارند.
+
+## D-46 — حذف و ناشناس‌سازی حساب کاربر (فاز ۲، آیتم ۴.۴)
+- `DELETE /auth/account` فقط برای principal احراز‌شده؛ کاربر شماره‌اش به `deleted-<userId>` ناشناس، `phone_verified_at` پاک و status برابر `deleted` می‌شود؛ sessions و credentials revoke، OTP challengeهای شماره حذف، عضویت‌ها در همان تراکنش به `removed` تغییر می‌کنند.
+- در حذف عضویت، `app.current_user_id` و `app.current_organization_id` در transaction جاری تنظیم می‌شوند؛ تراکنش تودرتو ممنوع است تا عملیات RLS و حذف هویت اتمیک بماند. سوابق مالی/حسابداری دست‌نخورده می‌مانند؛ JWT guard کاربران غیر-active را رد می‌کند؛ endpoint در نبود adapter پاسخ 503 می‌دهد.

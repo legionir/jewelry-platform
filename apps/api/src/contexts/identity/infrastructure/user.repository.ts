@@ -93,6 +93,13 @@ export function createKyselyUserRepository(db: Kysely<Database>): UserRepository
       return toDomain(inserted);
     },
 
+    async anonymize(id: string, replacementPhone: string, now: Date): Promise<User | null> {
+      const updated = await db.updateTable('users').set({
+        phone: replacementPhone, phone_verified_at: null, status: 'deleted', updated_at: now,
+      }).where('id', '=', id).returningAll().executeTakeFirst();
+      return updated ? toDomain(updated) : null;
+    },
+
     async updateStatus(id: string, status: UserStatus): Promise<User | null> {
       const updated = await db
         .updateTable('users')

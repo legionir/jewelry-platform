@@ -185,6 +185,8 @@ jobs:
           src/pg.integration.test.ts
           src/pg.atomic-settlement.integration.test.ts
           src/pg.consumer-orders.integration.test.ts
+          src/pg.production-costing.integration.test.ts
+          src/pg.account-deletion.integration.test.ts
           src/pg.trade.integration.test.ts
           src/pg.discovery.integration.test.ts
           src/pg.report-inventory.integration.test.ts
