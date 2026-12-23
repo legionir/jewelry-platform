@@ -51,6 +51,8 @@ export async function buildApp(options: BuildAppOptions) {
     requestIdHeader: 'x-request-id',
     requestIdLogLabel: 'requestId',
     genReqId: () => crypto.randomUUID(),
+    // سقف اندازهٔ بدنه (پیش‌فرض ۱ مگابایت)؛ بدنهٔ بزرگ‌تر پیش از رسیدن به handler → ۴۱۳.
+    bodyLimit: env.BODY_LIMIT_BYTES ?? 1_048_576,
   });
 
   await app.register(cors, {
@@ -115,6 +117,9 @@ export async function buildApp(options: BuildAppOptions) {
     otpSecret: env.OTP_SECRET,
     jwtSecret: env.JWT_SECRET,
     ...(env.PLATFORM_ADMIN_KEY !== undefined ? { platformAdminKey: env.PLATFORM_ADMIN_KEY } : {}),
+    ...(env.DOCUMENT_SIGNING_SECRET !== undefined
+      ? { documentSigningSecret: env.DOCUMENT_SIGNING_SECRET }
+      : {}),
     ...(options.db !== undefined ? { db: options.db } : {}),
     membershipRepository,
   });

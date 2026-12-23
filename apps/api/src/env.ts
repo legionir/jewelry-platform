@@ -47,6 +47,13 @@ const envSchema = z.object({
   TRUST_PROXY: z.string().optional(),
   /** سقف درخواست در دقیقه برای هر کلاینت (پیش‌فرض ۳۰۰). */
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).optional(),
+  /** حداکثر اندازه بدنهٔ JSON درخواست به بایت (پیش‌فرض ۱ مگابایت). بدنهٔ بزرگ‌تر → ۴۱۳. */
+  BODY_LIMIT_BYTES: z.coerce.number().int().min(1024).max(52_428_800).optional(),
+  /**
+   * secret امضای HMAC لینک‌های امضاشدهٔ فایل/سند (DOCUMENT_SIGNING_SECRET).
+   * در production الزامی است؛ مقدار dev فقط در محیط‌های غیر production استفاده می‌شود.
+   */
+  DOCUMENT_SIGNING_SECRET: z.string().min(32).optional(),
   /** نمایش Swagger UI؛ پیش‌فرض در پروداکشن خاموش است. */
   SWAGGER_ENABLED: z
     .string()
@@ -118,6 +125,13 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
   if (result.data.NODE_ENV === 'production' && result.data.PLATFORM_ADMIN_KEY === undefined) {
     throw new Error(
       'Environment validation failed. Fix the following and restart:\n- PLATFORM_ADMIN_KEY: در محیط production الزامی است.',
+    );
+  }
+
+  // در production کلید امضای اسناد هم باید صریح باشد تا لینک‌های امضاشده با مقدار dev جعل‌پذیر نباشند.
+  if (result.data.NODE_ENV === 'production' && result.data.DOCUMENT_SIGNING_SECRET === undefined) {
+    throw new Error(
+      'Environment validation failed. Fix the following and restart:\n- DOCUMENT_SIGNING_SECRET: در محیط production الزامی است (حداقل ۳۲ کاراکتر).',
     );
   }
 

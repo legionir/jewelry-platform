@@ -214,6 +214,8 @@ export interface RegisterRoutesOptions {
   jwtSecret?: string;
   /** کلید ادمین پلتفرم (env PLATFORM_ADMIN_KEY)؛ بدون آن routeهای ادمین سوار نمی‌شوند. */
   platformAdminKey?: string;
+  /** secret امضای لینک اسناد (env DOCUMENT_SIGNING_SECRET)؛ در production الزامی است. */
+  documentSigningSecret?: string;
   /**
    * اتصال Kysely. وقتی داده شود، repositoryهای دارای پیاده‌سازی Kysely
    * (audit، outbox، identity، memberships) از پایگاه‌داده واقعی می‌خوانند.
@@ -328,7 +330,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     templates: db !== undefined ? new KyselyTemplateRepository(db) : new InMemoryDocumentTemplateRepository(),
     versions: db !== undefined ? new KyselyTemplateVersionRepository(db) : new InMemoryTemplateVersionRepository(),
     files: db !== undefined ? new KyselyFileRepository(db) : new InMemoryStoredFileRepository(),
-    storage: new LocalFileService(),
+    storage: new LocalFileService(opts?.documentSigningSecret),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };

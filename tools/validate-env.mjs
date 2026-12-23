@@ -76,6 +76,46 @@ for (const spec of REQUIRED) {
   }
 }
 
+// سازگار با apps/api/src/env.ts — این کلیدها همیشه لازم‌اند (هیچ مقدار پیش‌فرض dev در کد نیست).
+const REQUIRED_SECRETS = [
+  { name: 'JWT_SECRET', minLength: 32 },
+  { name: 'OTP_SECRET', minLength: 32 },
+];
+
+for (const spec of REQUIRED_SECRETS) {
+  const value = process.env[spec.name];
+  if (value === undefined || value === '') {
+    errors.push(`${spec.name} is required (secret, at least ${spec.minLength} characters)`);
+    continue;
+  }
+  if (value.length < spec.minLength) {
+    errors.push(`${spec.name} must be at least ${spec.minLength} characters long`);
+  }
+}
+
+// در production کلید ادمین پلتفرم و کلید امضای اسناد باید صریحاً تنظیم شده باشند.
+if (process.env.NODE_ENV === 'production') {
+  const adminKey = process.env.PLATFORM_ADMIN_KEY;
+  if (adminKey === undefined || adminKey === '') {
+    errors.push('PLATFORM_ADMIN_KEY is required in production');
+  } else if (adminKey.length < 16) {
+    errors.push('PLATFORM_ADMIN_KEY must be at least 16 characters long');
+  }
+
+  const docSecret = process.env.DOCUMENT_SIGNING_SECRET;
+  if (docSecret === undefined || docSecret === '') {
+    errors.push('DOCUMENT_SIGNING_SECRET is required in production (at least 32 characters)');
+  } else if (docSecret.length < 32) {
+    errors.push('DOCUMENT_SIGNING_SECRET must be at least 32 characters long');
+  }
+} else if (
+  process.env.DOCUMENT_SIGNING_SECRET !== undefined &&
+  process.env.DOCUMENT_SIGNING_SECRET !== '' &&
+  process.env.DOCUMENT_SIGNING_SECRET.length < 32
+) {
+  errors.push('DOCUMENT_SIGNING_SECRET must be at least 32 characters long');
+}
+
 for (const spec of OPTIONAL_ENUMS) {
   const value = process.env[spec.name];
   if (value === undefined || value === '') continue;
@@ -109,4 +149,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-process.stdout.write(`Environment validation passed: ${REQUIRED.length} required variables checked.\n`);
+process.stdout.write(
+  `Environment validation passed: ${REQUIRED.length} required variables + ${REQUIRED_SECRETS.length} secrets checked.\n`,
+);

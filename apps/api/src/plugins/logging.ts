@@ -1,6 +1,46 @@
 import { getEnv } from '../env.js';
 
 /**
+ * مسیرهای حذف/پوشاندن مقادیر حساس در لاگ ساخت‌یافته (pino redact).
+ * هم ریشه و هم یک سطح تودرتو (`*.<field>`) پوشانده می‌شود تا شماره تماس، توکن،
+ * کد یک‌بارمصرف و کلیدها هرگز به لاگ نرسند (QLT-06 / OWASP Logging).
+ */
+export const REDACT_PATHS: readonly string[] = [
+  'req.headers.authorization',
+  'req.headers.cookie',
+  'req.headers["x-platform-key"]',
+  'req.headers["set-cookie"]',
+  'res.headers["set-cookie"]',
+  'password',
+  '*.password',
+  'passwordHash',
+  '*.passwordHash',
+  'token',
+  '*.token',
+  'accessToken',
+  '*.accessToken',
+  'refreshToken',
+  '*.refreshToken',
+  'secret',
+  '*.secret',
+  'apiKey',
+  '*.apiKey',
+  'phone',
+  '*.phone',
+  'mobile',
+  '*.mobile',
+  'nationalId',
+  '*.nationalId',
+  'otp',
+  '*.otp',
+  'otpCode',
+  '*.otpCode',
+];
+
+/** جایگزین یکسان برای هر مقدار حساس در لاگ. */
+export const REDACT_CENSOR = '[REDACTED]';
+
+/**
  * ساخت logger پایه (pino) با redaction مقادیر حساس.
  * سطح لاگ از env (LOG_LEVEL) خوانده می‌شود.
  */
@@ -13,18 +53,8 @@ export async function buildLogger() {
   return pino({
     level: env.LOG_LEVEL,
     redact: {
-      paths: [
-        'req.headers.authorization',
-        'req.headers.cookie',
-        'req.headers.set-cookie',
-        'res.headers.set-cookie',
-        '*.password',
-        '*.token',
-        '*.accessToken',
-        '*.refreshToken',
-        '*.secret',
-      ],
-      censor: '[REDACTED]',
+      paths: [...REDACT_PATHS],
+      censor: REDACT_CENSOR,
     },
     base: { service: 'jip-api' },
     ...(isProduction
