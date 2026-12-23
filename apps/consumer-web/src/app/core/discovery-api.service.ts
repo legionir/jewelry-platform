@@ -54,11 +54,9 @@ export class DiscoveryApiService {
   private readonly baseUrl = environment.apiBaseUrl;
 
   private async request<T>(method: string, path: string, headers: Record<string, string>, body?: unknown): Promise<T> {
-    const res = await fetch(this.baseUrl + path, {
-      method: method,
-      headers: headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const init: RequestInit = { method: method, headers: headers };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    const res = await fetch(this.baseUrl + path, init);
     if (res.ok === false) {
       let detail = '';
       try {

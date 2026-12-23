@@ -62,9 +62,8 @@ export class ProductionOrdersListComponent {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const page = await this.api.listProductionOrders({
-        status: (this.statusFilter() || undefined) as ProductionOrder['status'] | undefined,
-      });
+      const status = (this.statusFilter() || undefined) as ProductionOrder['status'] | undefined;
+      const page = await this.api.listProductionOrders(status === undefined ? {} : { status });
       this.orders.set(page.items);
     } catch {
       this.error.set('خطا در بارگذاری دستورهای تولید');

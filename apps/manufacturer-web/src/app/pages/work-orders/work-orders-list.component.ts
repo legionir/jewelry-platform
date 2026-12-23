@@ -64,9 +64,8 @@ export class WorkOrdersListComponent {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const page = await this.api.listWorkOrders({
-        status: (this.statusFilter() || undefined) as WorkOrder['status'] | undefined,
-      });
+      const status = (this.statusFilter() || undefined) as WorkOrder['status'] | undefined;
+      const page = await this.api.listWorkOrders(status === undefined ? {} : { status });
       this.orders.set(page.items);
     } catch {
       this.error.set('خطا در بارگذاری دستورهای کار');

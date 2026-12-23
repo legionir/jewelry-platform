@@ -82,11 +82,9 @@ export class BillingApiService {
   private readonly auth = inject(AuthService);
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const res = await fetch(this.baseUrl + path, {
-      method: method,
-      headers: this.auth.authHeaders(),
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const init: RequestInit = { method: method, headers: this.auth.authHeaders() };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    const res = await fetch(this.baseUrl + path, init);
     if (res.status === 404) {
       throw new Error('HTTP 404');
     }

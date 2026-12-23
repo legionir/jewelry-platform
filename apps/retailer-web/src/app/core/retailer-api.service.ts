@@ -178,11 +178,9 @@ export class RetailerApiService {
       ...this.auth.authHeaders(),
       'Content-Type': 'application/json',
     };
-    const res = await fetch(this.baseUrl + path, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const init: RequestInit = { method, headers };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    const res = await fetch(this.baseUrl + path, init);
     if (res.ok === false) {
       let detail = '';
       try {
@@ -543,7 +541,10 @@ function toCatalogView(entry: unknown): PublicCatalogItem {
       typeof e.design?.name === 'string' && e.design.name.length > 0 ? e.design.name : sku;
     const familyId = typeof e.family?.code === 'string' ? e.family.code : undefined;
     const familyName = typeof e.family?.name === 'string' ? e.family.name : undefined;
-    return { sku: sku, name: name, familyId: familyId, familyName: familyName };
+    const item: PublicCatalogItem = { sku: sku, name: name };
+    if (familyId !== undefined) item.familyId = familyId;
+    if (familyName !== undefined) item.familyName = familyName;
+    return item;
   }
   return entry as PublicCatalogItem;
 }

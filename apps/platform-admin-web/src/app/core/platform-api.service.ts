@@ -44,22 +44,6 @@ export interface AdminAuditView {
   detail: string | null;
 }
 
-function readStored(key: string, fallback: string): string {
-  try {
-    const value = globalThis.localStorage?.getItem(key);
-    if (value !== null) {
-      if (value !== undefined) {
-        if (value.length >= 1) {
-          return value;
-        }
-      }
-    }
-  } catch {
-    // localStorage در دسترس نیست
-  }
-  return fallback;
-}
-
 /**
  * کلید پلتفرم: مقدار ذخیره‌شده کاربر، در نبود آن کلید محیط dev.
  * (در production کلید از env واقعی می‌آید و این fallback وجود ندارد.)
@@ -124,11 +108,9 @@ export class PlatformApiService {
   }
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const res = await fetch(this.baseUrl + path, {
-      method: method,
-      headers: this.headers(),
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const init: RequestInit = { method: method, headers: this.headers() };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    const res = await fetch(this.baseUrl + path, init);
     if (res.ok === false) {
       let detail = '';
       try {

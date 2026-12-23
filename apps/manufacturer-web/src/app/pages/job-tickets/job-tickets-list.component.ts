@@ -63,9 +63,8 @@ export class JobTicketsListComponent {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const page = await this.api.listJobTickets({
-        status: (this.statusFilter() || undefined) as JobTicket['status'] | undefined,
-      });
+      const status = (this.statusFilter() || undefined) as JobTicket['status'] | undefined;
+      const page = await this.api.listJobTickets(status === undefined ? {} : { status });
       this.tickets.set(page.items);
     } catch {
       this.error.set('خطا در بارگذاری Job Ticketها');

@@ -200,7 +200,11 @@ export class TenantsComponent implements OnInit {
     this.error.set(null);
     try {
       const plan = this.syncPlan().trim();
-      await this.api.syncTenant({ organizationId: this.syncOrg().trim(), name: this.syncName().trim(), planCode: plan.length === 0 ? undefined : plan });
+      await this.api.syncTenant({
+        organizationId: this.syncOrg().trim(),
+        name: this.syncName().trim(),
+        ...(plan.length === 0 ? {} : { planCode: plan }),
+      });
       this.toast.success('مستاجر ثبت شد.');
       await this.refresh();
     } catch (err) {
