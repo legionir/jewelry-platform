@@ -10,6 +10,7 @@ import { registerRequestContext } from './plugins/request-context.js';
 import { registerTenantContext } from './plugins/tenant-context.js';
 import { registerAuthGuard } from './plugins/auth-guard.js';
 import { registerAccessControl } from './plugins/access-control.js';
+import { registerIdempotency } from './plugins/idempotency.js';
 import type { MembershipRepository } from './contexts/memberships/application/ports.js';
 import { InMemoryMembershipRepository } from './contexts/memberships/infrastructure/in-memory.repositories.js';
 import { createKyselyMembershipRepository } from './contexts/memberships/infrastructure/kysely.repositories.js';
@@ -85,6 +86,8 @@ export async function buildApp(options: BuildAppOptions) {
       ? createKyselyMembershipRepository(options.db)
       : new InMemoryMembershipRepository());
   registerAccessControl(app, { membershipRepository });
+  // idempotency اختیاری روی هدر Idempotency-Key برای درخواست‌های نوشتن.
+  registerIdempotency(app);
 
   registerObservability(app, {
     metricsRegistry: new InMemoryMetricsRegistry(),

@@ -33,6 +33,8 @@ export interface InitiatePaymentOutput {
   gatewayRef: string;
   paymentId: string;
   redirectUrl?: string;
+  /** true وقتی درخواست تکراری همان پرداخت در انتظار را برگرداند (بدون intent جدید در درگاه). */
+  idempotent: boolean;
 }
 
 /** اجرای use case شروع پرداخت. */
@@ -48,6 +50,18 @@ export async function initiatePaymentUseCase(
     throw new Error(
       `فاکتور در وضعیت قابل پرداخت نیست: ${invoice.status}`,
     );
+  }
+
+  // Idempotency: اگر برای این فاکتور پرداخت در وضعیت «آغازشده» وجود دارد،
+  // همان را برمی‌گردانیم تا کلیک/درخواست دوباره intent تکراری در درگاه نسازد.
+  const existing = await deps.paymentRepository.findByInvoice(invoice.id);
+  const pending = existing.find((item) => item.status === 'initiated');
+  if (pending !== undefined) {
+    return {
+      gatewayRef: pending.gatewayRef,
+      paymentId: pending.id,
+      idempotent: true,
+    };
   }
 
   // Create payment intent in gateway
@@ -72,6 +86,7 @@ export async function initiatePaymentUseCase(
   return {
     gatewayRef: intent.gatewayRef,
     paymentId: payment.id,
+    idempotent: false,
     ...(intent.redirectUrl !== undefined ? { redirectUrl: intent.redirectUrl } : {}),
   };
 }
