@@ -36,10 +36,10 @@
 ## فاز ۱ — صحت داده و تراکنش‌ها (P0/P1)
 | # | آیتم | ارجاع | برآورد | وابستگی | معیار پذیرش | راستی‌آزمایی | وضعیت |
 |---|------|-------|--------|---------|-------------|--------------|-------|
-| 1.1 | مهاجرت‌های دیتابیس برای همه موجودیت‌های contexts و ایندکس‌های یکتای سازمانی | API-B-06 | L | 0.5 | `prisma migrate deploy` روی دیتابیس خالی + دیتابیس موجود بدون خطا؛ تست یکپارچگی | CI با Postgres سرویس | ✅ انجام شد: ۴۸ مهاجرت تا `048_production_costing.ts` + `rls.ts` + ایندکس‌های یکتای سازمانی؛ مهاجرت‌ها روی PG واقعی اجرا شده‌اند (دور فاز ۶). در جعبه‌ابزار فعلی Postgres نیست پس تست‌های PG skip می‌شوند؛ CI چهار job روی commit نهایی پس از push باید تأیید شود |
+| 1.1 | مهاجرت‌های دیتابیس برای همه موجودیت‌های contexts و ایندکس‌های یکتای سازمانی | API-B-06 | L | 0.5 | `prisma migrate deploy` روی دیتابیس خالی + دیتابیس موجود بدون خطا؛ تست یکپارچگی | CI با Postgres سرویس | ✅ انجام شد: ۴۸ مهاجرت تا `048_production_costing.ts` + `rls.ts` + ایندکس‌های یکتای سازمانی؛ مهاجرت‌ها روی PG واقعی اجرا شده‌اند (دور فاز ۶). در جعبه‌ابزار فعلی Postgres نیست پس تست‌های PG skip می‌شوند؛ CI چهار job روی commit پیاده‌سازی `9ecfb17` در run `51460362950` همگی سبز شد |
 | 1.2 | تراکنش اتمیک بین سند اصلی/دفتر کل طلا/موجودی (outbox + قفل ردیف) | API-B-07 | L | 1.1 | قطع وسط تراکنش → هیچ سند نیمه‌کاره؛ دوباره‌پردازش idempotent | تست هم‌روندی | ✅ انجام شد (فاز ۱، `feat/prod-readiness-phase-2`): مهاجرت `046_atomic_settlement` (دفتر `atomic_postings` + `settlements` با RLS)، `createPgAtomicPostingExecutor` با `FOR UPDATE`/idempotency و rollback واقعی، `postSettlementUseCase` (۹ تست واحد) و تست PG نقش غیر-superuser (۳ تست: rollback، replay، هم‌زمانی)؛ CI سبز |
 | 1.3 | میان‌افزار idempotency برای پرداخت‌ها و سفارش‌ها | API-B-08 | M | 1.1 | ارسال دوباره با همان کلید → همان پاسخ، بدون برداشت دوباره | تست تکراری | ✅ انجام شد (تک‌نمونه): افزونهٔ `plugins/idempotency.ts` (کلید `Idempotency-Key`، TTL ۶۰۰ثانیه، سقف ۱۰۰۰، تطبیق بدنه ⇒ ۴۲۲) + تست. ذخیره‌ساز پایدار مشترک (Redis) برای چند نمونه ⛔ زیرساخت |
-| 1.4 | تست‌های دیتابیس واقعی (Testcontainers) به‌جای صرفاً InMemory | QLT-02 | M | 1.1 | حداقل مسیرهای طلایی هر context روی Postgres تست شوند | CI job | ✅ انجام شد: تست‌های `pg.*.integration.test.ts` با `DATABASE_URL` + نقش غیر-superuser (`tools/pg-rls-role.sql`) و job PG در `ci.yml`. CI چهار job روی commit نهایی پس از push باید تأیید شود؛ در جعبه‌ابزار بدون Postgres skip |
+| 1.4 | تست‌های دیتابیس واقعی (Testcontainers) به‌جای صرفاً InMemory | QLT-02 | M | 1.1 | حداقل مسیرهای طلایی هر context روی Postgres تست شوند | CI job | ✅ انجام شد: تست‌های `pg.*.integration.test.ts` با `DATABASE_URL` + نقش غیر-superuser (`tools/pg-rls-role.sql`) و job PG در `ci.yml`. CI چهار job روی commit پیاده‌سازی `9ecfb17` در run `51460362950` همگی سبز شد؛ در جعبه‌ابزار بدون Postgres skip |
 
 ## فاز ۲ — تکمیل قابلیت‌ها و یکپارچگی‌ها (P1)
 | # | آیتم | ارجاع | برآورد | وابستگی | معیار پذیرش | راستی‌آزمایی | وضعیت |
@@ -63,7 +63,7 @@
 ## فاز ۴ — آماده‌سازی عرضه عمومی (P1/P2)
 | # | آیتم | ارجاع | برآورد | وابستگی | معیار پذیرش | راستی‌آزمایی | وضعیت |
 |---|------|-------|--------|---------|-------------|--------------|-------|
-| 4.1 | CI کامل: typecheck/test/build/lint + چک‌های خط/لوکال/a11y/env + سرویس Postgres/Redis | QLT-03 | S | — | هر PR تمام gateها را سبز دارد | اجرای CI | 🟡 بخشی: `ci.yml` کامل (lint/typecheck/test/check:lines/check:a11y/build + job PG با migrate و RLS role) و لینت TS فعال شد؛ **CI چهار job روی commit نهایی پس از push باید تأیید شود** |
+| 4.1 | CI کامل: typecheck/test/build/lint + چک‌های خط/لوکال/a11y/env + سرویس Postgres/Redis | QLT-03 | S | — | هر PR تمام gateها را سبز دارد | اجرای CI | 🟡 بخشی: `ci.yml` کامل (lint/typecheck/test/check:lines/check:a11y/build + job PG با migrate و RLS role) و لینت TS فعال شد؛ **CI چهار job روی commit پیاده‌سازی `9ecfb17` در run `51460362950` همگی سبز شد** |
 | 4.2 | مشاهد‌پذیری: correlation id، لاگ ساخت‌یافته، health/readiness، هشدار خطا | QLT-04 | M | 0.2 | داشبورد و هشدار؛ درخواست‌ها با شناسه قابل ردیابی | تست + بازبینی | 🟡 بخشی: requestId/correlation، لاگ pino با redaction تست‌شده، `/healthz` و `/readyz`، `/ops/metrics`؛ **داشبورد و قواعد هشدار ⛔ عملیاتی (خارج از مخزن)** |
 | 4.3 | مستندسازی API (OpenAPI در dev) و راهنمای استقرار/بکاپ/بازگردانی | QLT-05 | M | — | Swagger در dev معتبر؛ runbook بکاپ تست‌شده | بازبینی | ✅ انجام شد: Swagger فقط غیر production (`SWAGGER_ENABLED`)، `openapi-overview.md`، runbookهای deploy/dr/incident/rollback، `dr.restore.test.ts`. تمرین بکاپ/بازگردانی واقعی ⛔ عملیاتی |
 | 4.4 | سخت‌سازی حریم خصوصی و انطباق (PII، حذف حساب، لاگ بدون داده حساس) | QLT-06 | M | 0.5 | ممیزی PII؛ لاگ‌ها فاقد شماره تماس/توکن | تست identity + PG/RLS | ✅ انجام شد (D-46): `DELETE /auth/account` کاربر احراز‌شده را به‌شکل اتمیک ناشناس می‌کند، sessions/credentials را revoke و OTP را حذف می‌کند، عضویت‌ها را زیر RLS به `removed` می‌برد؛ اطلاعات مالی محفوظ می‌ماند؛ تست واحد/route و PG روی نقش `jip_app` در CI |
@@ -266,9 +266,9 @@
 | نصب‌نبودن `typescript-eslint` | فایل‌های TS در `pnpm lint` پوشش داده نمی‌شوند | نصب بسته و فعال‌سازی لینت TS |
 | کارهای عملیاتی زیرساخت | چرخش کلیدها/سکرت‌ها، اتصال واقعی SMS/درگاه/وبهوک، تست بار/SLO | انجام روی محیط پروداکشن توسط تیم عملیات |
 
-**گیت‌های مورد انتظار دور پایانی:** هر چهار job CI روی HEAD نهایی PR #2 (lint/typecheck/unit، build شش app، responsive Playwright، pg-rls با نقش `jip_app`) باید پس از push تأیید شوند؛ `pnpm typecheck` و تست‌های واحد محلی سبز هستند.
+**گیت‌های اجراشده:** چهار job CI روی SHA `9ecfb17ed6e157af4451e93f404c615d5c6de59d` (run `51460362950`) همگی success: lint/typecheck/unit/static، build شش app، responsive Playwright و pg-rls با `jip_app` (۲۵/۲۵ تست). بررسی نهایی docs-only commit در PR #2 پس از sync مستند شده است؛ `pnpm typecheck` و تست‌های واحد محلی سبز هستند.
 
 ### به‌روزرسانی نهایی نسخهٔ ۳.۱ — فاز ۲ و حریم خصوصی (۲۰۲۶-۱۲-۲۴)
 - ۲.۲ costing تکمیل شد: snapshotهای افزایشی و تغییرناپذیر تولید با migration `048_production_costing`، RLS سازمانی و تست‌های واحد/route/PG.
 - ۴.۴ تکمیل شد: `DELETE /auth/account` و حذف/ناشناس‌سازی اتمیک، ابطال نشست/credential، پاک‌سازی OTP و عضویت‌ها، با حفظ سوابق مالی.
-- شمارش وضعیت کد: ۳۶ ✅، ۵ 🟡، ۰ ⬜، ۰ در حال انجام؛ ⏳ فعال نیست. مانع بیرونی باقیمانده در ۲.۱ فقط درگاه واقعی/server verification است؛ CI روی SHA نهایی پس از push باید تأیید شود.
+- شمارش وضعیت کد: ۳۶ ✅، ۵ 🟡، ۰ ⬜، ۰ در حال انجام؛ ⏳ فعال نیست. مانع بیرونی باقیمانده در ۲.۱ فقط درگاه واقعی/server verification است؛ CI چهار job روی کد `9ecfb17` سبز است (run `51460362950`); commit نهایی اسنادی در PR #2 نیز بررسی می‌شود.
