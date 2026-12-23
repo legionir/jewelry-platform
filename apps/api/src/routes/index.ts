@@ -3,7 +3,7 @@ import type { JipDb } from '@jip/database';
 import { systemClock, uuidGenerator } from '../contexts/memberships/application/ports.js';
 import { registerHealthRoutes } from './health.js';
 import { complianceReportSources } from '../contexts/compliance/infrastructure/report-sources.js';
-import { buildNotificationDeliveryDeps } from './notification-delivery-deps.js';
+import { buildBillingDeps } from './billing-deps.js';
 import {
   registerAuditRoutes,
   type AuditRoutesDeps,
@@ -26,12 +26,6 @@ import {
   registerBillingRoutes,
   type BillingRoutesDeps,
 } from '../contexts/billing/presentation/billing.routes.js';
-import {
-  KyselyInvoiceRepository,
-  KyselyPaymentRepository,
-  KyselyPlanRepository,
-  KyselySubscriptionRepository,
-} from '../contexts/billing/infrastructure/kysely.repositories.js';
 import {
   KyselyBrandRepository,
   KyselyCategoryRepository,
@@ -61,13 +55,6 @@ import {
   InMemoryComplianceDataRepository,
   InMemoryPublicListingRepository,
 } from '../contexts/catalog/infrastructure/compliance-listing.repository.js';
-import {
-  InMemoryPlanRepository,
-  InMemorySubscriptionRepository,
-  InMemoryInvoiceRepository,
-  InMemoryPaymentRepository,
-} from '../contexts/billing/infrastructure/in-memory.repositories.js';
-import { createPaymentGateway } from '../contexts/billing/infrastructure/payment-gateway.js';
 import {
   registerPartyRoutes,
   type PartyRoutesDeps,
@@ -268,29 +255,11 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   };
   registerOutboxRoutes(app, outboxDeps);
 
-  const billingPlatformKey =
-    opts?.platformAdminKey ??
-    process.env.PLATFORM_ADMIN_KEY ??
-    (process.env.NODE_ENV === 'production' ? '' : 'dev-platform-key');
-  const billingDeps: BillingRoutesDeps = {
-    planRepository: opts?.db !== undefined ? new KyselyPlanRepository(opts.db) : new InMemoryPlanRepository(),
-    subscriptionRepository: opts?.db !== undefined
-      ? new KyselySubscriptionRepository(opts.db)
-      : new InMemorySubscriptionRepository(),
-    invoiceRepository: opts?.db !== undefined ? new KyselyInvoiceRepository(opts.db) : new InMemoryInvoiceRepository(),
-    paymentRepository: opts?.db !== undefined ? new KyselyPaymentRepository(opts.db) : new InMemoryPaymentRepository(),
-    paymentGateway: createPaymentGateway({
-      nodeEnv: process.env.NODE_ENV,
-      paymentProvider: process.env.PAYMENT_PROVIDER,
-      paymentBaseUrl: process.env.PAYMENT_PROVIDER_BASE_URL,
-      paymentApiKey: process.env.PAYMENT_PROVIDER_API_KEY,
-      paymentTimeoutMs: Number(process.env.PAYMENT_PROVIDER_TIMEOUT_MS ?? 5000),
-    }),
-    clock: systemClock,
-    idGenerator: uuidGenerator,
-    notifications: buildNotificationDeliveryDeps(opts?.db),
-    ...(billingPlatformKey !== '' ? { platformKey: billingPlatformKey } : {}),
-  };
+  const billingDeps: BillingRoutesDeps = buildBillingDeps({
+    ...(opts?.db !== undefined ? { db: opts.db } : {}),
+    ...(opts?.platformAdminKey !== undefined ? { platformAdminKey: opts.platformAdminKey } : {}),
+    outboxRepository: outboxDeps.outboxRepository,
+  });
   registerBillingRoutes(app, billingDeps);
 
   const db = opts?.db;

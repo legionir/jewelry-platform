@@ -79,6 +79,14 @@ const envSchema = z.object({
   /** فاصله polling پایه outbox worker به میلی‌ثانیه (پیش‌فرض ۵۰۰۰). */
   OUTBOX_POLL_MS: z.coerce.number().int().min(100).optional(),
 
+  /** فاصله polling worker بیلینگ به میلی‌ثانیه (پیش‌فرض ۶۰۰۰۰). */
+  BILLING_POLL_MS: z.coerce.number().int().min(1000).optional(),
+
+  /** آدرس webhook تحویل بیرونی اعلان‌ها (push/ایمیل/SMS). خالی = Fake در dev. */
+  NOTIFICATION_WEBHOOK_URL: z.string().optional(),
+  NOTIFICATION_API_KEY: z.string().optional(),
+  NOTIFICATION_TIMEOUT_MS: z.coerce.number().int().positive().optional(),
+
   /**
    * کنترل دسترسی بر اساس اشتراک فعال برای درخواست‌های نوشتن سازمانی.
    * پیش‌فرض: در production روشن، در محیط‌های دیگر خاموش. با SUBSCRIPTION_GATE=true/false صریح.

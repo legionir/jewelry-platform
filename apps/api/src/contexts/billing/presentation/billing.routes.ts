@@ -51,6 +51,7 @@ import type {
   NotificationRepository,
   TemplateRegistry,
 } from '../../notifications/application/ports.js';
+import type { OutboxRepository } from '../../outbox/application/ports.js';
 
 /** وابستگی‌های routeهای billing. */
 export interface BillingRoutesDeps {
@@ -69,6 +70,8 @@ export interface BillingRoutesDeps {
     provider: NotificationProvider;
     templates?: TemplateRegistry;
   };
+  /** اختیاری: انتشار یادآوری‌ها در outbox برای تحویل بیرونی با retry. */
+  outbox?: { outboxRepository: OutboxRepository };
 }
 
 /** بررسی کلید ادمین پلتفرم (هدر x-platform-key). */
@@ -354,6 +357,7 @@ export function registerBillingRoutes(
         clock: deps.clock,
         idGenerator: deps.idGenerator,
         ...(deps.notifications !== undefined ? { notifications: deps.notifications } : {}),
+        ...(deps.outbox !== undefined ? { outbox: deps.outbox } : {}),
       },
       {
         ...(body?.limit !== undefined ? { limit: body.limit } : {}),

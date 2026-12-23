@@ -22,6 +22,8 @@ import type {
   NotificationRepository,
   TemplateRegistry,
 } from '../../notifications/application/ports.js';
+import { publishOutbox } from '../../outbox/application/publish-outbox.js';
+import type { OutboxRepository } from '../../outbox/application/ports.js';
 
 const DEFAULT_LIMIT = 200;
 const MAX_LIMIT = 1000;
@@ -43,6 +45,13 @@ export interface RunRenewalsDeps {
     provider: NotificationProvider;
     templates?: TemplateRegistry;
   };
+  /**
+   * اختیاری: اگر داده شود، هر یادآوری تازه یک پیام outbox با موضوع
+   * `billing.reminder` هم منتشر می‌کند تا worker بیرونی (webhook) آن را
+   * با retry/backoff واقعاً تحویل دهد. یادآوری تکراری (dedup) پیام جدید
+   * منتشر نمی‌کند.
+   */
+  outbox?: { outboxRepository: OutboxRepository };
 }
 
 export interface RunRenewalsInput {
@@ -59,6 +68,8 @@ export interface RunRenewalsOutput {
     dueAt: Date;
     /** شناسهٔ اعلان ثبت‌شده (وقتی notifications تزریق شده باشد). */
     notificationId: string | null;
+    /** شناسهٔ پیام outbox تحویل بیرونی (وقتی outbox تزریق شده باشد). */
+    outboxMessageId: string | null;
   }>;
   invoicesIssued: Array<{
     subscriptionId: string;
@@ -102,17 +113,19 @@ export async function runSubscriptionRenewals(
     if (subscription.status === 'trial') {
       if (subscription.trialEndsAt !== null && subscription.trialEndsAt.getTime() > now.getTime()) {
         const kind = 'trial_ending' as const;
+        const delivered = await deliverReminder(deps, {
+          subscriptionId: subscription.id,
+          organizationId: subscription.organizationId,
+          kind,
+          dueAt: subscription.trialEndsAt,
+        });
         output.reminders.push({
           subscriptionId: subscription.id,
           organizationId: subscription.organizationId,
           kind,
           dueAt: subscription.trialEndsAt,
-          notificationId: await deliverReminder(deps, {
-            subscriptionId: subscription.id,
-            organizationId: subscription.organizationId,
-            kind,
-            dueAt: subscription.trialEndsAt,
-          }),
+          notificationId: delivered.notificationId,
+          outboxMessageId: delivered.outboxMessageId,
         });
       }
       continue;
@@ -132,17 +145,19 @@ export async function runSubscriptionRenewals(
     }
 
     const reminderKind = 'renewal_due' as const;
+    const renewed = await deliverReminder(deps, {
+      subscriptionId: subscription.id,
+      organizationId: subscription.organizationId,
+      kind: reminderKind,
+      dueAt: subscription.currentPeriodEnd,
+    });
     output.reminders.push({
       subscriptionId: subscription.id,
       organizationId: subscription.organizationId,
       kind: reminderKind,
       dueAt: subscription.currentPeriodEnd,
-      notificationId: await deliverReminder(deps, {
-        subscriptionId: subscription.id,
-        organizationId: subscription.organizationId,
-        kind: reminderKind,
-        dueAt: subscription.currentPeriodEnd,
-      }),
+      notificationId: renewed.notificationId,
+      outboxMessageId: renewed.outboxMessageId,
     });
 
     const invoices = await deps.invoiceRepository.findBySubscription(subscription.id);
@@ -213,9 +228,9 @@ async function deliverReminder(
     kind: 'trial_ending' | 'renewal_due';
     dueAt: Date;
   },
-): Promise<string | null> {
+): Promise<{ notificationId: string | null; outboxMessageId: string | null }> {
   const notifications = deps.notifications;
-  if (notifications === undefined) return null;
+  if (notifications === undefined) return { notificationId: null, outboxMessageId: null };
   const dueAtIso = reminder.dueAt.toISOString();
   const recent = await notifications.notificationRepository.list(reminder.organizationId, {
     limit: 100,
@@ -228,7 +243,7 @@ async function deliverReminder(
       item.data.kind === reminder.kind &&
       item.data.dueAt === dueAtIso,
   );
-  if (existing !== undefined) return existing.id;
+  if (existing !== undefined) return { notificationId: existing.id, outboxMessageId: null };
 
   const dueLabel = dueAtIso.slice(0, 10);
   const message =
@@ -256,5 +271,31 @@ async function deliverReminder(
       },
     },
   );
-  return sent.notification.id;
+  let outboxMessageId: string | null = null;
+  if (deps.outbox !== undefined) {
+    const published = await publishOutbox(
+      {
+        outboxRepository: deps.outbox.outboxRepository,
+        clock: deps.clock,
+        idGenerator: deps.idGenerator,
+      },
+      {
+        organizationId: reminder.organizationId,
+        topic: 'billing.reminder',
+        eventType: `billing.reminder.${reminder.kind}`,
+        payload: {
+          notificationId: sent.notification.id,
+          organizationId: reminder.organizationId,
+          subscriptionId: reminder.subscriptionId,
+          kind: reminder.kind,
+          dueAt: dueAtIso,
+          title: sent.notification.title,
+          body: sent.notification.body,
+        },
+        correlationId: reminder.subscriptionId,
+      },
+    );
+    outboxMessageId = published.messageId;
+  }
+  return { notificationId: sent.notification.id, outboxMessageId };
 }
