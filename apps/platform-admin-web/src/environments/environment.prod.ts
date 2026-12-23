@@ -6,5 +6,13 @@
 export const environment = {
   production: true,
   apiBaseUrl:
-    (globalThis as { __JIP_CONFIG__?: { apiBaseUrl?: string } }).__JIP_CONFIG__?.apiBaseUrl ?? '',
+    (globalThis as { __JIP_CONFIG__?: { apiBaseUrl?: string; platformKey?: string } }).__JIP_CONFIG__
+      ?.apiBaseUrl ?? '',
+  /**
+   * کلید اپراتور پلتفرم در production از `window.__JIP_CONFIG__.platformKey`
+   * (تزریق‌شده توسط سرور از env واقعی) خوانده می‌شود؛ مقدار پیش‌فرض خالی است
+   * و اپراتور می‌تواند کلید را در مرورگر (localStorage) وارد کند.
+   */
+  platformKey:
+    (globalThis as { __JIP_CONFIG__?: { platformKey?: string } }).__JIP_CONFIG__?.platformKey ?? '',
 };

@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
-import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { TenantRecordView } from '../../core/platform-api.service';
 
@@ -8,36 +8,36 @@ import type { TenantRecordView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-tenants',
   standalone: true,
-  imports: [ConfirmDialogComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>مستاجران</h2>
+    <jip-page-header title="مستاجران"></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <h3>کلید پلتفرم و سازمان</h3>
       <div class="form-row">
         <label>کلید پلتفرم<input [value]="platformKey()" (input)="onKey($any($event.target).value)" /></label>
         <label>شناسه سازمان اپراتور<input [value]="operatorOrg()" (input)="onOrg($any($event.target).value)" /></label>
-        <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+        <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>ثبت/همگام‌سازی مستاجر</h3>
       <div class="form-row">
         <label>شناسه سازمان<input [value]="syncOrg()" (input)="syncOrg.set($any($event.target).value)" /></label>
         <label>نام<input [value]="syncName()" (input)="syncName.set($any($event.target).value)" /></label>
         <label>کد پلن<input [value]="syncPlan()" (input)="syncPlan.set($any($event.target).value)" /></label>
-        <button type="button" class="btn-primary" [disabled]="saving()" (click)="sync()">ثبت</button>
+        <jip-button variant="primary" [disabled]="saving()" (clicked)="sync()">ثبت</jip-button>
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>فهرست ({{ total() }})</h3>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (tenants().length === 0) {
-        <p class="muted">مستاجری یافت نشد.</p>
+        <jip-empty-state title="مستاجری یافت نشد."></jip-empty-state>
       } @else {
         <table class="tbl">
           <thead><tr><th>نام</th><th>پلن</th><th>وضعیت</th><th></th></tr></thead>
@@ -49,8 +49,8 @@ import type { TenantRecordView } from '../../core/platform-api.service';
                 <td>{{ tenantStatusFa(t.status) }}</td>
                 <td>
                   <div class="form-row">
-                    <button type="button" class="btn-outline" (click)="askSuspend(t.organizationId)">تعلیق</button>
-                    <button type="button" class="btn-outline" (click)="askReactivate(t.organizationId)">فعال‌سازی</button>
+                    <jip-button variant="secondary" (clicked)="askSuspend(t.organizationId)">تعلیق</jip-button>
+                    <jip-button variant="secondary" (clicked)="askReactivate(t.organizationId)">فعال‌سازی</jip-button>
                   </div>
                 </td>
               </tr>
@@ -58,7 +58,7 @@ import type { TenantRecordView } from '../../core/platform-api.service';
           </tbody>
         </table>
       }
-    </div>
+    </jip-card>
     <jip-confirm-dialog
       [open]="pendingAction() !== null"
       [title]="pendingAction()?.kind === 'suspend' ? 'تعلیق مستاجر' : 'فعال‌سازی مستاجر'"
@@ -72,20 +72,9 @@ import type { TenantRecordView } from '../../core/platform-api.service';
     ></jip-confirm-dialog>
   </section>
   `,
-  styles: [
-    '.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }',
-    '.muted { color: #777; }',
-    '.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }',
-    '.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }',
-    'label { display: grid; gap: 0.2rem; font-size: 0.85rem; }',
-    'input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }',
-    '.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }',
-    '.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }',
-    '.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }',
-    '.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }',
-    '.mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }',
-    '.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }',
-  ],
+  styles: `
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+  `,
   host: { dir: 'rtl' },
 })
 export class TenantsComponent implements OnInit {
