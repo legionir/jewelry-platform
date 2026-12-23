@@ -12,9 +12,9 @@ concurrency:
 
 jobs:
   verify:
-    name: Lint, Typecheck, Test, Build
+    name: Lint, Typecheck, Unit tests, Static checks
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,23 +33,107 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
+      - name: Lint (eslint + typescript-eslint)
         run: pnpm lint
 
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Unit tests
+      - name: Unit tests (api + packages)
         run: pnpm test
 
       - name: File line limit
         run: pnpm check:lines
 
+      - name: Context boundary check
+        run: pnpm check:context
+
       - name: Accessibility static check
         run: pnpm check:a11y
 
-      - name: Build
-        run: pnpm build
+      - name: Locale / formatting static check
+        run: pnpm check:locale
+
+      - name: Production environment validation
+        run: pnpm check:env
+        env:
+          NODE_ENV: production
+          PORT: '3000'
+          DATABASE_URL: postgres://ci:ci@localhost:5432/jip
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: ci-jwt-secret-0123456789abcdef0123456789
+          OTP_SECRET: ci-otp-secret-0123456789abcdef0123456789
+          PLATFORM_ADMIN_KEY: ci-admin-key-0123456789
+          DOCUMENT_SIGNING_SECRET: ci-document-signing-secret-0123456789ab
+
+  web-build:
+    name: Angular production builds (all six apps)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build each Angular app
+        run: |
+          set -euo pipefail
+          for app in consumer-web keifi-web manufacturer-web platform-admin-web retailer-web wholesaler-web; do
+            echo "::group::ng build $app"
+            (cd "apps/$app" && ../../node_modules/.bin/ng build)
+            test -f "apps/$app/dist/$app/browser/index.html"
+            echo "::endgroup::"
+          done
+
+  ui-smoke:
+    name: Responsive UI smoke (Playwright, built retailer + platform-admin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build smoke-tested apps
+        run: |
+          set -euo pipefail
+          for app in retailer-web platform-admin-web; do
+            echo "::group::ng build $app"
+            (cd "apps/$app" && ../../node_modules/.bin/ng build)
+            echo "::endgroup::"
+          done
+
+      - name: Responsive overflow + mobile drawer check
+        run: pnpm check:responsive
 
   pg-rls:
     name: PostgreSQL integration tests as non-superuser (RLS enforced)
@@ -88,9 +172,11 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Apply migrations as schema owner
         run: DATABASE_URL="$OWNER_URL" pnpm --filter @jip/api migrate
+      - name: Re-run migrations (idempotency: all skipped)
+        run: DATABASE_URL="$OWNER_URL" pnpm --filter @jip/api migrate
       - name: Create non-superuser application role
         run: psql "$OWNER_URL" -v ON_ERROR_STOP=1 -f tools/pg-rls-role.sql
-      - name: Run PostgreSQL integration tests as jip_app (RLS enforced)
+      - name: Run all PostgreSQL integration tests as jip_app (RLS enforced)
         env:
           DATABASE_URL: ${{ env.APP_URL }}
           PG_SKIP_MIGRATIONS: '1'
@@ -99,3 +185,4 @@ jobs:
           src/pg.integration.test.ts
           src/pg.trade.integration.test.ts
           src/pg.discovery.integration.test.ts
+          src/pg.report-inventory.integration.test.ts
