@@ -51,7 +51,7 @@ export async function createPurchaseOrderUseCase(
 
   let lines: { lineId: string; skuId: string; quantity: string; unitPriceRial: string }[];
   let sourceRfqId: string | null = null;
-  let sourceQuotationId: string | null = input.sourceQuotationId ?? null;
+  const sourceQuotationId: string | null = input.sourceQuotationId ?? null;
 
   if (input.sourceQuotationId != null) {
     const quotation = await deps.quotationRepository.findByIdAsParty(input.organizationId, input.sourceQuotationId);

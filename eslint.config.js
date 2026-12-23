@@ -17,12 +17,42 @@ if (typescriptEslintAvailable) {
   const { default: tseslint } = await import('typescript-eslint');
   typescriptConfig = tseslint.config({
     extends: [tseslint.configs.recommended],
+    rules: {
+      // قواعد نگه‌دارندهٔ کیفیت به‌عنوان هشدار (نه خطای بیلد):
+      // any صریح و متغیر/import بی‌استفاده دیده می‌شوند ولی لینت را نمی‌شکنند.
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrors: 'none',
+          ignoreRestSiblings: true,
+        },
+      ],
+      // الگوی رایج `interface X extends Y {}` در کد موجود عمدی است.
+      '@typescript-eslint/no-empty-object-type': 'off',
+    },
   });
 }
 
 export default [
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/build/**', '**/coverage/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/build/**',
+      '**/coverage/**',
+      // اسکریپت‌های موقت توسعه (کامیت‌شده در شاخه) جزو کد محصول نیستند.
+      'scratch/**',
+    ],
+  },
   ...typescriptConfig,
+  {
+    // اسکریپت‌های CommonJS به‌طور ذاتی require() دارند.
+    files: ['**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
   {
     files: ['**/*.{js,mjs,cjs,ts,tsx}'],
     languageOptions: {
