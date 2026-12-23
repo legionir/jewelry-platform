@@ -181,7 +181,7 @@ jobs:
           DATABASE_URL: ${{ env.APP_URL }}
           PG_SKIP_MIGRATIONS: '1'
         run: >-
-          pnpm --filter @jip/api exec vitest run
+          pnpm --filter @jip/api exec vitest run --no-file-parallelism
           src/pg.integration.test.ts
           src/pg.trade.integration.test.ts
           src/pg.discovery.integration.test.ts
