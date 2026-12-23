@@ -243,3 +243,12 @@
 | QLT-09 | مهم | `package.json` (`eslint ^9.15.0`)؛ `eslint.config.js`؛ نبود `typescript-eslint` | لینت TS هنوز فعال نیست: در نبود `typescript-eslint` فایل‌های `.ts/.tsx` ignore می‌شوند (توضیح در کامنت config). | ~۷۸۰ خطای احتمالی لینت دیده نمی‌شود؛ CI سبز است اما بدون لینت کد. | نصب `typescript-eslint`، رفع تدریجی خطاها، سپس حذف ignore. |
 | QLT-10 | جزئی | `permissions` در `authorization/domain/permissions.ts`؛ تست‌های RBAC جدید | پوشش تست RBAC روی نقش‌های اصلی است؛ نقش‌های `accountant/warehouse` و چند پیشوند (`/payments`، `/documents`) تست اختصاصی ندارند. | رگرسیون سیاست‌ها بدون تست. | جدول تست parametrized روی نقش×مسیر×متد. |
 | QLT-11 | جزئی | `docs/security/pentest.md` | چک‌لیست پنتست هنوز «JWT» را در بخش دستی دارد و بخش auth/RBAC جدید را بازتاب نمی‌دهد. | مستند قدیمی. | افزودن سطرهای تست نفوذ برای جعل `x-organization-id`/`x-user-id` و ارجاع به `auth-rbac.md`. |
+
+## ۱۳) به‌روزرسانی مرحله PostgreSQL واقعی (۱۴۰۲/۱۰ — فاز ۶)
+
+- **رفع‌شده — BILL-500 (بحرانی):** برخورد شماره فاکتور (`INV-YYYY-NNNN`) در چند سازمان/ری‌استارت → sequence پایگاه‌داده `invoice_number_seq` (migration 032) و استفاده از `nextSequence()` در ریپوی Kysely.
+- **رفع‌شده — DATA-INMEM (بحرانی):** زمینه‌های billing، catalog، parties، network، pricing، sales (shipments/returns)، documents (templates/versions/stored_files) و outbox/inbox پشت همان اینترفیس‌ها به ریپوی Kysely/PostgreSQL منتقل شدند.
+- **رفع‌شده — RLS-PUBLIC (مهم):** سیاست‌های SELECT عمومی (migration 033) برای جداول کاتالوگ عمومی، فایل‌های `is_private=false`، `public_listings` و `seller_profiles` فقط وقتی هیچ سازمانی در نشست تنظیم نشده باشد؛ جداسازی سازمانی دست‌نخورده است.
+- **رفع‌شده — MIG-START (مهم):** اجرای idempotent مهاجرت‌ها هنگام استارت API (`MIGRATIONS_ON_START`، پیش‌فرض روشن).
+- **رفع‌شده — OUTBOX-WORKER (مهم):** اسکریپت `worker:outbox` با قفل advisory، backoff و اختیار `OUTBOX_WEBHOOK_URL`؛ رفع باگ `withTenant` با UUID صفر برای پیام‌های بدون سازمان.
+- **باقی‌مانده:** ریپوی Kysely برای keifi/POS، notifications، compliance، discovery، procurement/production/QC، inventory، gold-ledger، financial، authorization؛ اجرای worker با نقش DB دارای `BYPASSRLS`؛ تست RLS با نقش غیر-superuser؛ صفحه‌بندی چند لیست باقی‌مانده.

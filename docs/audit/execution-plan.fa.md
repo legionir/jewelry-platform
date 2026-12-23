@@ -69,3 +69,11 @@
 - بقیه فازها: برنامه‌ریزی‌شده و پیاده‌نشده.
 - شاخه: `feat/prod-readiness-phase-1` — PR پیش از merge برای تأیید ارائه می‌شود.
 
+
+## به‌روزرسانی وضعیت — فاز ۶ (PostgreSQL واقعی)
+
+- [x] ریپوی Kysely: pricing، sales، documents + migration 033 سیاست‌های خواندن عمومی RLS
+- [x] مهاجرت هنگام استارت (`MIGRATIONS_ON_START`) و ورکر outbox (`worker:outbox`)
+- [x] تست یکپارچه Postgres واقعی: ۴ تست سبز (catalog/parties، billing/payment، pricing/documents، outbox worker)
+- [ ] باقی‌مانده: keifi/POS، notifications، compliance، discovery، procurement/production/QC، inventory، gold-ledger، financial، authorization؛ صفحه‌بندی لیست‌های باقی‌مانده
+- معیار پذیرش ورکر: پیام outbox با `status=sent` و `processed_at` غیرخالی پس از یک دور پردازش؛ ورکر با SIGTERM تمیز خارج شود.
