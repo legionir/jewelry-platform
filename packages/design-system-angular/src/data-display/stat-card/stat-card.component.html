@@ -1,0 +1,7 @@
+<div class="jip-stat-card" [class]="cardClasses()" [attr.dir]="dir()">
+  <span class="jip-stat-card__label">{{ label() }}</span>
+  <span class="jip-stat-card__value">{{ value() }}</span>
+  @if (hint()) {
+    <span class="jip-stat-card__hint">{{ hint() }}</span>
+  }
+</div>

@@ -1,0 +1,38 @@
+// @jip/design-system-angular — jip-stat-card styles
+// All colors/spacing from design tokens. No raw colors.
+
+.jip-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background-color: var(--color-surface-raised);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  border-inline-start: 4px solid var(--color-border-strong);
+  min-width: 0;
+}
+
+.jip-stat-card__label {
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-muted);
+  line-height: var(--line-height-tight);
+}
+
+.jip-stat-card__value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-surface);
+  line-height: var(--line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+.jip-stat-card__hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+}
+
+.jip-stat-card--tone-primary { border-inline-start-color: var(--color-primary); }
+.jip-stat-card--tone-success { border-inline-start-color: var(--color-success); }
+.jip-stat-card--tone-warning { border-inline-start-color: var(--color-warning); }
+.jip-stat-card--tone-danger  { border-inline-start-color: var(--color-danger); }

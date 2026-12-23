@@ -1,0 +1,56 @@
+// @jip/design-system-angular — jip-page-header styles
+// All colors/spacing from design tokens. No raw colors.
+
+.jip-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+  padding-block-end: var(--space-3);
+  border-block-end: var(--border-width-thin) solid var(--color-border);
+}
+
+.jip-page-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.jip-page-header__title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-surface);
+  line-height: var(--line-height-heading);
+}
+
+.jip-page-header__subtitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-muted);
+  line-height: var(--line-height-body);
+}
+
+.jip-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.jip-page-header__actions:empty {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .jip-page-header {
+    align-items: stretch;
+  }
+  .jip-page-header__actions {
+    inline-size: 100%;
+  }
+}

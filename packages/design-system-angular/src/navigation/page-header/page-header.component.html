@@ -1,0 +1,15 @@
+<header class="jip-page-header" [attr.dir]="dir()">
+  <div class="jip-page-header__text">
+    @if (level() === 1) {
+      <h1 class="jip-page-header__title">{{ title() }}</h1>
+    } @else {
+      <h2 class="jip-page-header__title">{{ title() }}</h2>
+    }
+    @if (subtitle()) {
+      <p class="jip-page-header__subtitle">{{ subtitle() }}</p>
+    }
+  </div>
+  <div class="jip-page-header__actions">
+    <ng-content></ng-content>
+  </div>
+</header>
