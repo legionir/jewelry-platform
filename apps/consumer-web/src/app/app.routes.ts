@@ -33,7 +33,7 @@ export const routes: Routes = [
       },
       {
         path: 'sellers/:orgId',
-        loadComponent: () => import('./pages/sellers/seller-detail.component').then((m) => m.SellerDetailPageComponent),
+        loadComponent: () => import('./pages/sellers/seller-detail.component').then((m) => m.SellerDetailComponent),
         canActivate: [consumerPageGuard],
       },
       {
