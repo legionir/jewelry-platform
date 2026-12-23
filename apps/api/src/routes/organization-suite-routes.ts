@@ -84,6 +84,12 @@ import {
   InMemoryAtomicPostingExecutor,
 } from '../contexts/shared/infrastructure/atomic-posting.js';
 import { InMemoryOutboxRepository } from '../contexts/outbox/infrastructure/in-memory.repositories.js';
+import { createKyselyOutboxRepository } from '../contexts/outbox/infrastructure/kysely.repositories.js';
+import {
+  registerConsumerOrdersRoutes,
+} from '../contexts/consumer-orders/presentation/consumer-orders.routes.js';
+import { KyselyConsumerOrderRepository } from '../contexts/consumer-orders/infrastructure/kysely.consumer-order.repository.js';
+import { InMemoryConsumerOrderRepository } from '../contexts/consumer-orders/infrastructure/in-memory.consumer-order.repository.js';
 import type { OutboxMessage } from '../contexts/outbox/domain/outbox-message.js';
 import {
   registerInventoryRoutes,
@@ -288,5 +294,16 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
+
   registerNotificationRoutes(app, notificationDeps);
+
+  const consumerOrderDeps = {
+    orders: db !== undefined
+      ? new KyselyConsumerOrderRepository(db)
+      : new InMemoryConsumerOrderRepository(),
+    outbox: db !== undefined ? createKyselyOutboxRepository(db) : new InMemoryOutboxRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerConsumerOrdersRoutes(app, consumerOrderDeps);
 }

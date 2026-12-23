@@ -58,6 +58,7 @@ import { migration as membershipSelfRead } from './043_membership_self_read.ts';
 import { migration as platformScope } from './044_platform_scope.ts';
 import { migration as planPriceSchedule } from './045_plan_price_schedule.ts';
 import { migration as atomicSettlement } from './046_atomic_settlement.ts';
+import { migration as consumerOrders } from './047_consumer_orders.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -105,6 +106,7 @@ export const migrations: readonly Migration[] = [
   platformScope,
   planPriceSchedule,
   atomicSettlement,
+  consumerOrders,
 ];
 
 export { runMigrations } from './runner.ts';

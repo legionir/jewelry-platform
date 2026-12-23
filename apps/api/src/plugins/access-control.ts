@@ -93,6 +93,7 @@ const DOMAIN_POLICIES: readonly DomainPolicy[] = [
   { prefix: '/fiscal-periods', read: P.LedgerRead, write: P.LedgerWrite },
   { prefix: '/reconciliations', read: P.LedgerRead, write: P.LedgerWrite },
   { prefix: '/settlements', read: P.LedgerRead, write: P.LedgerWrite },
+  { prefix: '/consumer-orders', read: P.OrderRead, write: P.OrderWrite },
   { prefix: '/warehouses', read: P.WarehouseRead, write: P.WarehouseWrite },
   { prefix: '/stock', read: P.WarehouseRead, write: P.WarehouseWrite },
   { prefix: '/lots', read: P.WarehouseRead, write: P.WarehouseWrite },
