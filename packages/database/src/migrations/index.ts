@@ -46,6 +46,7 @@ import { migration as catalogBrandsCategories } from './031_catalog_brands_categ
 import { migration as invoiceNumberSequence } from './032_invoice_number_sequence.ts';
 import { migration as publicReadPolicies } from './033_public_read_policies.ts';
 import { migration as subscriptionRenewals } from './034_subscription_renewals.ts';
+import { migration as textRefsInventoryGold } from './035_text_refs_inventory_gold.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -81,6 +82,7 @@ export const migrations: readonly Migration[] = [
   invoiceNumberSequence,
   publicReadPolicies,
   subscriptionRenewals,
+  textRefsInventoryGold,
 ];
 
 export { runMigrations } from './runner.ts';

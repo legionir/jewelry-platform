@@ -118,3 +118,10 @@
 - ✅ تست‌ها: `phase7.test.ts` (۷ تست)، `routes/auto-trial.test.ts`، تست ششم PostgreSQL (تغییر پلن/لغو پایان دوره/run renewals/گزارش درآمد) — کل مجموعه API: ۷۷ فایل سبز (۵۷۸ تست).
 - ✅ رفع باگ جانبی: درج JSONB پلن در Kysely؛ سقف rate-limit با env `RATE_LIMIT_MAX` قابل تنظیم شد.
 - ⏳ باقی‌مانده فاز ۷: ۷.۱۰ (UI وضعیت اشتراک + CTA تمدید)، ۷.۱۱ (ماتریس نقش×بخش)، ارسال واقعی یادآوری‌ها، retry خودکار پرداخت، تاریخ اعتبار زمان‌بندی‌شدهٔ قیمت، صفحه ادمین درآمد.
+
+### به‌روزرسانی ریپوهای PostgreSQL — گام ۱ (gold-ledger + inventory)
+
+- ✅ `KyselyMetalAccountRepository` / `KyselyMetalMovementRepository` (append-only) و پنج ریپوی inventory (`warehouses`, `locations`, `lots`, `reservations`, `stock_movements`) پیاده و در `organization-suite-routes` وقتی `db` حاضر است سیم‌کشی شدند.
+- ✅ migration `035_text_refs_inventory_gold`: ستون‌های `metal_movements.reference_id`, `metal_movements.posted_by`, `stock_movements.posted_by`, `lots.source_id` از uuid به text تغییر کردند تا با قرارداد API (رشتهٔ آزاد مثل `manual`/`system`) سازگار باشند؛ این باگ فقط در مسیر واقعی Postgres دیده می‌شد.
+- ✅ تست هفتم `pg.integration.test.ts`: ساخت حساب فلز + حرکت + مانده، انبار + مکان + لات + حرکت موجودی + رزرو + سطح موجودی روی Postgres واقعی و شواهد پایداری با کوئری مستقیم؛ ۷ تست PG سبز، کل مجموعه API ۵۷۸ تست سبز.
+- ⏳ باقی: financial-accounting (۹ ریپو)، procurement/production/QC، keifi/POS، notifications، compliance، discovery، authorization؛ سپس صفحه‌بندی باقی‌مانده و صفحات Stitch.

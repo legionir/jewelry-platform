@@ -37,6 +37,17 @@ import {
   InMemoryMetalMovementRepository,
 } from '../contexts/gold-ledger/infrastructure/in-memory.repositories.js';
 import {
+  KyselyMetalAccountRepository,
+  KyselyMetalMovementRepository,
+} from '../contexts/gold-ledger/infrastructure/kysely.repositories.js';
+import {
+  KyselyInventoryLocationRepository,
+  KyselyLotRepository,
+  KyselyReservationRepository,
+  KyselyStockMovementRepository,
+  KyselyWarehouseRepository,
+} from '../contexts/inventory/infrastructure/kysely.repositories.js';
+import {
   registerFinancialRoutes,
   type FinancialRoutesDeps,
 } from '../contexts/financial-accounting/presentation/financial.routes.js';
@@ -138,8 +149,12 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
   };
   registerMembershipRoutes(app, membershipDeps);
 
-  const metalAccountRepository = new InMemoryMetalAccountRepository();
-  const metalMovementRepository = new InMemoryMetalMovementRepository();
+  const metalAccountRepository = db !== undefined
+    ? new KyselyMetalAccountRepository(db)
+    : new InMemoryMetalAccountRepository();
+  const metalMovementRepository = db !== undefined
+    ? new KyselyMetalMovementRepository(db)
+    : new InMemoryMetalMovementRepository();
   const goldLedgerDeps: GoldLedgerRoutesDeps = {
     metalAccountRepository,
     metalMovementRepository,
@@ -158,11 +173,15 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
   registerFinancialRoutes(app, financialDeps);
 
   const inventoryDeps: InventoryRoutesDeps = {
-    warehouseRepository: new InMemoryWarehouseRepository(),
-    locationRepository: new InMemoryInventoryLocationRepository(),
-    lotRepository: new InMemoryLotRepository(),
-    reservationRepository: new InMemoryReservationRepository(),
-    stockMovementRepository: new InMemoryStockMovementRepository(),
+    warehouseRepository: db !== undefined ? new KyselyWarehouseRepository(db) : new InMemoryWarehouseRepository(),
+    locationRepository: db !== undefined
+      ? new KyselyInventoryLocationRepository(db)
+      : new InMemoryInventoryLocationRepository(),
+    lotRepository: db !== undefined ? new KyselyLotRepository(db) : new InMemoryLotRepository(),
+    reservationRepository: db !== undefined ? new KyselyReservationRepository(db) : new InMemoryReservationRepository(),
+    stockMovementRepository: db !== undefined
+      ? new KyselyStockMovementRepository(db)
+      : new InMemoryStockMovementRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };

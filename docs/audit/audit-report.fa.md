@@ -297,3 +297,10 @@
 | BIZ-09 | ✅ رفع شد | `pnpm --filter @jip/api seed:plans` — سه پلن پیش‌فرض idempotent؛ در همین مسیر باگ JSONB در درج پلن‌های Kysely (نیاز به `JSON.stringify` برای `features/limits`) نیز رفع شد. |
 | BIZ-10 | ⏳ باقی | ماتریس نقش×بخش×قابلیت پلن. |
 | BIZ-11 | ⏳ باقی | بنر وضعیت اشتراک و تبدیل ۴۰۳ به CTA تمدید در UI. |
+
+### ۱۴.۵ وضعیت اصلاح — ریپوهای واقعی PostgreSQL (گام ۱)
+
+- **BE-INV-01 / BE-GLD-01 (بحرانی، رفع شد در همین PR):** مسیرهای gold-ledger و inventory در حالت production روی ریپوهای in-memory اجرا می‌شدند (از دست رفتن داده با هر restart). اکنون در حضور `db` از ریپوهای Kysely استفاده می‌شود.
+- **BE-INV-02 (مهم، رفع شد):** ناسازگاری نوع ستون‌های مرجع/کاربر با API در Postgres (`reference_id`/`posted_by`/`lots.source_id` از uuid به text، migration `035`).
+- **BE-FIN-01 (بحرانی، باقی):** financial-accounting هنوز in-memory در production است.
+- سایر بخش‌ها (procurement/production/QC، keifi/POS، notifications، compliance، discovery، authorization) هم همچنان in-memory هستند و در گام‌های بعدی مهاجرت می‌کنند.

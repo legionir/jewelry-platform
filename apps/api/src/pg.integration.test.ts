@@ -308,4 +308,81 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     expect(revenue.json().mrrRial).toBeGreaterThanOrEqual(3_000_000);
     expect(revenue.json().outstandingRial).toBeGreaterThanOrEqual(1_000_000);
   });
+  it('gold ledger & inventory persist through Kysely repositories in PostgreSQL', async () => {
+    const { token, orgId } = await login();
+    const headers = { authorization: 'Bearer ' + token, 'x-organization-id': orgId };
+    const plan = await app.inject({
+      method: 'POST', url: '/plans', headers,
+      payload: { code: 'INV-' + suffix, name: 'پلن موجودی', priceRial: 500000, billingCycle: 'monthly', trialDays: 0 },
+    });
+    expect(plan.statusCode, JSON.stringify(plan.json())).toBe(201);
+    const sub = await app.inject({
+      method: 'POST', url: `/organizations/${orgId}/subscription`, headers,
+      payload: { planId: plan.json().id, startAsTrial: false },
+    });
+    expect(sub.statusCode, JSON.stringify(sub.json())).toBe(200);
+
+    const account = await app.inject({
+      method: 'POST', url: '/metal-accounts', headers,
+      payload: { code: 'gold-' + suffix, name: 'حساب طلای اصلی', metal: 'gold', fineness: 995 },
+    });
+    expect(account.statusCode, JSON.stringify(account.json())).toBe(201);
+    const accountId = account.json().data.id as string;
+
+    const movement = await app.inject({
+      method: 'POST', url: `/metal-accounts/${accountId}/movements`, headers,
+      payload: {
+        direction: 'credit', weightG: '10.5', fineness: 995, reason: 'opening',
+        referenceType: 'manual', referenceId: 'manual-' + suffix, postedBy: 'system',
+      },
+    });
+    expect(movement.statusCode, JSON.stringify(movement.json())).toBe(201);
+    const balance = await app.inject({ method: 'GET', url: `/metal-accounts/${accountId}/balance`, headers });
+    expect(balance.statusCode, JSON.stringify(balance.json())).toBe(200);
+
+    const warehouse = await app.inject({
+      method: 'POST', url: '/warehouses', headers, payload: { code: 'wh-' + suffix, name: 'انبار اصلی' },
+    });
+    expect(warehouse.statusCode, JSON.stringify(warehouse.json())).toBe(201);
+    const warehouseId = warehouse.json().data.id as string;
+
+    const location = await app.inject({
+      method: 'POST', url: `/warehouses/${warehouseId}/locations`, headers,
+      payload: { code: 'loc-' + suffix, name: 'قفسه ۱' },
+    });
+    expect(location.statusCode, JSON.stringify(location.json())).toBe(201);
+    const locationId = location.json().data.id as string;
+
+    const lot = await app.inject({
+      method: 'POST', url: '/lots', headers,
+      payload: { skuId: 'sku-' + suffix, locationId, weightG: '25.000', fineness: 750 },
+    });
+    expect(lot.statusCode, JSON.stringify(lot.json())).toBe(201);
+    const lotId = lot.json().data.id as string;
+
+    const stockMovement = await app.inject({
+      method: 'POST', url: `/lots/${lotId}/movements`, headers,
+      payload: { direction: 'in', weightG: '25.000', reason: 'adjustment', referenceType: 'manual', referenceId: 'po-1' },
+    });
+    expect(stockMovement.statusCode, JSON.stringify(stockMovement.json())).toBe(201);
+
+    const reservation = await app.inject({
+      method: 'POST', url: `/lots/${lotId}/reserve`, headers,
+      payload: { weightG: '5.000', referenceType: 'sales_order', referenceId: 'so-' + suffix },
+    });
+    expect(reservation.statusCode, JSON.stringify(reservation.json())).toBe(201);
+
+    const level = await app.inject({ method: 'GET', url: `/lots/${lotId}/stock-level`, headers });
+    expect(level.statusCode, JSON.stringify(level.json())).toBe(200);
+
+    // شواهد پایداری: ردیف‌ها واقعاً در PostgreSQL هستند.
+    const accounts = await db.selectFrom('metal_accounts').select('id').where('id', '=', accountId).execute();
+    const movements = await db.selectFrom('metal_movements').select('id').where('account_id', '=', accountId).execute();
+    const lots = await db.selectFrom('lots').select('id').where('id', '=', lotId).execute();
+    const stockRows = await db.selectFrom('stock_movements').select('id').where('lot_id', '=', lotId).execute();
+    expect(accounts).toHaveLength(1);
+    expect(movements).toHaveLength(1);
+    expect(lots).toHaveLength(1);
+    expect(stockRows.length).toBeGreaterThanOrEqual(1);
+  });
 });
