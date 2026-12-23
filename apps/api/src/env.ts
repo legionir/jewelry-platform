@@ -43,6 +43,14 @@ const envSchema = z.object({
     .string()
     .min(32, { message: 'OTP_SECRET must be at least 32 characters long' }),
 
+  /** اعتماد به X-Forwarded-For؛ فقط وقتی API پشت پروکسی معتبر است true شود. */
+  TRUST_PROXY: z.string().optional(),
+  /** نمایش Swagger UI؛ پیش‌فرض در پروداکشن خاموش است. */
+  SWAGGER_ENABLED: z
+    .string()
+    .optional()
+    .transform((value) => (value === undefined ? undefined : value === 'true')),
+
   CORS_ORIGINS: z
     .string()
     .default('http://localhost:4200')

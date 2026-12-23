@@ -1,4 +1,4 @@
-import Fastify from 'fastify';
+import Fastify, { type FastifyBaseLogger } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
@@ -19,6 +19,8 @@ export interface BuildAppOptions {
   env: Env;
   /** اتصال Kysely اختیاری؛ در تست‌ها بدون آن repositoryهای in-memory استفاده می‌شوند. */
   db?: JipDb;
+  /** نمونهٔ لاگر (pino) ساخته‌شده در main؛ در تست‌ها خاموش می‌ماند. */
+  logger?: object;
 }
 
 /**
@@ -30,9 +32,12 @@ export async function buildApp(options: BuildAppOptions) {
   const isProduction = env.NODE_ENV === 'production';
 
   const app = Fastify({
-    logger: false,
+    ...(options.logger !== undefined
+      ? { loggerInstance: options.logger as FastifyBaseLogger }
+      : { logger: false }),
     disableRequestLogging: false,
-    trustProxy: true,
+    // فقط پشت پروکسی معتبر (env.TRUST_PROXY=true) به X-Forwarded-For اعتماد می‌کنیم.
+    trustProxy: env.TRUST_PROXY === 'true',
     requestIdHeader: 'x-request-id',
     requestIdLogLabel: 'requestId',
     genReqId: () => crypto.randomUUID(),
@@ -55,7 +60,10 @@ export async function buildApp(options: BuildAppOptions) {
     timeWindow: '1 minute',
   });
 
-  await registerSwagger(app);
+  const swaggerEnabled = env.SWAGGER_ENABLED ?? !isProduction;
+  if (swaggerEnabled) {
+    await registerSwagger(app);
+  }
 
   registerErrorHandler(app);
   registerRequestContext(app);

@@ -56,7 +56,7 @@ async function main(): Promise<void> {
   const s3 = hostPort(env.S3_ENDPOINT, 9000);
   registerDependencyProbe('s3', tcpProbe(s3.host, s3.port));
 
-  const app = await buildApp({ env, db });
+  const app = await buildApp({ env, db, logger });
 
   try {
     await app.listen({ port: env.PORT, host: '0.0.0.0' });

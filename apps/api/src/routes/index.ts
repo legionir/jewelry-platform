@@ -466,7 +466,10 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     },
     clock: systemClock,
     idGenerator: uuidGenerator,
-    platformKey: opts?.platformAdminKey ?? process.env.PLATFORM_ADMIN_KEY ?? 'dev-platform-key',
+    platformKey:
+      opts?.platformAdminKey ??
+      process.env.PLATFORM_ADMIN_KEY ??
+      (process.env.NODE_ENV === 'production' ? '' : 'dev-platform-key'),
   };
   registerPlatformAdminRoutes(app, platformAdminDeps);
 

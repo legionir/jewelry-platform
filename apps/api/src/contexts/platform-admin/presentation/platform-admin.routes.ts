@@ -5,6 +5,7 @@
  * reads via /auth/*; enforcement wiring on these write endpoints is staged
  * for the hardening step so existing platform-key behavior is unchanged.
  */
+import { timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { PlatformAdminError } from '../domain/errors.js';
 import type { Clock, IdGenerator, OutboxAccess, ProviderProbe, ProviderRepository, AdminAuditRepository, SupportRepository, TenantRepository } from '../application/ports.js';
@@ -32,10 +33,21 @@ function orgOf(request: { headers: Record<string, unknown> }): string {
   return h;
 }
 
+function sameKey(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
 function requirePlatform(request: { headers: Record<string, unknown> }, platformKey: string): string {
+  // fail-closed: اگر کلید پلتفرم پیکربندی نشده باشد، هیچ درخواستی مجاز نیست.
+  if (platformKey.length === 0) {
+    throw new PlatformAdminError('PLATFORM_NOT_CONFIGURED', 'کلید پلتفرم پیکربندی نشده است.', 503);
+  }
   const actor = orgOf(request);
   const key = request.headers['x-platform-key'];
-  if (typeof key !== 'string' || key !== platformKey) {
+  if (typeof key !== 'string' || !sameKey(key, platformKey)) {
     throw new PlatformAdminError('PLATFORM_FORBIDDEN', 'کلید پلتفرم نامعتبر است.', 403);
   }
   return actor;
@@ -69,11 +81,7 @@ export function registerPlatformAdminRoutes(app: FastifyInstance, deps: Platform
 
   app.get('/admin/tenants/:id', async (request) => {
     const { id } = request.params as { id: string };
-    const caller = orgOf(request);
-    const key = request.headers['x-platform-key'];
-    if (caller !== id && key !== deps.platformKey) {
-      throw new PlatformAdminError('PLATFORM_FORBIDDEN', 'دسترسی مجاز نیست.', 403);
-    }
+    requirePlatform(request, deps.platformKey);
     return { data: await getTenantUseCase(ctx, id) };
   });
 

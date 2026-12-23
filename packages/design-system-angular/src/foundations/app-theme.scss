@@ -1,0 +1,417 @@
+/*!
+ * @jip/design-system-angular — app-theme (global layer)
+ *
+ * لایهٔ تم حرفه‌ای برای صفحاتی که هنوز با کلاس‌های قدیمی `.page`، `.card`،
+ * `.btn-primary`، `.form-row`، `.tbl` ... ساخته شده‌اند. این فایل فقط از توکن‌های
+ * معنایی `--color-*`/`--space-*` استفاده می‌کند (بدون رنگ هاردکد) و به‌صورت
+ * تدریجی با مهاجرت صفحات به کامپوننت‌های DS جایگزین می‌شود.
+ *
+ * انتخابگرها با `body.jip-app` شروع می‌شوند تا بدون `!important` بر استایل‌های
+ * view-encapsulated کامپوننت‌های Angular غلبه کنند.
+ */
+
+body.jip-app {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+  color: var(--color-on-surface);
+  background:
+    radial-gradient(1100px 480px at 100% -10%, var(--color-primary-soft), transparent 65%),
+    var(--color-surface-sunken);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- Focus & selection (accessibility) ---------- */
+body.jip-app :focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+body.jip-app ::selection {
+  background: var(--color-primary-soft);
+  color: var(--color-on-surface);
+}
+
+/* ---------- Headings ---------- */
+body.jip-app h1,
+body.jip-app h2,
+body.jip-app h3,
+body.jip-app h4 {
+  margin: 0 0 var(--space-2);
+  line-height: var(--line-height-heading);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-normal);
+  color: var(--color-on-surface);
+}
+body.jip-app h1 { font-size: var(--font-size-3xl); }
+body.jip-app h2 { font-size: var(--font-size-2xl); }
+body.jip-app h3 { font-size: var(--font-size-lg); color: var(--color-on-surface); }
+body.jip-app h4 { font-size: var(--font-size-md); }
+body.jip-app p { margin: 0; }
+
+/* ---------- Page scaffold ---------- */
+body.jip-app .page {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-4) var(--space-10);
+}
+body.jip-app .page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+body.jip-app .page-header h1,
+body.jip-app .page-header h2 { margin: 0; }
+body.jip-app .page-desc {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--color-on-surface-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+body.jip-app .section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+body.jip-app .section-title::before {
+  content: "";
+  inline-size: 4px;
+  block-size: 1.1em;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, var(--color-primary), var(--color-primary-strong));
+}
+
+/* ---------- Surfaces & KPI cards ---------- */
+body.jip-app .card,
+body.jip-app .stat-card {
+  position: relative;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  transition: border-color var(--motion-duration-fast, 120ms) ease,
+    box-shadow var(--motion-duration-fast, 120ms) ease;
+}
+body.jip-app .card:hover,
+body.jip-app .stat-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+body.jip-app .stat-card {
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  overflow: hidden;
+}
+body.jip-app .stat-card::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-strong));
+  opacity: 0.85;
+}
+body.jip-app .stat-label {
+  color: var(--color-on-surface-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+body.jip-app .stat-value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-surface);
+}
+body.jip-app .dash { display: grid; gap: var(--space-5); }
+body.jip-app .dash-actions,
+body.jip-app .actions,
+body.jip-app .header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---------- Grids ---------- */
+body.jip-app .grid3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-4);
+}
+body.jip-app .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+body.jip-app .row-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---------- Forms ---------- */
+body.jip-app .form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--space-3);
+  align-items: end;
+  padding: var(--space-4);
+  background: var(--color-surface-sunken);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+}
+body.jip-app label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-on-surface-muted);
+}
+body.jip-app input:not([type="checkbox"]):not([type="radio"]),
+body.jip-app select,
+body.jip-app textarea {
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color var(--motion-duration-fast, 120ms) ease,
+    box-shadow var(--motion-duration-fast, 120ms) ease;
+}
+body.jip-app textarea { padding-block: var(--space-2); min-block-size: 5rem; }
+body.jip-app input::placeholder,
+body.jip-app textarea::placeholder { color: var(--color-muted); }
+body.jip-app input:hover,
+body.jip-app select:hover,
+body.jip-app textarea:hover { border-color: var(--color-primary); }
+body.jip-app input:focus,
+body.jip-app select:focus,
+body.jip-app textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+body.jip-app input:disabled,
+body.jip-app select:disabled,
+body.jip-app button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+body.jip-app input[aria-invalid="true"],
+body.jip-app select[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px var(--color-danger-soft);
+}
+
+/* ---------- Buttons ---------- */
+body.jip-app .btn-primary,
+body.jip-app .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.5rem;
+  padding: 0 var(--space-5);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-duration-fast, 120ms) ease,
+    color var(--motion-duration-fast, 120ms) ease,
+    border-color var(--motion-duration-fast, 120ms) ease,
+    transform var(--motion-duration-fast, 120ms) ease;
+}
+body.jip-app .btn-primary {
+  color: var(--color-on-primary);
+  background: linear-gradient(180deg, var(--color-primary), var(--color-primary-strong));
+  border: 1px solid var(--color-primary-strong);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+body.jip-app .btn-primary:hover:not(:disabled) {
+  filter: brightness(0.96);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+body.jip-app .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+body.jip-app .btn-outline {
+  color: var(--color-primary-strong);
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary);
+}
+body.jip-app .btn-outline:hover:not(:disabled) { background: var(--color-primary-soft); }
+body.jip-app .btn-cancel,
+body.jip-app .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+body.jip-app .btn-link {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary-strong);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+body.jip-app .btn-link:hover { background: var(--color-primary-soft); text-decoration: underline; }
+body.jip-app .btn-link.active {
+  color: var(--color-primary-strong);
+  background: var(--color-primary-soft);
+  font-weight: var(--font-weight-bold);
+}
+body.jip-app .link { color: var(--color-primary-strong); text-underline-offset: 3px; }
+
+/* ---------- Feedback: alerts, badges, muted, loading ---------- */
+body.jip-app .alert-error {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-heading);
+}
+body.jip-app .alert-success {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-md);
+}
+body.jip-app .muted { color: var(--color-on-surface-muted); font-size: var(--font-size-sm); }
+body.jip-app .mono {
+  font-family: var(--font-family-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92em;
+}
+body.jip-app .loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-on-surface-muted);
+  font-size: var(--font-size-sm);
+}
+body.jip-app .loading::before {
+  content: "";
+  inline-size: 1em;
+  block-size: 1em;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-primary);
+  border-radius: var(--radius-full);
+  animation: jip-spin 0.7s linear infinite;
+}
+@keyframes jip-spin { to { transform: rotate(360deg); } }
+body.jip-app .lines {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+body.jip-app .lines li::marker { color: var(--color-primary); }
+
+/* ---------- Tables (responsive) ---------- */
+body.jip-app .tbl {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+body.jip-app .tbl th,
+body.jip-app .tbl td {
+  padding: var(--space-3);
+  text-align: start;
+  border-block-end: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+body.jip-app .tbl th {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  background: var(--color-surface-sunken);
+  white-space: nowrap;
+}
+body.jip-app .tbl tbody tr:last-child td { border-block-end: 0; }
+body.jip-app .tbl tbody tr { transition: background-color var(--motion-duration-fast, 120ms) ease; }
+body.jip-app .tbl tbody tr:hover { background: var(--color-primary-soft); }
+
+body.jip-app .gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: var(--space-3);
+}
+body.jip-app .photos-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  body.jip-app .page { padding: var(--space-4) var(--space-3) var(--space-8); gap: var(--space-4); }
+  body.jip-app h1 { font-size: var(--font-size-2xl); }
+  body.jip-app h2 { font-size: var(--font-size-xl); }
+  body.jip-app .card,
+  body.jip-app .stat-card { padding: var(--space-4); }
+  body.jip-app .form-row { padding: var(--space-3); }
+  body.jip-app .page-header { flex-direction: column; align-items: stretch; }
+  /* جدول‌ها در موبایل به‌جای سرریز، اسکرول افقی مستقل می‌گیرند. */
+  body.jip-app .tbl {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 0;
+    background: transparent;
+  }
+  body.jip-app .tbl th,
+  body.jip-app .tbl td { white-space: nowrap; }
+  body.jip-app .tbl tr:first-child th:first-child { border-start-start-radius: var(--radius-md); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.jip-app *,
+  body.jip-app *::before,
+  body.jip-app *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

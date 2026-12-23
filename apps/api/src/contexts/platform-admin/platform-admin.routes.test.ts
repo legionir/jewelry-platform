@@ -47,6 +47,27 @@ describe('platform-admin routes', () => {
     expect(ok.statusCode).toBe(200);
   });
 
+  it('fails closed when the platform key is not configured', async () => {
+    const app = buildApp();
+    // شبیه‌سازی نبود کلید در پروداکشن با ساخت مستقیم مسیرها
+    const bare = (await import('fastify')).default();
+    bare.setErrorHandler((err, _req, reply) => {
+      const e = err as { statusCode?: number; code?: string; message?: string };
+      return reply.status(e.statusCode ?? 500).send({ error: { code: e.code ?? 'ERROR', message: e.message } });
+    });
+    registerPlatformAdminRoutes(bare, {
+      tenants: new InMemoryTenantRepository(), support: new InMemorySupportRepository(),
+      providers: new InMemoryProviderRepository(), audit: new InMemoryAdminAuditRepository(),
+      outbox: { findById: async () => null, requeue: async () => { throw new Error('unexpected'); } },
+      probes: {}, clock: { now: () => new Date('2026-02-10T00:00:00.000Z') },
+      idGenerator: { generate: () => 'x' }, platformKey: '',
+    });
+    const res = await bare.inject({ method: 'GET', url: '/admin/tenants', headers: { 'x-organization-id': 'platform', 'x-platform-key': '' } });
+    expect(res.statusCode).toBe(503);
+    expect(res.json().error.code).toBe('PLATFORM_NOT_CONFIGURED');
+    void app;
+  });
+
   it('syncs, lists, suspends and reactivates a tenant', async () => {
     const app = buildApp();
     const h = admin({ 'x-organization-id': 'platform' });
@@ -57,7 +78,9 @@ describe('platform-admin routes', () => {
     const sus = await app.inject({ method: 'POST', url: '/admin/tenants/o1/suspend', headers: h, payload: { reason: 'تخلف محرز و مستند' } });
     expect(sus.json().data.status).toBe('suspended');
     const self = await app.inject({ method: 'GET', url: '/admin/tenants/o1', headers: { 'x-organization-id': 'o1' } });
-    expect(self.statusCode).toBe(200);
+    expect(self.statusCode).toBe(403);
+    const byAdmin = await app.inject({ method: 'GET', url: '/admin/tenants/o1', headers: h });
+    expect(byAdmin.statusCode).toBe(200);
     const rea = await app.inject({ method: 'POST', url: '/admin/tenants/o1/reactivate', headers: h });
     expect(rea.json().data.status).toBe('active');
   });
