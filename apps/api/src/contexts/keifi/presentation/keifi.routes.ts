@@ -129,6 +129,12 @@ export interface KeifiRoutesDeps {
 }
 
 /** خواندن شناسه سازمان از هدر tenant. */
+/** صفحه‌بندی فهرست‌های keifi (limit پیش‌فرض ۵۰، سقف ۲۰۰). */
+const listKeifiQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(200).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
+});
+
 function requireOrganizationId(request: {
   headers: Record<string, unknown>;
 }): string {
@@ -185,8 +191,8 @@ export function registerKeifiRoutes(app: FastifyInstance, deps: KeifiRoutesDeps)
 
   app.get('/api/v1/keifi/trade-templates', async (request, reply) => {
     const organizationId = requireOrganizationId(request);
-    const templates = await deps.templateRepository.listByOrganization(organizationId);
-    return reply.send({ items: templates, total: templates.length });
+    const page = await deps.templateRepository.listByOrganization(organizationId, listKeifiQuery.parse(request.query));
+    return reply.send(page);
   });
 
   // ---- معامله ------------------------------------------------------------
@@ -216,8 +222,8 @@ export function registerKeifiRoutes(app: FastifyInstance, deps: KeifiRoutesDeps)
 
   app.get('/api/v1/keifi/trades', async (request, reply) => {
     const organizationId = requireOrganizationId(request);
-    const trades = await deps.tradeRepository.listByOrganization(organizationId);
-    return reply.send({ items: trades, total: trades.length });
+    const page = await deps.tradeRepository.listByOrganization(organizationId, listKeifiQuery.parse(request.query));
+    return reply.send(page);
   });
 
   app.post('/api/v1/keifi/trades/:id/confirm', async (request, reply) => {
@@ -304,8 +310,8 @@ export function registerKeifiRoutes(app: FastifyInstance, deps: KeifiRoutesDeps)
 
   app.get('/api/v1/keifi/pos/transactions', async (request, reply) => {
     const organizationId = requireOrganizationId(request);
-    const transactions = await deps.posTransactionRepository.listByOrganization(organizationId);
-    return reply.send({ items: transactions, total: transactions.length });
+    const page = await deps.posTransactionRepository.listByOrganization(organizationId, listKeifiQuery.parse(request.query));
+    return reply.send(page);
   });
 
   // ---- تعمیر/سفارشی ------------------------------------------------------
@@ -334,8 +340,8 @@ export function registerKeifiRoutes(app: FastifyInstance, deps: KeifiRoutesDeps)
 
   app.get('/api/v1/keifi/repair-orders', async (request, reply) => {
     const organizationId = requireOrganizationId(request);
-    const orders = await deps.repairOrderRepository.listByOrganization(organizationId);
-    return reply.send({ items: orders, total: orders.length });
+    const page = await deps.repairOrderRepository.listByOrganization(organizationId, listKeifiQuery.parse(request.query));
+    return reply.send(page);
   });
 
   app.post('/api/v1/keifi/repair-orders/:id/transition', async (request, reply) => {

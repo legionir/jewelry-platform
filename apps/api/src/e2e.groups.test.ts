@@ -18,6 +18,7 @@ import {
   InMemoryTradeRepository,
   InMemoryTradeTemplateRepository,
 } from './contexts/keifi/infrastructure/in-memory.repositories.js';
+import { keifiTransactionsForReport } from './contexts/compliance/infrastructure/keifi-pos-report.adapter.js';
 import { registerProductionRoutes } from './contexts/production/presentation/production.routes.js';
 import {
   FixedClock,
@@ -152,7 +153,7 @@ beforeAll(async () => {
   registerComplianceRoutes(complianceApp, {
     rulebookRepository: new InMemoryRulebookRepository(),
     invoiceRepository: new InMemoryComplianceInvoiceRepository(),
-    transactionRepository: new InMemoryPosTransactionRepository(),
+    transactionRepository: keifiTransactionsForReport(new InMemoryPosTransactionRepository()),
     inventoryRepository: new InMemoryReportInventoryRepository(),
     smsPort: adapters.smsPort,
     paymentPort: adapters.paymentPort,

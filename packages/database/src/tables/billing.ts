@@ -19,6 +19,10 @@ export interface PlansTable {
   is_active: Generated<boolean>;
   features: unknown;
   limits: unknown;
+  /** قیمت زمان‌بندی‌شده در انتظار اعمال (NULL = بدون زمان‌بندی فعال). */
+  pending_price_rial: Generated<number | null>;
+  /** لحظهٔ اعتبار قیمت زمان‌بندی‌شده. */
+  price_effective_at: Generated<Date | null>;
   created_at: Generated<Date>;
   updated_at: Generated<Date>;
 }

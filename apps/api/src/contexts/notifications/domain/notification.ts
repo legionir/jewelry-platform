@@ -26,6 +26,7 @@ export const NOTIFICATION_TYPES = [
   'document.required',
   'payment.received',
   'organization.announcement',
+  'billing.reminder',
 ] as const;
 
 /** نوع اعلان (رشته پایدار و قابل انتقال بین لایه‌ها). */

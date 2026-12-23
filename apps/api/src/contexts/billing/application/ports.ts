@@ -17,6 +17,8 @@ export interface PlanRepository {
   list(): Promise<Plan[]>;
   create(plan: Plan): Promise<Plan>;
   update(plan: Plan): Promise<Plan>;
+  /** پلن‌هایی که قیمت زمان‌بندی‌شده‌شان به اعتبار رسیده است (اعمال در دور تمدید). */
+  listWithDuePriceChange(now: Date): Promise<Plan[]>;
 }
 
 /** repository اشتراک‌ها. */
@@ -91,6 +93,12 @@ export interface PaymentRepository {
   findByGatewayRef(gatewayRef: string): Promise<Payment | null>;
   create(payment: Payment): Promise<Payment>;
   update(payment: Payment): Promise<Payment>;
+  /**
+   * پرداخت‌های ناموفق برای تلاش مجدد (قدیمی‌ترین اول). عمداً بین‌سازمانی است و
+   * فقط توسط use case ops با کلید پلتفرم صدا زده می‌شود؛ پیاده‌سازی Kysely آن را
+   * داخل withPlatformScope اجرا می‌کند.
+   */
+  listFailed(limit: number): Promise<Payment[]>;
 }
 
 /** پیاده‌سازی پیش‌فرض ساعت و شناسه برای production. */

@@ -46,7 +46,8 @@ export async function initiatePaymentUseCase(
   if (invoice === null) {
     throw new InvoiceNotFoundError(input.invoiceId);
   }
-  if (invoice.status !== 'issued') {
+  // فاکتور معوق (overdue) هم قابل پرداخت است؛ فقط draft/paid/void پذیرفته نمی‌شوند.
+  if (invoice.status !== 'issued' && invoice.status !== 'overdue') {
     throw new Error(
       `فاکتور در وضعیت قابل پرداخت نیست: ${invoice.status}`,
     );

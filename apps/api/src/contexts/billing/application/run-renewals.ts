@@ -15,6 +15,13 @@
 import { transition } from '../domain/subscription.js';
 import type { InvoiceRepository, PlanRepository, Clock, IdGenerator, SubscriptionRepository } from './ports.js';
 import { issueInvoiceUseCase } from './issue-invoice.js';
+import { applyDuePlanPriceChanges, type AppliedPriceChange } from './plan-price-schedule.js';
+import { sendNotification } from '../../notifications/application/send-notification.js';
+import type {
+  NotificationProvider,
+  NotificationRepository,
+  TemplateRegistry,
+} from '../../notifications/application/ports.js';
 
 const DEFAULT_LIMIT = 200;
 const MAX_LIMIT = 1000;
@@ -26,6 +33,16 @@ export interface RunRenewalsDeps {
   invoiceRepository: InvoiceRepository;
   clock: Clock;
   idGenerator: IdGenerator;
+  /**
+   * اختیاری: اگر داده شود، هر یادآوری به‌صورت اعلان سازمانی
+   * (`billing.reminder`, userId=null) ثبت می‌شود؛ یک‌بار برای هر
+   * (اشتراک، نوع، سررسید) و در اجرای بعدی تکرار نمی‌شود.
+   */
+  notifications?: {
+    notificationRepository: NotificationRepository;
+    provider: NotificationProvider;
+    templates?: TemplateRegistry;
+  };
 }
 
 export interface RunRenewalsInput {
@@ -40,6 +57,8 @@ export interface RunRenewalsOutput {
     organizationId: string;
     kind: 'trial_ending' | 'renewal_due';
     dueAt: Date;
+    /** شناسهٔ اعلان ثبت‌شده (وقتی notifications تزریق شده باشد). */
+    notificationId: string | null;
   }>;
   invoicesIssued: Array<{
     subscriptionId: string;
@@ -50,6 +69,8 @@ export interface RunRenewalsOutput {
     dueAt: Date | null;
   }>;
   canceled: Array<{ subscriptionId: string; organizationId: string }>;
+  /** قیمت‌های زمان‌بندی‌شده‌ای که در این دور به اعتبار رسیدند و اعمال شدند. */
+  pricesApplied: AppliedPriceChange[];
 }
 
 export async function runSubscriptionRenewals(
@@ -64,7 +85,15 @@ export async function runSubscriptionRenewals(
     reminders: [],
     invoicesIssued: [],
     canceled: [],
+    pricesApplied: [],
   };
+
+  // ابتدا قیمت‌های زمان‌بندی‌شدهٔ سررسیدشده را اعمال کن تا فاکتورهای همین دور
+  // با قیمت جدید صادر شوند.
+  output.pricesApplied = await applyDuePlanPriceChanges(
+    { planRepository: deps.planRepository },
+    now,
+  );
 
   const due = await deps.subscriptionRepository.listDueForRenewal(now, reminderDays, limit);
   output.evaluated = due.length;
@@ -72,11 +101,18 @@ export async function runSubscriptionRenewals(
   for (const subscription of due) {
     if (subscription.status === 'trial') {
       if (subscription.trialEndsAt !== null && subscription.trialEndsAt.getTime() > now.getTime()) {
+        const kind = 'trial_ending' as const;
         output.reminders.push({
           subscriptionId: subscription.id,
           organizationId: subscription.organizationId,
-          kind: 'trial_ending',
+          kind,
           dueAt: subscription.trialEndsAt,
+          notificationId: await deliverReminder(deps, {
+            subscriptionId: subscription.id,
+            organizationId: subscription.organizationId,
+            kind,
+            dueAt: subscription.trialEndsAt,
+          }),
         });
       }
       continue;
@@ -95,11 +131,18 @@ export async function runSubscriptionRenewals(
       continue;
     }
 
+    const reminderKind = 'renewal_due' as const;
     output.reminders.push({
       subscriptionId: subscription.id,
       organizationId: subscription.organizationId,
-      kind: 'renewal_due',
+      kind: reminderKind,
       dueAt: subscription.currentPeriodEnd,
+      notificationId: await deliverReminder(deps, {
+        subscriptionId: subscription.id,
+        organizationId: subscription.organizationId,
+        kind: reminderKind,
+        dueAt: subscription.currentPeriodEnd,
+      }),
     });
 
     const invoices = await deps.invoiceRepository.findBySubscription(subscription.id);
@@ -148,4 +191,70 @@ export async function runSubscriptionRenewals(
   }
 
   return output;
+}
+
+/** برچسب فارسی نوع یادآوری برای متن اعلان. */
+const REMINDER_LABEL: Record<'trial_ending' | 'renewal_due', string> = {
+  trial_ending: 'پایان دورهٔ آزمایشی',
+  renewal_due: 'تمدید اشتراک',
+};
+
+/**
+ * ثبت یادآوری به‌صورت اعلان سازمانی (broadcast) با dedupe بر اساس
+ * (subscriptionId, kind, dueAt). اگر notifications تزریق نشده باشد null
+ * برمی‌گرداند. خطای provider باعث شکست دور تمدید نمی‌شود چون اعلان پیش از
+ * ارسال بیرونی در repository ذخیره شده است.
+ */
+async function deliverReminder(
+  deps: RunRenewalsDeps,
+  reminder: {
+    subscriptionId: string;
+    organizationId: string;
+    kind: 'trial_ending' | 'renewal_due';
+    dueAt: Date;
+  },
+): Promise<string | null> {
+  const notifications = deps.notifications;
+  if (notifications === undefined) return null;
+  const dueAtIso = reminder.dueAt.toISOString();
+  const recent = await notifications.notificationRepository.list(reminder.organizationId, {
+    limit: 100,
+    offset: 0,
+  });
+  const existing = recent.items.find(
+    (item) =>
+      item.type === 'billing.reminder' &&
+      item.data.subscriptionId === reminder.subscriptionId &&
+      item.data.kind === reminder.kind &&
+      item.data.dueAt === dueAtIso,
+  );
+  if (existing !== undefined) return existing.id;
+
+  const dueLabel = dueAtIso.slice(0, 10);
+  const message =
+    reminder.kind === 'trial_ending'
+      ? `دورهٔ آزمایشی اشتراک شما در تاریخ ${dueLabel} پایان می‌یابد. برای ادامهٔ استفاده، اشتراک را تمدید کنید.`
+      : `دورهٔ جاری اشتراک شما در تاریخ ${dueLabel} به پایان می‌رسد. لطفاً فاکتور تمدید را پیش از سررسید پرداخت کنید.`;
+  const sent = await sendNotification(
+    {
+      notificationRepository: notifications.notificationRepository,
+      provider: notifications.provider,
+      idGenerator: deps.idGenerator,
+      clock: deps.clock,
+      ...(notifications.templates !== undefined ? { templates: notifications.templates } : {}),
+    },
+    {
+      organizationId: reminder.organizationId,
+      userId: null,
+      type: 'billing.reminder',
+      data: {
+        subscriptionId: reminder.subscriptionId,
+        kind: reminder.kind,
+        dueAt: dueAtIso,
+        reminderKind: REMINDER_LABEL[reminder.kind],
+        message,
+      },
+    },
+  );
+  return sent.notification.id;
 }

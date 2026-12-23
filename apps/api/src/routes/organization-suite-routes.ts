@@ -95,6 +95,7 @@ import {
 } from '../contexts/notifications/presentation/notification.routes.js';
 import { KyselyNotificationRepository } from '../contexts/notifications/infrastructure/kysely.repositories.js';
 import { InMemoryNotificationRepository } from '../contexts/notifications/infrastructure/in-memory.repositories.js';
+import { buildNotificationDeliveryDeps } from './notification-delivery-deps.js';
 
 
 export interface OrganizationSuiteDeps {
@@ -212,6 +213,7 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
     notificationRepository: db !== undefined
       ? new KyselyNotificationRepository(db)
       : new InMemoryNotificationRepository(),
+    provider: buildNotificationDeliveryDeps(db).provider,
     clock: systemClock,
     idGenerator: uuidGenerator,
   };

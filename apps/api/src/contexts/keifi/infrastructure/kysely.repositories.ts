@@ -11,12 +11,13 @@
 import type { Kysely } from 'kysely';
 import type { Database } from '@jip/database';
 import { withEffectiveTenant } from '../../shared/infrastructure/tenant-db.js';
+import { normalizeKeifiPage } from '../application/pagination.js';
 import type { TradeTemplate, TemplateField } from '../domain/trade-template.js';
 import type { Trade, TradeStatus } from '../domain/trade.js';
 import type { Delivery, DeliveryStatus } from '../domain/delivery.js';
 import type { PosItem, PosTransaction, PosTransactionType } from '../domain/pos.js';
 import type { RepairOrder, RepairOrderKind, RepairOrderStatus } from '../domain/repair.js';
-import type {
+import type { KeifiListOptions, KeifiPage,
   TradeTemplateRepository, TradeRepository, DeliveryRepository,
   PosTransactionRepository, RepairOrderRepository,
 } from '../application/ports.js';
@@ -145,11 +146,17 @@ export class KyselyTradeTemplateRepository implements TradeTemplateRepository {
     return row === undefined ? null : toTemplate(row as Row);
   }
 
-  async listByOrganization(organizationId: string): Promise<TradeTemplate[]> {
-    const rows = await withEffectiveTenant(this.d, organizationId, async (trx) =>
-      (trx as unknown as Db).selectFrom('trade_templates').selectAll()
-        .where('organization_id', '=', organizationId).orderBy('created_at', 'asc').execute());
-    return rows.map((r) => toTemplate(r as Row));
+  async listByOrganization(organizationId: string, options?: KeifiListOptions): Promise<KeifiPage<TradeTemplate>> {
+    const { limit, offset } = normalizeKeifiPage(options);
+    return withEffectiveTenant(this.d, organizationId, async (trx) => {
+      const db = trx as unknown as Db;
+      const rows = await db.selectFrom('trade_templates').selectAll()
+        .where('organization_id', '=', organizationId).orderBy('created_at', 'asc').orderBy('id', 'asc')
+        .limit(limit).offset(offset).execute();
+      const counted = await db.selectFrom('trade_templates').select((eb) => eb.fn.countAll<string>().as('count'))
+        .where('organization_id', '=', organizationId).executeTakeFirst();
+      return { items: rows.map((r) => toTemplate(r as Row)), total: Number(counted?.count ?? 0) };
+    });
   }
 
   async update(template: TradeTemplate): Promise<TradeTemplate> {
@@ -180,11 +187,17 @@ export class KyselyTradeRepository implements TradeRepository {
     return row === undefined ? null : toTrade(row as Row);
   }
 
-  async listByOrganization(organizationId: string): Promise<Trade[]> {
-    const rows = await withEffectiveTenant(this.d, organizationId, async (trx) =>
-      (trx as unknown as Db).selectFrom('trades').selectAll()
-        .where('organization_id', '=', organizationId).orderBy('created_at', 'asc').execute());
-    return rows.map((r) => toTrade(r as Row));
+  async listByOrganization(organizationId: string, options?: KeifiListOptions): Promise<KeifiPage<Trade>> {
+    const { limit, offset } = normalizeKeifiPage(options);
+    return withEffectiveTenant(this.d, organizationId, async (trx) => {
+      const db = trx as unknown as Db;
+      const rows = await db.selectFrom('trades').selectAll()
+        .where('organization_id', '=', organizationId).orderBy('created_at', 'asc').orderBy('id', 'asc')
+        .limit(limit).offset(offset).execute();
+      const counted = await db.selectFrom('trades').select((eb) => eb.fn.countAll<string>().as('count'))
+        .where('organization_id', '=', organizationId).executeTakeFirst();
+      return { items: rows.map((r) => toTrade(r as Row)), total: Number(counted?.count ?? 0) };
+    });
   }
 
   async update(trade: Trade): Promise<Trade> {
@@ -253,11 +266,17 @@ export class KyselyPosTransactionRepository implements PosTransactionRepository 
     return row === undefined ? null : toPos(row as Row);
   }
 
-  async listByOrganization(organizationId: string): Promise<PosTransaction[]> {
-    const rows = await withEffectiveTenant(this.d, organizationId, async (trx) =>
-      (trx as unknown as Db).selectFrom('pos_transactions').selectAll()
-        .where('organization_id', '=', organizationId).orderBy('created_at', 'asc').execute());
-    return rows.map((r) => toPos(r as Row));
+  async listByOrganization(organizationId: string, options?: KeifiListOptions): Promise<KeifiPage<PosTransaction>> {
+    const { limit, offset } = normalizeKeifiPage(options);
+    return withEffectiveTenant(this.d, organizationId, async (trx) => {
+      const db = trx as unknown as Db;
+      const rows = await db.selectFrom('pos_transactions').selectAll()
+        .where('organization_id', '=', organizationId).orderBy('created_at', 'asc').orderBy('id', 'asc')
+        .limit(limit).offset(offset).execute();
+      const counted = await db.selectFrom('pos_transactions').select((eb) => eb.fn.countAll<string>().as('count'))
+        .where('organization_id', '=', organizationId).executeTakeFirst();
+      return { items: rows.map((r) => toPos(r as Row)), total: Number(counted?.count ?? 0) };
+    });
   }
 }
 
@@ -279,11 +298,17 @@ export class KyselyRepairOrderRepository implements RepairOrderRepository {
     return row === undefined ? null : toRepair(row as Row);
   }
 
-  async listByOrganization(organizationId: string): Promise<RepairOrder[]> {
-    const rows = await withEffectiveTenant(this.d, organizationId, async (trx) =>
-      (trx as unknown as Db).selectFrom('repair_orders').selectAll()
-        .where('organization_id', '=', organizationId).orderBy('created_at', 'asc').execute());
-    return rows.map((r) => toRepair(r as Row));
+  async listByOrganization(organizationId: string, options?: KeifiListOptions): Promise<KeifiPage<RepairOrder>> {
+    const { limit, offset } = normalizeKeifiPage(options);
+    return withEffectiveTenant(this.d, organizationId, async (trx) => {
+      const db = trx as unknown as Db;
+      const rows = await db.selectFrom('repair_orders').selectAll()
+        .where('organization_id', '=', organizationId).orderBy('created_at', 'asc').orderBy('id', 'asc')
+        .limit(limit).offset(offset).execute();
+      const counted = await db.selectFrom('repair_orders').select((eb) => eb.fn.countAll<string>().as('count'))
+        .where('organization_id', '=', organizationId).executeTakeFirst();
+      return { items: rows.map((r) => toRepair(r as Row)), total: Number(counted?.count ?? 0) };
+    });
   }
 
   async update(order: RepairOrder): Promise<RepairOrder> {

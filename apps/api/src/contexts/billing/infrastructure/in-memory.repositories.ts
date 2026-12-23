@@ -35,6 +35,17 @@ export class InMemoryPlanRepository implements PlanRepository {
     return Array.from(this.plans.values());
   }
 
+  async listWithDuePriceChange(now: Date): Promise<Plan[]> {
+    return Array.from(this.plans.values()).filter(
+      (plan) =>
+        plan.pendingPriceRial !== null &&
+        plan.pendingPriceRial !== undefined &&
+        plan.priceEffectiveAt !== null &&
+        plan.priceEffectiveAt !== undefined &&
+        plan.priceEffectiveAt.getTime() <= now.getTime(),
+    );
+  }
+
   async create(plan: Plan): Promise<Plan> {
     if (this.plans.has(plan.id)) {
       throw new Error(`پلن با شناسه ${plan.id} قبلاً وجود دارد.`);
@@ -246,6 +257,13 @@ export class InMemoryPaymentRepository implements PaymentRepository {
     }
     this.payments.set(payment.id, payment);
     return payment;
+  }
+
+  async listFailed(limit: number): Promise<Payment[]> {
+    return [...this.payments.values()]
+      .filter((payment) => payment.status === 'failed')
+      .sort((a, b) => a.updatedAt.getTime() - b.updatedAt.getTime())
+      .slice(0, Math.max(0, limit));
   }
 }
 

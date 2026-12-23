@@ -2,6 +2,8 @@ import type { FastifyInstance } from 'fastify';
 import type { JipDb } from '@jip/database';
 import { systemClock, uuidGenerator } from '../contexts/memberships/application/ports.js';
 import { registerHealthRoutes } from './health.js';
+import { keifiTransactionsForReport } from '../contexts/compliance/infrastructure/keifi-pos-report.adapter.js';
+import { buildNotificationDeliveryDeps } from './notification-delivery-deps.js';
 import {
   registerAuditRoutes,
   type AuditRoutesDeps,
@@ -288,6 +290,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     }),
     clock: systemClock,
     idGenerator: uuidGenerator,
+    notifications: buildNotificationDeliveryDeps(opts?.db),
     ...(billingPlatformKey !== '' ? { platformKey: billingPlatformKey } : {}),
   };
   registerBillingRoutes(app, billingDeps);
@@ -506,7 +509,9 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     invoiceRepository: opts?.db !== undefined
       ? new KyselyComplianceInvoiceRepository(opts.db)
       : new InMemoryComplianceInvoiceRepository(),
-    transactionRepository: new InMemoryPosTransactionRepository(),
+    transactionRepository: keifiTransactionsForReport(
+      new InMemoryPosTransactionRepository(),
+    ),
     inventoryRepository: new InMemoryReportInventoryRepository(),
     ...complianceAdaptersFromProcessEnv(process.env),
     clock: systemClock,

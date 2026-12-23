@@ -11,12 +11,15 @@ import type { Delivery } from '../domain/delivery.js';
 import type { PosTransaction } from '../domain/pos.js';
 import type { RepairOrder } from '../domain/repair.js';
 import type {
+  KeifiListOptions,
+  KeifiPage,
   TradeTemplateRepository,
   TradeRepository,
   DeliveryRepository,
   PosTransactionRepository,
   RepairOrderRepository,
 } from '../application/ports.js';
+import { paginateKeifi } from '../application/pagination.js';
 
 /** repository قالب معامله در حافظه. */
 export class InMemoryTradeTemplateRepository implements TradeTemplateRepository {
@@ -40,9 +43,10 @@ export class InMemoryTradeTemplateRepository implements TradeTemplateRepository 
     return null;
   }
 
-  async listByOrganization(organizationId: string): Promise<TradeTemplate[]> {
-    return Array.from(this.templates.values()).filter(
-      (t) => t.organizationId === organizationId,
+  async listByOrganization(organizationId: string, options?: KeifiListOptions): Promise<KeifiPage<TradeTemplate>> {
+    return paginateKeifi(
+      Array.from(this.templates.values()).filter((t) => t.organizationId === organizationId),
+      options,
     );
   }
 
@@ -78,8 +82,11 @@ export class InMemoryTradeRepository implements TradeRepository {
     return this.trades.get(id) ?? null;
   }
 
-  async listByOrganization(organizationId: string): Promise<Trade[]> {
-    return Array.from(this.trades.values()).filter((t) => t.organizationId === organizationId);
+  async listByOrganization(organizationId: string, options?: KeifiListOptions): Promise<KeifiPage<Trade>> {
+    return paginateKeifi(
+      Array.from(this.trades.values()).filter((t) => t.organizationId === organizationId),
+      options,
+    );
   }
 
   async update(trade: Trade): Promise<Trade> {
@@ -150,9 +157,10 @@ export class InMemoryPosTransactionRepository implements PosTransactionRepositor
     return this.transactions.get(id) ?? null;
   }
 
-  async listByOrganization(organizationId: string): Promise<PosTransaction[]> {
-    return Array.from(this.transactions.values()).filter(
-      (t) => t.organizationId === organizationId,
+  async listByOrganization(organizationId: string, options?: KeifiListOptions): Promise<KeifiPage<PosTransaction>> {
+    return paginateKeifi(
+      Array.from(this.transactions.values()).filter((t) => t.organizationId === organizationId),
+      options,
     );
   }
 
@@ -183,8 +191,11 @@ export class InMemoryRepairOrderRepository implements RepairOrderRepository {
     return this.orders.get(id) ?? null;
   }
 
-  async listByOrganization(organizationId: string): Promise<RepairOrder[]> {
-    return Array.from(this.orders.values()).filter((o) => o.organizationId === organizationId);
+  async listByOrganization(organizationId: string, options?: KeifiListOptions): Promise<KeifiPage<RepairOrder>> {
+    return paginateKeifi(
+      Array.from(this.orders.values()).filter((o) => o.organizationId === organizationId),
+      options,
+    );
   }
 
   async update(order: RepairOrder): Promise<RepairOrder> {

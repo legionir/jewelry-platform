@@ -71,3 +71,15 @@ export type {
   EvaluateSubscriptionsInput,
   EvaluateSubscriptionsOutput,
 } from './evaluate-subscriptions.js';
+export { retryFailedPaymentsUseCase } from './retry-failed-payments.js';
+export type {
+  RetryFailedPaymentsDeps,
+  RetryFailedPaymentsInput,
+  RetryFailedPaymentsOutput,
+} from './retry-failed-payments.js';
+export { schedulePlanPriceChange, applyDuePlanPriceChanges } from './plan-price-schedule.js';
+export type {
+  SchedulePlanPriceChangeDeps,
+  SchedulePlanPriceChangeInput,
+  AppliedPriceChange,
+} from './plan-price-schedule.js';

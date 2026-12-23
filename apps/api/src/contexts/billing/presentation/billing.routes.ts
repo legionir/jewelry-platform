@@ -34,6 +34,8 @@ import {
 } from '../application/evaluate-subscriptions.js';
 import { changePlan } from '../application/change-plan.js';
 import { runSubscriptionRenewals } from '../application/run-renewals.js';
+import { retryFailedPaymentsUseCase } from '../application/retry-failed-payments.js';
+import { schedulePlanPriceChange } from '../application/plan-price-schedule.js';
 import { getRevenueReport } from '../application/revenue-report.js';
 import type {
   Clock,
@@ -44,6 +46,11 @@ import type {
   PaymentRepository,
   PaymentGateway,
 } from '../application/ports.js';
+import type {
+  NotificationProvider,
+  NotificationRepository,
+  TemplateRegistry,
+} from '../../notifications/application/ports.js';
 
 /** وابستگی‌های routeهای billing. */
 export interface BillingRoutesDeps {
@@ -56,6 +63,12 @@ export interface BillingRoutesDeps {
   idGenerator: IdGenerator;
   /** کلید ادمین پلتفرم برای routeهای ops مثل اجرای ارزیابی چرخه حیات. */
   platformKey?: string;
+  /** اختیاری: تحویل یادآوری‌های تمدید به اعلان‌های سازمانی. */
+  notifications?: {
+    notificationRepository: NotificationRepository;
+    provider: NotificationProvider;
+    templates?: TemplateRegistry;
+  };
 }
 
 /** بررسی کلید ادمین پلتفرم (هدر x-platform-key). */
@@ -340,10 +353,38 @@ export function registerBillingRoutes(
         invoiceRepository: deps.invoiceRepository,
         clock: deps.clock,
         idGenerator: deps.idGenerator,
+        ...(deps.notifications !== undefined ? { notifications: deps.notifications } : {}),
       },
       {
         ...(body?.limit !== undefined ? { limit: body.limit } : {}),
         ...(body?.reminderDays !== undefined ? { reminderDays: body.reminderDays } : {}),
+      },
+    );
+  });
+
+  // تلاش مجدد خودکار برای پرداخت‌های ناموفق (ops با کلید ادمین پلتفرم).
+  app.post('/billing/payments/retry', async (request, reply) => {
+    if (!isPlatformKeyValid(deps.platformKey, request.headers['x-platform-key'])) {
+      return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'دسترسی ادمین پلتفرم لازم است.' } });
+    }
+    const body = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(200).optional(),
+        maxAttempts: z.coerce.number().int().min(1).max(10).optional(),
+      })
+      .optional()
+      .parse(request.body ?? undefined);
+    return retryFailedPaymentsUseCase(
+      {
+        paymentRepository: deps.paymentRepository,
+        invoiceRepository: deps.invoiceRepository,
+        paymentGateway: deps.paymentGateway,
+        clock: deps.clock,
+        idGenerator: deps.idGenerator,
+      },
+      {
+        ...(body?.limit !== undefined ? { limit: body.limit } : {}),
+        ...(body?.maxAttempts !== undefined ? { maxAttempts: body.maxAttempts } : {}),
       },
     );
   });
@@ -371,6 +412,25 @@ export function registerBillingRoutes(
         ...(query.to !== undefined ? { to: query.to } : {}),
       },
     );
+  });
+
+  // زمان‌بندی قیمت پلن: قیمت جدید از effectiveAt اعمال می‌شود (فقط ادمین پلتفرم).
+  app.post('/plans/:id/price-schedule', async (request, reply) => {
+    if (!isPlatformKeyValid(deps.platformKey, request.headers['x-platform-key'])) {
+      return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'دسترسی ادمین پلتفرم لازم است.' } });
+    }
+    const params = idParamsSchema.parse(request.params);
+    const body = z
+      .object({
+        priceRial: z.coerce.number().int().nonnegative(),
+        effectiveAt: z.coerce.date(),
+      })
+      .parse(request.body);
+    const plan = await schedulePlanPriceChange(
+      { planRepository: deps.planRepository, clock: deps.clock },
+      { planId: params.id, newPriceRial: body.priceRial, effectiveAt: body.effectiveAt },
+    );
+    return reply.status(200).send({ plan });
   });
 
   // --- فاکتور‌ها ---

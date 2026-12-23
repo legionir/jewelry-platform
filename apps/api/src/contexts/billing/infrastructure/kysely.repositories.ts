@@ -11,7 +11,7 @@
 import { sql, type Kysely } from 'kysely';
 import type { Database } from '@jip/database';
 import { withTenant } from '@jip/database';
-import { withEffectiveTenant } from '../../shared/infrastructure/tenant-db.js';
+import { withEffectiveTenant, withPlatformScope } from '../../shared/infrastructure/tenant-db.js';
 
 import type { Plan } from '../domain/plan.js';
 import type { Subscription } from '../domain/subscription.js';
@@ -36,6 +36,14 @@ function toPlan(row: unknown): Plan {
     isActive: Boolean(r.is_active),
     features: (r.features as string[]) ?? [],
     limits: (r.limits as Plan['limits']) ?? {},
+    pendingPriceRial:
+      r.pending_price_rial !== null && r.pending_price_rial !== undefined
+        ? Number(r.pending_price_rial)
+        : null,
+    priceEffectiveAt:
+      r.price_effective_at !== null && r.price_effective_at !== undefined
+        ? new Date(String(r.price_effective_at))
+        : null,
     createdAt: new Date(String(r.created_at)),
     updatedAt: new Date(String(r.updated_at)),
   };
@@ -93,6 +101,21 @@ export class KyselyPlanRepository implements PlanRepository {
     return rows.map(toPlan);
   }
 
+  /**
+   * پلن‌هایی که قیمت زمان‌بندی‌شده‌شان سررسید شده است (جدول plans سطح پلتفرم
+   * است و RLS سازمانی ندارد).
+   */
+  async listWithDuePriceChange(now: Date): Promise<Plan[]> {
+    const rows = await this.d
+      .selectFrom('plans')
+      .selectAll()
+      .where('pending_price_rial', 'is not', null)
+      .where('price_effective_at', 'is not', null)
+      .where('price_effective_at', '<=', now)
+      .execute();
+    return rows.map(toPlan);
+  }
+
   async create(plan: Plan): Promise<Plan> {
     await this.d
       .insertInto('plans')
@@ -125,6 +148,11 @@ export class KyselyPlanRepository implements PlanRepository {
         is_active: plan.isActive,
         features: JSON.stringify(plan.features),
         limits: JSON.stringify(plan.limits),
+        pending_price_rial:
+          plan.pendingPriceRial === null || plan.pendingPriceRial === undefined
+            ? null
+            : String(plan.pendingPriceRial),
+        price_effective_at: plan.priceEffectiveAt ?? null,
         updated_at: plan.updatedAt,
       })
       .where('id', '=', plan.id)
@@ -431,6 +459,20 @@ export class KyselyPaymentRepository implements PaymentRepository {
       return trx.selectFrom('payments').selectAll().where('gateway_ref', '=', gatewayRef).executeTakeFirst();
     });
     return row === undefined ? null : toPayment(row);
+  }
+
+  /** بین‌سازمانی (worker تلاش مجدد) — فقط با withPlatformScope. */
+  async listFailed(limit: number): Promise<Payment[]> {
+    const rows = await withPlatformScope(this.d, async (trx: any) => {
+      return trx
+        .selectFrom('payments')
+        .selectAll()
+        .where('status', '=', 'failed')
+        .orderBy('updated_at', 'asc')
+        .limit(Math.max(0, limit))
+        .execute();
+    });
+    return rows.map(toPayment);
   }
 
   async create(payment: Payment): Promise<Payment> {
