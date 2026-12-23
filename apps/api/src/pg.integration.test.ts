@@ -56,7 +56,8 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
   function nextPhone(): string {
     phoneSeq += 1;
     const tail = String(Date.now() % 10_000_000).padStart(7, '0');
-    return '0919' + tail.slice(0, 6) + String(phoneSeq);
+    // ۱۱ رقم ثابت: ۰۹۱۹ + ۴ رقم زمان + ۳ رقم شمارنده (فقط ۰–۹ بودن شمارنده کافی نبود).
+    return '0919' + tail.slice(0, 4) + String(phoneSeq % 1000).padStart(3, '0');
   }
 
   async function login(): Promise<{ token: string; orgId: string }> {
@@ -411,7 +412,7 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
       return found!.id;
     };
     // حساب‌های سیستمی لازم برای رسید/پرداخت (کدهای ثابت دامنه) + دو حساب آزمایشی.
-    const cashId = await ensureAccount('1000', 'صندوق', 'asset');
+    await ensureAccount('1000', 'صندوق', 'asset');
     await ensureAccount('1100', 'بانک', 'asset');
     await ensureAccount('1200', 'حساب‌های دریافتنی', 'asset');
     await ensureAccount('1300', 'حساب‌های پرداختنی', 'liability');
@@ -492,5 +493,95 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     expect(lines).toHaveLength(2);
     expect(receipts).toHaveLength(1);
     expect(ledgerRows.length).toBeGreaterThanOrEqual(1);
+  });
+  it('procurement documents persist through Kysely repositories in PostgreSQL', async () => {
+    const buyer = await login();
+    const supplier = await login();
+    const buyerHeaders = { authorization: 'Bearer ' + buyer.token, 'x-organization-id': buyer.orgId };
+    const supplierHeaders = { authorization: 'Bearer ' + supplier.token, 'x-organization-id': supplier.orgId };
+
+    const rfq = await app.inject({
+      method: 'POST', url: '/rfqs', headers: buyerHeaders,
+      payload: {
+        code: 'RFQ-' + suffix, sourceOrganizationId: supplier.orgId, notes: 'نیاز به طلای ۱۸ عیار',
+        lines: [{ skuId: 'sku-1', quantity: '3' }],
+      },
+    });
+    expect(rfq.statusCode, JSON.stringify(rfq.json())).toBe(201);
+    const rfqId = rfq.json().data.id as string;
+    const submitted = await app.inject({ method: 'POST', url: `/rfqs/${rfqId}/submit`, headers: buyerHeaders });
+    expect(submitted.statusCode, JSON.stringify(submitted.json())).toBe(200);
+    expect(submitted.json().data.status).toBe('submitted');
+
+    const supplierView = await app.inject({ method: 'GET', url: `/rfqs/${rfqId}`, headers: supplierHeaders });
+    expect(supplierView.statusCode, JSON.stringify(supplierView.json())).toBe(200);
+    const rfqList = await app.inject({ method: 'GET', url: '/rfqs?limit=5', headers: buyerHeaders });
+    expect(rfqList.statusCode, JSON.stringify(rfqList.json())).toBe(200);
+    expect(rfqList.json().total).toBeGreaterThanOrEqual(1);
+
+    const quotation = await app.inject({
+      method: 'POST', url: `/rfqs/${rfqId}/quotations`, headers: supplierHeaders,
+      payload: {
+        code: 'QT-' + suffix, terms: 'تحویل ۷ روزه', validUntil: '2027-01-31T00:00:00.000Z',
+        lines: [{ skuId: 'sku-1', quantity: '3', unitPriceRial: '50000000' }],
+      },
+    });
+    expect(quotation.statusCode, JSON.stringify(quotation.json())).toBe(201);
+    const quotationId = quotation.json().data.id as string;
+
+    const issued = await app.inject({ method: 'POST', url: `/quotations/${quotationId}/accept`, headers: buyerHeaders });
+    expect(issued.statusCode, JSON.stringify(issued.json())).toBe(200);
+    expect(issued.json().data.status).toBe('accepted');
+
+    const po = await app.inject({
+      method: 'POST', url: '/purchase-orders', headers: buyerHeaders,
+      payload: { code: 'PO-' + suffix, supplierOrganizationId: supplier.orgId, sourceQuotationId: quotationId },
+    });
+    expect(po.statusCode, JSON.stringify(po.json())).toBe(201);
+    const poId = po.json().data.id as string;
+
+    const poSubmitted = await app.inject({ method: 'POST', url: `/purchase-orders/${poId}/submit`, headers: buyerHeaders });
+    expect(poSubmitted.statusCode, JSON.stringify(poSubmitted.json())).toBe(200);
+    const poAccepted = await app.inject({
+      method: 'POST', url: `/purchase-orders/${poId}/status`, headers: supplierHeaders,
+      payload: { to: 'accepted' },
+    });
+    expect(poAccepted.statusCode, JSON.stringify(poAccepted.json())).toBe(200);
+
+    const lineId = (poAccepted.json().data.lines as Array<{ lineId: string }>)[0]!.lineId;
+    const receipt = await app.inject({
+      method: 'POST', url: `/purchase-orders/${poId}/receipts`, headers: supplierHeaders,
+      payload: { lineId, quantity: '3', unitPriceRial: '50000000', notes: 'دریافت کامل' },
+    });
+    expect(receipt.statusCode, JSON.stringify(receipt.json())).toBe(201);
+    expect(receipt.json().data.receipts).toHaveLength(1);
+
+    const fetchedPo = await app.inject({ method: 'GET', url: `/purchase-orders/${poId}`, headers: buyerHeaders });
+    expect(fetchedPo.statusCode, JSON.stringify(fetchedPo.json())).toBe(200);
+    expect(fetchedPo.json().data.receipts).toHaveLength(1);
+
+    const changeRequest = await app.inject({
+      method: 'POST', url: `/purchase-orders/${poId}/change-requests`, headers: buyerHeaders,
+      payload: { reason: 'تغییر مقدار', lines: [{ skuId: 'sku-1', quantity: '2', unitPriceRial: '50000000' }] },
+    });
+    expect(changeRequest.statusCode, JSON.stringify(changeRequest.json())).toBe(201);
+    const crList = await app.inject({
+      method: 'GET', url: `/change-requests?purchaseOrderId=${poId}`, headers: buyerHeaders,
+    });
+    expect(crList.statusCode, JSON.stringify(crList.json())).toBe(200);
+    expect(crList.json().total).toBe(1);
+
+    const salesOrders = await app.inject({ method: 'GET', url: '/sales-orders', headers: supplierHeaders });
+    expect(salesOrders.statusCode, JSON.stringify(salesOrders.json())).toBe(200);
+    expect(salesOrders.json().total).toBeGreaterThanOrEqual(1);
+
+    // شواهد پایداری در PostgreSQL.
+    const rfqRow = await db.selectFrom('rfqs').select('id').where('id', '=', rfqId).execute();
+    const poRow = await db.selectFrom('purchase_orders').select('id').where('id', '=', poId).execute();
+    const receiptRows = await db.selectFrom('purchase_order_receipts').select('id')
+      .where('purchase_order_id', '=', poId).execute();
+    expect(rfqRow).toHaveLength(1);
+    expect(poRow).toHaveLength(1);
+    expect(receiptRows).toHaveLength(1);
   });
 });

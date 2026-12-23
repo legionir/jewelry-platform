@@ -23,3 +23,20 @@
 - **موضوع:** مهاجرت از in-memory به Postgres.
 - **انتخاب:** افزودن پیاده‌سازی `Kysely*Repository` در `infrastructure/kysely.repositories.ts` هر زمینه و انتخاب آن در `organization-suite-routes` وقتی `db` موجود است؛ در غیر این صورت in-memory برای تست‌های واحد. امضای مسیرها و پاسخ‌ها تغییر نکرد.
 - **دلیل:** کمترین ریسک، امکان تست بدون دیتابیس، و سازگاری با RLS موجود از طریق `withEffectiveTenant`.
+
+## D-05 — ۲۰۲۶-۱۲-۲۳ — دسترسی طرفین تجاری زیر RLS (procurement)
+- **موضوع:** سیاست `tenant_isolation` فقط ردیف‌های سازمان مالک را می‌دید، اما RFQ/پیش‌فاکتور/سفارش خرید/فروش باید برای طرف مقابل (تأمین‌کننده یا خریدار) هم قابل خواندن و به‌روزرسانی باشند (مسیرهای `findByIdAsParty`، `accept`، `submit` و ...).
+- **گزینه‌ها:** (الف) غیرفعال کردن RLS یا استفاده از نقش bypass در این مسیرها، (ب) افزودن سیاست permissive مخصوص ستون طرف مقابل.
+- **انتخاب:** migration `038_procurement_alignment` سیاست `procurement_party_access` را روی `rfqs` (`source_organization_id`)، `quotations` (`buyer_organization_id`)، `purchase_orders` (`supplier_organization_id`)، `sales_orders` (`buyer_organization_id`) و `purchase_order_receipts` (از طریق والد) اضافه می‌کند. سیاست `tenant_isolation` دست‌نخورده می‌ماند و هر دو با OR ترکیب می‌شوند.
+- **اثر:** طرفین می‌توانند سند خودشان را ببینند/به‌روز کنند بدون گسترش دسترسی به سازمان‌های ثالث. **ریسک:** مجوزدهی دقیق (چه کسی در سازمان مقابل اجازه accept دارد) همچنان بر عهده لایه use case/نقش‌ها است؛ سیاست RLS فقط مرز سازمانی را باز می‌کند.
+- **مکمل:** همان migration ستون‌های گمشدهٔ دامنه را افزود: `purchase_orders.received_quantity/returned_quantity`، `sales_orders.expected_delivery_date/notes`.
+
+## D-06 — ۲۰۲۶-۱۲-۲۳ — ذخیرهٔ رسیدهای سفارش خرید
+- **موضوع:** دامنه `receipts` را داخل `PurchaseOrder` نگه می‌دارد ولی جدول `purchase_order_receipts` جدا است.
+- **انتخاب:** در `create/save` ریپو، رسیدها داخل همان تراکنش با حذف و درج مجدد برای همان `purchase_order_id` همگام می‌شوند (حجم رسیدها در هر سند کوچک است).
+- **اثر:** هیچ ستون jsonb اضافه‌ای به `purchase_orders` اضافه نشد و شکل دامنه دست‌نخورده ماند.
+
+## D-07 — ۲۰۲۶-۱۲-۲۳ — اصلاح شمارهٔ موبایل در تست PG
+- **موضوع:** مولد شمارهٔ تست `'0919' + 6 رقم + phoneSeq` با عبور شمارنده از ۹، شمارهٔ ۱۲ رقمی می‌ساخت و تست‌های بعدی با `INVALID_PHONE` می‌شکستند.
+- **انتخاب:** قالب ثابت ۱۱ رقمی `0919 + ۴ رقم زمان + ۳ رقم شمارنده (پد شده)`.
+- **اثر:** تست‌ها با هر تعداد ورود در یک فایل قابل تکرار شدند.

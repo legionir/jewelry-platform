@@ -104,6 +104,13 @@ import {
   InMemorySalesOrderRepository,
 } from '../contexts/procurement/infrastructure/in-memory.repositories.js';
 import {
+  KyselyRfqRepository,
+  KyselyQuotationRepository,
+  KyselyPurchaseOrderRepository,
+  KyselyChangeRequestRepository,
+  KyselySalesOrderRepository,
+} from '../contexts/procurement/infrastructure/kysely.repositories.js';
+import {
   registerSalesRoutes,
   type SalesRoutesDeps,
 } from '../contexts/sales/presentation/sales.routes.js';
@@ -330,11 +337,17 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerProductionRoutes(app, productionDeps);
 
   const procurementDeps: ProcurementRoutesDeps = {
-    rfqRepository: new InMemoryRfqRepository(),
-    quotationRepository: new InMemoryQuotationRepository(),
-    purchaseOrderRepository: new InMemoryPurchaseOrderRepository(),
-    changeRequestRepository: new InMemoryChangeRequestRepository(),
-    salesOrderRepository: new InMemorySalesOrderRepository(),
+    rfqRepository: db !== undefined ? new KyselyRfqRepository(db) : new InMemoryRfqRepository(),
+    quotationRepository: db !== undefined ? new KyselyQuotationRepository(db) : new InMemoryQuotationRepository(),
+    purchaseOrderRepository: db !== undefined
+      ? new KyselyPurchaseOrderRepository(db)
+      : new InMemoryPurchaseOrderRepository(),
+    changeRequestRepository: db !== undefined
+      ? new KyselyChangeRequestRepository(db)
+      : new InMemoryChangeRequestRepository(),
+    salesOrderRepository: db !== undefined
+      ? new KyselySalesOrderRepository(db)
+      : new InMemorySalesOrderRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };

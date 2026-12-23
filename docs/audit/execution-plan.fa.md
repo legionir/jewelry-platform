@@ -134,3 +134,10 @@
 - ✅ تست هشتم `pg.integration.test.ts`: حساب‌ها، سند دستی، ثبت (post)، برگشت (reverse)، فهرست، رسید چکی و پرداخت نقدی، دفتر و مانده طرف حساب روی Postgres واقعی به‌علاوهٔ بررسی مستقیم ردیف‌ها؛ ۸ تست PG سبز، ۵۷۸ تست API سبز.
 - 📄 تصمیم‌های اتخاذشده در `docs/audit/decisions.fa.md` ثبت شد.
 - ⏳ باقی: procurement/production/QC، keifi/POS، notifications، compliance، discovery، authorization؛ سپس باقی‌مانده‌های فاز ۷، صفحه‌بندی، UI.
+
+### به‌روزرسانی ریپوهای PostgreSQL — گام ۳ (procurement)
+
+- ✅ پنج ریپوی Kysely: `rfqs`، `quotations`، `purchase_orders` (+ `purchase_order_receipts`)، `sales_orders`، `change_requests` با فیلتر/صفحه‌بندی/شمارش `total` و سیم‌کشی در `routes/index.ts` (Kysely وقتی `db` هست، وگرنه in-memory).
+- ✅ migration `038_procurement_alignment`: ستون‌های گمشده (`purchase_orders.received_quantity/returned_quantity`، `sales_orders.expected_delivery_date/notes`) و سیاست‌های RLS دسترسی طرف مقابل (`procurement_party_access`) — ثبت‌شده در `decisions.fa.md` (D-05, D-06).
+- ✅ تست نهم `pg.integration.test.ts`: RFQ → submit → مشاهده تأمین‌کننده → پیش‌فاکتور → پذیرش خریدار → سفارش خرید → پذیرش تأمین‌کننده → رسید → درخواست تغییر → فهرست سفارش فروش، با تأیید مستقیم ردیف‌ها؛ ۹ تست PG سبز، ۵۷۸ تست API سبز.
+- ⏳ باقی: production/QC، keifi/POS، notifications، compliance، discovery، authorization؛ سپس فاز ۷ UI، صفحه‌بندی، Stitch.
