@@ -186,8 +186,9 @@
 
 ## به‌روزرسانی وضعیت — دور پایانی (۲۰۲۶-۱۲-۲۳)
 - 7.10 (BIZ-11): ✅ پیاده‌سازی شد (کامیت `879df76` → ریموت `324db2c0`): بسته‌ی `@jip/subscription-banner` + اتصال در چهار اپ صنفی + نگاشت ۴۰۳ `SUBSCRIPTION_INACTIVE`؛ ۱۷ تست واحد و `ng build` چهار اپ سبز. اسکرین‌شات مرورگر باقی است.
-- 7.11 (BIZ-10): ⏳ باقی (ماتریس در `docs/security/auth-rbac.md`).
-- 7.8 (BIZ-08): endpoint ✅؛ صفحه‌ی ادمین ⏳.
-- BE-CMP-03: ⏳ (ریپوی حافظه‌ای ReportInventoryRepository).
-- بخش ۴ (Stitch): ابزارهای MCP stitch اکنون قابل فراخوانی‌اند؛ تولید صفحات مرجع و اعمال دیزاین‌سیستم در فاز UI باقی است.
+- 7.11 (BIZ-10): ✅ انجام شد (کامیت `dbaa0c6` → ریموت `c80ba2f7`): ماژول `section-roles.ts` به‌عنوان منبع یگانهٔ ماتریس نقش×بخش×پلن (`GUILD_SECTION_IDS`, `PLAN_FEATURE_KEYS`, `GUILD_SECTIONS`) + ۵ تست + §۶ در `docs/security/auth-rbac.md` و §۹ در `PERMISSIONS_MATRIX.md` (D-21).
+- 7.8 (BIZ-08): ✅ انجام شد (کامیت `0c28420` → ریموت `fcb9aa26`): صفحهٔ گزارش درآمد ادمین با DS، فیلتر بازهٔ تاریخ، KPIهای MRR/ARR/دریافتی/طلب باز/overdue/سهم دریافتی، جدول تفکیک ۱۱ وضعیت، حالت بارگذاری/خطا/خالی و رفع باگ واقعی نبود هدر `x-platform-key` در `BillingApiService` (D-22).
+- BE-CMP-03: ✅ انجام شد (کامیت `38bfe5f` → ریموت `73a1900c`): `KyselyReportInventoryRepository` + `complianceReportSources(db)`؛ موجودی گزارش از `lots`/`stock_movements` با BigInt و RLS و نرخ آخرین `rate_observations` تأییدشده محاسبه می‌شود و تراکنش‌های گزارش فروش در production از `KyselyPosTransactionRepository` می‌آید؛ ۳ تست واحد + ۳ تست PG یکپارچه؛ ۶۱۳ تست API سبز (D-23).
+- UI-TS-01 ✅ رفع شد: `pnpm typecheck` ریشه و `pnpm build` همهٔ اپ‌ها سبز؛ `check:lines` (۱۴۲۷ فایل)، `check:a11y`، `check:locale`، `pnpm lint` سبز.
+- بخش ۴ (Stitch): یک فراخوانی `generate_screen_from_text` برای صفحهٔ مرجع داشبورد طلافروش با سیستم طراحی `assets/15039334011766806749` زده شد اما پاسخ `outcome_unknown` بود و شناسهٔ صفحه‌ای تأیید نشد؛ صفحات مرجع هفت بخش و مهاجرت صفحه‌به‌صفحه (۳.۴/۳.۵) همچنان باز است (D-24).
 - تست‌ها: `pnpm typecheck` (ریشه) سبز، `pnpm build` سبز، `pnpm lint` بدون خطا، `check:lines` (۱۴۲۱ فایل، سقف ۶۰۰) سبز، `check:locale` و `check:a11y` سبز، ۱۷ تست جدید بسته‌ی بنر سبز.
