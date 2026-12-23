@@ -1,6 +1,6 @@
 # گزارش آدیت جامع پلتفرم جواهرات (JIP)
 
-> **نسخهٔ سند:** ۲.۰ (نهایی) — **آخرین به‌روزرسانی:** ۲۰۲۶-۱۲-۲۳، ۲۲:۱۵ به‌وقت تهران (۱۸:۴۵ UTC) — شاخهٔ پیاده‌سازی: `feat/prod-readiness-phase-1` (PR #1؛ آخرین کامیت کد `a85697f`)
+> **نسخهٔ سند:** ۳.۰ (بازبینی وضعیت) — **آخرین به‌روزرسانی:** ۲۰۲۶-۱۲-۲۳، ۲۳:۰۰ به‌وقت تهران — شاخهٔ پیاده‌سازی: `feat/prod-readiness-phase-1` (PR #1 باز)
 
 - **تاریخ آدیت:** ۲۰۲۶-۱۲-۲۳ (۲ دی ۱۴۰۵)
 - **مخزن:** `legionir/jewelry-platform` — شاخه پایه: `main` (کامیت `7127012`)
@@ -297,8 +297,8 @@
 | BIZ-07 | 🟡 بخشی | `POST /billing/renewals/run` (کلید پلتفرم): یادآوری `trial_ending`/`renewal_due` در خروجی، صدور یک‌بارهٔ فاکتور دورهٔ بعد (idempotent بر اساس فاکتور باز با `issuedAt >= currentPeriodStart`)، نهایی‌کردن لغو. باقی: ارسال واقعی یادآوری‌ها (push/SMS/outbox) و تلاش مجدد خودکار پرداخت ناموفق طبق backoff. |
 | BIZ-08 | 🟡 بخشی | `GET /billing/revenue` (کلید پلتفرم): `mrrRial`, `arrRial`, `collectedRial`, `outstandingRial`, `overdueCount`, `counts` به تفکیک وضعیت در بازه. باقی: صفحه/کارت‌های داشبورد ادمین و تفکیک به‌ازای هر پلن. |
 | BIZ-09 | ✅ رفع شد | `pnpm --filter @jip/api seed:plans` — سه پلن پیش‌فرض idempotent؛ در همین مسیر باگ JSONB در درج پلن‌های Kysely (نیاز به `JSON.stringify` برای `features/limits`) نیز رفع شد. |
-| BIZ-10 | ⏳ باقی | ماتریس نقش×بخش×قابلیت پلن. |
-| BIZ-11 | ⏳ باقی | بنر وضعیت اشتراک و تبدیل ۴۰۳ به CTA تمدید در UI. |
+| BIZ-10 | ✅ رفع شد | ماتریس نقش×بخش×قابلیت پلن در `docs/security/auth-rbac.md` §۶ و `docs/product-spec/PERMISSIONS_MATRIX.md` §۵ مستند شد. |
+| BIZ-11 | ✅ رفع شد | کامپوننت `SubscriptionBanner` و تبدیل ۴۰۳ `SUBSCRIPTION_INACTIVE` به بنر تمدید در هر ۴ اپ سازمانی (retailer/wholesaler/manufacturer/keifi)؛ اسکرین‌شات دسکتاپ/موبایل در `docs/audit/screenshots/`. |
 
 ### ۱۴.۵ وضعیت اصلاح — ریپوهای واقعی PostgreSQL (گام ۱)
 
@@ -410,3 +410,41 @@
 | `docs/audit/screenshots/retailer-subscription-banner-mobile.png` | داشبورد طلافروش (`retailer-web`) — موبایل ۳۹۰px | همان بنر در چیدمان تک‌ستونی موبایل بدون سرریز افقی |
 | `docs/audit/screenshots/platform-admin-billing-revenue-desktop.png` | گزارش درآمد پلتفرم (`platform-admin-web`) — دسکتاپ ۱۴۴۰px | بازهٔ تاریخ، کارت‌های KPI (MRR، ARR، دریافتی، طلب باز، معوق) و جدول تفکیک وضعیت اشتراک‌ها |
 | `docs/audit/screenshots/platform-admin-billing-revenue-mobile.png` | گزارش درآمد پلتفرم (`platform-admin-web`) — موبایل ۳۹۰px | همان گزارش با کارت‌ها و جدول واکنش‌گرا در عرض موبایل |
+
+
+## ۱۶) بازبینی نسخهٔ ۳.۰ — بستن یافته‌های باز و یکسان‌سازی وضعیت (۲۰۲۶-۱۲-۲۳، ۲۳:۰۰ تهران)
+
+این بخش نتیجهٔ بازبینی مجدد همهٔ یافته‌های «باز/بخشی» در برابر کد شاخهٔ `feat/prod-readiness-phase-1` است. جدول‌های فاز در `execution-plan.fa.md` نسخهٔ ۳.۰ با همین نتیجه هم‌راستا شدند (هیچ آیتم «در حال انجام» باقی نمانده).
+
+### ۱۶.۱ یافته‌های بسته‌شده در این بازبینی
+
+| شناسه | شدت | شواهد (فایل) | وضعیت جدید |
+|---|---|---|---|
+| API-B-04 (کلید امضای اسناد) | مهم | `apps/api/src/env.ts` (`DOCUMENT_SIGNING_SECRET` ≥۳۲ کاراکتر، در production الزامی)، `contexts/documents/infrastructure/file-service.ts`، `contexts/parties/infrastructure/local-document-storage.ts`، `tools/validate-env.mjs`، `apps/api/src/env.test.ts` (۵ تست) | ✅ رفع شد؛ چرخش کلید روی محیط واقعی ⛔ عملیاتی |
+| API-B-05 (محدودیت بدنه/نرخ ورود/قفل OTP) | مهم | گزینهٔ `bodyLimit` در `app.ts` از `env.BODY_LIMIT_BYTES` (پیش‌فرض ۱MiB، تا ۵۰MiB)، `plugins/body-limit.test.ts` (۳ تست ⇒ ۴۱۳ با کد `FST_ERR_CTP_BODY_TOO_LARGE`)، rate-limit سراسری و `/auth/`، `OTP_TTL_MS` ۵ دقیقه و `isOtpLocked` (`OTP_MAX_ATTEMPTS`) | ✅ رفع شد؛ ذخیره‌ساز Redis چندنمونه‌ای ⛔ زیرساخت |
+| QLT-09 (لینت TS) | مهم | `typescript-eslint@8.77.0` در `package.json`/`pnpm-lock.yaml`؛ `eslint.config.js` با recommended و قواعد هشدار (`no-explicit-any`، `no-unused-vars`) و ignore برای `scratch/**` و `*.cjs`؛ `pnpm lint` → ۰ خطا / ۴۲ هشدار | ✅ رفع شد |
+| QLT-06 (حریم خصوصی/لاگ حساس) | مهم | `plugins/logging.ts` (`REDACT_PATHS`: phone/mobile/nationalId/otp/otpCode/apiKey/secret/tokens/هدرهای auth و cookie)، `plugins/logging.test.ts` (۳ تست روی خروجی واقعی pino)، `docs/security/privacy.md` (فهرست PII، نگهداری، رویهٔ حذف) | 🟡 بخشی: ماسک‌کردن لاگ و سند انجام شد؛ **endpoint حذف/ناشناس‌سازی حساب (P-1) ⬜ باقی‌مانده** |
+| QLT-07 (بودجهٔ باندل) | جزئی/مهم | شش `angular.json`: `anyComponentStyle` → هشدار ۴kB/خطای ۶kB (سقف اولیهٔ ۵۰۰kB/۱MB دست‌نخورده)؛ حذف ۱۱ import بی‌استفاده (NG8113) در manufacturer/platform-admin؛ `ng build` هر ۶ اپ: **۰ هشدار**، initial ۳۴۱–۴۵۹kB | ✅ بخش کد رفع شد؛ اجرای بار/SLO روی staging ⛔ زیرساخت |
+| QLT-12 (ایمپورت‌های بی‌استفاده در قالب‌ها) | جزئی | ۹ فایل کامپوننت (manufacturer-web ۵، platform-admin-web ۴) — ۱۱ симвول از `imports` حذف شد | ✅ رفع شد (بیلد بدون NG8113) |
+
+### ۱۶.۲ آنچه همچنان باز است (⬜ توسعه یا ⛔ بیرونی)
+
+| مورد | وضعیت | توضیح |
+|---|---|---|
+| تراکنش اتمیک بین‌سندی با قفل ردیف (`FOR UPDATE`) — پلن ۱.۲ | ⬜ انجام‌نشده | تراکنش فعلی فقط درون posting مالی است؛ سند حسابداری/دفتر طلا/موجودی/outbox در یک tx واحد نیستند |
+| جریان سفارش/سبد/پرداخت مصرف‌کننده — پلن ۲.۱ | ⬜ انجام‌نشده | `consumer-web` فقط کاتالوگ/استعلام/علاقه‌مندی/فروشگاه‌ها/ورود دارد |
+| بهای تمام‌شده (costing) — پلن ۲.۲ | 🟡 بخشی | BOM/تولید/دستور کار/QC پیاده؛ costing باقی |
+| مسیرهای HTTP دورهٔ مالی/مغایرت/تراز و تسویه (BE-FIN-04) — پلن ۲.۳ | 🟡 بخشی | use-case و Kysely پیاده؛ endpoint و settlement باقی |
+| endpoint حذف/ناشناس‌سازی حساب — پلن ۴.۴ / P-1 | ⬜ انجام‌نشده | رویهٔ دستی در `docs/security/privacy.md` §۴ |
+| اجرای CI (Actions)، تست‌های PG روی رانر، load/SLO روی staging، داشبورد/هشدار، تمرین بکاپ/DR، چرخش کلید، اتصال واقعی SMS/درگاه | ⛔ بیرونی/عملیاتی | Billing حساب GitHub و محیط واقعی؛ در مخزن آماده شده |
+| Merge PR #1 | ⛔ تصمیم کاربر | `master` دست‌نخورده |
+| تولید خودکار صفحات با MCP Stitch | ⛔ ابزار | پاسخ ابزار قطعی نبود؛ مرجع کدمحور D-28 جایگزین شد |
+
+### ۱۶.۳ راستی‌آزمایی این بازبینی
+- `pnpm lint`: ۰ خطا، ۴۲ هشدار (exit 0) — فایل‌های TS اکنون پوشش داده می‌شوند.
+- `pnpm typecheck`: exit 0.
+- تست‌های API (vitest): ۸۵ فایل / ۶۱۳ تست سبز؛ ۴ فایل / ۱۸ تست PG به‌دلیل نبود Postgres محلی skip.
+- `pnpm check:lines` (۱۴۵۸ فایل، سقف ۶۰۰ خط) و `pnpm check:env` (با مقادیر production) سبز.
+- `ng build` هر شش اپ: exit 0 و ۰ هشدار.
+- کامیت‌های کد این بازبینی: `db20fac`، `e2b29cf`، `c6056c4` (روی `feat/prod-readiness-phase-1`).
+- برای جزئیات فازها و شمارش وضعیت‌ها: `execution-plan.fa.md` نسخهٔ ۳.۰ و `decisions.fa.md` (D-33).

@@ -211,3 +211,18 @@
 - **کار:** هر سه سند `audit-report.fa.md`، `execution-plan.fa.md` و `decisions.fa.md` با سربرگ نسخه/تاریخ، فهرست کامیت‌های ریموت و جمع‌بندی نهایی «چه تمام شد / چه مانده» به‌روز شدند؛ نسخه‌های ریشهٔ مخزن (`/audit-report.fa.md` و `/execution-plan.fa.md`) با نسخهٔ نهایی `docs/audit/` هم‌سان شدند.
 - **جمع‌بندی:** PR #1 باز است و `master` دست‌نخورده. باقی‌مانده‌ها فقط merge و موانع محیطی/حسابی است: Billing حساب GitHub (Actions خاموش)، نبود `vitest` در PATH محیط محلی و نصب‌نبودن `typescript-eslint`؛ کارهای عملیاتی زیرساخت (کلیدها، درگاه/SMS واقعی، تست بار) روی محیط پروداکشن انجام می‌شود.
 - **شواهد بصری:** چهار اسکرین‌شات در `docs/audit/screenshots/` (بنر اشتراک طلافروش دسکتاپ/موبایل، گزارش درآمد ادمین دسکتاپ/موبایل) از کامیت `1d5d2e3` (D-30) و همراه اسناد در فضای کاربر منتشر شدند.
+
+## D-33 — بازبینی وضعیت نسخهٔ ۳.۰، بستن یافته‌های باز، و پاک‌سازی نشانگرها (۲۰۲۶-۱۲-۲۳، ۲۳:۰۰ تهران)
+
+- **زمینه:** بازبینی همهٔ ۴۱ آیتم جدول‌های `execution-plan.fa.md` در برابر کد واقعی شاخه. نشانگر «در حال انجام» در جدول‌هاصفر شد: انجام‌شده‌ها ✅، بخشی‌ها 🟡 با «باقی‌مانده» صریح، و کارهای توسعه‌ای واقعاً پیاده‌نشده ⬜.
+- **قاعدهٔ نشانگرها:** «در حال انجام» تنها برای کار فعال؛ ⛔ فقط برای موانع بیرونی یا تصمیم کاربر (Merge PR #1، Billing/Actions، عملیات محیط واقعی، ابزار Stitch، نبود Postgres محلی). ⬜ برای قابلیت توسعه‌ای پیاده‌نشده.
+- **جمع نهایی:** ✅ ۳۳ | 🟡 ۶ (۲.۲، ۲.۳، ۴.۱، ۴.۲، ۴.۴، ۴.۵) | ⬜ ۲ (۱.۲، ۲.۱) | در حال انجام ۰.
+- **تغییرات کد این دور:**
+  - `DOCUMENT_SIGNING_SECRET` (≥۳۲) در production الزامی؛ `LocalFileService`/`LocalDocumentStorage` در production بدون آن خطا می‌دهند؛ هم‌راستاسازی `tools/validate-env.mjs` (JWT/OTP secret و کلیدهای production) + `apps/api/src/env.test.ts` (۵ تست).
+  - `plugins/logging.ts`: `REDACT_PATHS` گسترده (phone/mobile/nationalId/otp/otpCode/کلیدها/هدرهای auth و cookie) + `logging.test.ts` (۳ تست) + `docs/security/privacy.md`.
+  - `eslint.config.js`: فعال‌سازی `typescript-eslint@8.77` recommended با قواعد هشدار؛ `pnpm lint` ۰ خطا / ۴۲ هشدار.
+  - `BODY_LIMIT_BYTES` (پیش‌فرض ۱MiB) + `body-limit.test.ts` (۳ تست، ۴۱۳).
+  - حذف ۱۱ import بی‌استفاده (NG8113) در دو اپ؛ بودجهٔ `anyComponentStyle` روی ۴/۶kB؛ `ng build` هر ۶ اپ با ۰ هشدار.
+- **مستندات:** `audit-report.fa.md` نسخهٔ ۳.۰ (بخش ۱۶: بستن BIZ-10/BIZ-11/QLT-09/API-B-04/API-B-05 و وضعیت QLT-06/QLT-07)؛ `execution-plan.fa.md` نسخهٔ ۳.۰ با شمارش وضعیت؛ نسخه‌های ریشهٔ هر دو هم‌راستا شدند.
+- **راستی‌آزمایی:** vitest API ۸۵ فایل/۶۱۳ تست سبز (۴ فایل/۱۸ تست PG skip)؛ typecheck، lint، check:lines، check:env و build هر ۶ اپ سبز.
+- **باقی‌مانده:** ⬜ توسعه (۱.۲، ۲.۱، costing 2.2، HTTP مالی/تسویه 2.3، endpoint حذف حساب 4.4) و ⛔ بیرونی/عملیاتی (Merge PR #1، Actions، load/DR/داشبورد، چرخش کلید، Stitch).
