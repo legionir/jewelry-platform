@@ -154,3 +154,53 @@ export interface FaAuditEntriesTable {
   previous_hash: string | null;
   hash: string;
 }
+
+/** جدول idempotency ثبت‌های اتمیک بین‌دامنه‌ای (046). */
+export interface AtomicPostingsTable {
+  id: Generated<string>;
+  organization_id: string;
+  idempotency_key: string;
+  kind: string;
+  status: Generated<string>;
+  result: unknown | null;
+  created_at: Generated<Date>;
+  completed_at: Date | null;
+}
+
+/** جدول سربرگ تسویه‌نامه‌های طرف‌حساب (046). */
+export interface SettlementsTable {
+  id: Generated<string>;
+  organization_id: string;
+  number: string;
+  party_id: string;
+  date: string;
+  method: string;
+  amount_rial: string;
+  description: Generated<string>;
+  journal_entry_id: string;
+  metal_movement_id: string | null;
+  stock_movement_id: string | null;
+  posted_by: string;
+  created_at: Generated<Date>;
+}
+
+/** جدول سفارش‌های مصرف‌کننده (047). */
+export interface ConsumerOrdersTable {
+  id: Generated<string>;
+  organization_id: string;
+  consumer_id: string;
+  number: string;
+  seller_org_id: string;
+  status: Generated<string>;
+  items: unknown;
+  total_rial: string;
+  note: Generated<string>;
+  payment_method: string | null;
+  payment_ref: string | null;
+  paid_at: Date | null;
+  fulfilled_at: Date | null;
+  cancelled_at: Date | null;
+  cancel_reason: string | null;
+  created_at: Generated<Date>;
+  updated_at: Generated<Date>;
+}

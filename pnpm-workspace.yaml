@@ -8,3 +8,11 @@ allowBuilds:
   esbuild: true
   lmdb: true
   msgpackr-extract: true
+
+# Supply-chain policy: quarantine packages published within the last 24h.
+# Both exclusions are transitive deps of typescript-eslint@8.77.0 flagged on
+# 2026-12-23 and are trusted isaacs packages.
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - minimatch
+  - '@isaacs/nonrecursive-glob-match'

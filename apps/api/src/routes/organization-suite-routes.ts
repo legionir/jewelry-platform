@@ -53,10 +53,14 @@ import {
 } from '../contexts/financial-accounting/presentation/financial.routes.js';
 import {
   KyselyAccountRepository,
+  KyselyFaAuditRepository,
   KyselyFaPaymentRepository,
   KyselyFaReceiptRepository,
+  KyselyFiscalPeriodRepository,
   KyselyJournalEntryRepository,
+  KyselyJournalReviewRepository,
   KyselyPartyLedgerRepository,
+  KyselyReconciliationRepository,
 } from '../contexts/financial-accounting/infrastructure/kysely.repositories.js';
 import {
   InMemoryAccountRepository,
@@ -64,7 +68,29 @@ import {
   InMemoryPartyLedgerRepository,
   InMemoryReceiptRepository,
   InMemoryPaymentRepository as InMemoryFaPaymentRepository,
+  InMemoryFiscalPeriodRepository,
+  InMemoryReconciliationRepository,
+  InMemoryAuditRepository,
+  InMemoryJournalReviewRepository,
 } from '../contexts/financial-accounting/infrastructure/in-memory.repositories.js';
+import {
+  registerFinancialOpsRoutes,
+  type FinancialOpsRoutesDeps,
+} from '../contexts/financial-accounting/presentation/financial-ops.routes.js';
+import { KyselySettlementRepository } from '../contexts/financial-accounting/infrastructure/kysely.settlement.repository.js';
+import { InMemorySettlementRepository } from '../contexts/financial-accounting/infrastructure/in-memory.settlement.repository.js';
+import {
+  createPgAtomicPostingExecutor,
+  InMemoryAtomicPostingExecutor,
+} from '../contexts/shared/infrastructure/atomic-posting.js';
+import { InMemoryOutboxRepository } from '../contexts/outbox/infrastructure/in-memory.repositories.js';
+import { createKyselyOutboxRepository } from '../contexts/outbox/infrastructure/kysely.repositories.js';
+import {
+  registerConsumerOrdersRoutes,
+} from '../contexts/consumer-orders/presentation/consumer-orders.routes.js';
+import { KyselyConsumerOrderRepository } from '../contexts/consumer-orders/infrastructure/kysely.consumer-order.repository.js';
+import { InMemoryConsumerOrderRepository } from '../contexts/consumer-orders/infrastructure/in-memory.consumer-order.repository.js';
+import type { OutboxMessage } from '../contexts/outbox/domain/outbox-message.js';
 import {
   registerInventoryRoutes,
   type InventoryRoutesDeps,
@@ -172,18 +198,69 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
   };
   registerGoldLedgerRoutes(app, goldLedgerDeps);
 
+  const accountRepository = db !== undefined ? new KyselyAccountRepository(db) : new InMemoryAccountRepository();
+  const journalEntryRepository = db !== undefined
+    ? new KyselyJournalEntryRepository(db)
+    : new InMemoryJournalEntryRepository();
+  const partyLedgerRepository = db !== undefined
+    ? new KyselyPartyLedgerRepository(db)
+    : new InMemoryPartyLedgerRepository();
   const financialDeps: FinancialRoutesDeps = {
-    accountRepository: db !== undefined ? new KyselyAccountRepository(db) : new InMemoryAccountRepository(),
-    journalEntryRepository: db !== undefined
-      ? new KyselyJournalEntryRepository(db)
-      : new InMemoryJournalEntryRepository(),
-    partyLedgerRepository: db !== undefined
-      ? new KyselyPartyLedgerRepository(db)
-      : new InMemoryPartyLedgerRepository(),
+    accountRepository,
+    journalEntryRepository,
+    partyLedgerRepository,
     receiptRepository: db !== undefined ? new KyselyFaReceiptRepository(db) : new InMemoryReceiptRepository(),
     paymentRepository: db !== undefined ? new KyselyFaPaymentRepository(db) : new InMemoryFaPaymentRepository(),
   };
   registerFinancialRoutes(app, financialDeps);
+
+  const settlementRepository = db !== undefined
+    ? new KyselySettlementRepository(db)
+    : new InMemorySettlementRepository();
+  const inMemoryOutbox = new InMemoryOutboxRepository();
+  const atomicPosting = db !== undefined
+    ? createPgAtomicPostingExecutor(db)
+    : new InMemoryAtomicPostingExecutor({
+        insertJournalEntry: async (entry) => {
+          await journalEntryRepository.create(entry);
+        },
+        insertPartyLedgerEntry: async (entry) => {
+          await partyLedgerRepository.create(entry);
+        },
+        appendMetalMovement: async (movement) => {
+          await metalMovementRepository.append(movement);
+        },
+        appendStockMovement: async (movement) => {
+          const stockRepo = inventoryDeps.stockMovementRepository as unknown as {
+            append?: (item: typeof movement) => Promise<unknown>;
+          };
+          if (typeof stockRepo.append === 'function') await stockRepo.append(movement);
+        },
+        insertSettlement: async (settlement) => {
+          await (settlementRepository as InMemorySettlementRepository).create(settlement);
+        },
+        enqueueOutbox: async (message) => {
+          await inMemoryOutbox.create(message as OutboxMessage);
+        },
+      });
+  const financialOpsDeps: FinancialOpsRoutesDeps = {
+    accountRepository,
+    journalEntryRepository,
+    partyLedgerRepository,
+    fiscalPeriodRepository: db !== undefined
+      ? new KyselyFiscalPeriodRepository(db)
+      : new InMemoryFiscalPeriodRepository(),
+    reconciliationRepository: db !== undefined
+      ? new KyselyReconciliationRepository(db)
+      : new InMemoryReconciliationRepository(),
+    auditRepository: db !== undefined ? new KyselyFaAuditRepository(db) : new InMemoryAuditRepository(),
+    journalReviewRepository: db !== undefined
+      ? new KyselyJournalReviewRepository(db)
+      : new InMemoryJournalReviewRepository(),
+    settlementRepository,
+    atomicPosting,
+  };
+  registerFinancialOpsRoutes(app, financialOpsDeps);
 
   const inventoryDeps: InventoryRoutesDeps = {
     warehouseRepository: db !== undefined ? new KyselyWarehouseRepository(db) : new InMemoryWarehouseRepository(),
@@ -217,5 +294,16 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
     clock: systemClock,
     idGenerator: uuidGenerator,
   };
+
   registerNotificationRoutes(app, notificationDeps);
+
+  const consumerOrderDeps = {
+    orders: db !== undefined
+      ? new KyselyConsumerOrderRepository(db)
+      : new InMemoryConsumerOrderRepository(),
+    outbox: db !== undefined ? createKyselyOutboxRepository(db) : new InMemoryOutboxRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+  registerConsumerOrdersRoutes(app, consumerOrderDeps);
 }

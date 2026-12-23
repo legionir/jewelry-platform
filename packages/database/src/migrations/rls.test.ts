@@ -6,9 +6,10 @@
  *  2. runner روی دیتابیس خالی همه را applied می‌کند (ترتیب ثبت‌شده).
  *  3. enableOrgRls سیاست fail-closed با tenant_isolation و app.current_organization_id می‌سازد.
  *  4. enableChildRls سیاست مبتنی بر EXISTS روی جدول والد می‌سازد.
- *  5. نام migrationها یکتا و مرتب‌اند و همه فایل‌های 001 تا 030 رجیستر شده‌اند.
+ *  5. نام migrationها یکتا و مرتب‌اند و همه فایل‌های migration روی دیسک رجیستر شده‌اند.
  */
 
+import { readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import {
   Kysely,
@@ -77,40 +78,15 @@ function createRecordingDb(): { db: Kysely<Database>; driver: RecordingDriver } 
   return { db, driver };
 }
 
-const EXPECTED_MIGRATIONS = [
-  '001_initial',
-  '003_parties',
-  '004_catalog',
-  '005_network',
-  '006_fix_child_rls',
-  '007_billing',
-  '008_gold_ledger',
-  '009_inventory',
-  '010_financial_accounting',
-  '011_production',
-  '012_procurement',
-  '013_sales',
-  '014_pricing',
-  '015_keifi',
-  '016_documents',
-  '017_reporting',
-  '018_discovery',
-  '019_platform_admin',
-  '020_authorization',
-  '021_import',
-  '022_compliance',
-  '023_ops_notifications',
-  '024_outbox_envelope',
-  '025_identity_credentials',
-  '026_membership_roles',
-  '027_role_permissions',
-  '028_catalog_compliance_listings',
-  '029_pricing_observations',
-  '030_network_trade_refs',
-];
+// Expected list is derived from the migration files on disk so adding a new
+// migration only requires registering it in ./index.ts.
+const EXPECTED_MIGRATIONS = readdirSync(new URL('.', import.meta.url))
+  .filter((file) => /^\d{3}_.*\.ts$/.test(file))
+  .map((file) => file.replace(/\.ts$/, ''))
+  .sort();
 
 describe('migrations registry', () => {
-  it('همه فایل‌های 001 تا 024 رجیستر شده‌اند، یکتا و مرتب‌اند', () => {
+  it('همه فایل‌های migration رجیستر شده‌اند، یکتا و مرتب‌اند', () => {
     const names = migrations.map((migration) => migration.name);
     expect(names).toEqual(EXPECTED_MIGRATIONS);
     expect(new Set(names).size).toBe(names.length);

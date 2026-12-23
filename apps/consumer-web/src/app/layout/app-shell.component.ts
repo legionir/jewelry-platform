@@ -15,6 +15,7 @@ const SECTION_NAMES: Record<string, string> = {
   sellers: 'فروشندگان',
   inquiry: 'استعلام جدید',
   favorites: 'علاقه‌مندی‌ها',
+  orders: 'سفارش‌های من',
 };
 
 @Component({
@@ -39,6 +40,7 @@ export class AppShellComponent {
       { label: 'فروشندگان', link: '/sellers' },
       { label: 'استعلام جدید', link: '/inquiry' },
       { label: 'علاقه‌مندی‌ها', link: '/favorites' },
+      { label: 'سفارش‌های من', link: '/orders' },
     ];
   });
 

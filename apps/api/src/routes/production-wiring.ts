@@ -3,6 +3,9 @@
  */
 import type { Database } from '@jip/database';
 import type { ProductionRoutesDeps } from '../contexts/production/presentation/production.routes.js';
+import type { ProductionCostRoutesDeps } from '../contexts/production/presentation/production-cost.routes.js';
+import { InMemoryProductionCostRepository } from '../contexts/production/infrastructure/in-memory.repositories.js';
+import { KyselyProductionCostRepository } from '../contexts/production/infrastructure/costing.kysely.js';
 import {
   InMemoryBomRepository,
   InMemoryFinishedGoodsReceiptRepository,
@@ -45,6 +48,18 @@ export function buildProductionDeps(db: import('kysely').Kysely<Database> | unde
     qcRepository: db !== undefined ? new KyselyQcRepository(db) : new InMemoryQcRepository(),
     finishedGoodsReceiptRepository: db !== undefined
       ? new KyselyFinishedGoodsReceiptRepository(db) : new InMemoryFinishedGoodsReceiptRepository(),
+    clock: systemClock,
+    idGenerator: uuidGenerator,
+  };
+}
+
+
+export function buildProductionCostDeps(db: import('kysely').Kysely<Database> | undefined): ProductionCostRoutesDeps {
+  return {
+    productionOrderRepository: db !== undefined
+      ? new KyselyProductionOrderRepository(db) : new InMemoryProductionOrderRepository(),
+    productionCostRepository: db !== undefined
+      ? new KyselyProductionCostRepository(db) : new InMemoryProductionCostRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };

@@ -15,6 +15,12 @@ export interface UserRepository {
   findById(id: string): Promise<User | null>;
   create(input: { id: string; phone: string; phoneVerifiedAt: Date }): Promise<User>;
   updateStatus(id: string, status: UserStatus): Promise<User | null>;
+  anonymize(id: string, replacementPhone: string, now: Date): Promise<User | null>;
+}
+
+/** Atomic account erasure workflow (identity + sessions + credentials + memberships). */
+export interface AccountDeletionRepository {
+  deleteAndAnonymize(userId: string, now: Date): Promise<'deleted' | 'already_deleted' | 'not_found'>;
 }
 
 /** رکورد challenge یک‌بارمصرف در لایه application. */
@@ -47,6 +53,7 @@ export interface OtpRepository {
   incrementAttempts(id: string): Promise<number>;
   /** تعداد challengeهای صادرشده برای شماره در بازه زمانی (برای rate limit). */
   countRecent(phone: string, purpose: string, since: Date): Promise<number>;
+  deleteForPhone(phone: string): Promise<void>;
 }
 
 /** پورت دسترسی به نشست‌ها. */

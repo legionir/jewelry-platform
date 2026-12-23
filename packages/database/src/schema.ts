@@ -13,6 +13,8 @@
 import type { Generated } from 'kysely';
 import type {
   AccountsTable,
+  AtomicPostingsTable,
+  ConsumerOrdersTable,
   AdminAuditEntriesTable,
   BomsTable,
   BrandsTable,
@@ -61,6 +63,7 @@ import type {
   PricingRulesTable,
   ProductionAuditEntriesTable,
   ProductionOrdersTable,
+  ProductionCostSnapshotsTable,
   ProviderRecordsTable,
   PurchaseOrderReceiptsTable,
   PurchaseOrdersTable,
@@ -78,6 +81,7 @@ import type {
   SalesShipmentsTable,
   SellerProfilesTable,
   SensitiveApprovalsTable,
+  SettlementsTable,
   StockMovementsTable,
   StoredFilesTable,
   SubscriptionsTable,
@@ -432,6 +436,9 @@ export interface Database {
   reservations: ReservationsTable;
   stock_movements: StockMovementsTable;
   accounts: AccountsTable;
+  atomic_postings: AtomicPostingsTable;
+  settlements: SettlementsTable;
+  consumer_orders: ConsumerOrdersTable;
   journal_entries: JournalEntriesTable;
   journal_lines: JournalLinesTable;
   party_ledger_entries: PartyLedgerEntriesTable;
@@ -443,6 +450,7 @@ export interface Database {
   journal_reviews: JournalReviewsTable;
   fa_audit_entries: FaAuditEntriesTable;
   production_orders: ProductionOrdersTable;
+  production_cost_snapshots: ProductionCostSnapshotsTable;
   boms: BomsTable;
   routings: RoutingsTable;
   work_orders: WorkOrdersTable;
@@ -531,6 +539,9 @@ export const TENANT_SCOPED_TABLES = [
   'stock_movements',
   'accounts',
   'journal_entries',
+  'atomic_postings',
+  'consumer_orders',
+  'settlements',
   'journal_lines',
   'party_ledger_entries',
   'fa_receipts',

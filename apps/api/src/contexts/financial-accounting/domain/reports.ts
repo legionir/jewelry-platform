@@ -54,6 +54,7 @@ export const DEFAULT_AGING_BUCKETS: readonly AgingBucketSpec[] = [
   { label: 'current', maxDays: 0 },
   { label: '1-30', maxDays: 30 },
   { label: '31-60', maxDays: 60 },
+  { label: '61-90', maxDays: 90 },
   { label: '90+', maxDays: null },
 ];
 
@@ -146,7 +147,9 @@ export function computeAgingReport(
     if (line.partyId === undefined) continue;
     const posted = Date.parse(dates[index] ?? '');
     if (Number.isNaN(posted)) continue;
-    const ageDays = Math.max(0, Math.floor((asOf - posted) / 86_400_000));
+    // خطی که تاریخش بعد از asOfDate است هنوز در گزارش سن نیامده است.
+    if (posted > asOf) continue;
+    const ageDays = Math.floor((asOf - posted) / 86_400_000);
     const bucket = buckets.find((candidate) => candidate.maxDays === null || ageDays <= candidate.maxDays);
     if (bucket === undefined) continue;
     const key = `${line.partyId}|${bucket.label}`;

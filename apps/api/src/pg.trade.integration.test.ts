@@ -53,17 +53,19 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
   });
 
   let phoneSeq = 0;
+  // پیشوند یکتا در هر پردازش/فایل تا فایل‌های PG که موازی اجرا می‌شوند شمارهٔ یکسان نسازند
+  // (Date.now() در شروع هم‌زمان فایل‌ها یکسان می‌شد و OTP یکی روی دیگری می‌افتاد ⇒ OTP_INVALID).
+  const phonePrefix = String((Math.floor(Math.random() * 10_000) + process.pid) % 10_000).padStart(4, '0');
   function nextPhone(): string {
     phoneSeq += 1;
-    const tail = String(Date.now() % 10_000_000).padStart(7, '0');
-    // ۱۱ رقم ثابت: ۰۹۱۹ + ۴ رقم زمان + ۳ رقم شمارنده (فقط ۰–۹ بودن شمارنده کافی نبود).
-    return '0919' + tail.slice(0, 4) + String(phoneSeq % 1000).padStart(3, '0');
+    // ۱۱ رقم ثابت: ۰۹۱۹ + ۴ رقم یکتای پردازش + ۳ رقم شمارنده.
+    return '0919' + phonePrefix + String(phoneSeq % 1000).padStart(3, '0');
   }
 
   async function login(): Promise<{ token: string; orgId: string }> {
     const phone = nextPhone();
     // هر ورود IP مجزا دارد تا محدودیت ۵ درخواست/دقیقه OTP روی یک IP فعال نشود.
-    const remoteAddress = `10.20.${Math.floor(phoneSeq / 200)}.${(phoneSeq % 200) + 1}`;
+    const remoteAddress = `10.${20 + (Number(phonePrefix) % 180)}.${Math.floor(phoneSeq / 200)}.${(phoneSeq % 200) + 1}`;
     const req = await app.inject({ method: 'POST', url: '/auth/otp/request', payload: { phone }, remoteAddress });
     expect(req.statusCode, JSON.stringify(req.json())).toBe(200);
     const verify = await app.inject({

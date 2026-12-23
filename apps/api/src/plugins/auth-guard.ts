@@ -14,6 +14,7 @@
 
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { verifyAccessToken } from '../contexts/identity/domain/jwt.js';
+import type { UserRepository } from '../contexts/identity/application/ports.js';
 
 /** هویت کاربر احرازشده در طول request. */
 export interface AuthenticatedUser {
@@ -72,6 +73,7 @@ function unauthorized(message: string): { error: { code: string; message: string
 
 export interface AuthGuardOptions {
   jwtSecret: string;
+  userRepository?: UserRepository;
 }
 
 /** ثبت hook احراز هویت روی نمونه Fastify. */
@@ -103,6 +105,12 @@ export function registerAuthGuard(app: FastifyInstance, options: AuthGuardOption
       return reply.status(401).send(unauthorized(message));
     }
 
+    if (options.userRepository !== undefined) {
+      const user = await options.userRepository.findById(result.claims.sub);
+      if (user === null || user.status !== 'active') {
+        return reply.status(401).send(unauthorized('حساب فعال نیست.'));
+      }
+    }
     request.user = { id: result.claims.sub, phone: result.claims.phone };
   });
 }

@@ -22,6 +22,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.app.json",
     "serve": "node -e \"console.log('Run `ng serve` after Angular CLI is available')\"",
-    "typecheck": "tsc -p tsconfig.app.json --noEmit"
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "test": "pnpm --filter @jip/api exec vitest run --config vitest.consumer-web.config.ts"
   }
 }
