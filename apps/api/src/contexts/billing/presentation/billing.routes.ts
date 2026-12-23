@@ -279,8 +279,19 @@ export function registerBillingRoutes(
   });
 
   app.get('/invoices', async (request) => {
-    const query = z.object({ organizationId: z.string() }).parse(request.query);
-    return listInvoices({ invoiceRepository: deps.invoiceRepository }, query.organizationId);
+    const query = z
+      .object({
+        organizationId: z.string(),
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
+      .parse(request.query);
+    const invoices = await listInvoices({ invoiceRepository: deps.invoiceRepository }, query.organizationId);
+    if (query.limit === undefined && query.offset === undefined) {
+      return invoices;
+    }
+    const start = query.offset ?? 0;
+    return invoices.slice(start, start + (query.limit ?? 100));
   });
 
   app.get('/invoices/:id', async (request) => {

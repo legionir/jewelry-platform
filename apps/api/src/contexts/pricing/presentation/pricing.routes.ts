@@ -1,6 +1,7 @@
 /** Pricing routes. */
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 import { PricingError } from '../domain/errors.js';
 import type { Clock, IdGenerator, PriceListRepository, RuleRepository, SnapshotRepository } from '../application/ports.js';
 import { addPricingRuleUseCase, createPriceListUseCase, snapshotPriceUseCase } from '../application/pricing.js';
@@ -67,8 +68,15 @@ export function registerPricingRoutes(app: FastifyInstance, deps: PricingRoutesD
   });
 
   app.get('/pricing/lists', async (request) => {
+    const q = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
+      .parse(request.query);
     const items = await deps.priceLists.list(orgOf(request));
-    return { data: items, total: items.length };
+    const page = sliceList(items, q);
+    return { data: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore };
   });
 
   app.post('/pricing/lists/:id/rules', async (request, reply) => {

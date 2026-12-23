@@ -1,5 +1,7 @@
 /** Documents routes. */
 import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 import { DocumentsError } from '../domain/errors.js';
 import type { Clock, FileRepository, FileStorage, IdGenerator, TemplateRepository, VersionRepository } from '../application/ports.js';
 import { addTemplateVersionUseCase, createTemplateUseCase, getFileUrlUseCase, listFilesUseCase, uploadFileUseCase } from '../application/documents.js';
@@ -33,8 +35,15 @@ export function registerDocumentsRoutes(app: FastifyInstance, deps: DocumentsRou
   });
 
   app.get('/documents/templates', async (request) => {
+    const q = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
+      .parse(request.query);
     const items = await deps.templates.list(orgOf(request));
-    return { data: items, total: items.length };
+    const page = sliceList(items, q);
+    return { data: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore };
   });
 
   app.post('/documents/templates/:id/versions', async (request, reply) => {

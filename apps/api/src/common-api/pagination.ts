@@ -140,3 +140,32 @@ export function paginateCursor<T extends { id: string; createdAt: Date }>(
     nextCursor: hasMore && last !== undefined ? encodeCursor(last.createdAt, last.id) : null,
   };
 }
+
+/** سقف limit برای لیست‌های ساده؛ پیش‌فرض ۱۰۰. */
+export const LIST_DEFAULT_LIMIT = 100;
+export const LIST_MAX_LIMIT = 500;
+
+/**
+ * برش اختیاری یک لیست کامل با limit/offset از query.
+ * بدون هیچ‌کدام از پارامترها، آرایه بدون تغییر برگردانده می‌شود (سازگاری با کلاینت قبلی)؛
+ * مقدار limit بین ۱ و LIST_MAX_LIMIT محدود می‌شود.
+ */
+export function sliceList<T>(
+  items: readonly T[],
+  query: { limit?: number | undefined; offset?: number | undefined },
+): { items: T[]; total: number; limit: number | null; offset: number; hasMore: boolean } {
+  const total = items.length;
+  const offset = Math.max(0, query.offset ?? 0);
+  if (query.limit === undefined && query.offset === undefined) {
+    return { items: [...items], total, limit: null, offset: 0, hasMore: false };
+  }
+  const limit = Math.min(LIST_MAX_LIMIT, Math.max(1, query.limit ?? LIST_DEFAULT_LIMIT));
+  const page = items.slice(offset, offset + limit);
+  return { items: page, total, limit, offset, hasMore: offset + page.length < total };
+}
+
+/** اسکیمای zod مشترک برای query لیست‌ها (limit/offset اختیاری). */
+export const listQueryShape = {
+  limit: { type: 'number' as const },
+  offset: { type: 'number' as const },
+};
