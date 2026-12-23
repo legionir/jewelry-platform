@@ -172,7 +172,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Apply migrations as schema owner
         run: DATABASE_URL="$OWNER_URL" pnpm --filter @jip/api migrate
-      - name: Re-run migrations (idempotency: all skipped)
+      - name: "Re-run migrations (idempotency: all skipped)"
         run: DATABASE_URL="$OWNER_URL" pnpm --filter @jip/api migrate
       - name: Create non-superuser application role
         run: psql "$OWNER_URL" -v ON_ERROR_STOP=1 -f tools/pg-rls-role.sql
