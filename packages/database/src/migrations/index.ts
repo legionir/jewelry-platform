@@ -43,6 +43,7 @@ import { migration as catalogComplianceListings } from './028_catalog_compliance
 import { migration as pricingObservations } from './029_pricing_observations.ts';
 import { migration as networkTradeRefs } from './030_network_trade_refs.ts';
 import { migration as catalogBrandsCategories } from './031_catalog_brands_categories.ts';
+import { migration as invoiceNumberSequence } from './032_invoice_number_sequence.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -75,6 +76,7 @@ export const migrations: readonly Migration[] = [
   pricingObservations,
   networkTradeRefs,
   catalogBrandsCategories,
+  invoiceNumberSequence,
 ];
 
 export { runMigrations } from './runner.ts';

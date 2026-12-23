@@ -66,6 +66,10 @@ import {
   InMemoryRelationshipRepository,
   InMemoryConsentRepository,
 } from '../contexts/network/infrastructure/in-memory.repositories.js';
+import {
+  KyselyConsentRepository,
+  KyselyRelationshipRepository,
+} from '../contexts/network/infrastructure/kysely.repositories.js';
 import { InMemoryTradeReferenceRepository } from '../contexts/network/infrastructure/trade-reference.repository.js';
 import {
   registerNotificationRoutes,
@@ -138,8 +142,8 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
   registerInventoryRoutes(app, inventoryDeps);
 
   const networkDeps: NetworkRoutesDeps = {
-    relationshipRepository: new InMemoryRelationshipRepository(),
-    consentRepository: new InMemoryConsentRepository(),
+    relationshipRepository: db !== undefined ? new KyselyRelationshipRepository(db) : new InMemoryRelationshipRepository(),
+    consentRepository: db !== undefined ? new KyselyConsentRepository(db) : new InMemoryConsentRepository(),
     tradeReferences: new InMemoryTradeReferenceRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,

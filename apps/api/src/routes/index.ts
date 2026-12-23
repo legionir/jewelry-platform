@@ -25,6 +25,25 @@ import {
   type BillingRoutesDeps,
 } from '../contexts/billing/presentation/billing.routes.js';
 import {
+  KyselyInvoiceRepository,
+  KyselyPaymentRepository,
+  KyselyPlanRepository,
+  KyselySubscriptionRepository,
+} from '../contexts/billing/infrastructure/kysely.repositories.js';
+import {
+  KyselyBrandRepository,
+  KyselyCategoryRepository,
+  KyselyDesignRepository,
+  KyselyFamilyRepository,
+  KyselySkuRepository,
+  KyselyVariantRepository,
+} from '../contexts/catalog/infrastructure/kysely.repositories.js';
+import {
+  KyselyContactRepository,
+  KyselyDocumentRepository,
+  KyselyPartyRepository,
+} from '../contexts/parties/infrastructure/kysely.repositories.js';
+import {
   registerCatalogRoutes,
   type CatalogRoutesDeps,
 } from '../contexts/catalog/presentation/catalog.routes.js';
@@ -231,10 +250,12 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerOutboxRoutes(app, outboxDeps);
 
   const billingDeps: BillingRoutesDeps = {
-    planRepository: new InMemoryPlanRepository(),
-    subscriptionRepository: new InMemorySubscriptionRepository(),
-    invoiceRepository: new InMemoryInvoiceRepository(),
-    paymentRepository: new InMemoryPaymentRepository(),
+    planRepository: opts?.db !== undefined ? new KyselyPlanRepository(opts.db) : new InMemoryPlanRepository(),
+    subscriptionRepository: opts?.db !== undefined
+      ? new KyselySubscriptionRepository(opts.db)
+      : new InMemorySubscriptionRepository(),
+    invoiceRepository: opts?.db !== undefined ? new KyselyInvoiceRepository(opts.db) : new InMemoryInvoiceRepository(),
+    paymentRepository: opts?.db !== undefined ? new KyselyPaymentRepository(opts.db) : new InMemoryPaymentRepository(),
     paymentGateway: createPaymentGateway({
       nodeEnv: process.env.NODE_ENV,
       paymentProvider: process.env.PAYMENT_PROVIDER,
@@ -247,13 +268,14 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   };
   registerBillingRoutes(app, billingDeps);
 
+  const db = opts?.db;
   const catalogDeps: CatalogRoutesDeps = {
-    brandRepository: new InMemoryBrandRepository(),
-    categoryRepository: new InMemoryCategoryRepository(),
-    familyRepository: new InMemoryFamilyRepository(),
-    designRepository: new InMemoryDesignRepository(),
-    skuRepository: new InMemorySkuRepository(),
-    variantRepository: new InMemoryVariantRepository(),
+    brandRepository: db !== undefined ? new KyselyBrandRepository(db) : new InMemoryBrandRepository(),
+    categoryRepository: db !== undefined ? new KyselyCategoryRepository(db) : new InMemoryCategoryRepository(),
+    familyRepository: db !== undefined ? new KyselyFamilyRepository(db) : new InMemoryFamilyRepository(),
+    designRepository: db !== undefined ? new KyselyDesignRepository(db) : new InMemoryDesignRepository(),
+    skuRepository: db !== undefined ? new KyselySkuRepository(db) : new InMemorySkuRepository(),
+    variantRepository: db !== undefined ? new KyselyVariantRepository(db) : new InMemoryVariantRepository(),
     complianceRepository: new InMemoryComplianceDataRepository(),
     listingRepository: new InMemoryPublicListingRepository(),
     clock: systemClock,
@@ -262,9 +284,9 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerCatalogRoutes(app, catalogDeps);
 
   const partyDeps: PartyRoutesDeps = {
-    partyRepository: new InMemoryPartyRepository(),
-    contactRepository: new InMemoryContactRepository(),
-    documentRepository: new InMemoryDocumentRepository(),
+    partyRepository: db !== undefined ? new KyselyPartyRepository(db) : new InMemoryPartyRepository(),
+    contactRepository: db !== undefined ? new KyselyContactRepository(db) : new InMemoryContactRepository(),
+    documentRepository: db !== undefined ? new KyselyDocumentRepository(db) : new InMemoryDocumentRepository(),
     storage: new InMemoryDocumentStorage(),
     clock: systemClock,
     idGenerator: uuidGenerator,

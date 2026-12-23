@@ -1,18 +1,17 @@
 /**
- * Billing context — پیاده‌سازی Kysely پورت‌های repository.
- *
- * NOTE: جداول plans و subscriptions هنوز در migration وجود ندارند.
- * این پیاده‌سازی اسکلت است و در تست‌ها استفاده نمی‌شود (تست‌ها از in-memory
- * استفاده می‌کنند). migration 002_billing در packages/database باید اضافه شود.
+ * Billing context — پیاده‌سازی Kysely پورت‌های repository (جداول 007_billing).
  *
  * نکات امنیتی:
  * - هیچ ورودی کاربر با string interpolation در SQL جایگذاری نمی‌شود.
- * - جداول tenant-scoped فقط داخل `withTenant` اجرا می‌شوند.
+ * - جداول tenant-scoped (subscriptions/invoices/payments) فقط داخل `withTenant`
+ *   اجرا می‌شوند. متدهایی که خودشان سازمان را نمی‌گیرند (مثل findById) از
+ *   context سازمانی درخواست (AsyncLocalStorage) استفاده می‌کنند.
  */
 
-import type { Kysely } from 'kysely';
+import { sql, type Kysely } from 'kysely';
 import type { Database } from '@jip/database';
 import { withTenant } from '@jip/database';
+import { withEffectiveTenant } from '../../shared/infrastructure/tenant-db.js';
 
 import type { Plan } from '../domain/plan.js';
 import type { Subscription } from '../domain/subscription.js';
@@ -141,11 +140,9 @@ export class KyselySubscriptionRepository implements SubscriptionRepository {
   }
 
   async findById(id: string): Promise<Subscription | null> {
-    const row = await this.d
-      .selectFrom('subscriptions')
-      .selectAll()
-      .where('id', '=', id)
-      .executeTakeFirst();
+    const row = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx.selectFrom('subscriptions').selectAll().where('id', '=', id).executeTakeFirst();
+    });
     return row === undefined ? null : toSubscription(row);
   }
 
@@ -246,20 +243,16 @@ export class KyselyInvoiceRepository implements InvoiceRepository {
   }
 
   async findById(id: string): Promise<Invoice | null> {
-    const row = await this.d
-      .selectFrom('invoices')
-      .selectAll()
-      .where('id', '=', id)
-      .executeTakeFirst();
+    const row = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx.selectFrom('invoices').selectAll().where('id', '=', id).executeTakeFirst();
+    });
     return row === undefined ? null : toInvoice(row);
   }
 
   async findByNumber(number: string): Promise<Invoice | null> {
-    const row = await this.d
-      .selectFrom('invoices')
-      .selectAll()
-      .where('number', '=', number)
-      .executeTakeFirst();
+    const row = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx.selectFrom('invoices').selectAll().where('number', '=', number).executeTakeFirst();
+    });
     return row === undefined ? null : toInvoice(row);
   }
 
@@ -275,11 +268,9 @@ export class KyselyInvoiceRepository implements InvoiceRepository {
   }
 
   async findBySubscription(subscriptionId: string): Promise<Invoice[]> {
-    const rows = await this.d
-      .selectFrom('invoices')
-      .selectAll()
-      .where('subscription_id', '=', subscriptionId)
-      .execute();
+    const rows = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx.selectFrom('invoices').selectAll().where('subscription_id', '=', subscriptionId).execute();
+    });
     return rows.map(toInvoice);
   }
 
@@ -304,6 +295,11 @@ export class KyselyInvoiceRepository implements InvoiceRepository {
         .execute();
     });
     return invoice;
+  }
+
+  async nextSequence(): Promise<number> {
+    const result = await sql<{ next: string }>`SELECT nextval('invoice_number_seq') AS next`.execute(this.d);
+    return Number(result.rows[0]?.next ?? 1);
   }
 
   async update(invoice: Invoice): Promise<Invoice> {
@@ -336,34 +332,28 @@ export class KyselyPaymentRepository implements PaymentRepository {
   }
 
   async findById(id: string): Promise<Payment | null> {
-    const row = await this.d
-      .selectFrom('payments')
-      .selectAll()
-      .where('id', '=', id)
-      .executeTakeFirst();
+    const row = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx.selectFrom('payments').selectAll().where('id', '=', id).executeTakeFirst();
+    });
     return row === undefined ? null : toPayment(row);
   }
 
   async findByInvoice(invoiceId: string): Promise<Payment[]> {
-    const rows = await this.d
-      .selectFrom('payments')
-      .selectAll()
-      .where('invoice_id', '=', invoiceId)
-      .execute();
+    const rows = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx.selectFrom('payments').selectAll().where('invoice_id', '=', invoiceId).execute();
+    });
     return rows.map(toPayment);
   }
 
   async findByGatewayRef(gatewayRef: string): Promise<Payment | null> {
-    const row = await this.d
-      .selectFrom('payments')
-      .selectAll()
-      .where('gateway_ref', '=', gatewayRef)
-      .executeTakeFirst();
+    const row = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx.selectFrom('payments').selectAll().where('gateway_ref', '=', gatewayRef).executeTakeFirst();
+    });
     return row === undefined ? null : toPayment(row);
   }
 
   async create(payment: Payment): Promise<Payment> {
-    await withTenant(this.d, payment.invoiceId, async (trx: any) => {
+    await withEffectiveTenant(this.d, null, async (trx: any) => {
       await trx
         .insertInto('payments')
         .values({
@@ -381,7 +371,7 @@ export class KyselyPaymentRepository implements PaymentRepository {
   }
 
   async update(payment: Payment): Promise<Payment> {
-    await withTenant(this.d, payment.invoiceId, async (trx: any) => {
+    await withEffectiveTenant(this.d, null, async (trx: any) => {
       await trx
         .updateTable('payments')
         .set({

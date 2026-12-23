@@ -42,7 +42,7 @@ import {
   InMemoryLogRepository,
   InMemorySnapshotRepository,
 } from '../contexts/ops/infrastructure/in-memory.repositories.js';
-import { createSnapshotSource } from '../contexts/ops/application/snapshot-sources.js';
+import { createOptionalSnapshotSource } from '../contexts/ops/application/snapshot-sources.js';
 
 
 export interface OperationalRoutesDeps {
@@ -83,21 +83,21 @@ export function registerOperationalRoutes(app: FastifyInstance, deps: Operationa
     logRepository: new InMemoryLogRepository(),
     snapshotRepository: new InMemorySnapshotRepository(),
     sources: [
-      createSnapshotSource('catalog.brands', catalogDeps.brandRepository),
-      createSnapshotSource('catalog.categories', catalogDeps.categoryRepository),
-      createSnapshotSource('catalog.families', catalogDeps.familyRepository),
-      createSnapshotSource('catalog.designs', catalogDeps.designRepository),
-      createSnapshotSource('catalog.skus', catalogDeps.skuRepository),
-      createSnapshotSource('catalog.variants', catalogDeps.variantRepository),
-      createSnapshotSource('keifi.templates', keifiDeps.templateRepository),
-      createSnapshotSource('keifi.trades', keifiDeps.tradeRepository),
-      createSnapshotSource('keifi.deliveries', keifiDeps.deliveryRepository),
-      createSnapshotSource('keifi.pos_transactions', keifiDeps.posTransactionRepository),
-      createSnapshotSource('keifi.repair_orders', keifiDeps.repairOrderRepository),
-      createSnapshotSource('import.batches', importDeps.batchRepository),
-      createSnapshotSource('compliance.rulebooks', complianceDeps.rulebookRepository),
-      createSnapshotSource('compliance.invoices', complianceDeps.invoiceRepository),
-    ],
+      createOptionalSnapshotSource('catalog.brands', catalogDeps.brandRepository),
+      createOptionalSnapshotSource('catalog.categories', catalogDeps.categoryRepository),
+      createOptionalSnapshotSource('catalog.families', catalogDeps.familyRepository),
+      createOptionalSnapshotSource('catalog.designs', catalogDeps.designRepository),
+      createOptionalSnapshotSource('catalog.skus', catalogDeps.skuRepository),
+      createOptionalSnapshotSource('catalog.variants', catalogDeps.variantRepository),
+      createOptionalSnapshotSource('keifi.templates', keifiDeps.templateRepository),
+      createOptionalSnapshotSource('keifi.trades', keifiDeps.tradeRepository),
+      createOptionalSnapshotSource('keifi.deliveries', keifiDeps.deliveryRepository),
+      createOptionalSnapshotSource('keifi.pos_transactions', keifiDeps.posTransactionRepository),
+      createOptionalSnapshotSource('keifi.repair_orders', keifiDeps.repairOrderRepository),
+      createOptionalSnapshotSource('import.batches', importDeps.batchRepository),
+      createOptionalSnapshotSource('compliance.rulebooks', complianceDeps.rulebookRepository),
+      createOptionalSnapshotSource('compliance.invoices', complianceDeps.invoiceRepository),
+    ].filter((source): source is NonNullable<typeof source> => source !== null),
     startedAt: new Date(),
     idGenerator: () => uuidGenerator.generate(),
     clock: () => systemClock.now(),

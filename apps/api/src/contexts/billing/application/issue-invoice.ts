@@ -80,10 +80,12 @@ export async function issueInvoiceUseCase(
   }
 
   // Generate unique invoice number: INV-YYYY-NNNN
-  const existing = await deps.invoiceRepository.findByOrganization(
-    input.organizationId,
-  );
-  const sequence = existing.length + 1;
+  // در پایگاه‌داده واقعی از sequence سراسری استفاده می‌شود (بدون race و
+  // برخورد بین سازمان‌ها)؛ در in-memory همان شمارش قبلی حفظ می‌شود.
+  const sequence =
+    deps.invoiceRepository.nextSequence !== undefined
+      ? await deps.invoiceRepository.nextSequence()
+      : (await deps.invoiceRepository.findByOrganization(input.organizationId)).length + 1;
   const number = generateInvoiceNumber(sequence);
 
   const now = deps.clock.now();

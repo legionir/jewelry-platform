@@ -60,6 +60,11 @@ export interface InvoiceRepository {
   findBySubscription(subscriptionId: string): Promise<Invoice[]>;
   create(invoice: Invoice): Promise<Invoice>;
   update(invoice: Invoice): Promise<Invoice>;
+  /**
+   * شماره ترتیبی بعدی فاکتور (اختیاری). پیاده‌سازی پایگاه‌داده از sequence
+   * سراسری استفاده می‌کند تا شماره فاکتور در چندسازمانی/هم‌زمان یکتا بماند.
+   */
+  nextSequence?(): Promise<number>;
 }
 
 /** repository پرداخت‌ها. */
