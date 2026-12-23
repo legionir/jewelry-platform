@@ -183,6 +183,7 @@ jobs:
         run: >-
           pnpm --filter @jip/api exec vitest run --no-file-parallelism
           src/pg.integration.test.ts
+          src/pg.atomic-settlement.integration.test.ts
           src/pg.trade.integration.test.ts
           src/pg.discovery.integration.test.ts
           src/pg.report-inventory.integration.test.ts
