@@ -134,8 +134,12 @@ export function createAdjustment(count: ReconciliationCount, input: CreateAdjust
   if (typeof input.journalEntryId !== 'string' || input.journalEntryId.trim().length === 0) {
     throw new FinancialError('INVALID_ADJUSTMENT_JOURNAL', 'adjustment باید به یک دفتر ورودی ارجاع دهد.');
   }
-  const difference = parseAmountRial(count.differenceRial);
-  const amount = difference < 0n ? -difference : difference;
+  // differenceRial علامت‌دار است (کسری منفی)؛ اندازهٔ adjustment بدون علامت است.
+  const magnitude = count.differenceRial.startsWith('-') ? count.differenceRial.slice(1) : count.differenceRial;
+  const amount = parseAmountRial(magnitude);
+  if (amount === 0n) {
+    throw new FinancialError('RECONCILIATION_ALREADY_MATCHED', 'این شمارش مغایرت ندارد؛ adjustment ایجاد نمی‌شود.');
+  }
   return {
     id: input.id,
     organizationId: input.organizationId,
@@ -157,8 +161,9 @@ export function assertLedgerAmountUnchanged(count: ReconciliationCount, currentL
 
 /** تأیید اینکه adjustment دقیقاً برابر با اندازهٔ مغایرت است. */
 export function assertAdjustmentMatchesVariance(adjustment: ReconciliationAdjustment, count: ReconciliationCount): void {
-  const difference = parseAmountRial(count.differenceRial);
-  const expected = difference < 0n ? -difference : difference;
+  // differenceRial علامت‌دار است (کسری منفی)؛ فقط اندازهٔ آن با adjustment مقایسه می‌شود.
+  const magnitude = count.differenceRial.startsWith('-') ? count.differenceRial.slice(1) : count.differenceRial;
+  const expected = parseAmountRial(magnitude);
   if (adjustment.amountRial !== expected.toString()) {
     throw new FinancialError('ADJUSTMENT_AMOUNT_MISMATCH', 'مقدار adjustment با اندازهٔ مغایرت یکی نیست.');
   }

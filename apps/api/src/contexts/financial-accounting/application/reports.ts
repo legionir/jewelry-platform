@@ -46,10 +46,15 @@ export async function getAgingReport(
 ): Promise<AgingRow[]> {
   const entries = await deps.journalEntryRepository.listByOrganization(input.organizationId);
   const posted = entries.filter((entry) => entry.status === 'posted');
-  const lines = posted
-    .flatMap((entry) => entry.lines)
-    .filter((line) => line.partyId === input.partyId);
-  const dates = posted.flatMap((entry) => entry.lines.map(() => entry.postedAt ?? entry.date));
+  // خطوط و تاریخ‌ها باید هم‌طول و هم‌ترتیب باشند؛ فقط خطوط همین طرف‌حساب با
+  // تاریخ سند خودش (نه زمان ثبت و نه خطوط سایر طرف‌حساب‌ها) وارد سن می‌شود.
+  const pairs = posted.flatMap((entry) =>
+    entry.lines
+      .filter((line) => line.partyId === input.partyId)
+      .map((line) => ({ line, date: entry.date })),
+  );
+  const lines = pairs.map((pair) => pair.line);
+  const dates = pairs.map((pair) => pair.date);
   return computeAgingReport(lines, input.asOfDate, DEFAULT_AGING_BUCKETS, dates);
 }
 

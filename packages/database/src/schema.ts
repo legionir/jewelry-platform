@@ -13,6 +13,7 @@
 import type { Generated } from 'kysely';
 import type {
   AccountsTable,
+  AtomicPostingsTable,
   AdminAuditEntriesTable,
   BomsTable,
   BrandsTable,
@@ -78,6 +79,7 @@ import type {
   SalesShipmentsTable,
   SellerProfilesTable,
   SensitiveApprovalsTable,
+  SettlementsTable,
   StockMovementsTable,
   StoredFilesTable,
   SubscriptionsTable,
@@ -432,6 +434,8 @@ export interface Database {
   reservations: ReservationsTable;
   stock_movements: StockMovementsTable;
   accounts: AccountsTable;
+  atomic_postings: AtomicPostingsTable;
+  settlements: SettlementsTable;
   journal_entries: JournalEntriesTable;
   journal_lines: JournalLinesTable;
   party_ledger_entries: PartyLedgerEntriesTable;
@@ -531,6 +535,8 @@ export const TENANT_SCOPED_TABLES = [
   'stock_movements',
   'accounts',
   'journal_entries',
+  'atomic_postings',
+  'settlements',
   'journal_lines',
   'party_ledger_entries',
   'fa_receipts',

@@ -101,7 +101,8 @@ export function createFiscalPeriod(input: CreateFiscalPeriodInput): FiscalPeriod
   if (typeof input.organizationId !== 'string' || input.organizationId.trim().length === 0) {
     throw new FinancialError('INVALID_ORGANIZATION_ID', 'شناسهٔ سازمان نامعتبر است.');
   }
-  if (!Number.isInteger(input.fiscalYear) || input.fiscalYear < 1900 || input.fiscalYear > 2200) {
+  // سال مالی هم شمسی (۱۴۰۰+) و هم میلادی (۲۰۲۶+) را می‌پذیرد.
+  if (!Number.isInteger(input.fiscalYear) || input.fiscalYear < 1200 || input.fiscalYear > 2500) {
     throw new FinancialError('INVALID_FISCAL_YEAR', 'سال مالی نامعتبر است.');
   }
   const label = input.label ?? `سال مالی ${input.fiscalYear} — دورهٔ ${input.sequence}`;

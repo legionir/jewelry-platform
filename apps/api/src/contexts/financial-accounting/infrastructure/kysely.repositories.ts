@@ -296,7 +296,17 @@ export class KyselyFiscalPeriodRepository implements FiscalPeriodRepository {
         carry_forward: p.carryForward === null ? null : JSON.stringify(p.carryForward),
         closed_at: p.closedAt, closed_by: p.closedBy, reopen_reason: p.reopenReason,
         reopened_at: p.reopenedAt, reopened_by: p.reopenedBy, created_at: p.createdAt,
-      } as never).execute();
+      } as never)
+        .onConflict((oc) => oc.column('id').doUpdateSet({
+          status: p.status,
+          carry_forward: p.carryForward === null ? null : JSON.stringify(p.carryForward),
+          closed_at: p.closedAt,
+          closed_by: p.closedBy,
+          reopen_reason: p.reopenReason,
+          reopened_at: p.reopenedAt,
+          reopened_by: p.reopenedBy,
+        } as never))
+        .execute();
     });
     return p;
   }
