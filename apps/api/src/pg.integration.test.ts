@@ -10,6 +10,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, destroyDb, migrations, runMigrations, type JipDb } from '@jip/database';
 import { buildApp } from './app.js';
+import { createKyselyOutboxRepository } from './contexts/outbox/infrastructure/kysely.repositories.js';
+import { processOutbox } from './contexts/outbox/application/process-outbox.js';
+import { systemClock } from './contexts/memberships/application/ports.js';
 import type { Env } from './env.js';
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -152,5 +155,67 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     const after = await app.inject({ method: 'GET', url: '/invoices/' + invoiceId, headers });
     expect(after.statusCode, JSON.stringify(after.json())).toBe(200);
     expect(after.json().status).toBe('paid');
+  });
+
+  it('pricing lists/rules, documents templates persist in PostgreSQL', async () => {
+    const { token, orgId } = await login();
+    const headers = { authorization: 'Bearer ' + token, 'x-organization-id': orgId };
+
+    const list = await app.inject({
+      method: 'POST', url: '/pricing/lists', headers,
+      payload: { code: 'PL-' + suffix, name: 'لیست تست ' + suffix },
+    });
+    expect(list.statusCode, JSON.stringify(list.json())).toBe(201);
+    const listId = (list.json().data?.id ?? list.json().id) as string;
+
+    const rule = await app.inject({
+      method: 'POST', url: `/pricing/lists/${listId}/rules`, headers,
+      payload: { skuId: 'SKU-PG-1', unitPriceRial: '15000000', effectiveFrom: new Date(Date.now() - 60_000).toISOString() },
+    });
+    expect(rule.statusCode, JSON.stringify(rule.json())).toBe(201);
+
+    const listed = await app.inject({ method: 'GET', url: '/pricing/lists', headers });
+    expect(listed.statusCode, JSON.stringify(listed.json())).toBe(200);
+    expect(JSON.stringify(listed.json())).toContain('PL-' + suffix);
+
+    const snap = await app.inject({
+      method: 'GET', url: `/pricing/snapshot?priceListId=${listId}&skuId=SKU-PG-1`, headers,
+    });
+    expect(snap.statusCode, JSON.stringify(snap.json())).toBe(200);
+    expect(snap.json().data.unitPriceRial ?? snap.json().unitPriceRial).toBe('15000000');
+
+    const tpl = await app.inject({
+      method: 'POST', url: '/documents/templates', headers,
+      payload: { code: 'TPL-' + suffix, name: 'قالب تست ' + suffix },
+    });
+    expect(tpl.statusCode, JSON.stringify(tpl.json())).toBe(201);
+    const templates = await app.inject({ method: 'GET', url: '/documents/templates', headers });
+    expect(templates.statusCode, JSON.stringify(templates.json())).toBe(200);
+    expect(JSON.stringify(templates.json())).toContain('TPL-' + suffix);
+  });
+
+  it('outbox: message persisted in PostgreSQL and processed to sent by worker use case', async () => {
+    const { token, orgId } = await login();
+    const headers = { authorization: 'Bearer ' + token, 'x-organization-id': orgId };
+
+    const created = await app.inject({
+      method: 'POST', url: '/outbox-messages', headers,
+      payload: { organization_id: orgId, topic: 'pg.test', event_type: 'pg.test.created', payload: { n: 1 }, available_at: new Date(Date.now() - 1000).toISOString() },
+    });
+    expect(created.statusCode, JSON.stringify(created.json())).toBe(201);
+    const messageId = created.json().messageId as string;
+
+    const repo = createKyselyOutboxRepository(db);
+    const sentIds: string[] = [];
+    const result = await processOutbox({
+      outboxRepository: repo, clock: systemClock,
+      sendMessage: async (m) => { sentIds.push(m.id); },
+      baseRetryDelayMs: 1000, maxRetryDelayMs: 2000,
+    });
+    expect(result.sent).toBeGreaterThanOrEqual(1);
+    expect(sentIds).toContain(messageId);
+    const after = await repo.findById(messageId);
+    expect(after?.status).toBe('sent');
+    expect(after?.processedAt).not.toBeNull();
   });
 });

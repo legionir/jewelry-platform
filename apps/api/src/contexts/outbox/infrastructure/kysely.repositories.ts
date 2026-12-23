@@ -8,7 +8,7 @@
 
 import type { Kysely } from 'kysely';
 import type { Database, OutboxStatus as DbOutboxStatus } from '@jip/database';
-import { withTenant } from '@jip/database';
+import { withEffectiveTenant } from '../../shared/infrastructure/tenant-db.js';
 import type { OutboxMessage } from '../domain/outbox-message.js';
 import type { InboxMessage } from '../domain/inbox-message.js';
 import type {
@@ -80,7 +80,7 @@ export function createKyselyOutboxRepository(
 ): OutboxRepository {
   return {
     async create(message: OutboxMessage): Promise<OutboxMessage> {
-      return withTenant(db, message.organizationId ?? '00000000-0000-0000-0000-000000000000', async (trx) => {
+      return withEffectiveTenant(db, message.organizationId, async (trx) => {
         const inserted = await trx
           .insertInto('outbox_messages')
           .values({
@@ -143,7 +143,7 @@ export function createKyselyOutboxRepository(
     },
 
     async update(message: OutboxMessage): Promise<OutboxMessage> {
-      return withTenant(db, message.organizationId ?? '00000000-0000-0000-0000-000000000000', async (trx) => {
+      return withEffectiveTenant(db, message.organizationId, async (trx) => {
         const updated = await trx
           .updateTable('outbox_messages')
           .set({
@@ -167,7 +167,7 @@ export function createKyselyInboxRepository(
 ): InboxRepository {
   return {
     async create(message: InboxMessage): Promise<InboxMessage> {
-      return withTenant(db, '00000000-0000-0000-0000-000000000000', async (trx) => {
+      return withEffectiveTenant(db, null, async (trx) => {
         const inserted = await trx
           .insertInto('inbox_messages')
           .values({
@@ -227,7 +227,7 @@ export function createKyselyInboxRepository(
     },
 
     async update(message: InboxMessage): Promise<InboxMessage> {
-      return withTenant(db, '00000000-0000-0000-0000-000000000000', async (trx) => {
+      return withEffectiveTenant(db, null, async (trx) => {
         const updated = await trx
           .updateTable('inbox_messages')
           .set({

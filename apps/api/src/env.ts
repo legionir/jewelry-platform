@@ -63,6 +63,19 @@ const envSchema = z.object({
 
   /** کلید دسترسی ادمین پلتفرم (هدر x-platform-key). در production الزامی است. */
   PLATFORM_ADMIN_KEY: z.string().min(16).optional(),
+
+  /**
+   * اجرای migrationهای @jip/database هنگام بالا آمدن سرویس (پیش‌فرض true).
+   * در استقرارهایی که migration را جدا (job/CI) اجرا می‌کنند با false خاموش شود.
+   */
+  MIGRATIONS_ON_START: z
+    .string()
+    .optional()
+    .transform((value) => (value === undefined ? true : value !== 'false' && value !== '0'))
+    .optional(),
+
+  /** فاصله polling پایه outbox worker به میلی‌ثانیه (پیش‌فرض ۵۰۰۰). */
+  OUTBOX_POLL_MS: z.coerce.number().int().min(100).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
