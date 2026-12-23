@@ -67,3 +67,12 @@
 - **انتخاب:** `KyselyRulebookRepository` و `KyselyComplianceInvoiceRepository` (اقلام با delete+insert در هر update، مثل رسیدهای خرید)؛ migration `042_compliance_actor_text`؛ امضای `findById(id, organizationId?)` در پورت‌ها و پاس‌دادن سازمان در چهار فراخوان use case (بدون سازمان → null).
 - **نکته:** `numeric` پستگرس جمع را `'65.00'` برمی‌گرداند در حالی که in-memory `'65'` می‌داد؛ تست‌ها عددی مقایسه می‌کنند. این ناهمگونی قالب رشتهٔ پول بین دو پیاده‌سازی یک یافتهٔ جزئی است.
 - **راستی‌آزمایی:** تست PG ۱۴ (ساخت/فعال‌سازی rulebook + صدور صورتحساب + assert مستقیم سه جدول).
+
+## D-13 — ۲۰۲۶-۱۲-۲۳ — consumer-discovery روی Postgres
+- **موضوع:** هر چهار ریپوی discovery (پروفایل فروشنده، استعلام، علاقه‌مندی، گزارش تخلف) in-memory بودند.
+- **انتخاب:** `apps/api/src/contexts/consumer-discovery/infrastructure/kysely.repositories.ts` با چهار کلاس Kysely و سیم‌کشی در `routes/index.ts` وقتی `db` هست.
+- **RLS پروفایل فروشنده:** upsert و findByOrg داخل `withEffectiveTenant(organizationId)` (policy سازمانی)؛ `list()` در تراکنش تازه با `set_config('app.current_organization_id', '', true)` تا سیاست عمومی migration 033 عمل کند، حتی اگر فراخوانی داخل بستر tenant باشد.
+- **بدون RLS:** inquiries/favorites/moderation_reports طبق migration 018 بدون RLS می‌مانند؛ جداسازی با sellerOrganizationId/consumerKey در application (بدون تغییر قرارداد).
+- **ناسازگاری عمدی کوچک:** `list()` فروشندگان به‌جای ترتیب درج، `updated_at desc` برمی‌گرداند؛ searchSellers در application روی نتیجه فیلتر/برش می‌زند، پس ترتیب فقط ترتیب پیش‌فرض است.
+- **کشف تست:** در اپ واقعی مسیرهای discovery پشت احراز هویت‌اند؛ تست PG برای مسیرهای مصرف‌کننده هدر Authorization هم می‌فرستد.
+- **راستی‌آزمایی:** تست PG ۱۵ در فایل جدید `pg.discovery.integration.test.ts`؛ ۱۵/۱۵ تست PG در سه فایل، ۵۷۸ تست واحد، typecheck API و `check:lines` سبز.

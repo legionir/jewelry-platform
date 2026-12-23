@@ -132,6 +132,12 @@ import {
   type DiscoveryRoutesDeps,
 } from '../contexts/consumer-discovery/presentation/discovery.routes.js';
 import {
+  KyselyFavoriteRepository,
+  KyselyInquiryRepository,
+  KyselyModerationRepository,
+  KyselySellerProfileRepository,
+} from '../contexts/consumer-discovery/infrastructure/kysely.repositories.js';
+import {
   InMemorySellerProfileRepository,
   InMemoryInquiryRepository,
   InMemoryFavoriteRepository,
@@ -397,10 +403,18 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerReportingRoutes(app, reportingDeps);
 
   const discoveryDeps: DiscoveryRoutesDeps = {
-    sellers: new InMemorySellerProfileRepository(),
-    inquiries: new InMemoryInquiryRepository(),
-    favorites: new InMemoryFavoriteRepository(),
-    moderation: new InMemoryModerationRepository(),
+    sellers: opts?.db !== undefined
+      ? new KyselySellerProfileRepository(opts.db)
+      : new InMemorySellerProfileRepository(),
+    inquiries: opts?.db !== undefined
+      ? new KyselyInquiryRepository(opts.db)
+      : new InMemoryInquiryRepository(),
+    favorites: opts?.db !== undefined
+      ? new KyselyFavoriteRepository(opts.db)
+      : new InMemoryFavoriteRepository(),
+    moderation: opts?.db !== undefined
+      ? new KyselyModerationRepository(opts.db)
+      : new InMemoryModerationRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
   };

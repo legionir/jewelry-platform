@@ -345,3 +345,11 @@
 - **BE-CMP-02 (مهم، رفع شد):** `findById` هر دو ریپو سازمان را می‌گیرد تا RLS برقرار باشد.
 - **BE-CMP-03 (جزئی، باقی):** ناهمگونی قالب رشتهٔ مبلغ (`'65.00'` در PG، `'65'` در in-memory)؛ `ReportInventoryRepository` هنوز in-memory است.
 - **راستی‌آزمایی:** تست‌های PG ۱۳ و ۱۴ (۱۴/۱۴ در دو فایل سبز)، ۵۷۸ تست واحد API، typecheck API، `check:lines` (۱۳۹۸ فایل).
+
+### ۱۴.۱۱ وضعیت اصلاح — ریپوهای PostgreSQL (گام ۷: consumer-discovery)
+
+- **BE-DSC-01 (بحرانی، رفع شد):** هر چهار ریپوی discovery (پروفایل فروشنده، استعلام، علاقه‌مندی، گزارش تخلف) روی Kysely/Postgres.
+- **BE-DSC-02 (مهم، رفع شد):** خواندن عمومی فهرست فروشندگان با سیاست عمومی migration 033 و تنظیم صریح سازمان خالی در تراکنش؛ upsert/findByOrg با tenant سازمان.
+- **BE-DSC-03 (جزئی، باقی):** ترتیب `list()` بین in-memory (درج) و PG (`updated_at desc`) متفاوت است؛ فهرست استعلام‌ها/گزارش‌ها صفحه‌بندی و مرتب‌سازی پایدار ندارد.
+- **BE-DSC-04 (مهم، باقی):** inquiries/favorites/moderation_reports RLS ندارند و جداسازی فقط در application است (تصمیم migration 018)؛ نقش سرویس با دسترسی مستقیم می‌تواند همه ردیف‌ها را ببیند.
+- **راستی‌آزمایی:** تست PG ۱۵ (`pg.discovery.integration.test.ts`)؛ ۱۵ تست PG، ۵۷۸ تست واحد، typecheck API، `check:lines`.
