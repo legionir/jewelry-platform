@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PurchaseOrder } from '../../core/retailer-api.service';
-import { ToastService } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه خرید کالا خرده‌فروش: ثبت سفارش خرید از تأمین‌کننده
@@ -11,14 +11,14 @@ import { ToastService } from '@jip/design-system-angular';
 @Component({
   selector: 'app-purchases',
   standalone: true,
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>خرید / رسید کالا</h2>
-    <p class="page-desc">ثبت سفارش خرید از تأمین‌کننده و پیگیری وضعیت رسید.</p>
+    <jip-page-header title="خرید / رسید کالا" subtitle="ثبت سفارش خرید از تأمین‌کننده و پیگیری وضعیت رسید."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <h3>سفارش خرید جدید</h3>
       <div class="form-row">
         <label>کد <input #pcode placeholder="PO-R-001" /></label>
@@ -28,7 +28,7 @@ import { ToastService } from '@jip/design-system-angular';
         <label>SKU <input #psku placeholder="sku-1" /></label>
         <label>مقدار <input #pqty placeholder="10" inputmode="decimal" /></label>
         <label>قیمت واحد (ریال) <input #pprice placeholder="100000" inputmode="numeric" /></label>
-        <button type="button" class="btn-outline" (click)="addLine(psku.value, pqty.value, pprice.value); psku.value=''; pqty.value=''; pprice.value=''">افزودن قلم</button>
+        <jip-button variant="secondary" (clicked)="addLine(psku.value, pqty.value, pprice.value); psku.value=''; pqty.value=''; pprice.value=''">افزودن قلم</jip-button>
       </div>
       @if (lines().length > 0) {
         <ul class="lines">
@@ -39,17 +39,17 @@ import { ToastService } from '@jip/design-system-angular';
           }
         </ul>
       }
-      <button type="button" class="btn-primary" [disabled]="creating()" (click)="create(pcode.value, psup.value)">
+      <jip-button variant="primary" [disabled]="creating()" (clicked)="create(pcode.value, psup.value)">
         {{ creating() ? 'در حال ثبت…' : 'ثبت سفارش' }}
-      </button>
-    </div>
-    <div class="card">
+      </jip-button>
+    </jip-card>
+    <jip-card>
       <h3>فهرست سفارش‌ها</h3>
-      <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+      <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (items().length === 0) {
-        <p class="muted">سفارشی ثبت نشده است.</p>
+        <jip-empty-state title="سفارشی ثبت نشده است."></jip-empty-state>
       } @else {
         <table class="tbl">
           <thead><tr><th>کد</th><th>تأمین‌کننده</th><th>وضعیت</th><th>اقلام</th></tr></thead>
@@ -65,25 +65,8 @@ import { ToastService } from '@jip/design-system-angular';
           </tbody>
         </table>
       }
-    </div>
+    </jip-card>
   </section>
-  `,
-  styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.btn-link { background: none; border: none; color: #a33; cursor: pointer; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
-.lines { margin: 0; padding-inline-start: 1.2rem; }
-.total { font-weight: 700; }
   `,
   host: { dir: 'rtl' },
 })

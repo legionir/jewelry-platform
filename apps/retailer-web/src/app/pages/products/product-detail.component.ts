@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatKarat, formatWeight } from '@jip/formatting';
-import { ConfirmDialogComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type {
   PrivateCatalogVariant,
@@ -20,7 +20,7 @@ import type {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent],
+  imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
   host: { dir: 'rtl' },

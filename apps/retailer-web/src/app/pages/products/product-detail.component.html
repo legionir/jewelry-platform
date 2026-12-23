@@ -1,15 +1,14 @@
 <section class="page">
   <a routerLink="/products">← بازگشت به محصولات</a>
   @if (error() !== null) {
-    <div class="alert-error" role="alert">{{ error() }}</div>
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
   }
   @if (loading()) {
-    <p class="muted">در حال بارگذاری…</p>
+    <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
   }
   @if (item(); as it) {
-    <h2>{{ it.design.name }}</h2>
-    <p class="page-desc">SKU: {{ it.sku.skuCode }}</p>
-    <div class="card">
+    <jip-page-header [title]="it.design.name" [subtitle]="'SKU: ' + it.sku.skuCode"></jip-page-header>
+    <jip-card>
       <h3>مشخصات فنی</h3>
       <table class="tbl">
         <tbody>
@@ -23,11 +22,11 @@
           <tr><th scope="row">توضیح</th><td>{{ skuDescription() }}</td></tr>
         </tbody>
       </table>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>واریانت‌ها</h3>
       @if (it.variants.length === 0) {
-        <p class="muted">واریانتی ثبت نشده است.</p>
+        <jip-empty-state title="واریانتی ثبت نشده است."></jip-empty-state>
       } @else {
         <ul class="lines">
           @for (v of it.variants; track v.attributeKey + '=' + v.attributeValue) {
@@ -38,13 +37,13 @@
       <div class="form-row">
         <label>ویژگی <input #vkey placeholder="size" /></label>
         <label>مقدار <input #vval placeholder="54" /></label>
-        <button type="button" class="btn-outline" [disabled]="saving()" (click)="addVariant(vkey.value, vval.value); vkey.value=''; vval.value=''">افزودن واریانت</button>
+        <jip-button variant="secondary" [disabled]="saving()" (clicked)="addVariant(vkey.value, vval.value); vkey.value=''; vval.value=''">افزودن واریانت</jip-button>
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>تصاویر محصول</h3>
       @if (publicImages().length === 0) {
-        <p class="muted">هنوز تصویر عمومی ثبت نشده است.</p>
+        <jip-empty-state title="هنوز تصویر عمومی ثبت نشده است."></jip-empty-state>
       } @else {
         <div class="gallery">
           @for (img of publicImages(); track img.id) {
@@ -87,8 +86,8 @@
           }
         </ul>
       }
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>شناسه انطباق</h3>
       @if (compliance(); as c) {
         <table class="tbl">
@@ -100,27 +99,27 @@
           </tbody>
         </table>
       } @else {
-        <p class="muted">شناسه انطباق ثبت نشده است.</p>
+        <jip-empty-state title="شناسه انطباق ثبت نشده است."></jip-empty-state>
       }
       <div class="form-row">
         <label>کد سازنده <input #mcode placeholder="MFR-1" /></label>
         <label>نشان استاندارد <input #smark placeholder="اختیاری" /></label>
         <label>مرجع عیارسنجی <input #assay placeholder="اختیاری" /></label>
         <label>سند گواهی <input #cert placeholder="شناسه سند (اختیاری)" /></label>
-        <button type="button" class="btn-outline" [disabled]="saving()" (click)="saveCompliance(mcode.value, smark.value, assay.value, cert.value)">ثبت انطباق</button>
+        <jip-button variant="secondary" [disabled]="saving()" (clicked)="saveCompliance(mcode.value, smark.value, assay.value, cert.value)">ثبت انطباق</jip-button>
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>انتشار در ویترین</h3>
       @if (listings().length === 0) {
-        <p class="muted">آگهی ساخته نشده است.</p>
+        <jip-empty-state title="آگهی ساخته نشده است."></jip-empty-state>
       } @else {
         <ul class="lines">
           @for (l of listings(); track l.id) {
             <li>
               {{ l.visibility }} — {{ l.publicDescription ?? 'بدون توضیح' }}
               @if (l.visibility === 'private') {
-                <button type="button" class="btn-outline" [disabled]="saving()" (click)="askPublish(l.id)">انتشار</button>
+                <jip-button variant="secondary" [disabled]="saving()" (clicked)="askPublish(l.id)">انتشار</jip-button>
               } @else {
                 <button type="button" class="btn-link" [disabled]="saving()" (click)="unpublish(l.id)">لغو انتشار</button>
               }
@@ -130,7 +129,7 @@
       }
       <div class="form-row">
         <label>توضیح عمومی <input #ldesc placeholder="توضیح نمایشی" /></label>
-        <button type="button" class="btn-outline" [disabled]="saving()" (click)="createListing(ldesc.value); ldesc.value=''">ساخت آگهی</button>
+        <jip-button variant="secondary" [disabled]="saving()" (clicked)="createListing(ldesc.value); ldesc.value=''">ساخت آگهی</jip-button>
       </div>
       <div class="form-row">
         <label>نحوه نمایش
@@ -141,7 +140,7 @@
         </label>
         <label>تأییدکننده انتشار <input [value]="publishConsent()" (input)="publishConsent.set($any($event.target).value)" placeholder="نام تأییدکننده" /></label>
       </div>
-    </div>
+    </jip-card>
     <jip-confirm-dialog
       [open]="publishOpen()"
       title="انتشار آگهی؟"

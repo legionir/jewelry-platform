@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory, CatalogDesign, CatalogFamily, CatalogSku } from '../../core/retailer-api.service';
-import { ToastService } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
 
 /**
  * فهرست و مدیریت محصولات خرده‌فروش: خانواده‌ها، طرح‌ها و SKUها
@@ -12,23 +12,22 @@ import { ToastService } from '@jip/design-system-angular';
 @Component({
   selector: 'app-products-list',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>محصولات</h2>
-    <p class="page-desc">مدیریت خانواده‌ها، طرح‌ها و واحدهای فروش (نمای خصوصی سازمان).</p>
+    <jip-page-header title="محصولات" subtitle="مدیریت خانواده‌ها، طرح‌ها و واحدهای فروش (نمای خصوصی سازمان)."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <div class="form-row">
         <a routerLink="/products/new" class="btn-primary">ثبت محصول جدید</a>
-        <button type="button" class="btn-outline" [disabled]="loading()" (click)="refresh()">به‌روزرسانی</button>
+        <jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">به‌روزرسانی</jip-button>
       </div>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (families().length === 0) {
-        <p class="muted">هنوز خانواده‌ای ثبت نشده است. از فرم زیر شروع کنید.</p>
+        <jip-empty-state title="هنوز خانواده‌ای ثبت نشده است. از فرم زیر شروع کنید."></jip-empty-state>
       } @else {
         <div class="grid3">
           <div>
@@ -45,7 +44,7 @@ import { ToastService } from '@jip/design-system-angular';
             <div class="form-row">
               <label>کد <input #fcode placeholder="rings" /></label>
               <label>نام <input #fname placeholder="انگشتر" /></label>
-              <button type="button" class="btn-outline" [disabled]="creating()" (click)="createFamily(fcode.value, fname.value)">افزودن</button>
+              <jip-button variant="secondary" [disabled]="creating()" (clicked)="createFamily(fcode.value, fname.value)">افزودن</jip-button>
             </div>
           </div>
           <div>
@@ -53,7 +52,7 @@ import { ToastService } from '@jip/design-system-angular';
             @if (selectedFamilyId() === null) {
               <p class="muted">یک خانواده انتخاب کنید.</p>
             } @else if (designs().length === 0) {
-              <p class="muted">طرحی برای این خانواده ثبت نشده است.</p>
+              <jip-empty-state title="طرحی برای این خانواده ثبت نشده است."></jip-empty-state>
             } @else {
               <ul class="lines">
                 @for (d of designs(); track d.id) {
@@ -71,7 +70,7 @@ import { ToastService } from '@jip/design-system-angular';
                 <label>نام <input #dname placeholder="انگشتر نگین‌دار" /></label>
                 <label>وزن (گرم) <input #dweight placeholder="5.2" inputmode="decimal" /></label>
                 <label>عیار <input #dfine placeholder="750" inputmode="numeric" /></label>
-                <button type="button" class="btn-outline" [disabled]="creating()" (click)="createDesign(dcode.value, dname.value, dweight.value, dfine.value)">افزودن</button>
+                <jip-button variant="secondary" [disabled]="creating()" (clicked)="createDesign(dcode.value, dname.value, dweight.value, dfine.value)">افزودن</jip-button>
               </div>
             }
           </div>
@@ -80,7 +79,7 @@ import { ToastService } from '@jip/design-system-angular';
             @if (selectedDesignId() === null) {
               <p class="muted">یک طرح انتخاب کنید.</p>
             } @else if (skus().length === 0) {
-              <p class="muted">SKU ثبت نشده است.</p>
+              <jip-empty-state title="SKU ثبت نشده است."></jip-empty-state>
             } @else {
               <table class="tbl">
                 <thead><tr><th>نام</th><th>SKU</th><th>دسته‌بندی</th><th>جزئیات</th></tr></thead>
@@ -108,32 +107,17 @@ import { ToastService } from '@jip/design-system-angular';
                     }
                   </select>
                 </label>
-                <button type="button" class="btn-outline" [disabled]="creating()" (click)="createSku(scode.value, sbarcode.value, scat.value)">افزودن</button>
+                <jip-button variant="secondary" [disabled]="creating()" (clicked)="createSku(scode.value, sbarcode.value, scat.value)">افزودن</jip-button>
               </div>
             }
           </div>
         </div>
       }
-    </div>
+    </jip-card>
   </section>
   `,
   styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; background: #fff; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; text-decoration: none; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.btn-link { background: none; border: none; color: #333; cursor: pointer; padding: 0.15rem 0; }
-.btn-link.active { color: #8a6d1c; font-weight: 700; }
-.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
-.lines { margin: 0; padding-inline-start: 1.2rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); align-items: start; }
   `,
   host: { dir: 'rtl' },
 })

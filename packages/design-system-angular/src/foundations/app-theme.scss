@@ -415,3 +415,53 @@ body.jip-app .photos-row { display: flex; flex-wrap: wrap; gap: var(--space-2); 
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- Helpers used by migrated pages (DS components + bridge) ---------- */
+body.jip-app .state-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  min-block-size: 4rem;
+}
+body.jip-app .grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+body.jip-app .total {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+body.jip-app .badge,
+body.jip-app .badge-ok {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 2px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+body.jip-app .badge-ok {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  border-color: transparent;
+  font-weight: var(--font-weight-medium);
+}
+body.jip-app .preview {
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-sunken);
+}
+body.jip-app .link {
+  color: var(--color-primary-strong);
+}
