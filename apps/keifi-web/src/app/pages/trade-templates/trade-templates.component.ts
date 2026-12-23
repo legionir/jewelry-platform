@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
-import { ToastService } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
 import type { TradeTemplate } from '../../core/keifi-api.service';
 
 /**
@@ -11,28 +11,30 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
 @Component({
   selector: 'app-trade-templates',
   standalone: true,
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>قالب‌های معامله</h2>
-    <p class="page-desc">قالب‌های صنفی معاملات کیفی؛ هر معامله از یک قالب فعال ساخته می‌شود.</p>
+    <jip-page-header title="قالب‌های معامله" subtitle="قالب‌های صنفی معاملات کیفی؛ هر معامله از یک قالب فعال ساخته می‌شود."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <h3>قالب جدید</h3>
       <div class="form-row">
         <label>کد <input #tcode placeholder="GOLD-BUY" /></label>
         <label>عنوان <input #ttitle placeholder="خرید طلا" /></label>
-        <button type="button" class="btn-primary" [disabled]="creating()" (click)="create(tcode.value, ttitle.value)">ثبت قالب</button>
+        <jip-button variant="primary" [disabled]="creating()" (clicked)="create(tcode.value, ttitle.value)">
+          {{ creating() ? 'در حال ثبت…' : 'ثبت قالب' }}
+        </jip-button>
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>فهرست قالب‌ها</h3>
-      <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+      <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (items().length === 0) {
-        <p class="muted">قالب فعالی تعریف نشده است.</p>
+        <jip-empty-state title="قالب فعالی تعریف نشده است."></jip-empty-state>
       } @else {
         <table class="tbl">
           <thead><tr><th>کد</th><th>عنوان</th><th>فعال</th></tr></thead>
@@ -47,22 +49,8 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
           </tbody>
         </table>
       }
-    </div>
+    </jip-card>
   </section>
-  `,
-  styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
   `,
   host: { dir: 'rtl' },
 })

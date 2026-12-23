@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatFineness, formatWeight } from '@jip/formatting';
-import { ConfirmDialogComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { StoredFileMeta, Trade, TradeTemplate } from '../../core/keifi-api.service';
 
@@ -24,15 +24,14 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-trades',
   standalone: true,
-  imports: [ConfirmDialogComponent, FileUploadComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>معاملات کیفی</h2>
-    <p class="page-desc">ثبت معامله، تأیید طرف مقابل و تحویل وزن‌شده با عیار مشخص.</p>
+    <jip-page-header title="معاملات کیفی" subtitle="ثبت معامله، تأیید طرف مقابل و تحویل وزن‌شده با عیار مشخص."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <h3>معامله جدید</h3>
       <div class="form-row">
         <label>قالب
@@ -45,18 +44,18 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
         <label>عنوان <input #ttitle placeholder="معامله امروز" /></label>
         <label>وزن اعلامی (گرم) <input #tweight placeholder="10.5" inputmode="decimal" /></label>
         <label>عیار (۱ تا ۱۰۰۰) <input #tfin placeholder="750" inputmode="numeric" /></label>
-        <button type="button" class="btn-primary" [disabled]="creating()" (click)="create(tsel.value, ttitle.value, tweight.value, tfin.value)">
+        <jip-button variant="primary" [disabled]="creating()" (clicked)="create(tsel.value, ttitle.value, tweight.value, tfin.value)">
           {{ creating() ? 'در حال ثبت…' : 'ثبت معامله' }}
-        </button>
+        </jip-button>
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>فهرست معاملات</h3>
-      <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+      <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (items().length === 0) {
-        <p class="muted">معامله‌ای ثبت نشده است.</p>
+        <jip-empty-state title="معامله‌ای ثبت نشده است."></jip-empty-state>
       } @else {
         <table class="tbl">
           <thead><tr><th>عنوان</th><th>وزن (گرم)</th><th>عیار</th><th>وضعیت</th><th>اقدام</th></tr></thead>
@@ -68,18 +67,18 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
                 <td>{{ formatFinenessValue(t.declaredFineness) }}</td>
                 <td>{{ tradeStatusFa(t.status) }}</td>
                 <td class="actions">
-                  <button type="button" class="btn-outline" (click)="pendingConfirm.set(t.id)">تأیید معامله</button>
-                  <button type="button" class="btn-link" (click)="selectForDelivery(t.id)">تحویل…</button>
-                  <button type="button" class="btn-outline" (click)="togglePhotos(t.id)">{{ expandedId() === t.id ? 'بستن تصاویر' : 'تصاویر' }}</button>
+                  <jip-button variant="secondary" (clicked)="pendingConfirm.set(t.id)">تأیید معامله</jip-button>
+                  <jip-button variant="ghost" size="sm" (clicked)="selectForDelivery(t.id)">تحویل…</jip-button>
+                  <jip-button variant="secondary" (clicked)="togglePhotos(t.id)">{{ expandedId() === t.id ? 'بستن تصاویر' : 'تصاویر' }}</jip-button>
                 </td>
               </tr>
               @if (expandedId() === t.id) {
                 <tr class="photos-row">
                   <td colspan="5">
                     @if (photosLoading()) {
-                      <p class="muted">در حال بارگذاری تصاویر…</p>
+                      <div class="state-loading" aria-busy="true"><jip-spinner size="sm" label="در حال بارگذاری تصاویر…"></jip-spinner></div>
                     } @else if (photos().length === 0) {
-                      <p class="muted">هنوز تصویری ثبت نشده است.</p>
+                      <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
                     } @else {
                       <div class="gallery">
                         @for (ph of photos(); track ph.id) {
@@ -108,18 +107,18 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
           </tbody>
         </table>
       }
-    </div>
+    </jip-card>
     @if (deliveryFor() !== null) {
-      <div class="card">
+      <jip-card>
         <h3>ثبت تحویل برای معامله <span class="mono">{{ shortDeliveryFor() }}</span></h3>
         <div class="form-row">
           <label>وزن تحویل (گرم) <input #dweight placeholder="10.4" inputmode="decimal" /></label>
           <label>عیار تحویل <input #dfin placeholder="750" inputmode="numeric" /></label>
-          <button type="button" class="btn-primary" (click)="askDeliver(dweight.value, dfin.value)">ثبت تحویل</button>
-          <button type="button" class="btn-outline" (click)="askConfirmDelivery(did.value)">تأیید تحویل موجود</button>
+          <jip-button variant="primary" (clicked)="askDeliver(dweight.value, dfin.value)">ثبت تحویل</jip-button>
+          <jip-button variant="secondary" (clicked)="askConfirmDelivery(did.value)">تأیید تحویل موجود</jip-button>
           <label>شناسه تحویل <input #did placeholder="delivery id" /></label>
         </div>
-      </div>
+      </jip-card>
     }
     <jip-confirm-dialog
       [open]="pendingConfirm() !== null"
@@ -157,26 +156,10 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
   </section>
   `,
   styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.btn-link { background: none; border: none; color: #165a8f; cursor: pointer; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }
-.actions { display: flex; gap: 0.4rem; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
-.photos-row td { background: #fbf6ea; }
-.gallery { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
-.gallery figure { margin: 0; width: 120px; }
-.gallery img { width: 120px; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid #e3d9c2; }
-.gallery figcaption { font-size: 0.7rem; color: #777; word-break: break-all; }
+    .photos-row td { background: var(--color-surface-sunken); }
+    .gallery figure { margin: 0; display: grid; gap: var(--space-1); }
+    .gallery img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-border); }
+    .gallery figcaption { font-size: var(--font-size-xs); color: var(--color-on-surface-muted); word-break: break-all; }
   `,
   host: { dir: 'rtl' },
 })
