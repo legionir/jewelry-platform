@@ -119,3 +119,9 @@
 - `PLAN_FEATURE_KEYS` = همان هفت کلید seed پلن‌ها (`core, inventory, pos, accounting, network, reports, api`).
 - مستند: `docs/security/auth-rbac.md` §۶ (جدول بخش‌ها + جدول نقش×بخش) و ارجاع در `docs/product-spec/PERMISSIONS_MATRIX.md` §۹.
 - تست `section-roles.test.ts` (۵ تست): حضور هفت بخش، شناخته‌بودن مجوزها در `ALL_PERMISSIONS`، هم‌خوانی قابلیت‌ها با `DEFAULT_PLANS`، مالکیت کامل owner/admin، ممنوعیت نوشتن viewer، و داشتن حداقل یک بخش خواندنی برای هر نقش.
+
+## D-22 — صفحه گزارش درآمد ادمین (BIZ-08) — انجام شد
+- `BillingApiService` (`apps/platform-admin-web/src/app/core/billing-api.service.ts`): افزودن نوع `RevenueReport` هم‌شکل `GET /billing/revenue` و متد `getRevenue(from?, to?)`.
+- رفع باگ واقعی: `BillingApiService.request` قبلاً هدر `x-platform-key` را نمی‌فرستاد (شش مسیر حساس billing از جمله `/billing/revenue` با ۴۰۳ رد می‌شدند). حالا `PlatformApiService.platformKey()` (همان کلید localStorage/محیط) در هدر اضافه می‌شود.
+- صفحه `pages/billing-reports` از نو با دیزاین‌سیستم (`jip-card`, `jip-grid`, `jip-table`, `jip-alert`, `jip-button`, `jip-skeleton`, `jip-text`) و فیلتر بازه تاریخ (پیش‌فرض: ابتدای ماه جاری تا امروز) بازنویسی شد: کارت‌های MRR، ARR، دریافتی، طلب باز، تعداد معوق، سهم دریافتی؛ جدول تفکیک یازده‌وضعیت اشتراک؛ حالت‌های بارگذاری/خطا/خالی/موفق؛ RTL و ریسپانسیو (ستون‌شدن فیلتر زیر ۶۴۰px). فایل‌های یتیم و ناسازگار قبلی (`billing-reports.component.html` قدیمی که به signalهای ناموجود ارجاع می‌داد) بازنویسی و به کامپوننت وصل شدند.
+- راستی‌آزمایی: `ng build --configuration development` برای `platform-admin-web` سبز، `pnpm typecheck`، `build`، `lint`، `check:a11y`، `check:locale`، `check:lines` سبز. تست PG مسیر `/billing/revenue` از قبل موجود است (`billing.routes.test.ts`).

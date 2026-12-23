@@ -1,62 +1,130 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import {
+  AlertComponent,
+  ButtonComponent,
+  CardComponent,
+  GridComponent,
+  SkeletonComponent,
+  TableComponent,
+  TextComponent,
+} from '@jip/design-system-angular';
+import { formatDateJalali, formatRial, toPersianDigits } from '@jip/formatting';
 import { BillingApiService } from '../../core/billing-api.service';
-import type { Invoice, Subscription } from '../../core/billing-api.service';
+import type { RevenueReport } from '../../core/billing-api.service';
 
-/** گزارش صورتحساب سازمان: وضعیت اشتراک، جمع پرداخت‌ها و سررسیدها. */
+interface StatusRow {
+  [key: string]: string | number;
+  status: string;
+  count: string;
+}
+
+/** تاریخ محلی به‌صورت YYYY-MM-DD برای input[type=date]. */
+function localIsoDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+const STATUS_LABELS: Record<keyof RevenueReport['counts'], string> = {
+  active: 'فعال',
+  trial: 'آزمایشی',
+  pastDue: 'سررسید گذشته',
+  grace: 'مهلت پرداخت',
+  suspended: 'معلق',
+  canceled: 'لغو شده',
+  expired: 'منقضی',
+};
+
+/**
+ * گزارش درآمد پلتفرم (BIZ-08): MRR، ARR، دریافتی، معوق و تفکیک وضعیت اشتراک‌ها.
+ * داده از `GET /billing/revenue` و صرفاً برای ادمین پلتفرم (کلید پلتفرم).
+ */
 @Component({
   selector: 'app-billing-reports',
   standalone: true,
-  template: '<section class=\'page\'><h2>گزارش‌های صورتحساب</h2>' + '@if (error() !== null) {<div class=\'alert-error\' role=\'alert\'>{{ error() }}</div>}' + '<div class=\'card\'><div class=\'form-row\'><label>شناسه سازمان<input placeholder=\'org-...\' [value]=\'orgId()\' (input)=\'orgId.set($any($event.target).value)\' /></label><button type=\'button\' class=\'btn-outline\' (click)=\'refresh()\'>نمایش</button></div></div>' + '<div class=\'card\'>@if (loading()) {<p class=\'muted\'>در حال بارگذاری…</p>} @else {<p>اشتراک: <strong>{{ subStatus() }}</strong></p><p>تعداد فاکتورها: {{ invoices().length }}</p><p>جمع پرداخت‌شده (ریال): {{ paidTotal() }}</p><p>سررسید گذشته: {{ overdueCount() }}</p>}</div></section>',
-  styles: [' .page { display: grid; gap: 0.75rem; padding: 0.5rem 0; } .muted { color: #777; } .card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; } .form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; } label { display: grid; gap: 0.2rem; font-size: 0.85rem; } input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; } .btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; } .btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; } .tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; } .tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; } .mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; } .alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; } '],
+  imports: [
+    AlertComponent,
+    ButtonComponent,
+    CardComponent,
+    GridComponent,
+    SkeletonComponent,
+    TableComponent,
+    TextComponent,
+  ],
+  templateUrl: './billing-reports.component.html',
+  styleUrl: './billing-reports.component.scss',
   host: { dir: 'rtl' },
 })
 export class BillingReportsComponent {
   private readonly api = inject(BillingApiService);
 
-  readonly orgId = signal('');
-  readonly sub = signal<Subscription | null>(null);
-  readonly invoices = signal<Invoice[]>([]);
+  readonly from = signal(localIsoDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1)));
+  readonly to = signal(localIsoDate(new Date()));
+  readonly report = signal<RevenueReport | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-  readonly subStatus = computed(() => {
-    const s = this.sub();
-    return s === null ? '—' : s.status;
+  readonly periodLabel = computed(() => {
+    const r = this.report();
+    if (r === null) return '';
+    return formatDateJalali(r.from) + ' تا ' + formatDateJalali(r.to);
   });
 
-  readonly paidTotal = computed(() => {
-    let sum = 0;
-    for (const inv of this.invoices()) {
-      if (inv.status === 'paid') {
-        sum = sum + inv.amountRial;
-      }
-    }
-    return sum;
+  readonly statusRows = computed<StatusRow[]>(() => {
+    const r = this.report();
+    if (r === null) return [];
+    return (Object.keys(STATUS_LABELS) as (keyof RevenueReport['counts'])[]).map((key) => ({
+      status: STATUS_LABELS[key],
+      count: toPersianDigits(String(r.counts[key])),
+    }));
   });
 
-  readonly overdueCount = computed(() => {
-    let n = 0;
-    for (const inv of this.invoices()) {
-      if (inv.status === 'overdue') {
-        n = n + 1;
-      }
-    }
-    return n;
+  readonly statusColumns = [
+    { key: 'status', label: 'وضعیت اشتراک' },
+    { key: 'count', label: 'تعداد', align: 'end' as const },
+  ];
+
+  readonly paidShare = computed(() => {
+    const r = this.report();
+    if (r === null) return 0;
+    const total = r.collectedRial + r.outstandingRial;
+    return total === 0 ? 0 : Math.round((r.collectedRial / total) * 100);
   });
 
-  async refresh(): Promise<void> {
-    if (this.orgId().trim().length === 0) {
-      this.error.set('شناسه سازمان الزامی است.');
+  money(value: number): string {
+    return formatRial(value);
+  }
+
+  digits(value: number | string): string {
+    return toPersianDigits(String(value));
+  }
+
+  setFrom(value: string): void {
+    this.from.set(value);
+  }
+
+  setTo(value: string): void {
+    this.to.set(value);
+  }
+
+  async load(): Promise<void> {
+    const from = this.from().trim();
+    const to = this.to().trim();
+    if (from.length > 0 && to.length > 0 && from > to) {
+      this.error.set('تاریخ شروع نباید بعد از تاریخ پایان باشد.');
       return;
     }
     this.loading.set(true);
     this.error.set(null);
     try {
-      const org = this.orgId().trim();
-      this.sub.set(await this.api.getSubscription(org));
-      this.invoices.set(await this.api.listInvoices(org));
+      const result = await this.api.getRevenue(
+        from.length > 0 ? from : undefined,
+        to.length > 0 ? to : undefined,
+      );
+      this.report.set(result);
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری');
+      this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری گزارش');
     } finally {
       this.loading.set(false);
     }
