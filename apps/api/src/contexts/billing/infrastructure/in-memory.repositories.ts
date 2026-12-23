@@ -6,7 +6,7 @@
  */
 
 import type { Plan } from '../domain/plan.js';
-import type { Subscription } from '../domain/subscription.js';
+import type { Subscription, SubscriptionStatus } from '../domain/subscription.js';
 import type { Invoice } from '../domain/invoice.js';
 import type { Payment } from '../domain/payment.js';
 import type {
@@ -108,6 +108,38 @@ export class InMemorySubscriptionRepository implements SubscriptionRepository {
     }
     return due;
   }
+
+  async listDueForRenewal(now: Date, withinDays: number, limit: number): Promise<Subscription[]> {
+    const horizon = now.getTime() + withinDays * 24 * 60 * 60 * 1000;
+    const due: Subscription[] = [];
+    for (const sub of this.subscriptions.values()) {
+      const trialDue =
+        sub.status === 'trial' && sub.trialEndsAt !== null && sub.trialEndsAt.getTime() <= horizon;
+      const periodDue =
+        sub.status === 'active' &&
+        sub.currentPeriodEnd !== null &&
+        sub.currentPeriodEnd.getTime() <= horizon;
+      if (trialDue || periodDue) {
+        due.push(sub);
+        if (due.length >= limit) break;
+      }
+    }
+    return due;
+  }
+
+  async listByStatuses(
+    statuses: readonly SubscriptionStatus[],
+    limit: number,
+  ): Promise<Subscription[]> {
+    const result: Subscription[] = [];
+    for (const sub of this.subscriptions.values()) {
+      if (statuses.includes(sub.status)) {
+        result.push(sub);
+        if (result.length >= limit) break;
+      }
+    }
+    return result;
+  }
 }
 
 /** repository فاکتور‌ها در حافظه. */
@@ -162,6 +194,16 @@ export class InMemoryInvoiceRepository implements InvoiceRepository {
     this.invoices.set(invoice.id, invoice);
     return invoice;
   }
+  async listForRevenueReport(from: Date, to: Date): Promise<Invoice[]> {
+    return [...this.invoices.values()].filter((inv) => {
+      if (inv.status === 'paid') {
+        const at = inv.paidAt ?? inv.updatedAt;
+        return at.getTime() >= from.getTime() && at.getTime() < to.getTime();
+      }
+      return inv.status === 'issued' || inv.status === 'overdue';
+    });
+  }
+
 }
 
 /** repository پرداخت‌ها در حافظه. */

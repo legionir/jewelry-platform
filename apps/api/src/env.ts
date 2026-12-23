@@ -45,6 +45,8 @@ const envSchema = z.object({
 
   /** اعتماد به X-Forwarded-For؛ فقط وقتی API پشت پروکسی معتبر است true شود. */
   TRUST_PROXY: z.string().optional(),
+  /** سقف درخواست در دقیقه برای هر کلاینت (پیش‌فرض ۳۰۰). */
+  RATE_LIMIT_MAX: z.coerce.number().int().min(1).optional(),
   /** نمایش Swagger UI؛ پیش‌فرض در پروداکشن خاموش است. */
   SWAGGER_ENABLED: z
     .string()

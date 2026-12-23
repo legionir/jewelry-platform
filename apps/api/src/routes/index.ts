@@ -570,6 +570,14 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     };
     registerIdentityRoutes(app, identityDeps);
   }
-  registerOrganizationSuite(app, { organizationRepository, membershipRepository, ...(opts?.db !== undefined ? { db: opts.db } : {}) });
+  registerOrganizationSuite(app, {
+    organizationRepository,
+    membershipRepository,
+    billing: {
+      planRepository: billingDeps.planRepository,
+      subscriptionRepository: billingDeps.subscriptionRepository,
+    },
+    ...(opts?.db !== undefined ? { db: opts.db } : {}),
+  });
 
 }

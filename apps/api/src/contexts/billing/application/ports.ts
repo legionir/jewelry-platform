@@ -6,7 +6,7 @@
  */
 
 import type { Plan } from '../domain/plan.js';
-import type { Subscription } from '../domain/subscription.js';
+import type { Subscription, SubscriptionStatus } from '../domain/subscription.js';
 import type { Invoice } from '../domain/invoice.js';
 import type { Payment } from '../domain/payment.js';
 
@@ -30,6 +30,13 @@ export interface SubscriptionRepository {
    * (trial منقضی، دوره active گذشته، یا مهلت past_due/grace تمام‌شده).
    */
   listDueForLifecycle(now: Date, limit: number): Promise<Subscription[]>;
+  /**
+   * اشتراک‌هایی که در بازهٔ [now, now + withinDays] به یادآوری/تمدید نیاز دارند:
+   * trial نزدیک پایان یا active نزدیک پایان دوره جاری.
+   */
+  listDueForRenewal(now: Date, withinDays: number, limit: number): Promise<Subscription[]>;
+  /** اشتراک‌های دارای وضعیت‌های مشخص (گزارش درآمد پلتفرم). */
+  listByStatuses(statuses: readonly SubscriptionStatus[], limit: number): Promise<Subscription[]>;
 }
 
 /** تولید شناسه یکتا (تزریق‌شده تا تست‌ها قابل پیش‌بینی باشند). */
@@ -70,6 +77,11 @@ export interface InvoiceRepository {
    * سراسری استفاده می‌کند تا شماره فاکتور در چندسازمانی/هم‌زمان یکتا بماند.
    */
   nextSequence?(): Promise<number>;
+  /**
+   * فاکتورهای یک بازه برای گزارش درآمد پلتفرم: فاکتورهای paid با paidAt در
+   * بازه، یا issued/overdue (معوق) بدون توجه به بازه.
+   */
+  listForRevenueReport(from: Date, to: Date): Promise<Invoice[]>;
 }
 
 /** repository پرداخت‌ها. */

@@ -66,7 +66,7 @@ export async function buildApp(options: BuildAppOptions) {
   });
 
   await app.register(rateLimit, {
-    max: 300,
+    max: env.RATE_LIMIT_MAX ?? 300,
     timeWindow: '1 minute',
   });
 
@@ -107,7 +107,7 @@ export async function buildApp(options: BuildAppOptions) {
   registerObservability(app, {
     metricsRegistry: new InMemoryMetricsRegistry(),
     securityHeaders: true,
-    rateLimit: { max: 120, windowMs: 60_000 },
+    rateLimit: { max: env.RATE_LIMIT_MAX ?? 120, windowMs: 60_000 },
     rateLimitPrefixes: ['/catalog/public', '/discovery/', '/ops/', '/auth/'],
   });
 

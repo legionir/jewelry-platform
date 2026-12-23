@@ -72,6 +72,11 @@ export interface OrganizationRoutesDeps {
   capabilityRepository: CapabilityRepository;
   clock: Clock;
   idGenerator: IdGenerator;
+  /**
+   * قلاب پس از ایجاد سازمان (مثلاً شروع خودکار trial اشتراک پلتفرم).
+   * خطای قلاب نباید ایجاد سازمان را شکست دهد.
+   */
+  onOrganizationCreated?: (organization: { id: string; type: string }) => Promise<void>;
 }
 
 /** ثبت routeهای organizations روی instance. */
@@ -90,6 +95,13 @@ export function registerOrganizationRoutes(
       },
       { name: body.name, type: body.type, ...(body.slug !== undefined ? { slug: body.slug } : {}) },
     );
+    if (deps.onOrganizationCreated !== undefined) {
+      try {
+        await deps.onOrganizationCreated({ id: result.id, type: result.type });
+      } catch (error) {
+        request.log.warn({ err: error, organizationId: result.id }, 'auto trial provisioning failed');
+      }
+    }
     return reply.status(201).send(result);
   });
 

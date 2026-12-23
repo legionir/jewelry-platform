@@ -55,6 +55,8 @@ function toSubscription(row: unknown): Subscription {
     graceEndsAt: r.grace_ends_at ? new Date(String(r.grace_ends_at)) : null,
     canceledAt: r.canceled_at ? new Date(String(r.canceled_at)) : null,
     suspendedAt: r.suspended_at ? new Date(String(r.suspended_at)) : null,
+    cancelAtPeriodEnd: Boolean(r.cancel_at_period_end),
+    ...(r.price_rial !== null && r.price_rial !== undefined ? { priceRial: Number(r.price_rial) } : {}),
     createdAt: new Date(String(r.created_at)),
     updatedAt: new Date(String(r.updated_at)),
   };
@@ -102,8 +104,8 @@ export class KyselyPlanRepository implements PlanRepository {
         billing_cycle: plan.billingCycle,
         trial_days: plan.trialDays,
         is_active: plan.isActive,
-        features: plan.features,
-        limits: plan.limits,
+        features: JSON.stringify(plan.features),
+        limits: JSON.stringify(plan.limits),
         created_at: plan.createdAt,
         updated_at: plan.updatedAt,
       })
@@ -121,8 +123,8 @@ export class KyselyPlanRepository implements PlanRepository {
         billing_cycle: plan.billingCycle,
         trial_days: plan.trialDays,
         is_active: plan.isActive,
-        features: plan.features,
-        limits: plan.limits,
+        features: JSON.stringify(plan.features),
+        limits: JSON.stringify(plan.limits),
         updated_at: plan.updatedAt,
       })
       .where('id', '=', plan.id)
@@ -173,6 +175,8 @@ export class KyselySubscriptionRepository implements SubscriptionRepository {
           grace_ends_at: subscription.graceEndsAt,
           canceled_at: subscription.canceledAt,
           suspended_at: subscription.suspendedAt,
+          cancel_at_period_end: subscription.cancelAtPeriodEnd === true,
+          price_rial: subscription.priceRial !== undefined ? String(subscription.priceRial) : null,
           created_at: subscription.createdAt,
           updated_at: subscription.updatedAt,
         })
@@ -194,6 +198,8 @@ export class KyselySubscriptionRepository implements SubscriptionRepository {
           grace_ends_at: subscription.graceEndsAt,
           canceled_at: subscription.canceledAt,
           suspended_at: subscription.suspendedAt,
+          cancel_at_period_end: subscription.cancelAtPeriodEnd === true,
+          ...(subscription.priceRial !== undefined ? { price_rial: String(subscription.priceRial) } : {}),
           updated_at: subscription.updatedAt,
         })
         .where('id', '=', subscription.id)
@@ -216,6 +222,41 @@ export class KyselySubscriptionRepository implements SubscriptionRepository {
           ]),
         )
         .orderBy('updated_at', 'asc')
+        .limit(limit)
+        .execute();
+    });
+    return rows.map((row: any) => toSubscription(row));
+  }
+
+  async listDueForRenewal(now: Date, withinDays: number, limit: number): Promise<Subscription[]> {
+    const horizon = new Date(now.getTime() + withinDays * 24 * 60 * 60 * 1000);
+    const rows = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx
+        .selectFrom('subscriptions')
+        .selectAll()
+        .where((eb: any) =>
+          eb.or([
+            eb.and([eb('status', '=', 'trial'), eb('trial_ends_at', '<=', horizon)]),
+            eb.and([eb('status', '=', 'active'), eb('current_period_end', '<=', horizon)]),
+          ]),
+        )
+        .orderBy('current_period_end', 'asc')
+        .limit(limit)
+        .execute();
+    });
+    return rows.map((row: any) => toSubscription(row));
+  }
+
+  async listByStatuses(
+    statuses: readonly Subscription['status'][],
+    limit: number,
+  ): Promise<Subscription[]> {
+    if (statuses.length === 0) return [];
+    const rows = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx
+        .selectFrom('subscriptions')
+        .selectAll()
+        .where('status', 'in', [...statuses])
         .limit(limit)
         .execute();
     });
@@ -320,6 +361,26 @@ export class KyselyInvoiceRepository implements InvoiceRepository {
   async nextSequence(): Promise<number> {
     const result = await sql<{ next: string }>`SELECT nextval('invoice_number_seq') AS next`.execute(this.d);
     return Number(result.rows[0]?.next ?? 1);
+  }
+
+  async listForRevenueReport(from: Date, to: Date): Promise<Invoice[]> {
+    const rows = await withEffectiveTenant(this.d, null, async (trx: any) => {
+      return trx
+        .selectFrom('invoices')
+        .selectAll()
+        .where((eb: any) =>
+          eb.or([
+            eb.and([
+              eb('status', '=', 'paid'),
+              eb('paid_at', '>=', from),
+              eb('paid_at', '<', to),
+            ]),
+            eb('status', 'in', ['issued', 'overdue']),
+          ]),
+        )
+        .execute();
+    });
+    return rows.map((row: any) => toInvoice(row));
   }
 
   async update(invoice: Invoice): Promise<Invoice> {

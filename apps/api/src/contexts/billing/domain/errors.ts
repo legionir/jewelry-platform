@@ -33,6 +33,13 @@ export class PlanNotFoundError extends BillingError {
   }
 }
 
+/** تغییر پلن برای این اشتراک مجاز نیست (وضعیت نامناسب یا پلن یکسان). */
+export class PlanChangeNotAllowedError extends BillingError {
+  constructor(message: string) {
+    super('PLAN_CHANGE_NOT_ALLOWED', message, 409);
+  }
+}
+
 /** پلن غیرفعال است. */
 export class PlanInactiveError extends BillingError {
   constructor(code: string) {

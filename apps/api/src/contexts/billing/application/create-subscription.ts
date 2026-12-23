@@ -80,6 +80,8 @@ export async function createSubscriptionUseCase(
     graceEndsAt: null,
     canceledAt: null,
     suspendedAt: null,
+    cancelAtPeriodEnd: false,
+    priceRial: plan.priceRial,
     createdAt: now,
     updatedAt: now,
   };

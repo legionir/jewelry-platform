@@ -2,7 +2,7 @@
  * Billing context — use case «لغو اشتراک» (CANCEL_REQUESTED).
  */
 
-import { transition } from '../domain/subscription.js';
+import { setCancelAtPeriodEnd, transition } from '../domain/subscription.js';
 import { SubscriptionNotFoundError } from '../domain/errors.js';
 import type {
   SubscriptionRepository,
@@ -18,6 +18,11 @@ export interface CancelSubscriptionDeps {
 /** ورودی use case. */
 export interface CancelSubscriptionInput {
   subscriptionId: string;
+  /**
+   * اگر true باشد، اشتراک فقط در پایان دورهٔ جاری لغو می‌شود و دسترسی تا آن
+   * زمان (و مهلت grace در صورت وجود) باز می‌ماند.
+   */
+  atPeriodEnd?: boolean;
 }
 
 /** خروجی use case. */
@@ -27,6 +32,8 @@ export interface CancelSubscriptionOutput {
   planId: string;
   status: string;
   canceledAt: Date | null;
+  cancelAtPeriodEnd: boolean;
+  currentPeriodEnd: Date | null;
   updatedAt: Date;
 }
 
@@ -40,9 +47,20 @@ export async function cancelSubscription(
     throw new SubscriptionNotFoundError(input.subscriptionId);
   }
 
-  const updated = transition(subscription, 'CANCEL_REQUESTED', {
-    now: deps.clock.now(),
-  });
+  const now = deps.clock.now();
+  const atPeriodEnd = input.atPeriodEnd === true;
+  let updated;
+  if (atPeriodEnd) {
+    if (subscription.cancelAtPeriodEnd === true) {
+      updated = subscription;
+    } else if (subscription.status === 'active' && subscription.currentPeriodEnd !== null) {
+      updated = setCancelAtPeriodEnd(subscription, true, now);
+    } else {
+      updated = transition(subscription, 'CANCEL_REQUESTED', { now });
+    }
+  } else {
+    updated = transition(subscription, 'CANCEL_REQUESTED', { now });
+  }
 
   const saved = await deps.subscriptionRepository.update(updated);
   return {
@@ -51,6 +69,8 @@ export async function cancelSubscription(
     planId: saved.planId,
     status: saved.status,
     canceledAt: saved.canceledAt,
+    cancelAtPeriodEnd: saved.cancelAtPeriodEnd === true,
+    currentPeriodEnd: saved.currentPeriodEnd,
     updatedAt: saved.updatedAt,
   };
 }

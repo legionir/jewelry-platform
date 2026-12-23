@@ -61,12 +61,15 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
 
   async function login(): Promise<{ token: string; orgId: string }> {
     const phone = nextPhone();
-    const req = await app.inject({ method: 'POST', url: '/auth/otp/request', payload: { phone } });
+    // هر ورود IP مجزا دارد تا محدودیت ۵ درخواست/دقیقه OTP روی یک IP فعال نشود.
+    const remoteAddress = `10.20.${Math.floor(phoneSeq / 200)}.${(phoneSeq % 200) + 1}`;
+    const req = await app.inject({ method: 'POST', url: '/auth/otp/request', payload: { phone }, remoteAddress });
     expect(req.statusCode, JSON.stringify(req.json())).toBe(200);
     const verify = await app.inject({
       method: 'POST',
       url: '/auth/otp/verify',
       payload: { phone, code: req.json().devCode as string },
+      remoteAddress,
     });
     expect(verify.statusCode, JSON.stringify(verify.json())).toBe(200);
     const token = verify.json().accessToken as string;
@@ -249,5 +252,60 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     const after = await app.inject({ method: 'GET', url: `/organizations/${orgId}/subscription`, headers });
     expect(after.statusCode, JSON.stringify(after.json())).toBe(200);
     expect(after.json().status).toBe('expired');
+  });
+
+  it('billing phase 7: change-plan proration, cancel at period end, renewals run and revenue report in PostgreSQL', async () => {
+    const { token, orgId } = await login();
+    const headers = { authorization: 'Bearer ' + token, 'x-organization-id': orgId };
+    const platformHeaders = { ...headers, 'x-platform-key': 'dev-platform-key' };
+
+    const basic = await app.inject({
+      method: 'POST', url: '/plans', headers,
+      payload: { code: 'P7A-' + suffix, name: 'پایه فاز ۷', priceRial: 1000000, billingCycle: 'monthly', trialDays: 0 },
+    });
+    expect(basic.statusCode, JSON.stringify(basic.json())).toBe(201);
+    const pro = await app.inject({
+      method: 'POST', url: '/plans', headers,
+      payload: { code: 'P7B-' + suffix, name: 'حرفه‌ای فاز ۷', priceRial: 3000000, billingCycle: 'monthly', trialDays: 0 },
+    });
+    expect(pro.statusCode, JSON.stringify(pro.json())).toBe(201);
+
+    const sub = await app.inject({
+      method: 'POST', url: `/organizations/${orgId}/subscription`, headers,
+      payload: { planId: basic.json().id, startAsTrial: false },
+    });
+    expect(sub.statusCode, JSON.stringify(sub.json())).toBe(200);
+    expect(sub.json().status).toBe('active');
+
+    const changed = await app.inject({
+      method: 'POST', url: `/organizations/${orgId}/subscription/change-plan`, headers,
+      payload: { planId: pro.json().id },
+    });
+    expect(changed.statusCode, JSON.stringify(changed.json())).toBe(200);
+    expect(changed.json().subscription.planId).toBe(pro.json().id);
+    expect(changed.json().invoice.amountRial).toBeGreaterThan(1_900_000);
+    expect(changed.json().invoice.amountRial).toBeLessThanOrEqual(2_000_000);
+
+    const cancelAtEnd = await app.inject({
+      method: 'POST', url: `/organizations/${orgId}/subscription/cancel`, headers,
+      payload: { atPeriodEnd: true },
+    });
+    expect(cancelAtEnd.statusCode, JSON.stringify(cancelAtEnd.json())).toBe(200);
+    expect(cancelAtEnd.json().status).toBe('active');
+    expect(cancelAtEnd.json().cancelAtPeriodEnd).toBe(true);
+
+    const forbidden = await app.inject({ method: 'POST', url: '/billing/renewals/run', headers });
+    expect(forbidden.statusCode).toBe(403);
+    const renewals = await app.inject({
+      method: 'POST', url: '/billing/renewals/run', headers: platformHeaders,
+      payload: { reminderDays: 7, limit: 500 },
+    });
+    expect(renewals.statusCode, JSON.stringify(renewals.json())).toBe(200);
+    expect(Array.isArray(renewals.json().reminders)).toBe(true);
+
+    const revenue = await app.inject({ method: 'GET', url: '/billing/revenue', headers: platformHeaders });
+    expect(revenue.statusCode, JSON.stringify(revenue.json())).toBe(200);
+    expect(revenue.json().mrrRial).toBeGreaterThanOrEqual(3_000_000);
+    expect(revenue.json().outstandingRial).toBeGreaterThanOrEqual(1_000_000);
   });
 });

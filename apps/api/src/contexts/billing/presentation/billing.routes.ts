@@ -32,6 +32,9 @@ import {
   evaluateDueSubscriptions,
   evaluateSubscriptionForOrganization,
 } from '../application/evaluate-subscriptions.js';
+import { changePlan } from '../application/change-plan.js';
+import { runSubscriptionRenewals } from '../application/run-renewals.js';
+import { getRevenueReport } from '../application/revenue-report.js';
 import type {
   Clock,
   IdGenerator,
@@ -53,6 +56,16 @@ export interface BillingRoutesDeps {
   idGenerator: IdGenerator;
   /** کلید ادمین پلتفرم برای routeهای ops مثل اجرای ارزیابی چرخه حیات. */
   platformKey?: string;
+}
+
+/** بررسی کلید ادمین پلتفرم (هدر x-platform-key). */
+function isPlatformKeyValid(expected: string | undefined, provided: unknown): boolean {
+  return (
+    expected !== undefined &&
+    expected !== '' &&
+    typeof provided === 'string' &&
+    provided === expected
+  );
 }
 
 /** schema ایجاد پلن. */
@@ -203,8 +216,7 @@ export function registerBillingRoutes(
   // اجرای سررسید اشتراک‌ها (trial/period/grace) — عملیات ادمین پلتفرم.
   // برای cron/Scheduler هم قابل فراخوانی است؛ idempotent.
   app.post('/billing/lifecycle/run', async (request, reply) => {
-    const key = request.headers['x-platform-key'];
-    if (deps.platformKey === undefined || deps.platformKey === '' || typeof key !== 'string' || key !== deps.platformKey) {
+    if (!isPlatformKeyValid(deps.platformKey, request.headers['x-platform-key'])) {
       return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'دسترسی ادمین پلتفرم لازم است.' } });
     }
     const body = z
@@ -253,12 +265,19 @@ export function registerBillingRoutes(
     if (subscription === null) {
       return reply.status(404).send({ error: { code: 'SUBSCRIPTION_NOT_FOUND', message: 'اشتراک یافت نشد.' } });
     }
+    const body = z
+      .object({ atPeriodEnd: z.coerce.boolean().optional() })
+      .optional()
+      .parse(request.body ?? undefined);
     const result = await cancelSubscription(
       {
         subscriptionRepository: deps.subscriptionRepository,
         clock: deps.clock,
       },
-      { subscriptionId: subscription.id },
+      {
+        subscriptionId: subscription.id,
+        ...(body?.atPeriodEnd !== undefined ? { atPeriodEnd: body.atPeriodEnd } : {}),
+      },
     );
     return reply.status(200).send(result);
   });
@@ -284,6 +303,74 @@ export function registerBillingRoutes(
       reactivateInput,
     );
     return reply.status(200).send(result);
+  });
+
+  // تغییر پلن با محاسبه مابه‌التفاوت (ارتقا/تنزل وسط دوره).
+  app.post('/organizations/:organizationId/subscription/change-plan', async (request) => {
+    const params = organizationParamsSchema.parse(request.params);
+    const body = z.object({ planId: z.string().uuid() }).parse(request.body);
+    return changePlan(
+      {
+        subscriptionRepository: deps.subscriptionRepository,
+        planRepository: deps.planRepository,
+        invoiceRepository: deps.invoiceRepository,
+        clock: deps.clock,
+        idGenerator: deps.idGenerator,
+      },
+      { organizationId: params.organizationId, newPlanId: body.planId },
+    );
+  });
+
+  // دور تمدید: یادآوری پایان trial/دوره، صدور فاکتور دورهٔ بعد، نهایی‌سازی لغو در پایان دوره.
+  app.post('/billing/renewals/run', async (request, reply) => {
+    if (!isPlatformKeyValid(deps.platformKey, request.headers['x-platform-key'])) {
+      return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'دسترسی ادمین پلتفرم لازم است.' } });
+    }
+    const body = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(1000).optional(),
+        reminderDays: z.coerce.number().int().min(0).max(60).optional(),
+      })
+      .optional()
+      .parse(request.body ?? undefined);
+    return runSubscriptionRenewals(
+      {
+        subscriptionRepository: deps.subscriptionRepository,
+        planRepository: deps.planRepository,
+        invoiceRepository: deps.invoiceRepository,
+        clock: deps.clock,
+        idGenerator: deps.idGenerator,
+      },
+      {
+        ...(body?.limit !== undefined ? { limit: body.limit } : {}),
+        ...(body?.reminderDays !== undefined ? { reminderDays: body.reminderDays } : {}),
+      },
+    );
+  });
+
+  // گزارش درآمد پلتفرم: MRR/ARR/دریافتی/معوق برای ادمین پلتفرم.
+  app.get('/billing/revenue', async (request, reply) => {
+    if (!isPlatformKeyValid(deps.platformKey, request.headers['x-platform-key'])) {
+      return reply.status(403).send({ error: { code: 'FORBIDDEN', message: 'دسترسی ادمین پلتفرم لازم است.' } });
+    }
+    const query = z
+      .object({
+        from: z.coerce.date().optional(),
+        to: z.coerce.date().optional(),
+      })
+      .parse(request.query);
+    return getRevenueReport(
+      {
+        subscriptionRepository: deps.subscriptionRepository,
+        planRepository: deps.planRepository,
+        invoiceRepository: deps.invoiceRepository,
+        clock: deps.clock,
+      },
+      {
+        ...(query.from !== undefined ? { from: query.from } : {}),
+        ...(query.to !== undefined ? { to: query.to } : {}),
+      },
+    );
   });
 
   // --- فاکتور‌ها ---

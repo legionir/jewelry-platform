@@ -54,6 +54,13 @@ export {
 } from './entitlement-enforcement.js';
 export type { EntitlementEnforcementDeps } from './entitlement-enforcement.js';
 
+export { changePlan } from './change-plan.js';
+export type { ChangePlanDeps, ChangePlanInput, ChangePlanOutput } from './change-plan.js';
+export { runSubscriptionRenewals } from './run-renewals.js';
+export type { RunRenewalsDeps, RunRenewalsInput, RunRenewalsOutput } from './run-renewals.js';
+export { getRevenueReport } from './revenue-report.js';
+export type { RevenueReportDeps, RevenueReportInput, RevenueReportOutput } from './revenue-report.js';
+
 export {
   evaluateDueSubscriptions,
   evaluateSubscriptionById,

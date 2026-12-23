@@ -82,10 +82,15 @@ export interface OrganizationSuiteDeps {
   organizationRepository: OrganizationRoutesDeps['organizationRepository'];
   membershipRepository: MembershipRoutesDeps['membershipRepository'];
   db?: JipDb;
+  /** مخازن billing برای شروع خودکار trial هنگام ایجاد سازمان. */
+  billing?: {
+    planRepository: import('../contexts/billing/application/ports.js').PlanRepository;
+    subscriptionRepository: import('../contexts/billing/application/ports.js').SubscriptionRepository;
+  };
 }
 
 export function registerOrganizationSuite(app: FastifyInstance, deps: OrganizationSuiteDeps): void {
-  const { organizationRepository, membershipRepository, db } = deps;
+  const { organizationRepository, membershipRepository, db, billing } = deps;
 
   const organizationDeps: OrganizationRoutesDeps = {
     organizationRepository,
@@ -93,6 +98,28 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
     capabilityRepository: new InMemoryCapabilityRepository(),
     clock: systemClock,
     idGenerator: uuidGenerator,
+    ...(billing !== undefined
+      ? {
+          onOrganizationCreated: async (organization: { id: string; type: string }): Promise<void> => {
+            if (await billing.subscriptionRepository.findByOrganization(organization.id) !== null) return;
+            const plans = await billing.planRepository.list();
+            const active = plans.filter((plan) => plan.isActive);
+            const plan = active.find((candidate) => candidate.code === 'starter') ?? active[0];
+            if (plan === undefined) return;
+            const { createSubscriptionUseCase } = await import('../contexts/billing/application/create-subscription.js');
+            const { uuidGenerator: uuid } = await import('../contexts/billing/application/ports.js');
+            await createSubscriptionUseCase(
+              {
+                planRepository: billing.planRepository,
+                subscriptionRepository: billing.subscriptionRepository,
+                idGenerator: uuid,
+                clock: systemClock,
+              },
+              { organizationId: organization.id, planId: plan.id, startAsTrial: true },
+            );
+          },
+        }
+      : {}),
   };
   registerOrganizationRoutes(app, organizationDeps);
 

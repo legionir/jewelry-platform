@@ -6,6 +6,7 @@
  * «برای همیشه فعال» نماند:
  *
  * - trial با trialEndsAt <= now → TRIAL_ENDED (expired)
+ * - active با cancelAtPeriodEnd و currentPeriodEnd <= now → CANCEL_REQUESTED (canceled)
  * - active با currentPeriodEnd <= now → PAYMENT_FAILED (past_due) + graceEndsAt = now + graceDays
  * - past_due/grace با graceEndsAt <= now → GRACE_ENDED (suspended)
  *
@@ -70,6 +71,16 @@ export function evaluateLifecycle(
   ) {
     current = transition(current, 'TRIAL_ENDED', { now });
     events.push('TRIAL_ENDED');
+  }
+
+  if (
+    current.status === 'active' &&
+    current.cancelAtPeriodEnd === true &&
+    current.currentPeriodEnd !== null &&
+    current.currentPeriodEnd.getTime() <= now.getTime()
+  ) {
+    current = transition(current, 'CANCEL_REQUESTED', { now });
+    events.push('CANCEL_REQUESTED');
   }
 
   if (
