@@ -76,22 +76,8 @@ import {
   InMemoryDocumentRepository,
   InMemoryDocumentStorage,
 } from '../contexts/parties/infrastructure/in-memory.repositories.js';
-import {
-  registerProductionRoutes,
-  type ProductionRoutesDeps,
-} from '../contexts/production/presentation/production.routes.js';
-import {
-  InMemoryProductionOrderRepository,
-  InMemoryBomRepository,
-  InMemoryRoutingRepository,
-  InMemoryProductionAuditRepository,
-  InMemoryKarigarRepository,
-  InMemoryWorkOrderRepository,
-  InMemoryJobTicketRepository,
-  InMemoryMaterialTransactionRepository,
-  InMemoryQcRepository,
-  InMemoryFinishedGoodsReceiptRepository,
-} from '../contexts/production/infrastructure/in-memory.repositories.js';
+import { registerProductionRoutes } from '../contexts/production/presentation/production.routes.js';
+import { buildProductionDeps } from './production-wiring.js';
 import {
   registerProcurementRoutes,
   type ProcurementRoutesDeps,
@@ -320,21 +306,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   };
   registerPartyRoutes(app, partyDeps);
 
-  const productionDeps: ProductionRoutesDeps = {
-    productionOrderRepository: new InMemoryProductionOrderRepository(),
-    bomRepository: new InMemoryBomRepository(),
-    routingRepository: new InMemoryRoutingRepository(),
-    productionAuditRepository: new InMemoryProductionAuditRepository(),
-    karigarRepository: new InMemoryKarigarRepository(),
-    workOrderRepository: new InMemoryWorkOrderRepository(),
-    jobTicketRepository: new InMemoryJobTicketRepository(),
-    materialTransactionRepository: new InMemoryMaterialTransactionRepository(),
-    qcRepository: new InMemoryQcRepository(),
-    finishedGoodsReceiptRepository: new InMemoryFinishedGoodsReceiptRepository(),
-    clock: systemClock,
-    idGenerator: uuidGenerator,
-  };
-  registerProductionRoutes(app, productionDeps);
+  registerProductionRoutes(app, buildProductionDeps(db));
 
   const procurementDeps: ProcurementRoutesDeps = {
     rfqRepository: db !== undefined ? new KyselyRfqRepository(db) : new InMemoryRfqRepository(),

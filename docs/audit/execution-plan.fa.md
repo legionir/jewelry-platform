@@ -141,3 +141,9 @@
 - ✅ migration `038_procurement_alignment`: ستون‌های گمشده (`purchase_orders.received_quantity/returned_quantity`، `sales_orders.expected_delivery_date/notes`) و سیاست‌های RLS دسترسی طرف مقابل (`procurement_party_access`) — ثبت‌شده در `decisions.fa.md` (D-05, D-06).
 - ✅ تست نهم `pg.integration.test.ts`: RFQ → submit → مشاهده تأمین‌کننده → پیش‌فاکتور → پذیرش خریدار → سفارش خرید → پذیرش تأمین‌کننده → رسید → درخواست تغییر → فهرست سفارش فروش، با تأیید مستقیم ردیف‌ها؛ ۹ تست PG سبز، ۵۷۸ تست API سبز.
 - ⏳ باقی: production/QC، keifi/POS، notifications، compliance، discovery، authorization؛ سپس فاز ۷ UI، صفحه‌بندی، Stitch.
+
+### به‌روزرسانی گام ۳ — production/QC (۲۰۲۶-۱۲-۲۳)
+
+- ✅ ۱۰ ریپوی تولید/کیفیت روی Postgres (Kysely) + migration `039` + تست PG ۱۰ (چرخهٔ کامل تولید تا رسید کالای ساخته‌شده). وضعیت: انجام‌شده.
+- ⏳ باقی: keifi/POS، notifications، compliance، consumer-discovery، authorization؛ UI 7.10؛ صفحه‌بندی باقی‌مانده؛ صفحات مرجع Stitch.
+- معیار پذیرش این بخش: «اجرای تست یکپارچه با `DATABASE_URL` واقعی و سبز شدن ۱۰ تست PG، نبود ریپوی in-memory در مسیر تولید هنگام وجود `db`، و `pnpm check:lines` سبز» — محقق شد.

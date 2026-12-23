@@ -50,6 +50,7 @@ import { migration as textRefsInventoryGold } from './035_text_refs_inventory_go
 import { migration as financialAlignment } from './036_financial_alignment.ts';
 import { migration as financialPartyText } from './037_financial_party_text.ts';
 import { migration as procurementAlignment } from './038_procurement_alignment.ts';
+import { migration as productionActorText } from './039_production_actor_text.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -89,6 +90,7 @@ export const migrations: readonly Migration[] = [
   financialAlignment,
   financialPartyText,
   procurementAlignment,
+  productionActorText,
 ];
 
 export { runMigrations } from './runner.ts';
