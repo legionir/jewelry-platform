@@ -1,7 +1,6 @@
 import { Component, input, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { tokens } from '../../foundations/tokens';
 
 interface BreadcrumbItem {
   label: string;

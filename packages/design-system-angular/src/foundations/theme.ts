@@ -6,7 +6,7 @@
  * mirrors the token names for TypeScript consumers.
  */
 
-import type { SemanticColor, ColorTheme } from '@jip/design-tokens';
+import type { SemanticColor } from '@jip/design-tokens';
 
 export type Theme = 'light' | 'dark';
 
@@ -17,7 +17,7 @@ export type SemanticColorToken = SemanticColor;
  * Returns the CSS custom property name that components should use.
  * Example: getColor('primary', 'dark') -> 'var(--color-primary)'
  */
-export function getColor(token: SemanticColorToken, theme: Theme = 'light'): string {
+export function getColor(token: SemanticColorToken, _theme: Theme = 'light'): string {
   return `var(--color-${kebab(token)})`;
 }
 
@@ -31,7 +31,7 @@ export function getSurface(theme: Theme = 'light'): string {
 /**
  * Resolve the on-surface (text) color token for a theme.
  */
-export function getOnSurface(theme: Theme = 'light'): string {
+export function getOnSurface(_theme: Theme = 'light'): string {
   return 'var(--color-on-surface)';
 }
 
