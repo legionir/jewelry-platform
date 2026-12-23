@@ -11,6 +11,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 
 import { InventoryError } from '../domain/errors.js';
 import { UnauthorizedError } from '../../shared/domain/errors.js';
@@ -159,11 +160,24 @@ export function registerInventoryRoutes(app: FastifyInstance, deps: InventoryRou
   // GET /warehouses — فهرست انبارهای سازمان جاری.
   app.get('/warehouses', async (request, reply) => {
     try {
+      const query = z
+        .object({
+          limit: z.coerce.number().int().min(1).max(500).optional(),
+          offset: z.coerce.number().int().min(0).optional(),
+        })
+        .parse(request.query);
       const warehouses = await listWarehouses(
         { warehouseRepository: deps.warehouseRepository },
         { organizationId: currentOrganizationId(request) },
       );
-      return { data: warehouses };
+      const page = sliceList(warehouses, query);
+      return {
+        data: page.items,
+        total: page.total,
+        limit: page.limit,
+        offset: page.offset,
+        hasMore: page.hasMore,
+      };
     } catch (error) {
       return handleDomainError(error, reply);
     }

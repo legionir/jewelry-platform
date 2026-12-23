@@ -7,6 +7,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 import { createAccountUseCase } from '../application/create-account.js';
 import { listAccounts } from '../application/list-accounts.js';
 import { createJournalEntryUseCase } from '../application/create-journal-entry.js';
@@ -124,10 +125,17 @@ export function registerFinancialRoutes(app: FastifyInstance, deps: FinancialRou
   // GET /accounts — فهرست حساب‌های فعال.
   app.get('/accounts', async (request, reply) => {
     try {
+      const query = z
+        .object({
+          limit: z.coerce.number().int().min(1).max(500).optional(),
+          offset: z.coerce.number().int().min(0).optional(),
+        })
+        .parse(request.query);
       const accounts = await listAccounts(deps, {
         organizationId: currentOrganizationId(request),
       });
-      return { data: accounts };
+      const page = sliceList(accounts, query);
+      return { data: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore };
     } catch (error) {
       return handleDomainError(error, reply);
     }
@@ -203,13 +211,19 @@ export function registerFinancialRoutes(app: FastifyInstance, deps: FinancialRou
   // GET /journal-entries — فهرست دفترهای یک سازمان.
   app.get('/journal-entries', async (request, reply) => {
     try {
+      const query = z
+        .object({
+          status: z.enum(['draft', 'posted', 'reversed']).optional(),
+          limit: z.coerce.number().int().min(1).max(500).optional(),
+          offset: z.coerce.number().int().min(0).optional(),
+        })
+        .parse(request.query);
       const entries = await listJournalEntries(deps, {
         organizationId: currentOrganizationId(request),
-        ...(typeof (request.query as Record<string, unknown> | undefined)?.status === 'string'
-          ? { status: (request.query as Record<string, unknown>).status as 'draft' | 'posted' | 'reversed' }
-          : {}),
+        ...(query.status === undefined ? {} : { status: query.status }),
       });
-      return { data: entries };
+      const page = sliceList(entries, query);
+      return { data: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore };
     } catch (error) {
       return handleDomainError(error, reply);
     }

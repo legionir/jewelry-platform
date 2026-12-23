@@ -13,6 +13,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 import {
   createRulebookVersionUseCase,
   activateRulebookVersionUseCase,
@@ -62,6 +63,8 @@ const rulebookActivateBodySchema = z.object({
 const rulebookListQuerySchema = z.object({
   code: z.string().min(1).max(64).optional(),
   status: z.enum(['draft', 'active', 'superseded']).optional(),
+  limit: z.coerce.number().int().min(1).max(500).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
 });
 
 /** schema query GET /rulebooks/active. */
@@ -224,8 +227,10 @@ export function registerComplianceRoutes(
       ...(query.code !== undefined ? { code: query.code } : {}),
       ...(query.status !== undefined ? { status: query.status } : {}),
     });
+    const page = sliceList(versions.map((version) => serializeRulebook(version)), query);
     return reply.status(200).send({
-      versions: versions.map((version) => serializeRulebook(version)),
+      versions: page.items,
+      total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore,
     });
   });
 

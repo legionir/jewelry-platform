@@ -19,4 +19,6 @@ export const decideApprovalSchema = z.object({
 
 export const approvalsQuerySchema = z.object({
   status: z.enum(['pending', 'approved', 'rejected', 'expired']).optional(),
+  limit: z.coerce.number().int().min(1).max(500).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
 });

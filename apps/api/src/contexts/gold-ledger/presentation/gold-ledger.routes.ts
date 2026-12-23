@@ -8,6 +8,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 
 import { GoldLedgerError } from '../domain/errors.js';
 import { UnauthorizedError } from '../../shared/domain/errors.js';
@@ -90,11 +91,24 @@ export function registerGoldLedgerRoutes(app: FastifyInstance, deps: GoldLedgerR
   });
 
   app.get('/metal-accounts', async (request) => {
+    const query = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
+      .parse(request.query);
     const accounts = await listMetalAccounts(
       { metalAccountRepository: deps.metalAccountRepository },
       { organizationId: currentOrganizationId(request) },
     );
-    return { data: accounts };
+    const page = sliceList(accounts, query);
+    return {
+      data: page.items,
+      total: page.total,
+      limit: page.limit,
+      offset: page.offset,
+      hasMore: page.hasMore,
+    };
   });
 
   app.get<{ Params: { id: string } }>('/metal-accounts/:id', async (request, reply) => {
