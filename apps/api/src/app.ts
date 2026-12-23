@@ -9,6 +9,10 @@ import { registerErrorHandler } from './plugins/error-handler.js';
 import { registerRequestContext } from './plugins/request-context.js';
 import { registerTenantContext } from './plugins/tenant-context.js';
 import { registerAuthGuard } from './plugins/auth-guard.js';
+import { registerAccessControl } from './plugins/access-control.js';
+import type { MembershipRepository } from './contexts/memberships/application/ports.js';
+import { InMemoryMembershipRepository } from './contexts/memberships/infrastructure/in-memory.repositories.js';
+import { createKyselyMembershipRepository } from './contexts/memberships/infrastructure/kysely.repositories.js';
 import { registerTracing } from './plugins/tracing.js';
 import { registerSwagger } from './plugins/swagger.js';
 import { registerRoutes } from './routes/index.js';
@@ -21,6 +25,8 @@ export interface BuildAppOptions {
   db?: JipDb;
   /** نمونهٔ لاگر (pino) ساخته‌شده در main؛ در تست‌ها خاموش می‌ماند. */
   logger?: object;
+  /** مخزن عضویت تزریقی (برای تست‌های یکپارچهٔ RBAC)؛ در نبود آن از db یا in-memory ساخته می‌شود. */
+  membershipRepository?: MembershipRepository;
 }
 
 /**
@@ -72,6 +78,14 @@ export async function buildApp(options: BuildAppOptions) {
   // احراز هویت: هر مسیر به‌جز allowlist عمومی نیازمند Bearer JWT معتبر است.
   registerAuthGuard(app, { jwtSecret: env.JWT_SECRET });
 
+  // کنترل دسترسی: عضویت فعال در سازمان + مجوز نقش (RBAC) برای هر مسیر سازمانی.
+  const membershipRepository: MembershipRepository =
+    options.membershipRepository ??
+    (options.db !== undefined
+      ? createKyselyMembershipRepository(options.db)
+      : new InMemoryMembershipRepository());
+  registerAccessControl(app, { membershipRepository });
+
   registerObservability(app, {
     metricsRegistry: new InMemoryMetricsRegistry(),
     securityHeaders: true,
@@ -84,6 +98,7 @@ export async function buildApp(options: BuildAppOptions) {
     jwtSecret: env.JWT_SECRET,
     ...(env.PLATFORM_ADMIN_KEY !== undefined ? { platformAdminKey: env.PLATFORM_ADMIN_KEY } : {}),
     ...(options.db !== undefined ? { db: options.db } : {}),
+    membershipRepository,
   });
 
   return app;

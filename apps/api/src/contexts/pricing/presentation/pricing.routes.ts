@@ -49,8 +49,8 @@ function approvedByOf(request: {
   headers: Record<string, unknown>;
 }): string {
   const h =
-    request.user !== undefined && request.user !== null
-      ? request.user.id
+    request.user !== undefined
+      ? (request.user?.id ?? '')
       : request.headers['x-user-id'];
   if (typeof h !== 'string' || h.length === 0) throw new PricingError('APPROVER_REQUIRED', 'شناسه تأییدکننده الزامی است.', 401);
   return h;

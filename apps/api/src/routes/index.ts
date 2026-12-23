@@ -176,6 +176,7 @@ import { InMemoryCredentialRepository } from '../contexts/identity/infrastructur
 import { createSmsProvider } from '../contexts/identity/infrastructure/sms-provider.js';
 import { InMemoryOrganizationRepository } from '../contexts/organizations/infrastructure/in-memory.repositories.js';
 import { KyselyOrganizationRepository } from '../contexts/organizations/infrastructure/kysely.repositories.js';
+import type { MembershipRepository } from '../contexts/memberships/application/ports.js';
 import { InMemoryMembershipRepository } from '../contexts/memberships/infrastructure/in-memory.repositories.js';
 import { createKyselyMembershipRepository } from '../contexts/memberships/infrastructure/kysely.repositories.js';
 import { registerOperationalRoutes } from './operational-routes.js';
@@ -193,6 +194,10 @@ export interface RegisterRoutesOptions {
    * (audit، outbox، identity، memberships) از پایگاه‌داده واقعی می‌خوانند.
    */
   db?: JipDb;
+  /**
+   * مخزن عضویت مشترک با access-control؛ اگر داده نشود از db یا in-memory ساخته می‌شود.
+   */
+  membershipRepository?: MembershipRepository;
 }
 
 export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOptions): void {
@@ -422,9 +427,11 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
   registerPlatformAdminRoutes(app, platformAdminDeps);
 
   // یک نمونه مشترک عضویت: هم routeهای memberships و هم roleResolver مجوزها از آن می‌خوانند.
-  const membershipRepository = opts?.db !== undefined
-    ? createKyselyMembershipRepository(opts.db)
-    : new InMemoryMembershipRepository();
+  const membershipRepository: MembershipRepository =
+    opts?.membershipRepository ??
+    (opts?.db !== undefined
+      ? createKyselyMembershipRepository(opts.db)
+      : new InMemoryMembershipRepository());
 
   const authorizationDeps: AuthorizationRoutesDeps = {
     approvals: new InMemoryApprovalRepository(),

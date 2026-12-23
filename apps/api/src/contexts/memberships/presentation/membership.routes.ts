@@ -97,8 +97,8 @@ function currentUserId(request: {
   headers: Record<string, unknown>;
 }): string {
   const raw =
-    request.user !== undefined && request.user !== null
-      ? request.user.id
+    request.user !== undefined
+      ? (request.user?.id ?? '')
       : request.headers['x-user-id'];
   if (typeof raw !== 'string' || raw.length === 0) {
     throw new UnauthorizedError('کاربر احرازشده الزامی است.');

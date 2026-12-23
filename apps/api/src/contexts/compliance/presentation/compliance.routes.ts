@@ -153,8 +153,8 @@ function requireUserId(request: {
   headers: Record<string, unknown>;
 }): string {
   const value =
-    request.user !== undefined && request.user !== null
-      ? request.user.id
+    request.user !== undefined
+      ? (request.user?.id ?? '')
       : typeof request.headers['x-user-id'] === 'string'
         ? (request.headers['x-user-id'] as string)
         : undefined;
