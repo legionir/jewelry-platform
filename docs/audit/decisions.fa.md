@@ -76,3 +76,21 @@
 - **ناسازگاری عمدی کوچک:** `list()` فروشندگان به‌جای ترتیب درج، `updated_at desc` برمی‌گرداند؛ searchSellers در application روی نتیجه فیلتر/برش می‌زند، پس ترتیب فقط ترتیب پیش‌فرض است.
 - **کشف تست:** در اپ واقعی مسیرهای discovery پشت احراز هویت‌اند؛ تست PG برای مسیرهای مصرف‌کننده هدر Authorization هم می‌فرستد.
 - **راستی‌آزمایی:** تست PG ۱۵ در فایل جدید `pg.discovery.integration.test.ts`؛ ۱۵/۱۵ تست PG در سه فایل، ۵۷۸ تست واحد، typecheck API و `check:lines` سبز.
+
+## D-14 — ۲۰۲۶-۱۲-۲۳ — خواندن عضویت‌های خود کاربر با RLS
+- **مشکل:** `GET /me/memberships` عضویت‌ها را پیش از انتخاب سازمان می‌خواند؛ با نقش غیر-superuser و RLS سازمانی نتیجه صفر ردیف و ورود به اپ عملاً شکسته بود.
+- **انتخاب:** migration `043_membership_self_read` یک policy فقط-`SELECT` روی `memberships` با شرط `user_id = app.current_user_id` (تنظیم محلی در تراکنش) و helper `withUserScope(db, userId, fn)` در `contexts/shared/infrastructure/tenant-db.ts`. `KyselyMembershipRepository.listByUser` از آن استفاده می‌کند.
+- **مرز امنیتی:** policy فقط ردیف‌های خود کاربر را می‌دهد؛ دسترسی بین‌کاربری ممکن نیست و بدون تنظیم GUC صفر ردیف است (fail-closed).
+
+## D-15 — ۲۰۲۶-۱۲-۲۳ — دامنهٔ پلتفرم برای عملیات بین‌سازمانی
+- **مشکل:** worker جعبهٔ خروجی (`listPending`/`findById`) و گزارش‌های سطح پلتفرم فقط به‌خاطر superuser بودن کاربر تست کار می‌کردند؛ با نقش عادی صفر ردیف می‌دادند.
+- **انتخاب:** migration `044_platform_scope` با حلقهٔ PL/pgSQL روی همهٔ جدول‌های RLS-دار `public` یک policy مجاز `platform_scope` FOR ALL با شرط `current_setting('app.platform_scope', true) = 'on'` می‌سازد؛ helper `withPlatformScope(db, fn)` آن را فقط داخل تراکنش تنظیم می‌کند. `KyselyOutboxRepository.listPending` و `findById` از آن استفاده می‌کنند.
+- **مرز امنیتی:** GUC است؛ مانند `app.current_organization_id` مرز آن کد برنامه است. هیچ route کاربری آن را تنظیم نمی‌کند و پیش‌فرض fail-closed است. در ADR-003 به‌عنوان مسیر تحول ثبت شد.
+- **گسترش بعدی:** هر ریپوی بین‌سازمانی جدید (گزارش درآمد، تلاش مجدد پرداخت، تلاش مجدد دوباره) باید صریحاً `withPlatformScope` را به‌کار برد.
+
+## D-16 — ۲۰۲۶-۱۲-۲۳ — اثبات RLS با نقش غیر-superuser
+- **اجرا:** نقش `jip_app` (NOSUPERUSER NOBYPASSRLS) در اسکریپت `tools/pg-rls-role.sql`؛ migrationها با مالک اجرا و سپس تست‌ها با `PG_SKIP_MIGRATIONS=1` به‌عنوان `jip_app`.
+- **نتیجه:** ۱۵/۱۵ تست PG در سه فایل با نقش غیر-superuser سبز شد (پیش‌تر ۸، ۶ و ۱ تست به دلیل RLS/شواهد بدون tenant یا شکستن `jip_app` می‌شکست). ۷۸ تست واحد هم سبز.
+- **تغییر تست‌ها:** شواهد مستقیم `db.selectFrom` در تست‌ها به `withTenant(db, orgId, ...)` منتقل شد تا خودِ تست هم به RLS پایبند باشد.
+- **CI:** job جدید `pg-rls` در `.github/workflows/ci.yml` با سرویس postgres:16، اجرای migration با مالک، ساخت نقش و اجرای تست‌ها با `jip_app`.
+- **باقی‌مانده مرتبط:** فعال شدن GitHub Actions همچنان به رفع مانع صورت‌حساب حساب بسته است؛ اجرای محلی job شبیه‌سازی شد.

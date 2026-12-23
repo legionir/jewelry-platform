@@ -8,7 +8,7 @@
  * repositoryهای Kysely (نه in-memory) آزموده می‌شوند.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDb, destroyDb, migrations, runMigrations, type JipDb } from '@jip/database';
+import { createDb, destroyDb, migrations, runMigrations, withTenant, type JipDb } from '@jip/database';
 import { buildApp } from './app.js';
 import type { Env } from './env.js';
 import { KyselyNotificationRepository } from './contexts/notifications/infrastructure/kysely.repositories.js';
@@ -40,7 +40,9 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
 
   beforeAll(async () => {
     db = createDb({ databaseUrl: databaseUrl as string });
-    await runMigrations(db, migrations);
+    if (process.env.PG_SKIP_MIGRATIONS !== '1') {
+      await runMigrations(db, migrations);
+    }
     app = await buildApp({ env: testEnv, db });
     await app.ready();
   }, 60_000);
@@ -75,6 +77,9 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     const mine = await app.inject({ method: 'GET', url: '/me/memberships', headers: { authorization: 'Bearer ' + token } });
     return { token, orgId: mine.json().data[0].organizationId as string };
   }
+
+  /** خواندن شواهد داخل context سازمان (نقش non-superuser بدون آن صفر ردیف می‌بیند). */
+  const inOrg = <T>(orgId: string, fn: (trx: JipDb) => Promise<T>): Promise<T> => withTenant(db, orgId, fn);
 
   it('procurement documents persist through Kysely repositories in PostgreSQL', async () => {
     const buyer = await login();
@@ -158,10 +163,11 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     expect(salesOrders.json().total).toBeGreaterThanOrEqual(1);
 
     // شواهد پایداری در PostgreSQL.
-    const rfqRow = await db.selectFrom('rfqs').select('id').where('id', '=', rfqId).execute();
-    const poRow = await db.selectFrom('purchase_orders').select('id').where('id', '=', poId).execute();
-    const receiptRows = await db.selectFrom('purchase_order_receipts').select('id')
-      .where('purchase_order_id', '=', poId).execute();
+    const rfqRow = await inOrg(buyer.orgId, (trx) => trx.selectFrom('rfqs').select('id').where('id', '=', rfqId).execute());
+    const poRow = await inOrg(supplier.orgId, (trx) => trx.selectFrom('purchase_orders').select('id')
+      .where('id', '=', poId).execute());
+    const receiptRows = await inOrg(supplier.orgId, (trx) => trx.selectFrom('purchase_order_receipts').select('id')
+      .where('purchase_order_id', '=', poId).execute());
     expect(rfqRow).toHaveLength(1);
     expect(poRow).toHaveLength(1);
     expect(receiptRows).toHaveLength(1);
@@ -250,11 +256,11 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     const karigars = await get('/karigars?skill=polishing');
     expect(karigars.json().data.total).toBeGreaterThanOrEqual(1);
     expect(karigars.json().data.items[0].skills).toContain('polishing');
-    const audit = await db.selectFrom('production_audit_entries').select('id')
-      .where('entity_id', '=', woId).execute();
+    const audit = await inOrg(who.orgId, (trx) => trx.selectFrom('production_audit_entries').select('id')
+      .where('entity_id', '=', woId).execute());
     expect(audit.length).toBeGreaterThanOrEqual(1);
-    const fgRows = await db.selectFrom('finished_goods_receipts').select('id')
-      .where('idempotency_key', '=', fgKey).execute();
+    const fgRows = await inOrg(who.orgId, (trx) => trx.selectFrom('finished_goods_receipts').select('id')
+      .where('idempotency_key', '=', fgKey).execute());
     expect(fgRows).toHaveLength(1);
   });
 
@@ -316,14 +322,14 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     const repairs = await get('/api/v1/keifi/repair-orders');
     expect(repairs.json().items[0].status).toBe('in_progress');
 
-    const tradeRow = await db.selectFrom('trades').select(['id', 'status'])
-      .where('id', '=', tradeId).executeTakeFirst();
+    const tradeRow = await inOrg(who.orgId, (trx) => trx.selectFrom('trades').select(['id', 'status'])
+      .where('id', '=', tradeId).executeTakeFirst());
     expect(tradeRow?.status).toBe('confirmed');
-    const deliveryRows = await db.selectFrom('deliveries').select('id')
-      .where('trade_id', '=', tradeId).execute();
+    const deliveryRows = await inOrg(who.orgId, (trx) => trx.selectFrom('deliveries').select('id')
+      .where('trade_id', '=', tradeId).execute());
     expect(deliveryRows).toHaveLength(1);
-    const repairRow = await db.selectFrom('repair_orders').select('status')
-      .where('id', '=', repairId).executeTakeFirst();
+    const repairRow = await inOrg(who.orgId, (trx) => trx.selectFrom('repair_orders').select('status')
+      .where('id', '=', repairId).executeTakeFirst());
     expect(repairRow?.status).toBe('in_progress');
   });
 
@@ -361,12 +367,12 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     expect(after.statusCode, after.body).toBe(200);
     expect(after.json().data.permissions).not.toContain('catalog:read');
 
-    const approvalRow = await db.selectFrom('sensitive_approvals').select(['status', 'decided_by'])
-      .where('id', '=', approvalId).executeTakeFirst();
+    const approvalRow = await inOrg(who.orgId, (trx) => trx.selectFrom('sensitive_approvals').select(['status', 'decided_by'])
+      .where('id', '=', approvalId).executeTakeFirst());
     expect(approvalRow?.status).toBe('approved');
     expect(approvalRow?.decided_by).toBe('approver-2');
-    const overrideRows = await db.selectFrom('role_permissions').select(['role_code', 'effect'])
-      .where('organization_id', '=', who.orgId).where('role_code', '=', 'viewer').execute();
+    const overrideRows = await inOrg(who.orgId, (trx) => trx.selectFrom('role_permissions').select(['role_code', 'effect'])
+      .where('organization_id', '=', who.orgId).where('role_code', '=', 'viewer').execute());
     expect(overrideRows).toHaveLength(1);
     expect(overrideRows[0]?.effect).toBe('deny');
   });
@@ -412,8 +418,8 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     const readAll = await app.inject({ method: 'POST', url: '/notifications/read-all?userId=user-b', headers: h });
     expect(readAll.statusCode, readAll.body).toBe(200);
 
-    const row = await db.selectFrom('notifications').select(['user_id', 'read_at'])
-      .where('id', '=', personalId).executeTakeFirst();
+    const row = await inOrg(who.orgId, (trx) => trx.selectFrom('notifications').select(['user_id', 'read_at'])
+      .where('id', '=', personalId).executeTakeFirst());
     expect(row?.user_id).toBe('user-a');
     expect(row?.read_at).not.toBeNull();
   });
@@ -466,14 +472,14 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     expect(readBack.json().invoice.items).toHaveLength(1);
     expect(Number(readBack.json().invoice.total_amount)).toBe(65);
 
-    const rbRow = await db.selectFrom('rulebook_versions').select('status')
-      .where('id', '=', versionId).executeTakeFirst();
+    const rbRow = await inOrg(who.orgId, (trx) => trx.selectFrom('rulebook_versions').select('status')
+      .where('id', '=', versionId).executeTakeFirst());
     expect(rbRow?.status).toBe('active');
-    const invRow = await db.selectFrom('compliance_invoices').select(['status', 'invoice_number'])
-      .where('id', '=', invoiceId).executeTakeFirst();
+    const invRow = await inOrg(who.orgId, (trx) => trx.selectFrom('compliance_invoices').select(['status', 'invoice_number'])
+      .where('id', '=', invoiceId).executeTakeFirst());
     expect(invRow?.invoice_number).toBe('INV-' + suffix);
-    const itemRows = await db.selectFrom('compliance_invoice_items').select('id')
-      .where('invoice_id', '=', invoiceId).execute();
+    const itemRows = await inOrg(who.orgId, (trx) => trx.selectFrom('compliance_invoice_items').select('id')
+      .where('invoice_id', '=', invoiceId).execute());
     expect(itemRows).toHaveLength(1);
   });
 });

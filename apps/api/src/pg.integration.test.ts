@@ -8,7 +8,7 @@
  * repositoryهای Kysely (نه in-memory) آزموده می‌شوند.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDb, destroyDb, migrations, runMigrations, type JipDb } from '@jip/database';
+import { createDb, destroyDb, migrations, runMigrations, withTenant, type JipDb } from '@jip/database';
 import { buildApp } from './app.js';
 import { createKyselyOutboxRepository } from './contexts/outbox/infrastructure/kysely.repositories.js';
 import { processOutbox } from './contexts/outbox/application/process-outbox.js';
@@ -42,7 +42,9 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
 
   beforeAll(async () => {
     db = createDb({ databaseUrl: databaseUrl as string });
-    await runMigrations(db, migrations);
+    if (process.env.PG_SKIP_MIGRATIONS !== '1') {
+      await runMigrations(db, migrations);
+    }
     app = await buildApp({ env: testEnv, db });
     await app.ready();
   }, 60_000);
@@ -377,10 +379,12 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     expect(level.statusCode, JSON.stringify(level.json())).toBe(200);
 
     // شواهد پایداری: ردیف‌ها واقعاً در PostgreSQL هستند.
-    const accounts = await db.selectFrom('metal_accounts').select('id').where('id', '=', accountId).execute();
-    const movements = await db.selectFrom('metal_movements').select('id').where('account_id', '=', accountId).execute();
-    const lots = await db.selectFrom('lots').select('id').where('id', '=', lotId).execute();
-    const stockRows = await db.selectFrom('stock_movements').select('id').where('lot_id', '=', lotId).execute();
+    const [accounts, movements, lots, stockRows] = await withTenant(db, orgId, async (trx) => Promise.all([
+      trx.selectFrom('metal_accounts').select('id').where('id', '=', accountId).execute(),
+      trx.selectFrom('metal_movements').select('id').where('account_id', '=', accountId).execute(),
+      trx.selectFrom('lots').select('id').where('id', '=', lotId).execute(),
+      trx.selectFrom('stock_movements').select('id').where('lot_id', '=', lotId).execute(),
+    ]));
     expect(accounts).toHaveLength(1);
     expect(movements).toHaveLength(1);
     expect(lots).toHaveLength(1);
@@ -485,10 +489,12 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     expect(balance.statusCode, JSON.stringify(balance.json())).toBe(200);
 
     // شواهد پایداری در PostgreSQL.
-    const entries = await db.selectFrom('journal_entries').select('id').where('id', '=', entryId).execute();
-    const lines = await db.selectFrom('journal_lines').select('id').where('journal_entry_id', '=', entryId).execute();
-    const receipts = await db.selectFrom('fa_receipts').select('id').where('party_id', '=', partyId).execute();
-    const ledgerRows = await db.selectFrom('party_ledger_entries').select('id').where('party_id', '=', partyId).execute();
+    const [entries, lines, receipts, ledgerRows] = await withTenant(db, orgId, async (trx) => Promise.all([
+      trx.selectFrom('journal_entries').select('id').where('id', '=', entryId).execute(),
+      trx.selectFrom('journal_lines').select('id').where('journal_entry_id', '=', entryId).execute(),
+      trx.selectFrom('fa_receipts').select('id').where('party_id', '=', partyId).execute(),
+      trx.selectFrom('party_ledger_entries').select('id').where('party_id', '=', partyId).execute(),
+    ]));
     expect(entries).toHaveLength(1);
     expect(lines).toHaveLength(2);
     expect(receipts).toHaveLength(1);

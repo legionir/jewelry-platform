@@ -54,6 +54,8 @@ import { migration as productionActorText } from './039_production_actor_text.ts
 import { migration as keifiAuthActorText } from './040_keifi_auth_actor_text.ts';
 import { migration as notificationsUserText } from './041_notifications_user_text.ts';
 import { migration as complianceActorText } from './042_compliance_actor_text.ts';
+import { migration as membershipSelfRead } from './043_membership_self_read.ts';
+import { migration as platformScope } from './044_platform_scope.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -97,6 +99,8 @@ export const migrations: readonly Migration[] = [
   keifiAuthActorText,
   notificationsUserText,
   complianceActorText,
+  membershipSelfRead,
+  platformScope,
 ];
 
 export { runMigrations } from './runner.ts';

@@ -8,7 +8,7 @@
 
 import type { Kysely } from 'kysely';
 import type { Database, OutboxStatus as DbOutboxStatus } from '@jip/database';
-import { withEffectiveTenant } from '../../shared/infrastructure/tenant-db.js';
+import { withEffectiveTenant, withPlatformScope } from '../../shared/infrastructure/tenant-db.js';
 import type { OutboxMessage } from '../domain/outbox-message.js';
 import type { InboxMessage } from '../domain/inbox-message.js';
 import type {
@@ -108,38 +108,43 @@ export function createKyselyOutboxRepository(
     },
 
     async findById(id: string): Promise<OutboxMessage | null> {
-      const row = await db
-        .selectFrom('outbox_messages')
-        .selectAll()
-        .where('id', '=', id)
-        .executeTakeFirst();
-      return row ? outboxMessageToDomain(row) : null;
+      return withPlatformScope(db, async (trx) => {
+        const row = await trx
+          .selectFrom('outbox_messages')
+          .selectAll()
+          .where('id', '=', id)
+          .executeTakeFirst();
+        return row ? outboxMessageToDomain(row) : null;
+      });
     },
 
     async listPending(
       options?: { limit?: number; offset?: number },
     ): Promise<{ items: OutboxMessage[]; total: number }> {
-      const rows = await db
-        .selectFrom('outbox_messages')
-        .selectAll()
-        .where('status', '=', 'pending')
-        .where('available_at', '<=', new Date())
-        .orderBy('available_at', 'asc')
-        .limit(options?.limit ?? 50)
-        .offset(options?.offset ?? 0)
-        .execute();
+      const now = new Date();
+      return withPlatformScope(db, async (trx) => {
+        const rows = await trx
+          .selectFrom('outbox_messages')
+          .selectAll()
+          .where('status', '=', 'pending')
+          .where('available_at', '<=', now)
+          .orderBy('available_at', 'asc')
+          .limit(options?.limit ?? 50)
+          .offset(options?.offset ?? 0)
+          .execute();
 
-      const [{ count }] = await db
-        .selectFrom('outbox_messages')
-        .select(({ fn }) => fn.countAll().as('count'))
-        .where('status', '=', 'pending')
-        .where('available_at', '<=', new Date())
-        .execute();
+        const [{ count }] = await trx
+          .selectFrom('outbox_messages')
+          .select(({ fn }) => fn.countAll().as('count'))
+          .where('status', '=', 'pending')
+          .where('available_at', '<=', now)
+          .execute();
 
-      return {
-        items: rows.map(outboxMessageToDomain),
-        total: Number(count),
-      };
+        return {
+          items: rows.map(outboxMessageToDomain),
+          total: Number(count),
+        };
+      });
     },
 
     async update(message: OutboxMessage): Promise<OutboxMessage> {

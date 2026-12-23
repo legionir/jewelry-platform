@@ -38,7 +38,9 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
 
   beforeAll(async () => {
     db = createDb({ databaseUrl: databaseUrl as string });
-    await runMigrations(db, migrations);
+    if (process.env.PG_SKIP_MIGRATIONS !== '1') {
+      await runMigrations(db, migrations);
+    }
     app = await buildApp({ env: testEnv, db });
     await app.ready();
   }, 60_000);
