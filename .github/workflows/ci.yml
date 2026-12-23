@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -50,3 +50,52 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  pg-rls:
+    name: PostgreSQL integration tests as non-superuser (RLS enforced)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: jip
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d jip"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      OWNER_URL: postgres://postgres:postgres@localhost:5432/jip
+      APP_URL: postgres://jip_app:jip_app@localhost:5432/jip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Apply migrations as schema owner
+        run: DATABASE_URL="$OWNER_URL" pnpm --filter @jip/api migrate
+      - name: Create non-superuser application role
+        run: psql "$OWNER_URL" -v ON_ERROR_STOP=1 -f tools/pg-rls-role.sql
+      - name: Run PostgreSQL integration tests as jip_app (RLS enforced)
+        env:
+          DATABASE_URL: ${{ env.APP_URL }}
+          PG_SKIP_MIGRATIONS: '1'
+        run: >-
+          pnpm --filter @jip/api exec vitest run
+          src/pg.integration.test.ts
+          src/pg.trade.integration.test.ts
+          src/pg.discovery.integration.test.ts

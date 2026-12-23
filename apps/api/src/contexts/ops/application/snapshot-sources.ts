@@ -49,3 +49,16 @@ export function createSnapshotSource(
     size: () => (repository.snapshotData() as unknown[]).length,
   };
 }
+
+/**
+ * نسخه اختیاری: اگر repository پروتکل snapshot/restore را نداشته باشد (مثلاً
+ * پیاده‌سازی Kysely روی PostgreSQL)، به‌جای خطا null برمی‌گرداند تا routeهای
+ * عملیاتی روی repositoryهای پایگاه‌داده هم سوار شوند. داده این منابع در
+ * snapshot درون‌حافظه ops نمی‌آید چون منبع حقیقتشان خودِ پایگاه‌داده است.
+ */
+export function createOptionalSnapshotSource(
+  name: string,
+  repository: unknown,
+): SnapshotSource | null {
+  return isMapBased(repository) ? createSnapshotSource(name, repository) : null;
+}

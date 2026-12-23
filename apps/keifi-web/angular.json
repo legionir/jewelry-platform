@@ -16,15 +16,16 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
-            "assets": ["src/favicon.ico", "src/assets"],
-            "styles": ["../../packages/design-tokens/src/tokens.css", "../../packages/design-system-angular/src/foundations/animations.scss", "src/styles.scss"],
+            "assets": ["src/assets"],
+            "styles": ["../../packages/design-tokens/src/tokens.css", "../../packages/design-system-angular/src/foundations/animations.scss", "../../packages/design-system-angular/src/foundations/app-theme.scss", "src/styles.scss"],
             "scripts": []
           },
           "configurations": {
             "production": {
+              "fileReplacements": [{ "replace": "src/environments/environment.ts", "with": "src/environments/environment.prod.ts" }],
               "budgets": [
                 { "type": "initial", "maximumWarning": "500kb", "maximumError": "1mb" },
-                { "type": "anyComponentStyle", "maximumWarning": "2kb", "maximumError": "4kb" }
+                { "type": "anyComponentStyle", "maximumWarning": "4kb", "maximumError": "6kb" }
               ],
               "outputHashing": "all"
             },

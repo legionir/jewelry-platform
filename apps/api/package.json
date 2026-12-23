@@ -9,9 +9,12 @@
     "dev": "tsx watch src/main.ts",
     "start": "tsx src/main.ts",
     "migrate": "tsx src/scripts/migrate.ts",
+    "worker:outbox": "tsx src/scripts/outbox-worker.ts",
+    "seed:plans": "tsx src/scripts/seed-plans.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "worker:billing": "tsx src/scripts/billing-worker.ts"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.0",

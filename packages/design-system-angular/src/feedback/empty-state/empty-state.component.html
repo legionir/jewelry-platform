@@ -1,0 +1,10 @@
+<div class="jip-empty-state" [attr.dir]="dir()" role="status">
+  <div class="jip-empty-state__icon" aria-hidden="true">{{ icon() }}</div>
+  <p class="jip-empty-state__title">{{ title() }}</p>
+  @if (description()) {
+    <p class="jip-empty-state__desc">{{ description() }}</p>
+  }
+  @if (actionLabel()) {
+    <jip-button variant="primary" size="sm" (clicked)="action.emit()">{{ actionLabel() }}</jip-button>
+  }
+</div>

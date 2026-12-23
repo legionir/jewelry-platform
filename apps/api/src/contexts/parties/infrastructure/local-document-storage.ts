@@ -17,7 +17,7 @@ export class LocalDocumentStorage implements DocumentStorage {
   private readonly secret: string;
 
   constructor(secret?: string) {
-    this.secret = secret ?? process.env.DOCUMENT_SIGNING_SECRET ?? DEV_SECRET;
+    this.secret = secret ?? process.env.DOCUMENT_SIGNING_SECRET ?? this.devSecret();
   }
 
   async put(key: string, content: Uint8Array, mimeType: string): Promise<PutResult> {
@@ -68,5 +68,13 @@ export class LocalDocumentStorage implements DocumentStorage {
 
   private sign(key: string, expires: number): string {
     return createHmac('sha256', this.secret).update(`${key}:${expires}`).digest('hex');
+  }
+
+  /** مقدار dev فقط در محیط‌های غیر production؛ در production نبودِ secret خطای صریح است. */
+  private devSecret(): string {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('DOCUMENT_SIGNING_SECRET is required in production');
+    }
+    return DEV_SECRET;
   }
 }

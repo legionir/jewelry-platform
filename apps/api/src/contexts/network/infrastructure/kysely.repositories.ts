@@ -14,6 +14,7 @@
 
 import type { Kysely } from 'kysely';
 import type { Database } from '@jip/database';
+import { withEffectiveTenant } from '../../shared/infrastructure/tenant-db.js';
 import type { BusinessRelationship } from '../domain/relationship.js';
 import type { DataShareConsent } from '../domain/consent.js';
 import type { ConsentRepository, RelationshipRepository } from '../application/ports.js';
@@ -79,11 +80,13 @@ export class KyselyRelationshipRepository implements RelationshipRepository {
   constructor(private readonly db: Kysely<Database>) {}
 
   async findById(id: string): Promise<BusinessRelationship | null> {
-    const row = await this.db
-      .selectFrom('business_relationships')
-      .selectAll()
-      .where('id', '=', id)
-      .executeTakeFirst();
+    const row = await withEffectiveTenant(this.db, null, async (trx) =>
+      trx
+        .selectFrom('business_relationships')
+        .selectAll()
+        .where('id', '=', id)
+        .executeTakeFirst(),
+    );
     return row === undefined ? null : toRelationship(row as RelationshipRow);
   }
 
@@ -91,40 +94,45 @@ export class KyselyRelationshipRepository implements RelationshipRepository {
     id: string,
     organizationId: string,
   ): Promise<BusinessRelationship | null> {
-    const row = await this.db
-      .selectFrom('business_relationships')
-      .selectAll()
-      .where('id', '=', id)
-      .where((eb) =>
-        eb.or([
-          eb('from_organization_id', '=', organizationId),
-          eb('to_organization_id', '=', organizationId),
-        ]),
-      )
-      .executeTakeFirst();
+    const row = await withEffectiveTenant(this.db, organizationId, async (trx) =>
+      trx
+        .selectFrom('business_relationships')
+        .selectAll()
+        .where('id', '=', id)
+        .where((eb) =>
+          eb.or([
+            eb('from_organization_id', '=', organizationId),
+            eb('to_organization_id', '=', organizationId),
+          ]),
+        )
+        .executeTakeFirst(),
+    );
     return row === undefined ? null : toRelationship(row as RelationshipRow);
   }
 
   async listForOrganization(organizationId: string): Promise<BusinessRelationship[]> {
-    const rows = await this.db
-      .selectFrom('business_relationships')
-      .selectAll()
-      .where((eb) =>
-        eb.or([
-          eb('from_organization_id', '=', organizationId),
-          eb('to_organization_id', '=', organizationId),
-        ]),
-      )
-      .orderBy('created_at', 'asc')
-      .execute();
+    const rows = await withEffectiveTenant(this.db, organizationId, async (trx) =>
+      trx
+        .selectFrom('business_relationships')
+        .selectAll()
+        .where((eb) =>
+          eb.or([
+            eb('from_organization_id', '=', organizationId),
+            eb('to_organization_id', '=', organizationId),
+          ]),
+        )
+        .orderBy('created_at', 'asc')
+        .execute(),
+    );
     return rows.map((row) => toRelationship(row as RelationshipRow));
   }
 
   async existsBetween(fromOrganizationId: string, toOrganizationId: string): Promise<boolean> {
-    const row = await this.db
-      .selectFrom('business_relationships')
-      .select('id')
-      .where((eb) =>
+    const row = await withEffectiveTenant(this.db, fromOrganizationId, async (trx) =>
+      trx
+        .selectFrom('business_relationships')
+        .select('id')
+        .where((eb) =>
         eb.or([
           eb.and([
             eb('from_organization_id', '=', fromOrganizationId),
@@ -136,13 +144,15 @@ export class KyselyRelationshipRepository implements RelationshipRepository {
           ]),
         ]),
       )
-      .executeTakeFirst();
+        .executeTakeFirst(),
+    );
     return row !== undefined;
   }
 
   async create(relationship: BusinessRelationship): Promise<BusinessRelationship> {
-    await this.db
-      .insertInto('business_relationships')
+    await withEffectiveTenant(this.db, relationship.fromOrganizationId, async (trx) =>
+      trx
+        .insertInto('business_relationships')
       .values({
         id: relationship.id,
         from_organization_id: relationship.fromOrganizationId,
@@ -156,21 +166,24 @@ export class KyselyRelationshipRepository implements RelationshipRepository {
         created_at: relationship.createdAt,
         updated_at: relationship.updatedAt,
       })
-      .execute();
+        .execute(),
+    );
     return relationship;
   }
 
   async update(relationship: BusinessRelationship): Promise<BusinessRelationship> {
-    await this.db
-      .updateTable('business_relationships')
+    await withEffectiveTenant(this.db, null, async (trx) =>
+      trx
+        .updateTable('business_relationships')
       .set({
         status: relationship.status,
         responded_at: relationship.respondedAt,
         revoked_at: relationship.revokedAt,
         updated_at: relationship.updatedAt,
       })
-      .where('id', '=', relationship.id)
-      .execute();
+        .where('id', '=', relationship.id)
+        .execute(),
+    );
     return relationship;
   }
 }
@@ -180,37 +193,44 @@ export class KyselyConsentRepository implements ConsentRepository {
   constructor(private readonly db: Kysely<Database>) {}
 
   async findById(id: string): Promise<DataShareConsent | null> {
-    const row = await this.db
-      .selectFrom('data_share_consents')
-      .selectAll()
-      .where('id', '=', id)
-      .executeTakeFirst();
+    const row = await withEffectiveTenant(this.db, null, async (trx) =>
+      trx
+        .selectFrom('data_share_consents')
+        .selectAll()
+        .where('id', '=', id)
+        .executeTakeFirst(),
+    );
     return row === undefined ? null : toConsent(row as ConsentRow);
   }
 
   async listByRelationship(relationshipId: string): Promise<DataShareConsent[]> {
-    const rows = await this.db
-      .selectFrom('data_share_consents')
-      .selectAll()
-      .where('relationship_id', '=', relationshipId)
-      .orderBy('granted_at', 'asc')
-      .execute();
+    const rows = await withEffectiveTenant(this.db, null, async (trx) =>
+      trx
+        .selectFrom('data_share_consents')
+        .selectAll()
+        .where('relationship_id', '=', relationshipId)
+        .orderBy('granted_at', 'asc')
+        .execute(),
+    );
     return rows.map((row) => toConsent(row as ConsentRow));
   }
 
   async listForOwner(ownerOrganizationId: string): Promise<DataShareConsent[]> {
-    const rows = await this.db
-      .selectFrom('data_share_consents')
-      .selectAll()
-      .where('owner_organization_id', '=', ownerOrganizationId)
-      .orderBy('granted_at', 'asc')
-      .execute();
+    const rows = await withEffectiveTenant(this.db, ownerOrganizationId, async (trx) =>
+      trx
+        .selectFrom('data_share_consents')
+        .selectAll()
+        .where('owner_organization_id', '=', ownerOrganizationId)
+        .orderBy('granted_at', 'asc')
+        .execute(),
+    );
     return rows.map((row) => toConsent(row as ConsentRow));
   }
 
   async create(consent: DataShareConsent): Promise<DataShareConsent> {
-    await this.db
-      .insertInto('data_share_consents')
+    await withEffectiveTenant(this.db, consent.ownerOrganizationId, async (trx) =>
+      trx
+        .insertInto('data_share_consents')
       .values({
         id: consent.id,
         relationship_id: consent.relationshipId,
@@ -221,19 +241,22 @@ export class KyselyConsentRepository implements ConsentRepository {
         revoked_at: consent.revokedAt,
         expires_at: consent.expiresAt,
       })
-      .execute();
+        .execute(),
+    );
     return consent;
   }
 
   async update(consent: DataShareConsent): Promise<DataShareConsent> {
-    await this.db
-      .updateTable('data_share_consents')
+    await withEffectiveTenant(this.db, null, async (trx) =>
+      trx
+        .updateTable('data_share_consents')
       .set({
         revoked_at: consent.revokedAt,
         expires_at: consent.expiresAt,
       })
-      .where('id', '=', consent.id)
-      .execute();
+        .where('id', '=', consent.id)
+        .execute(),
+    );
     return consent;
   }
 }

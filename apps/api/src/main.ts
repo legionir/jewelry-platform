@@ -1,6 +1,6 @@
 import { connect } from 'node:net';
 import { sql } from 'kysely';
-import { createDb, destroyDb, type JipDb } from '@jip/database';
+import { createDb, destroyDb, migrations, runMigrations, type JipDb } from '@jip/database';
 import { buildApp } from './app.js';
 import { getEnv } from './env.js';
 import { buildLogger } from './plugins/logging.js';
@@ -50,13 +50,22 @@ async function main(): Promise<void> {
     await sql`SELECT 1`.execute(db);
   });
 
+  // اجرای migrationهای اعمال‌نشده پیش از پذیرش ترافیک (idempotent).
+  if (env.MIGRATIONS_ON_START) {
+    const result = await runMigrations(db, migrations);
+    logger.info(
+      { applied: result.applied.length, skipped: result.skipped.length },
+      'database migrations checked at startup',
+    );
+  }
+
   const redis = hostPort(env.REDIS_URL, 6379);
   registerDependencyProbe('redis', tcpProbe(redis.host, redis.port));
 
   const s3 = hostPort(env.S3_ENDPOINT, 9000);
   registerDependencyProbe('s3', tcpProbe(s3.host, s3.port));
 
-  const app = await buildApp({ env, db });
+  const app = await buildApp({ env, db, logger });
 
   try {
     await app.listen({ port: env.PORT, host: '0.0.0.0' });

@@ -172,3 +172,38 @@
   background-color: var(--color-surface-sunken);
   color: var(--color-on-surface);
 }
+
+/* Responsive: keep the navbar within narrow viewports (no horizontal overflow). */
+@media (max-width: 900px) {
+  .jip-navbar-search {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .jip-navbar {
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+  }
+
+  .jip-navbar-org {
+    display: none;
+  }
+
+  .jip-navbar-brand {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: var(--font-size-md);
+  }
+
+  .jip-navbar-brand-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .jip-navbar-actions {
+    gap: var(--space-1);
+    flex-shrink: 0;
+  }
+}

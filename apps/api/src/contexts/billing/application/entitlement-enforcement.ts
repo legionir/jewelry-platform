@@ -8,14 +8,17 @@
 
 import { SubscriptionInactiveError } from '../domain/errors.js';
 import { assertFeature, assertWithinLimit } from '../domain/entitlement.js';
+import { hasPaidAccess } from '../domain/lifecycle.js';
 import type { Plan } from '../domain/plan.js';
 import type { Subscription } from '../domain/subscription.js';
-import type { PlanRepository, SubscriptionRepository } from './ports.js';
+import { systemClock, type Clock, type PlanRepository, type SubscriptionRepository } from './ports.js';
 
 /** وابستگی‌های سرویس enforce. */
 export interface EntitlementEnforcementDeps {
   planRepository: PlanRepository;
   subscriptionRepository: SubscriptionRepository;
+  /** ساعت ارزیابی (پیش‌فرض: ساعت سیستم) تا انقضای trial/دوره بدون job هم اعمال شود. */
+  clock?: Clock;
 }
 
 /** نتیجه یافتن اشتراک فعال و پلن آن. */
@@ -40,7 +43,12 @@ async function findActivePlan(
   if (subscription === null) {
     throw new SubscriptionInactiveError(organizationId, 'none');
   }
-  if (subscription.status !== 'active' && subscription.status !== 'trial') {
+  if (subscription.status !== 'active' && subscription.status !== 'trial' && subscription.status !== 'grace') {
+    throw new SubscriptionInactiveError(organizationId, subscription.status);
+  }
+  // حتی با status فعال، پایان trial/دوره/مهلت باعث قطع دسترسی می‌شود.
+  const now = (deps.clock ?? systemClock).now();
+  if (!hasPaidAccess(subscription, now)) {
     throw new SubscriptionInactiveError(organizationId, subscription.status);
   }
 

@@ -4,7 +4,7 @@
     "composite": true,
     "strict": true,
     "target": "ES2022",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "moduleDetection": "force",
@@ -26,9 +26,8 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "exactOptionalPropertyTypes": true,
-    "baseUrl": ".",
     "paths": {
-      "@jip/*": ["packages/*/src/index.ts"]
+      "@jip/*": ["./packages/*/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "dist", "build", "coverage"]

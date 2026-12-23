@@ -13,6 +13,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 import { UnauthorizedError } from '../../shared/domain/errors.js';
 import { requestRelationship } from '../application/request-relationship.js';
 import { acceptRelationshipUseCase } from '../application/accept-relationship.js';
@@ -66,6 +67,8 @@ const consentParamsSchema = z.object({
 /** schema فهرست روابط. */
 const listRelationshipsQuerySchema = z.object({
   status: z.enum(RELATIONSHIP_STATUSES).optional(),
+  limit: z.coerce.number().int().min(1).max(500).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
 });
 
 /** schema صدور موافقت. */
@@ -79,6 +82,8 @@ const grantConsentSchema = z.object({
 /** schema فهرست موافقت‌ها. */
 const listConsentsQuerySchema = z.object({
   relationshipId: z.string().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(500).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
 });
 
 /** schema بررسی دسترسی پیش از اشتراک داده. */
@@ -234,9 +239,8 @@ export function registerNetworkRoutes(
         ...(query.status !== undefined ? { status: query.status } : {}),
       },
     );
-    return reply
-      .status(200)
-      .send({ items: result.items.map((item) => serializeRelationship(item)) });
+    const page = sliceList(result.items.map((item) => serializeRelationship(item)), query);
+    return reply.status(200).send({ items: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore });
   });
 
   // POST /network/relationships/:id/accept — پذیرش دعوت.
@@ -306,12 +310,14 @@ export function registerNetworkRoutes(
         ...(query.relationshipId !== undefined ? { relationshipId: query.relationshipId } : {}),
       },
     );
-    return reply.status(200).send({
-      items: result.items.map((item) => ({
+    const page = sliceList(
+      result.items.map((item) => ({
         ...serializeConsent(item.consent),
         active: item.active,
       })),
-    });
+      query,
+    );
+    return reply.status(200).send({ items: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore });
   });
 
   // POST /network/consents/:id/revoke — لغو فوری موافقت.
@@ -390,7 +396,14 @@ export function registerNetworkRoutes(
       },
       { organizationId: currentOrganizationId(request) },
     );
-    return reply.status(200).send({ items: items.map(serializeTradeReference) });
+    const query = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
+      .parse(request.query);
+    const page = sliceList(items.map(serializeTradeReference), query);
+    return reply.status(200).send({ items: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore });
   });
 
   // POST /network/trade-references/:id/transition — گذار وضعیت تطبیق.

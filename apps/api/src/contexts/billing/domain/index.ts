@@ -47,3 +47,10 @@ export {
   assertFeature,
   assertWithinLimit,
 } from './entitlement.js';
+
+export {
+  DEFAULT_GRACE_DAYS,
+  hasPaidAccess,
+  evaluateLifecycle,
+} from './lifecycle.js';
+export type { LifecyclePolicy, LifecycleEvaluation } from './lifecycle.js';

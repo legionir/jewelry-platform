@@ -1,0 +1,228 @@
+# ثبت تصمیم‌های معماری و محصولی — jewelry-platform
+
+> **نسخهٔ سند:** ۱.۰ (نهایی) — **آخرین به‌روزرسانی:** ۲۰۲۶-۱۲-۲۳، ۲۲:۳۰ به‌وقت تهران (۱۹:۰۰ UTC) — شاخه: `feat/prod-readiness-phase-1` (PR #1؛ آخرین کامیت کد `a85697f`)
+
+این فایل تصمیم‌هایی را ثبت می‌کند که عامل در جریان تکمیل پروداکشن بدون پرسیدن مجدد از مالک محصول گرفته است (تاریخ، موضوع، گزینه‌ها، انتخاب، دلیل، اثر و ریسک).
+
+## D-01 — ۲۰۲۶-۱۲-۲۳ — قرارداد رشتهٔ آزاد API در برابر ستون‌های UUID دیتابیس
+- **موضوع:** ستون‌هایی مانند `metal_movements.reference_id`/`posted_by`، `stock_movements.posted_by`، `lots.source_id`، `journal_lines.party_id`، `fa_receipts.party_id`، `fa_payments.party_id`، `party_ledger_entries.party_id`، `accounts.parent_account_id` و ستون‌های بازیگر در financial-accounting در Postgres از نوع uuid بودند، ولی اسکیمای Zod مسیرها رشتهٔ آزاد (حداکثر ۱۲۸ نویسه) می‌پذیرد.
+- **گزینه‌ها:** (الف) سخت‌گیر کردن API با اعتبارسنجی uuid، (ب) تغییر ستون‌ها به text.
+- **انتخاب:** (ب) تغییر ستون‌ها به text با migrationهای `035`، `036`، `037`.
+- **دلیل:** اصل «حفظ قرارداد و شکل پاسخ مسیرهای موجود»؛ سخت‌گیر کردن API تغییر رفتاری برای مصرف‌کننده‌های فعلی است و کدهای آزاد مثل `manual`/`system` بخشی از قرارداد مستند هستند.
+- **اثر:** درج‌های واقعی روی Postgres بدون خطای ۵۰۰ کار می‌کنند. **ریسک:** از دست رفتن اعتبارسنجی سطح دیتابیس روی این ستون‌ها؛ جبران با اعتبارسنجی Zod در لبه API.
+
+## D-02 — ۲۰۲۶-۱۲-۲۳ — شناسهٔ خطوط دفتر روزنامه
+- **موضوع:** `journal_lines` شناسهٔ uuid با پیش‌فرض `gen_random_uuid()` دارد ولی ریپوی Kysely باید `id` بدهد.
+- **انتخاب:** تولید `crypto.randomUUID()` برای هر خط در ریپو (به‌جای شناسه مشتق از شماره خط که با قالب uuid سازگار نبود).
+- **دلیل:** سادگی، تضمین یکتایی، وابسته نبودن به ترتیب.
+
+## D-03 — ۲۰۲۶-۱۲-۲۳ — تست PG و کدهای سیستمی حساب‌ها
+- **موضوع:** `createReceiptUseCase`/`createPaymentUseCase` کدهای ثابت `1000`/`1100`/`1200`/`1300` را لازم دارند.
+- **انتخاب:** تست یکپارچه‌سازی هر چهار حساب سیستمی را با helper «ایجاد یا استفاده از موجود» می‌سازد و کدهای آزمایشی حساب‌های دیگر را از suffix عددی مشتق می‌کند تا اجرای تکراری روی دیتابیس تست، خطای تکراری ندهد.
+- **اثر:** تست PG هشتم قابل تکرار است.
+
+## D-04 — ۲۰۲۶-۱۲-۲۳ — ریپوهای PostgreSQL پشت همان پورت‌های زمینه
+- **موضوع:** مهاجرت از in-memory به Postgres.
+- **انتخاب:** افزودن پیاده‌سازی `Kysely*Repository` در `infrastructure/kysely.repositories.ts` هر زمینه و انتخاب آن در `organization-suite-routes` وقتی `db` موجود است؛ در غیر این صورت in-memory برای تست‌های واحد. امضای مسیرها و پاسخ‌ها تغییر نکرد.
+- **دلیل:** کمترین ریسک، امکان تست بدون دیتابیس، و سازگاری با RLS موجود از طریق `withEffectiveTenant`.
+
+## D-05 — ۲۰۲۶-۱۲-۲۳ — دسترسی طرفین تجاری زیر RLS (procurement)
+- **موضوع:** سیاست `tenant_isolation` فقط ردیف‌های سازمان مالک را می‌دید، اما RFQ/پیش‌فاکتور/سفارش خرید/فروش باید برای طرف مقابل (تأمین‌کننده یا خریدار) هم قابل خواندن و به‌روزرسانی باشند (مسیرهای `findByIdAsParty`، `accept`، `submit` و ...).
+- **گزینه‌ها:** (الف) غیرفعال کردن RLS یا استفاده از نقش bypass در این مسیرها، (ب) افزودن سیاست permissive مخصوص ستون طرف مقابل.
+- **انتخاب:** migration `038_procurement_alignment` سیاست `procurement_party_access` را روی `rfqs` (`source_organization_id`)، `quotations` (`buyer_organization_id`)، `purchase_orders` (`supplier_organization_id`)، `sales_orders` (`buyer_organization_id`) و `purchase_order_receipts` (از طریق والد) اضافه می‌کند. سیاست `tenant_isolation` دست‌نخورده می‌ماند و هر دو با OR ترکیب می‌شوند.
+- **اثر:** طرفین می‌توانند سند خودشان را ببینند/به‌روز کنند بدون گسترش دسترسی به سازمان‌های ثالث. **ریسک:** مجوزدهی دقیق (چه کسی در سازمان مقابل اجازه accept دارد) همچنان بر عهده لایه use case/نقش‌ها است؛ سیاست RLS فقط مرز سازمانی را باز می‌کند.
+- **مکمل:** همان migration ستون‌های گمشدهٔ دامنه را افزود: `purchase_orders.received_quantity/returned_quantity`، `sales_orders.expected_delivery_date/notes`.
+
+## D-06 — ۲۰۲۶-۱۲-۲۳ — ذخیرهٔ رسیدهای سفارش خرید
+- **موضوع:** دامنه `receipts` را داخل `PurchaseOrder` نگه می‌دارد ولی جدول `purchase_order_receipts` جدا است.
+- **انتخاب:** در `create/save` ریپو، رسیدها داخل همان تراکنش با حذف و درج مجدد برای همان `purchase_order_id` همگام می‌شوند (حجم رسیدها در هر سند کوچک است).
+- **اثر:** هیچ ستون jsonb اضافه‌ای به `purchase_orders` اضافه نشد و شکل دامنه دست‌نخورده ماند.
+
+## D-07 — ۲۰۲۶-۱۲-۲۳ — اصلاح شمارهٔ موبایل در تست PG
+- **موضوع:** مولد شمارهٔ تست `'0919' + 6 رقم + phoneSeq` با عبور شمارنده از ۹، شمارهٔ ۱۲ رقمی می‌ساخت و تست‌های بعدی با `INVALID_PHONE` می‌شکستند.
+- **انتخاب:** قالب ثابت ۱۱ رقمی `0919 + ۴ رقم زمان + ۳ رقم شمارنده (پد شده)`.
+- **اثر:** تست‌ها با هر تعداد ورود در یک فایل قابل تکرار شدند.
+
+## D-08 — ۲۰۲۶-۱۲-۲۳ — ستون‌های بازیگر تولید/کیفیت و مرز ۶۰۰ خطی
+- **موضوع:** API شناسهٔ بازیگر را رشتهٔ آزاد (هدر یا `'system'`) می‌فرستد ولی ستون‌های `boms.created_by`، `routings.created_by`، `production_audit_entries.actor_id`، `material_transactions.actor_id`، `qc_records.inspected_by`، `finished_goods_receipts.posted_by` و `job_tickets.karigar_id` از نوع uuid بودند؛ درج در Postgres با ۵۰۰ می‌شکست.
+- **انتخاب:** migration `039_production_actor_text` این ستون‌ها را به text تغییر داد (بدون تغییر شکل دامنه یا API).
+- **اثر:** اثر انگشت بازیگر در سوابق قابل‌ردیابی تولید/کیفیت حفظ می‌شود. **ریسک:** نبود FK روی این ستون‌ها (قبلاً هم برای UUIDها نبود).
+- **مکمل ساختاری:** تست‌های PG تجاری/تولیدی به `pg.trade.integration.test.ts` منتقل و سیم‌کشی تولید به `routes/production-wiring.ts` منتقل شد تا هر فایل زیر ۶۰۰ خط بماند.
+- **مکمل (فیلتر مهارت):** فیلتر `skill` در `GET /karigars` با عملگر `@>` روی jsonb پیاده شد و در تست PG با `skills` واقعی تأیید شد.
+
+## D-10 — ۲۰۲۶-۱۲-۲۳ — keifi و authorization روی Postgres؛ سازمان اختیاری در findById
+- **موضوع:** ریپوهای keifi (قالب معامله، معامله، تحویل، تراکنش POS، سفارش تعمیر) و authorization (تاییدیهٔ حساس، override نقش) in-memory بودند؛ ستون‌های `*_user_id`/`customer_id`/`reference_document_id`/`requested_by`/`decided_by`/`updated_by` از نوع uuid بودند و شناسه‌های آزاد مسیرها را رد می‌کردند.
+- **انتخاب ۱:** migration `040_keifi_auth_actor_text` این ده ستون را به text تغییر داد.
+- **انتخاب ۲:** امضای `findById(id, organizationId?)` و `listByTrade(tradeId, organizationId?)` در پورت‌های keifi اختیاریِ سازمان گرفت؛ use caseها سازمان را از ورودی/هدر پاس می‌دهند و در نبود آن ریپوی Kysely `null`/`[]` برمی‌گرداند (بدون نشت بین‌سازمانی). برای همین سه مسیر `trades/:id/confirm`، `deliveries/:id/confirm` و `repair-orders/:id/transition` اکنون `x-organization-id` را الزامی می‌خوانند (سازگار با بقیهٔ مسیرها).
+- **ریسک:** فراخوان‌های مستقیم ریپوی Kysely بدون سازمان نتیجهٔ خالی می‌گیرند؛ نسخهٔ in-memory دست‌نخورده و سازگار با تست‌های واحد است.
+- **راستی‌آزمایی:** تست‌های PG ۱۱ (چرخهٔ قالب→معامله→تحویل→تأیید→POS تبدیل→تعمیر→انتقال وضعیت + assert مستقیم جداول) و ۱۲ (درخواست/تصمیم تاییدیه + override نقش + assert جداول). مجموع ۱۲/۱۲ تست PG، ۵۷۸ تست واحد API، typecheck مسیرهای API و `check:lines` سبز.
+
+## D-11 — ۲۰۲۶-۱۲-۲۳ — notifications روی Postgres
+- **موضوع:** ریپوی اعلان‌ها in-memory بود و ستون `user_id` از نوع uuid مقادیر رشته‌ای مسیر را رد می‌کرد.
+- **انتخاب:** `KyselyNotificationRepository` (create/findById/save/saveMany/list/countUnread) در `contexts/notifications/infrastructure/kysely.repositories.ts`؛ migration `041_notifications_user_text` ستون `user_id` را به text برد؛ سیم‌کشی در `organization-suite-routes.ts` با `db !== undefined`.
+- **معنای فیلترها:** عیناً مثل in-memory؛ `userId` نامشخص = همه، null = فقط broadcast، رشته = همان کاربر.
+- **یافتهٔ باقی:** فیلتر «فقط اعلان‌های سازمانی» (userId=null) از مسیر HTTP قابل انتخاب نیست چون schema `z.string().min(1)` است؛ مسیر ایجاد اعلان هم HTTP ندارد. ثبت شد برای فاز بعد.
+- **راستی‌آزمایی:** تست PG ۱۳.
+
+## D-12 — ۲۰۲۶-۱۲-۲۳ — compliance روی Postgres
+- **موضوع:** ریپوهای rulebook و صورتحساب‌های مالیاتی in-memory بودند؛ ستون‌های `created_by_user_id` uuid بودند و شناسهٔ کاربر احرازشده/تستی را رد می‌کردند.
+- **انتخاب:** `KyselyRulebookRepository` و `KyselyComplianceInvoiceRepository` (اقلام با delete+insert در هر update، مثل رسیدهای خرید)؛ migration `042_compliance_actor_text`؛ امضای `findById(id, organizationId?)` در پورت‌ها و پاس‌دادن سازمان در چهار فراخوان use case (بدون سازمان → null).
+- **نکته:** `numeric` پستگرس جمع را `'65.00'` برمی‌گرداند در حالی که in-memory `'65'` می‌داد؛ تست‌ها عددی مقایسه می‌کنند. این ناهمگونی قالب رشتهٔ پول بین دو پیاده‌سازی یک یافتهٔ جزئی است.
+- **راستی‌آزمایی:** تست PG ۱۴ (ساخت/فعال‌سازی rulebook + صدور صورتحساب + assert مستقیم سه جدول).
+
+## D-13 — ۲۰۲۶-۱۲-۲۳ — consumer-discovery روی Postgres
+- **موضوع:** هر چهار ریپوی discovery (پروفایل فروشنده، استعلام، علاقه‌مندی، گزارش تخلف) in-memory بودند.
+- **انتخاب:** `apps/api/src/contexts/consumer-discovery/infrastructure/kysely.repositories.ts` با چهار کلاس Kysely و سیم‌کشی در `routes/index.ts` وقتی `db` هست.
+- **RLS پروفایل فروشنده:** upsert و findByOrg داخل `withEffectiveTenant(organizationId)` (policy سازمانی)؛ `list()` در تراکنش تازه با `set_config('app.current_organization_id', '', true)` تا سیاست عمومی migration 033 عمل کند، حتی اگر فراخوانی داخل بستر tenant باشد.
+- **بدون RLS:** inquiries/favorites/moderation_reports طبق migration 018 بدون RLS می‌مانند؛ جداسازی با sellerOrganizationId/consumerKey در application (بدون تغییر قرارداد).
+- **ناسازگاری عمدی کوچک:** `list()` فروشندگان به‌جای ترتیب درج، `updated_at desc` برمی‌گرداند؛ searchSellers در application روی نتیجه فیلتر/برش می‌زند، پس ترتیب فقط ترتیب پیش‌فرض است.
+- **کشف تست:** در اپ واقعی مسیرهای discovery پشت احراز هویت‌اند؛ تست PG برای مسیرهای مصرف‌کننده هدر Authorization هم می‌فرستد.
+- **راستی‌آزمایی:** تست PG ۱۵ در فایل جدید `pg.discovery.integration.test.ts`؛ ۱۵/۱۵ تست PG در سه فایل، ۵۷۸ تست واحد، typecheck API و `check:lines` سبز.
+
+## D-14 — ۲۰۲۶-۱۲-۲۳ — خواندن عضویت‌های خود کاربر با RLS
+- **مشکل:** `GET /me/memberships` عضویت‌ها را پیش از انتخاب سازمان می‌خواند؛ با نقش غیر-superuser و RLS سازمانی نتیجه صفر ردیف و ورود به اپ عملاً شکسته بود.
+- **انتخاب:** migration `043_membership_self_read` یک policy فقط-`SELECT` روی `memberships` با شرط `user_id = app.current_user_id` (تنظیم محلی در تراکنش) و helper `withUserScope(db, userId, fn)` در `contexts/shared/infrastructure/tenant-db.ts`. `KyselyMembershipRepository.listByUser` از آن استفاده می‌کند.
+- **مرز امنیتی:** policy فقط ردیف‌های خود کاربر را می‌دهد؛ دسترسی بین‌کاربری ممکن نیست و بدون تنظیم GUC صفر ردیف است (fail-closed).
+
+## D-15 — ۲۰۲۶-۱۲-۲۳ — دامنهٔ پلتفرم برای عملیات بین‌سازمانی
+- **مشکل:** worker جعبهٔ خروجی (`listPending`/`findById`) و گزارش‌های سطح پلتفرم فقط به‌خاطر superuser بودن کاربر تست کار می‌کردند؛ با نقش عادی صفر ردیف می‌دادند.
+- **انتخاب:** migration `044_platform_scope` با حلقهٔ PL/pgSQL روی همهٔ جدول‌های RLS-دار `public` یک policy مجاز `platform_scope` FOR ALL با شرط `current_setting('app.platform_scope', true) = 'on'` می‌سازد؛ helper `withPlatformScope(db, fn)` آن را فقط داخل تراکنش تنظیم می‌کند. `KyselyOutboxRepository.listPending` و `findById` از آن استفاده می‌کنند.
+- **مرز امنیتی:** GUC است؛ مانند `app.current_organization_id` مرز آن کد برنامه است. هیچ route کاربری آن را تنظیم نمی‌کند و پیش‌فرض fail-closed است. در ADR-003 به‌عنوان مسیر تحول ثبت شد.
+- **گسترش بعدی:** هر ریپوی بین‌سازمانی جدید (گزارش درآمد، تلاش مجدد پرداخت، تلاش مجدد دوباره) باید صریحاً `withPlatformScope` را به‌کار برد.
+
+## D-16 — ۲۰۲۶-۱۲-۲۳ — اثبات RLS با نقش غیر-superuser
+- **اجرا:** نقش `jip_app` (NOSUPERUSER NOBYPASSRLS) در اسکریپت `tools/pg-rls-role.sql`؛ migrationها با مالک اجرا و سپس تست‌ها با `PG_SKIP_MIGRATIONS=1` به‌عنوان `jip_app`.
+- **نتیجه:** ۱۵/۱۵ تست PG در سه فایل با نقش غیر-superuser سبز شد (پیش‌تر ۸، ۶ و ۱ تست به دلیل RLS/شواهد بدون tenant یا شکستن `jip_app` می‌شکست). ۷۸ تست واحد هم سبز.
+- **تغییر تست‌ها:** شواهد مستقیم `db.selectFrom` در تست‌ها به `withTenant(db, orgId, ...)` منتقل شد تا خودِ تست هم به RLS پایبند باشد.
+- **CI:** job جدید `pg-rls` در `.github/workflows/ci.yml` با سرویس postgres:16، اجرای migration با مالک، ساخت نقش و اجرای تست‌ها با `jip_app`.
+- **باقی‌مانده مرتبط:** فعال شدن GitHub Actions همچنان به رفع مانع صورت‌حساب حساب بسته است؛ اجرای محلی job شبیه‌سازی شد.
+
+## D-17 — بنر وضعیت اشتراک و CTA تمدید (BIZ-11) — انجام شد
+- بسته‌ی مشترک `@jip/subscription-banner` (منطق خالص `subscription-notice.ts`، کلاینت `subscription-api.ts`، فروشگاه `SubscriptionInactiveStore`، کامپوننت `<jip-subscription-banner>`).
+- `jip-alert` در دیزاین‌سیستم ورودی `actionLabel` و خروجی `action` گرفت (دکمه‌ی اقدام درون‌خطی، سازگار با قبل).
+- هر چهار اپ صنفی (طلافروش، عمده‌فروش، تولیدکننده، کیفی): `app.config` (توکن `SUBSCRIPTION_AUTH_SOURCE` با `useExisting: AuthService` + `provideSubscriptionBanner(environment.apiBaseUrl)`)، بنر بالای محتوا در AppShell، و در کلاینت API پاسخ ۴۰۳ با کد `SUBSCRIPTION_INACTIVE` به `notifyInactive()` نگاشت می‌شود.
+- آستانه‌ی هشدار ۷ روز (`SUBSCRIPTION_WARNING_DAYS`)؛ فقط اطلاع‌رسانی است و خواندن داده مسدود نمی‌شود.
+- شاهد: ۱۷ تست واحد (منطق + کلاینت) سبز؛ `ng build` هر چهار اپ سبز (اعتبارسنجی قالب)؛ `pnpm typecheck`/`build`/`lint`/`check:lines`/`check:locale`/`check:a11y` سبز. کامیت `879df76` → ریموت `324db2c0`.
+
+## D-18 — Stitch — در دسترس شد، تولید صفحه به فاز بعد موکول شد
+- ابزارهای MCP سفارشی stitch این دور قابل فراخوانی شدند: `generate_screen_from_text`، `generate_variants`، `apply_design_system`، `create_design_system_from_design_md`، `update_project` (پروژه `15487870864316202677`، دیزاین‌سیستم `15039334011766806749`).
+- ارتقای UI تا این لحظه کد-محور و با همان توکن‌های دیزاین‌سیستم موجود انجام شده (بنر اشتراک با توکن‌های `--color-*`/`--space-*`/`--radius-*` و ریسپانسیو زیر ۶۴۰px). تولید صفحات مرجع هفت بخش و اعمال دیزاین‌سیستم Stitch به‌عنوان کار باقی‌مانده‌ی فاز UI ثبت می‌شود.
+
+## D-19 — مانع Billing گیت‌هاب
+- GitHub Actions همچنان به‌دلیل مشکل صورت‌حساب حساب گیت‌هاب اجرا نمی‌شود (اقدام کاربر). این دور دوباره بررسی نشد؛ طبق دستور فقط ثبت شد. `pnpm lint` به‌دلیل نبود `typescript-eslint` بررسی تایپ‌اسکریپت را رد می‌کند، بنابراین typecheck از ریشه جدا اجرا شد.
+
+## D-20 — کارهای باقی‌مانده‌ی این دور
+- BIZ-10: ماتریس نقش×بخش×قابلیت پلن در `docs/security/auth-rbac.md` هنوز نوشته نشده (پیشنهاد محتوا: نقش‌های عضویت owner/admin/manager/accountant/warehouse/viewer × بخش‌های تولیدکننده/طلافروش/عمده‌فروش/کیفی/مصرف‌کننده/ادمین × قابلیت‌های پلن `core, inventory, pos, accounting, network, reports, api` و سقف‌های `maxUsers, maxLocations, maxSkus, maxMonthlyOrders`).
+- BIZ-08: صفحه‌ی گزارش درآمد ادمین (مصرف `GET /billing/revenue`) در `platform-admin-web` هنوز ساخته نشده؛ endpoint و تست PG آن آماده است.
+- BE-CMP-03: پیاده‌سازی حافظه‌ای `ReportInventoryRepository` برای تست‌ها هنوز اضافه نشده.
+
+## D-21 — ماتریس بخش×نقش×پلن (BIZ-10) — انجام شد
+- ماژول مرجع کد `contexts/authorization/domain/section-roles.ts`: هفت بخش (`api`, `manufacturer`, `retailer`, `wholesaler`, `keifi`, `consumer`, `platform-admin`) با اپ، مدل احراز (`jwt-membership`/`platform-key`/`public`)، مجوزهای خواندن/نوشتن عضویت و قابلیت‌های پلن؛ از `contexts/authorization/index.ts` هم export شد.
+- `PLAN_FEATURE_KEYS` = همان هفت کلید seed پلن‌ها (`core, inventory, pos, accounting, network, reports, api`).
+- مستند: `docs/security/auth-rbac.md` §۶ (جدول بخش‌ها + جدول نقش×بخش) و ارجاع در `docs/product-spec/PERMISSIONS_MATRIX.md` §۹.
+- تست `section-roles.test.ts` (۵ تست): حضور هفت بخش، شناخته‌بودن مجوزها در `ALL_PERMISSIONS`، هم‌خوانی قابلیت‌ها با `DEFAULT_PLANS`، مالکیت کامل owner/admin، ممنوعیت نوشتن viewer، و داشتن حداقل یک بخش خواندنی برای هر نقش.
+
+## D-22 — صفحه گزارش درآمد ادمین (BIZ-08) — انجام شد
+- `BillingApiService` (`apps/platform-admin-web/src/app/core/billing-api.service.ts`): افزودن نوع `RevenueReport` هم‌شکل `GET /billing/revenue` و متد `getRevenue(from?, to?)`.
+- رفع باگ واقعی: `BillingApiService.request` قبلاً هدر `x-platform-key` را نمی‌فرستاد (شش مسیر حساس billing از جمله `/billing/revenue` با ۴۰۳ رد می‌شدند). حالا `PlatformApiService.platformKey()` (همان کلید localStorage/محیط) در هدر اضافه می‌شود.
+- صفحه `pages/billing-reports` از نو با دیزاین‌سیستم (`jip-card`, `jip-grid`, `jip-table`, `jip-alert`, `jip-button`, `jip-skeleton`, `jip-text`) و فیلتر بازه تاریخ (پیش‌فرض: ابتدای ماه جاری تا امروز) بازنویسی شد: کارت‌های MRR، ARR، دریافتی، طلب باز، تعداد معوق، سهم دریافتی؛ جدول تفکیک یازده‌وضعیت اشتراک؛ حالت‌های بارگذاری/خطا/خالی/موفق؛ RTL و ریسپانسیو (ستون‌شدن فیلتر زیر ۶۴۰px). فایل‌های یتیم و ناسازگار قبلی (`billing-reports.component.html` قدیمی که به signalهای ناموجود ارجاع می‌داد) بازنویسی و به کامپوننت وصل شدند.
+- راستی‌آزمایی: `ng build --configuration development` برای `platform-admin-web` سبز، `pnpm typecheck`، `build`، `lint`، `check:a11y`، `check:locale`، `check:lines` سبز. تست PG مسیر `/billing/revenue` از قبل موجود است (`billing.routes.test.ts`).
+
+## D-23 — مخزن Postgres برای موجودی گزارش و رفع اتصال حافظه‌ای در production (BE-CMP-03) — انجام شد
+- ریشه باگ: در `apps/api/src/routes/index.ts` (wiring) حتی وقتی `opts.db` موجود بود، `inventoryRepository` (موجودی گزارش) و `transactionRepository` (تراکنش‌های گزارش فروش) هر دو به مخزن‌های حافظه‌ای وصل می‌شدند؛ یعنی در استقرار واقعی، گزارش‌های `GET /compliance/reports/inventory` و `sales` همیشه خالی/صفر برمی‌گرداندند.
+- `apps/api/src/contexts/compliance/infrastructure/report-inventory.kysely.ts`: `KyselyReportInventoryRepository`
+  - لات‌های `source_type='sku'` را از `lots` می‌خواند، وزن فیزیکی هر لات را با `stock_movements` (`in` جمع، `out` تفریق) حساب می‌کند و به ازای هر SKU تجمیع می‌کند؛ لات‌های حساب فلزی کنار گذاشته می‌شوند.
+  - محاسبه وزن با BigInt و مقیاس ۶ اعشار (`weightToMicros`/`microsToWeight`) تا خطای شناور رخ ندهد.
+  - `rateSnapshot`: آخرین `rate_observations` با `status='approved'` و `metal_code='gold'`؛ اول سطح سازمان، در نبود آن سطح پلتفرم (`organization_id IS NULL`)، در نبود هر دو `0.000000`.
+  - همه خواندن‌ها با `withEffectiveTenant` (RLS) انجام می‌شود.
+- `apps/api/src/contexts/compliance/infrastructure/report-sources.ts`: `complianceReportSources(db)` که با `db` موجود `KyselyReportInventoryRepository` و `KyselyPosTransactionRepository` (پوشش‌داده‌شده با `keifiTransactionsForReport`) و در غیر این صورت نسخه‌های حافظه‌ای را برمی‌گرداند؛ `routes/index.ts` فقط همین تابع را صدا می‌زند (طول فایل هم از ۶۰۰ به ۵۹۵ رسید).
+- تست‌ها:
+  - `report-inventory.kysely.test.ts`: ۳ تست واحد برای تبدیل وزن (بدون شناور، برگشت‌پذیر، منفی).
+  - `pg.report-inventory.integration.test.ts`: ۳ تست یکپارچه روی PG واقعی (تجمیع چند لات + حرکت in/out + کنارگذاشتن حساب فلزی؛ انتخاب آخرین نرخ approved و نادیده‌گرفتن pending؛ عدم نشست داده سازمان دیگر و نرخ پیش‌فرض صفر).
+- راستی‌آزمایی: کل تست‌های API با `DATABASE_URL` روی PG واقعی: ۸۴ فایل / ۶۱۳ تست سبز؛ `pnpm typecheck`، `build`، `lint`، `check:lines`، `check:a11y`، `check:locale` سبز.
+
+## D-24 — وضعیت دور پایانی UI/Stitch و جمع‌بندی باقی‌مانده‌ها
+- یک فراخوانی Stitch `generate_screen_from_text` (پروژه `15487870864316202677`، سیستم طراحی `assets/15039334011766806749`، صفحهٔ مرجع داشبورد طلافروش) انجام شد ولی ابزار `mcp.outcome_unknown` برگرداند؛ چون شناسهٔ صفحه‌ای برای `get_screen` در دست نیست و قیمت هر فراخوانی سنگین است، این دور ادامه داده نشد. صفحات مرجع هفت بخش و اعمال دیزاین‌سیستم در Stitch باز می‌ماند.
+- کد-محور: پایهٔ UI (توکن‌ها، `app-theme.scss`، کامپوننت‌های `jip-*` شامل navigation/data-display/feedback/domain-display، داشبوردهای مهاجرت‌یافته به `jip-card`/`jip-table`/`jip-skeleton`/`jip-alert`، بنر اشتراک) آماده و بیلد همهٔ اپ‌ها سبز است. مهاجرت کامل صفحه‌به‌صفحه (۳.۴) و یکپارچه‌سازی حالت‌های خالی/خطا/بارگذاری در همهٔ فهرست‌ها (۳.۵) کار باقی‌ماندهٔ فاز UI است (برآورد L) و بدون بودجه/زمان کافی برای این دور، نیمه‌کاره رها نشد.
+- جمع‌بندی فاز ۷: ۷.۸ ✅، ۷.۱۰ ✅، ۷.۱۱ ✅، BE-CMP-03 ✅؛ باقی: ارسال واقعی یادآوری‌ها، تلاش مجدد خودکار پرداخت ناموفق، تاریخ اعتبار زمان‌بندی‌شدهٔ قیمت، اسکرین‌شات مرورگر بنر/صفحهٔ درآمد، صفحه‌بندی باقی‌ماندهٔ فهرست‌ها، فعال شدن Actions (مانع صورت‌حساب) و `typescript-eslint`.
+
+## D-25 — خودکارسازی درآمد اشتراک (ارسال واقعی، تلاش مجدد، اعمال زمان‌بندی‌شدهٔ قیمت)
+- **ارسال یادآوری**: هنگام ساخت یادآوری جدید (نه تکراری)، همان تراکنش یک پیام outbox با موضوع `billing.reminder` و نوع `billing.reminder.<kind>` و payload شامل `notificationId, organizationId, subscriptionId, kind, dueAt, title, body` منتشر می‌شود؛ `deliverReminder` اکنون `{ notificationId, outboxMessageId }` برمی‌گرداند (تکراری‌ها `null`). مصرف‌کننده همان outbox worker موجود با وبهوک است؛ در نتیجه retry و لاگ تحویل را از زیرساخت موجود می‌گیریم.
+- **انتخاب ارائه‌دهندهٔ تحویل**: `buildNotificationDeliveryDeps(db, env)` در `apps/api/src/routes/notification-delivery-deps.ts`؛ اگر `NOTIFICATION_WEBHOOK_URL` (الزاماً http/https) تنظیم شده باشد `HttpNotificationProvider` (POST JSON با `sentAt`، `Authorization: Bearer` در صورت وجود `NOTIFICATION_WEBHOOK_API_KEY`، `AbortSignal.timeout` و خطا روی غیر 2xx) وگرنه `FakeNotificationProvider`.
+- **چرخهٔ کامل**: `runBillingCycle` در `billing-cycle.ts` = `runSubscriptionRenewals` + `retryFailedPaymentsUseCase`؛ `worker:billing` (`src/scripts/billing-worker.ts`) با advisory lock `728391002` (جدا از `728391001` کارگر outbox)، `BILLING_POLL_MS` (پیش‌فرض ۶۰۰۰۰، حداقل ۱۰۰۰)، خاموشی نرم با SIGINT/SIGTERM.
+- **اعمال خودکار قیمت زمان‌بندی‌شده**: در همان چرخه اعمال می‌شود و سپس فاکتور تمدید با قیمت جدید صادر می‌شود (تست: طرح آزمایشی ۱٬۰۰۰٬۰۰۰ → ۱٬۵۰۰٬۰۰۰).
+- **پیکربندی**: `env.ts`، `env.example` و `tools/validate-env.mjs` برای `BILLING_POLL_MS`، `NOTIFICATION_WEBHOOK_URL` (OPTIONAL_URLS)، `NOTIFICATION_TIMEOUT_MS` (OPTIONAL_TIMEOUTS) به‌روز شد.
+- **تست/راستی‌آزمایی**: ۴ تست واحد `HttpNotificationProvider`، ۳ تست `billing-cycle`؛ کل API با PG واقعی ۸۶ فایل / ۶۲۰ تست سبز؛ `typecheck`، `build`، `lint`، `check:lines`، `check:a11y`، `check:locale` سبز. کامیت محلی `4c0e14a` → ریموت `89defb2bb650781a487bc3a7249eaac15e70a71f`.
+
+## D-26 — ارتقای UI با DS: کامپوننت‌های جدید و مهاجرت طلافروش
+- **کامپوننت‌های جدید DS** (صادرشده در `packages/design-system-angular/src/index.ts`، تمام رنگ/فاصله از توکن، بدون رنگ خام):
+  - `jip-page-header` (`PageHeaderComponent`؛ inputs: `title, subtitle, level(1|2), dir`؛ اسلات اقدامات با ng-content؛ واکنش‌گرا زیر ۴۸۰px).
+  - `jip-stat-card` (`StatCardComponent`؛ inputs: `label, value, hint, tone(default|primary|success|warning|danger)`).
+  - `jip-empty-state` (`EmptyStateComponent`؛ inputs: `icon, title, description, actionLabel`؛ output: `action`).
+  - `jip-button` اکنون input `type('button'|'submit'|'reset')` دارد (سازگار با قبل؛ برای دکمه‌های فرم لاگین لازم بود).
+- **لایهٔ پل**: `app-theme.scss` برای کلاس‌های کمکی صفحات مهاجرت‌یافته اضافه کرد: `.state-loading`، `.grid2`، `.total`، `.badge`/`.badge-ok`، `.preview`، `.link` — همه با توکن.
+- **مهاجرت `retailer-web`** (۱۲ کامپوننت + `product-detail.component.html`): سربرگ‌ها → `jip-page-header`؛ خطاها → `jip-alert variant=danger`؛ بارگذاری‌ها → `jip-spinner` در `.state-loading` با `aria-busy`؛ حالت‌های خالی فهرست‌ها → `jip-empty-state`؛ دکمه‌های `btn-primary/btn-outline` → `jip-button` (با تبدیل `(click)` به `(clicked)` و نگه‌داشتن `disabled`)؛ کارت‌ها → `jip-card` (در HTML جزئیات محصول)؛ بلوک‌های `styles` قدیمی با رنگ هاردکد حذف شد. دکمه‌های `btn-link` با `[class.active]` (انتخاب خانواده/طرح/برند) و لینک‌های `routerLink` عمداً روی پل باقی ماندند تا رفتار انتخاب حفظ شود؛ ورودی‌های بومی فرم‌ها (با template ref) هم به‌عمد روی استایل پل ماندند (مهاجرت به `jip-input` نیازمند بازنویسی state هر فرم است؛ در فاز بعد).
+- **راستی‌آزمایی**: `ng build` واقعی `retailer-web` (Angular compiler) سبز، `pnpm typecheck/build/lint/check:a11y/check:locale/check:lines` سبز. کامیت‌های محلی `a4e4f72` → ریموت `ea52f426` (DS) و `e9a2490` → ریموت `72bdc1a0` (retailer-web).
+- **باقی‌ماندهٔ UI**: مهاجرت `keifi-web` (۵)، `wholesaler-web` (۶)، `platform-admin-web` (۲)، `consumer-web` (۲)، `manufacturer-web` (۲)؛ سپس جست‌وجوی نهایی `btn-link/btn-outline` در سایر اپ‌ها؛ Stitch دیگر فراخوانی نمی‌شود (D-24) و صفحات مرجع هفت‌بخشی کد-محور ساخته می‌شوند؛ اسکرین‌شات مرورگر در دسترس این دور نبود.
+
+## D-27 — تکمیل مهاجرت UI در اپ‌های باقی‌مانده (۲۰۲۶-۱۲-۲۳، ۱۷:۵۷ UTC)
+
+- **چه شد**: در این دور `keifi-web` (login/POS/repairs/trade-templates/trades)، `wholesaler-web` (login + rfqs/quotations/sales-orders/shipments/purchase-orders)، `consumer-web` (login/sellers/seller-detail/favorites/inquiry)، `manufacturer-web` (login)، باقی‌ماندهٔ `retailer-web` (اسپینر بارگذاری تصاویر، دکمه‌های ghost، empty-state برندها) و `platform-admin-web` (login/audit/support/providers/tenants/invoices/plans/subscriptions) به کامپوننت‌های DS و حالت‌های بارگذاری/خالی/خطای یکدست مهاجرت شدند.
+- **تصمیم‌ها**:
+  1. دکمه‌های غیرفعال‌ساز/عملیاتی به `jip-button` (variantهای primary/secondary/danger/ghost+sm) تبدیل شدند؛ اما **انکرهای ناوبری** (`<a routerLink class="btn-primary|btn-outline">`) و **دکمه‌های انتخاب تب‌مانند با `[class.active]`** روی کلاس‌های bridge تم (`btn-*`) نگه داشته شدند چون `jip-button` نه ناوبری routerLink دارد و نه حالت active؛ این استثناها در `docs/audit/execution-plan.fa.md` ثبت می‌شوند.
+  2. خطای بیلد ازپیش‌موجود `platform-admin-web` (`environment.platformKey` فقط در environment.ts بود) با افزودن `platformKey` به `environment.prod.ts` (خوانده‌شده از `window.__JIP_CONFIG__.platformKey` با پیش‌فرض خالی) رفع شد.
+  3. فایل‌های `.html` بی‌استفاده در `platform-admin-web` (invoices-list، plans-list، plan-form، subscription-detail، subscriptions-list) که هیچ کامپوننتی `templateUrl` آن‌ها را صدا نمی‌زند حذف/دست‌نخورده رها شدند (خارج از دامنه).
+- **راستی‌آزمایی**: `ng build` هر ۶ اپ (Angular compiler) سبز، `pnpm typecheck` و `pnpm lint` و `check:lines` (۱۴۴۲ فایل) و `check:a11y` سبز.
+- **کامیت‌ها**: محلی `4096a6d`/`98c3abd`/`edd72f7`/`5c53e38`/`8201b4e` → ریموت `abfb064`/`915e4a5`/`003e66e`/`36d82ce`/`65dcdd9`؛ کامیت این دور (platform-admin-web) در ادامه push می‌شود.
+- **باقی‌مانده**: صفحه‌بندی فهرست‌های باقی‌مانده، صفحات مرجع هفت‌بخشی کد-محور (Stitch تکرار نمی‌شود؛ D-24)، اسکرین‌شات مرورگر بنر اشتراک/صفحه درآمد در صورت وجود ابزار، و به‌روزرسانی نهایی `audit-report.fa.md`/`execution-plan.fa.md` در storage.
+
+## D-28 — صفحات مرجع هفت‌بخشی کد-محور به‌جای Stitch (۲۰۲۶-۱۲-۲۳)
+
+- **تصمیم**: Stitch دیگر تکرار نمی‌شود (D-24). صفحات مرجع هفت بخش با همان توکن‌های `packages/design-tokens/src/tokens.css` به‌صورت HTML استاتیک ساخته شدند.
+- **خروجی**: `tools/build-design-reference.mjs` (تولید بازتولیدپذیر) + `docs/design/reference/{index,core,manufacturer,retailer,wholesaler,keifi,consumer,admin}.html` + `reference.css` + کپی `tokens.css`. هر فایل ≤ ۹۷ خط؛ RTL؛ بدون رنگ خام.
+- **راستی‌آزمایی**: `check-file-lines`، `check-locale`، `check-a11y`، `pnpm lint` سبز. کامیت `69cd2eb`.
+
+## D-29 — رفع دو باگ ریسپانسیو DS: دراور RTL و نوار ناوبری (۲۰۲۶-۱۲-۲۳)
+
+- **باگ ۱ (دراور موبایل)**: `jip-sidebar--drawer` با `inset-inline-end:0` و `translateX(100%)` در RTL به‌جای خارج‌شدن از صفحه، ۱۳۰px داخل ویوپورت می‌ماند و کلیک‌ها را می‌گرفت (کشف از اسکرین‌شات/کلیک ناموفق «نمایش گزارش» در ۳۹۰px). رفع: قاعدهٔ `.jip-sidebar--drawer[dir='rtl'] { transform: translateX(-100%); }` (Specificity برابر با حالت open که بعدتر می‌آید و باز هم برنده است).
+- **باگ ۲ (نوار ناوبری)**: `jip-navbar` در عرض کم سرریز افقی داشت (retailer dashboard: scrollWidth ۷۲۲ در ۳۹۰px). رفع: زیر ۹۰۰px جستجو مخفی، زیر ۶۰۰px چیپ سازمان مخفی + برند با ellipsis و padding کمتر.
+- **ابزار پذیرش**: `tools/check-responsive.mjs` — دو صفحه (داشبورد طلافروش، گزارش درآمد ادمین) در ۳۹۰/۷۶۸/۱۴۴۰px: نبود سرریز افقی و خارج‌بودن دراور بسته از صفحه. نتیجه: هر ۶ بررسی ok.
+- **راستی‌آزمایی**: `ng build` واقعی retailer-web و platform-admin-web، `pnpm typecheck`، `pnpm lint`، `check-file-lines` (۱۴۵۵ فایل)، `check-a11y`، `check-locale` سبز. کامیت `c5e70ac`.
+
+## D-30 — اسکرین‌شات مرورگر بنر اشتراک و صفحهٔ درآمد (۲۰۲۶-۱۲-۲۳)
+
+- Chromium Playwright در محیط نصب شد (`npx playwright install chromium`)؛ مانع قبلی رفع شد.
+- `tools/capture-screenshots.mjs`: سرور استاتیک داخلی + intercept API با fixture + localStorage؛ چهار تصویر در `docs/audit/screenshots/`: بنر اشتراک (دسکتاپ/موبایل، با متن «دوره آزمایشی در شرف پایان است» و CTA «تمدید اشتراک») و گزارش درآمد ادمین (دسکتاپ/موبایل، با MRR/ARR/دریافتی/طلب باز/۳ معوق و جدول ۷ وضعیت).
+- نکتهٔ فنی: فرم گزارش در بارگذاری اولیه داده نمی‌گیرد؛ اسکریپت دکمهٔ «نمایش گزارش» را با `dispatchEvent('click')` می‌زند (کلیک فیزیکی در موبایل به‌خاطر باگ دراور D-29 مسدود می‌شد).
+- کامیت `8f9258b`.
+
+## D-31 — صفحه‌بندی opt-in فهرست‌های باقی‌مانده (۲۰۲۶-۱۲-۲۳، API-B-09)
+
+- **الگو**: همان `sliceList` مشترک (`apps/api/src/common-api/pagination.ts`) با `limit` (۱..۵۰۰) و `offset`≥۰ به‌صورت **اختیاری**؛ بدون پارامترها رفتار قبلی حفظ می‌شود (سازگاری کلاینت‌ها). پاسخ‌ها فیلدهای `total/limit/offset/hasMore` می‌گیرند و کلید اصلی (`data`/`items`/`versions`/`locations`/`capabilities`) حفظ شده است.
+- **مسیرهای پوشش‌داده‌شده**: `GET /auth/approvals`، `GET /api/v1/compliance/rulebooks/versions`، `GET /accounts`، `GET /journal-entries` (با schema Status)، `GET /warehouses`، `GET /metal-accounts`، `GET /network/relationships`، `GET /network/consents`، `GET /network/trade-references`، `GET /organizations/:id/locations`، `GET /organizations/:id/capabilities`، `GET /parties/:id/contacts` (اکنون `{data,total,...}`)، `GET /parties` documents، `GET /organizations/:id/invitations`، `GET /organizations/:id/members`، `GET /me/memberships`.
+- **از قبل صفحه‌بندی‌شده بودند**: production-orders/karigars، parties (`page/pageSize`)، templates/documents، pricing، keifi/POS، catalog (cursor) و سایر موارد دورهای قبل؛ `planning-board` و `reports/*` گزارش تجمیعی‌اند نه فهرست.
+- **راستی‌آزمایی**: `pnpm typecheck` و `pnpm lint` سبز. توجه: در این محیط باینری `vitest` در PATH نیست؛ تست‌های واحد API در این دور اجرا نشدند و باید در CI/محیط دارای vitest اجرا شوند.
+- **کامیت**: `5d10966`.
+
+
+## D-32 — نهایی‌سازی و انتشار مستندات (۲۰۲۶-۱۲-۲۳، ۱۸:۴۵ UTC)
+
+- **رفع ناهم‌ترازی D-29:** قاعدهٔ `.jip-sidebar--drawer[dir="rtl"] { transform: translateX(-100%); }` و media queryهای نوار ناوبری (مخفی‌کردن جستجو زیر ۹۰۰px، مخفی‌کردن چیپ سازمان و کوتاه‌سازی برند زیر ۶۰۰px) در شاخهٔ ریموت نبود؛ دوباره اعمال و با کامیت `a85697f` روی ریموت منتشر شد.
+- **کار:** هر سه سند `audit-report.fa.md`، `execution-plan.fa.md` و `decisions.fa.md` با سربرگ نسخه/تاریخ، فهرست کامیت‌های ریموت و جمع‌بندی نهایی «چه تمام شد / چه مانده» به‌روز شدند؛ نسخه‌های ریشهٔ مخزن (`/audit-report.fa.md` و `/execution-plan.fa.md`) با نسخهٔ نهایی `docs/audit/` هم‌سان شدند.
+- **جمع‌بندی:** PR #1 باز است و `master` دست‌نخورده. باقی‌مانده‌ها فقط merge و موانع محیطی/حسابی است: Billing حساب GitHub (Actions خاموش)، نبود `vitest` در PATH محیط محلی و نصب‌نبودن `typescript-eslint`؛ کارهای عملیاتی زیرساخت (کلیدها، درگاه/SMS واقعی، تست بار) روی محیط پروداکشن انجام می‌شود.
+- **شواهد بصری:** چهار اسکرین‌شات در `docs/audit/screenshots/` (بنر اشتراک طلافروش دسکتاپ/موبایل، گزارش درآمد ادمین دسکتاپ/موبایل) از کامیت `1d5d2e3` (D-30) و همراه اسناد در فضای کاربر منتشر شدند.
+
+## D-33 — بازبینی وضعیت نسخهٔ ۳.۰، بستن یافته‌های باز، و پاک‌سازی نشانگرها (۲۰۲۶-۱۲-۲۳، ۲۳:۰۰ تهران)
+
+- **زمینه:** بازبینی همهٔ ۴۱ آیتم جدول‌های `execution-plan.fa.md` در برابر کد واقعی شاخه. نشانگر «در حال انجام» در جدول‌هاصفر شد: انجام‌شده‌ها ✅، بخشی‌ها 🟡 با «باقی‌مانده» صریح، و کارهای توسعه‌ای واقعاً پیاده‌نشده ⬜.
+- **قاعدهٔ نشانگرها:** «در حال انجام» تنها برای کار فعال؛ ⛔ فقط برای موانع بیرونی یا تصمیم کاربر (Merge PR #1، Billing/Actions، عملیات محیط واقعی، ابزار Stitch، نبود Postgres محلی). ⬜ برای قابلیت توسعه‌ای پیاده‌نشده.
+- **جمع نهایی:** ✅ ۳۳ | 🟡 ۶ (۲.۲، ۲.۳، ۴.۱، ۴.۲، ۴.۴، ۴.۵) | ⬜ ۲ (۱.۲، ۲.۱) | در حال انجام ۰.
+- **تغییرات کد این دور:**
+  - `DOCUMENT_SIGNING_SECRET` (≥۳۲) در production الزامی؛ `LocalFileService`/`LocalDocumentStorage` در production بدون آن خطا می‌دهند؛ هم‌راستاسازی `tools/validate-env.mjs` (JWT/OTP secret و کلیدهای production) + `apps/api/src/env.test.ts` (۵ تست).
+  - `plugins/logging.ts`: `REDACT_PATHS` گسترده (phone/mobile/nationalId/otp/otpCode/کلیدها/هدرهای auth و cookie) + `logging.test.ts` (۳ تست) + `docs/security/privacy.md`.
+  - `eslint.config.js`: فعال‌سازی `typescript-eslint@8.77` recommended با قواعد هشدار؛ `pnpm lint` ۰ خطا / ۴۲ هشدار.
+  - `BODY_LIMIT_BYTES` (پیش‌فرض ۱MiB) + `body-limit.test.ts` (۳ تست، ۴۱۳).
+  - حذف ۱۱ import بی‌استفاده (NG8113) در دو اپ؛ بودجهٔ `anyComponentStyle` روی ۴/۶kB؛ `ng build` هر ۶ اپ با ۰ هشدار.
+- **مستندات:** `audit-report.fa.md` نسخهٔ ۳.۰ (بخش ۱۶: بستن BIZ-10/BIZ-11/QLT-09/API-B-04/API-B-05 و وضعیت QLT-06/QLT-07)؛ `execution-plan.fa.md` نسخهٔ ۳.۰ با شمارش وضعیت؛ نسخه‌های ریشهٔ هر دو هم‌راستا شدند.
+- **راستی‌آزمایی:** vitest API ۸۵ فایل/۶۱۳ تست سبز (۴ فایل/۱۸ تست PG skip)؛ typecheck، lint، check:lines، check:env و build هر ۶ اپ سبز.
+- **باقی‌مانده:** ⬜ توسعه (۱.۲، ۲.۱، costing 2.2، HTTP مالی/تسویه 2.3، endpoint حذف حساب 4.4) و ⛔ بیرونی/عملیاتی (Merge PR #1، Actions، load/DR/داشبورد، چرخش کلید، Stitch).

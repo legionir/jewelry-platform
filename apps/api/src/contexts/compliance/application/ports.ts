@@ -24,7 +24,7 @@ export interface Clock {
 export interface RulebookRepository {
   create(version: RulebookVersion): Promise<RulebookVersion>;
   update(version: RulebookVersion): Promise<RulebookVersion>;
-  findById(id: string): Promise<RulebookVersion | null>;
+  findById(id: string, organizationId?: string): Promise<RulebookVersion | null>;
   listByOrganization(organizationId: string): Promise<RulebookVersion[]>;
 }
 
@@ -32,7 +32,7 @@ export interface RulebookRepository {
 export interface InvoiceRepository {
   create(invoice: Invoice): Promise<Invoice>;
   update(invoice: Invoice): Promise<Invoice>;
-  findById(id: string): Promise<Invoice | null>;
+  findById(id: string, organizationId?: string): Promise<Invoice | null>;
   findByNumber(organizationId: string, invoiceNumber: string): Promise<Invoice | null>;
   listByOrganization(organizationId: string): Promise<Invoice[]>;
 }

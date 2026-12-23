@@ -104,10 +104,9 @@ export async function inviteMember(
     createdAt: now,
   });
 
-  await deps.invitationRepository.create(invitation);
-
-  // enforce حق دسترسی: اگر سازمان اشتراک فعال دارد و پلن آن maxUsers را محدود کرده,
-  // دعوت عضو جدید نباید حد مجاز را عبور کند.
+  // enforce حق دسترسی: اگر پلن maxUsers را محدود کرده، دعوت عضو جدید نباید
+  // حد مجاز را عبور کند. این بررسی پیش از ثبت دعوت انجام می‌شود تا در صورت
+  // رد شدن، دعوت یتیمی در پایگاه‌داده باقی نماند.
   if (deps.planRepository && deps.subscriptionRepository) {
     const currentMembers = await deps.membershipRepository.listByOrganization(
       input.organizationId,
@@ -122,6 +121,8 @@ export async function inviteMember(
       currentMembers.length,
     );
   }
+
+  await deps.invitationRepository.create(invitation);
 
   // ارسال توکن خام فقط از طریق provider پیامک.
   await deps.smsSender.sendInvitation(input.phone, token, input.organizationId);

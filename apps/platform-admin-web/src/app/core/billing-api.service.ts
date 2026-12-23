@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthService } from './auth.service';
+import { PlatformApiService } from './platform-api.service';
 import { environment } from '../../environments/environment';
 
 /** نمای پلن اشتراک (تاریخ‌ها رشته ISO از JSON). */
@@ -72,6 +73,26 @@ export interface SubscriptionEventInput {
   billingCycle?: 'monthly' | 'yearly';
 }
 
+/** گزارش درآمد پلتفرم — خروجی `GET /billing/revenue` (نیازمند هدر `x-platform-key`). */
+export interface RevenueReport {
+  from: string;
+  to: string;
+  mrrRial: number;
+  arrRial: number;
+  collectedRial: number;
+  outstandingRial: number;
+  overdueCount: number;
+  counts: {
+    active: number;
+    trial: number;
+    pastDue: number;
+    grace: number;
+    suspended: number;
+    canceled: number;
+    expired: number;
+  };
+}
+
 /**
  * Billing API client — فقط لایه ارتباط با backend (fetch).
  * هیچ منطق دامنه/مالی در این سرویس وجود ندارد.
@@ -80,13 +101,22 @@ export interface SubscriptionEventInput {
 export class BillingApiService {
   private readonly baseUrl = environment.apiBaseUrl;
   private readonly auth = inject(AuthService);
+  private readonly platform = inject(PlatformApiService);
+
+  /** هدرهای مشترک: JWT ادمین + کلید پلتفرم (مسیرهای billing حساس با آن محافظت می‌شوند). */
+  private headers(): Record<string, string> {
+    const headers = this.auth.authHeaders();
+    const key = this.platform.platformKey();
+    if (key.length > 0) {
+      headers['x-platform-key'] = key;
+    }
+    return headers;
+  }
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const res = await fetch(this.baseUrl + path, {
-      method: method,
-      headers: this.auth.authHeaders(),
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const init: RequestInit = { method: method, headers: this.headers() };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    const res = await fetch(this.baseUrl + path, init);
     if (res.status === 404) {
       throw new Error('HTTP 404');
     }
@@ -110,6 +140,18 @@ export class BillingApiService {
       throw new Error('HTTP ' + res.status + detail);
     }
     return (await res.json()) as T;
+  }
+
+  /**
+   * گزارش درآمد پلتفرم در بازه [from, to). تاریخ‌ها به‌صورت ISO (YYYY-MM-DD) یا Date.
+   * بدون بازه، سرور از ابتدای ماه جاری تا اکنون گزارش می‌دهد.
+   */
+  async getRevenue(from?: string, to?: string): Promise<RevenueReport> {
+    const query: string[] = [];
+    if (from !== undefined && from.length > 0) query.push('from=' + encodeURIComponent(from));
+    if (to !== undefined && to.length > 0) query.push('to=' + encodeURIComponent(to));
+    const qs = query.length > 0 ? '?' + query.join('&') : '';
+    return this.request<RevenueReport>('GET', '/billing/revenue' + qs);
   }
 
   async listPlans(): Promise<Plan[]> {

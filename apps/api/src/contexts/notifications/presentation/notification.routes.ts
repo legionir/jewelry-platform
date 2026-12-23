@@ -17,6 +17,8 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { listNotifications } from '../application/list-notifications.js';
+import { sendNotification } from '../application/send-notification.js';
+import type { NotificationProvider } from '../application/ports.js';
 import { markNotificationRead } from '../application/mark-read.js';
 import { markAllNotificationsRead } from '../application/mark-all-read.js';
 import { getUnreadCount } from '../application/get-unread-count.js';
@@ -44,12 +46,37 @@ const notificationIdParams = z.object({
   id: z.string().min(1),
 });
 
+/**
+ * پارس بولین query: `z.coerce.boolean()` رشتهٔ «false» را هم true می‌کرد.
+ * فقط true/false/1/0 پذیرفته می‌شود.
+ */
+const booleanQuery = z
+  .union([z.boolean(), z.enum(['true', 'false', '1', '0'])])
+  .transform((value) => value === true || value === 'true' || value === '1');
+
 /** schema فیلترهای فهرست اعلان‌ها. */
-const listNotificationsQuerySchema = z.object({
-  unreadOnly: z.coerce.boolean().optional(),
-  userId: z.string().min(1).optional(),
-  limit: z.coerce.number().int().min(1).max(100).optional(),
-  offset: z.coerce.number().int().min(0).optional(),
+const listNotificationsQuerySchema = z
+  .object({
+    unreadOnly: booleanQuery.optional(),
+    /** فقط اعلان‌های سازمانی (broadcast با userId=null). */
+    broadcastOnly: booleanQuery.optional(),
+    userId: z.string().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+    offset: z.coerce.number().int().min(0).optional(),
+  })
+  .refine((q) => !(q.broadcastOnly === true && q.userId !== undefined), {
+    message: 'broadcastOnly و userId با هم قابل استفاده نیستند.',
+  });
+
+/** schema ایجاد اعلان سازمانی از مسیر HTTP. */
+const createNotificationSchema = z.object({
+  type: z.literal('organization.announcement'),
+  title: z.string().min(1).max(200).optional(),
+  body: z.string().min(1).max(2000),
+  data: z.record(z.string(), z.unknown()).optional(),
+  /** null یعنی broadcast سازمانی؛ خالی یعنی اعلان شخصی به همان کاربر. */
+  userId: z.string().min(1).nullable().optional(),
+  channel: z.enum(['push', 'email', 'sms']).optional(),
 });
 
 /** schema فیلتر گیرندهٔ شمارش خوانده‌نشده‌ها. */
@@ -61,6 +88,12 @@ const unreadCountQuerySchema = z.object({
 const readAllQuerySchema = z.object({
   userId: z.string().min(1).optional(),
 });
+
+/** provider خالی وقتی تزریق نشده است (ارسال بیرونی انجام نمی‌شود). */
+const NO_PROVIDER: NotificationProvider = {
+  channels: [],
+  send: async () => undefined,
+};
 
 /** استخراج شناسهٔ سازمان جاری از هدر (tenant isolation). */
 function currentOrganizationId(request: { headers: Record<string, unknown> }): string {
@@ -104,12 +137,14 @@ export function registerNotificationRoutes(
   // GET /notifications — فهرست اعلان‌های سازمان جاری (فیلتر unread + pagination).
   app.get('/notifications', async (request, reply) => {
     const query = listNotificationsQuerySchema.parse(request.query);
+    const effectiveUserId =
+      query.broadcastOnly === true ? null : query.userId;
     const result = await listNotifications(
       { notificationRepository: deps.notificationRepository },
       {
         organizationId: currentOrganizationId(request),
         ...(query.unreadOnly !== undefined ? { unreadOnly: query.unreadOnly } : {}),
-        ...(query.userId !== undefined ? { userId: query.userId } : {}),
+        ...(effectiveUserId !== undefined ? { userId: effectiveUserId } : {}),
         ...(query.limit !== undefined ? { limit: query.limit } : {}),
         ...(query.offset !== undefined ? { offset: query.offset } : {}),
       },
@@ -143,6 +178,44 @@ export function registerNotificationRoutes(
       { organizationId: currentOrganizationId(request), id: params.id },
     );
     return reply.status(200).send({ notification: serializeNotification(result.notification) });
+  });
+
+
+  // POST /notifications — ایجاد اعلان سازمانی (announcement) از مسیر HTTP.
+  // گیرندهٔ null یعنی broadcast سازمانی. اعلان‌های رویدادی (سفارش/پرداخت/...)
+  // همچنان از use caseهای دامنه ساخته می‌شوند و این مسیر فقط announcement است.
+  app.post('/notifications', async (request, reply) => {
+    const organizationId = currentOrganizationId(request);
+    const body = createNotificationSchema.parse(request.body);
+    const senderRaw = request.headers['x-user-id'];
+    const senderUserId = typeof senderRaw === 'string' && senderRaw.length > 0 ? senderRaw : undefined;
+    const data: Record<string, unknown> = {
+      ...(body.data ?? {}),
+      ...(senderUserId !== undefined ? { senderUserId } : {}),
+    };
+    const result = await sendNotification(
+      {
+        notificationRepository: deps.notificationRepository,
+        provider: deps.provider ?? NO_PROVIDER,
+        idGenerator: deps.idGenerator,
+        clock: deps.clock,
+        ...(deps.templates !== undefined ? { templates: deps.templates } : {}),
+      },
+      {
+        organizationId,
+        userId: body.userId ?? null,
+        type: body.type,
+        data,
+        ...(body.title !== undefined ? { title: body.title } : {}),
+        body: body.body,
+        ...(body.channel !== undefined ? { channel: body.channel } : {}),
+        ...(deps.provider === undefined ? { skipDelivery: true } : {}),
+      },
+    );
+    return reply.status(201).send({
+      notification: serializeNotification(result.notification),
+      delivered: result.delivered,
+    });
   });
 
   // POST /notifications/read-all — علامت‌زدن همهٔ خوانده‌نشده‌ها.

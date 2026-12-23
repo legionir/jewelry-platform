@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { TableComponent, BadgeComponent, AlertComponent } from '@jip/design-system-angular';
+import { TableComponent, AlertComponent } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { KarigarProfile } from '../../core/production-api.service';
 import { KARIGAR_TYPE_LABEL } from '../status-labels';
@@ -11,7 +11,7 @@ import { PermissionService, ProductionPermissions } from '../../core/permission.
 @Component({
   selector: 'app-karigars-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, TableComponent, BadgeComponent, AlertComponent],
+  imports: [CommonModule, RouterLink, TableComponent, AlertComponent],
   templateUrl: './karigars-list.component.html',
   styleUrl: './karigars-list.component.scss',
 })

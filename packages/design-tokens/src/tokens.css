@@ -263,3 +263,41 @@
     --motion-duration-slow: 0ms;
   }
 }
+
+/* --------------------------------------------------------------------------
+ * Compatibility aliases — legacy app styles used `--jip-*` names that were
+ * never declared, so every declaration silently fell back to hardcoded hex.
+ * These aliases map the legacy names to the semantic tokens above (they follow
+ * [data-theme="dark"] automatically). New code MUST use `--color-*` etc.
+ * ------------------------------------------------------------------------ */
+:root,
+[data-theme="dark"] {
+  --jip-primary: var(--color-primary);
+  --jip-primary-strong: var(--color-primary-strong);
+  --jip-on-primary: var(--color-on-primary);
+  --jip-primary-soft: var(--color-primary-soft);
+  --jip-secondary: var(--color-secondary);
+  --jip-surface: var(--color-surface);
+  --jip-surface-raised: var(--color-surface-raised);
+  --jip-surface-subtle: var(--color-surface-sunken);
+  --jip-surface-muted: var(--color-surface-sunken);
+  --jip-border: var(--color-border);
+  --jip-border-strong: var(--color-border-strong);
+  --jip-text: var(--color-on-surface);
+  --jip-text-muted: var(--color-on-surface-muted);
+  --jip-color-on-surface: var(--color-on-surface);
+  --jip-color-on-surface-muted: var(--color-on-surface-muted);
+  --jip-success: var(--color-success);
+  --jip-success-soft: var(--color-success-soft);
+  --jip-warning: var(--color-warning);
+  --jip-warning-soft: var(--color-warning-soft);
+  --jip-danger: var(--color-danger);
+  --jip-danger-soft: var(--color-danger-soft);
+  --jip-info: var(--color-info);
+  --jip-info-soft: var(--color-info-soft);
+  --jip-radius-sm: var(--radius-sm);
+  --jip-radius-md: var(--radius-md);
+  --jip-radius-lg: var(--radius-lg);
+  --jip-shadow-sm: var(--shadow-sm);
+  --jip-shadow-md: var(--shadow-md);
+}

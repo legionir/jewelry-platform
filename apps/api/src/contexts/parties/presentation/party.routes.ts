@@ -13,6 +13,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 import { createPartyUseCase } from '../application/create-party.js';
 import { getParty } from '../application/get-party.js';
 import { listParties } from '../application/list-parties.js';
@@ -102,6 +103,8 @@ const listDocumentsQuery = z.object({
   organizationId: z.string().min(1),
   ownerType: z.enum(['party', 'catalog', 'order', 'organization']).optional(),
   ownerId: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(500).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
 });
 
 /** schema تولید URL سند. */
@@ -211,7 +214,15 @@ export function registerPartyRoutes(
 
   app.get('/parties/:id/contacts', async (request) => {
     const params = idParams.parse(request.params);
-    return listContacts({ contactRepository: deps.contactRepository }, params.id);
+    const query = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
+      .parse(request.query);
+    const contacts = await listContacts({ contactRepository: deps.contactRepository }, params.id);
+    const page = sliceList(contacts, query);
+    return { data: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore };
   });
 
   app.put('/parties/:id/contacts/:contactId/primary', async (request) => {
@@ -252,7 +263,7 @@ export function registerPartyRoutes(
 
   app.get('/documents', async (request) => {
     const query = listDocumentsQuery.parse(request.query);
-    return listDocuments(
+    const documents = await listDocuments(
       { documentRepository: deps.documentRepository },
       {
         organizationId: query.organizationId,
@@ -260,6 +271,8 @@ export function registerPartyRoutes(
         ...(query.ownerId !== undefined && { ownerId: query.ownerId }),
       },
     );
+    const page = sliceList(documents, query);
+    return { data: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore };
   });
 
   app.get('/documents/:id/url', async (request) => {

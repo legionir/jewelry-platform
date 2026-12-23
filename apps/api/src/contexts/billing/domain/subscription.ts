@@ -42,6 +42,16 @@ export interface Subscription {
   readonly graceEndsAt: Date | null;
   readonly canceledAt: Date | null;
   readonly suspendedAt: Date | null;
+  /**
+   * لغو در پایان دوره جاری: دسترسی تا currentPeriodEnd باز است و پس از آن
+   * اشتراک canceled می‌شود (بدون ورود به past_due/grace).
+   */
+  readonly cancelAtPeriodEnd?: boolean;
+  /**
+   * قیمت قفل‌شدهٔ پلن (ریال) در شروع دوره؛ مبنای فاکتور تمدید و محاسبه
+   * مابه‌التفاوت تغییر پلن. تغییر قیمت پلن روی اشتراک موجود اثر ندارد.
+   */
+  readonly priceRial?: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
@@ -115,7 +125,8 @@ const TRANSITIONS: Record<
     PAYMENT_FAILED: 'grace',
     CANCEL_REQUESTED: 'canceled',
     TRIAL_ENDED: null,
-    GRACE_ENDED: null,
+    // پایان مهلت (graceEndsAt) در past_due هم به تعلیق منتهی می‌شود.
+    GRACE_ENDED: 'suspended',
     REACTIVATE_REQUESTED: null,
     PERIOD_RENEWED: null,
   },
@@ -211,6 +222,7 @@ export function transition(
           graceEndsAt: null,
           suspendedAt: null,
           canceledAt: null,
+          cancelAtPeriodEnd: false,
         };
       }
       return updated;
@@ -239,6 +251,7 @@ export function transition(
         canceledAt: null,
         suspendedAt: null,
         graceEndsAt: null,
+        cancelAtPeriodEnd: false,
       };
 
     case 'PERIOD_RENEWED':
@@ -255,6 +268,22 @@ export function transition(
         currentPeriodEnd: addPeriodEnd(now, cycle),
       };
   }
+}
+
+/**
+ * فعال/غیرفعال کردن «لغو در پایان دوره». فقط برای اشتراک‌های در حال استفاده
+ * (trial/active/past_due/grace) مجاز است.
+ */
+export function setCancelAtPeriodEnd(
+  subscription: Subscription,
+  value: boolean,
+  now: Date,
+): Subscription {
+  const allowed: readonly SubscriptionStatus[] = ['trial', 'active', 'past_due', 'grace'];
+  if (!allowed.includes(subscription.status)) {
+    throw new InvalidTransitionError(subscription.status, subscription.status, 'CANCEL_AT_PERIOD_END');
+  }
+  return { ...subscription, cancelAtPeriodEnd: value, updatedAt: now };
 }
 
 function addPeriodEnd(start: Date, cycle: BillingCycle): Date {

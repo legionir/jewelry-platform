@@ -1,0 +1,35 @@
+{
+  "name": "@jip/subscription-banner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "بنر وضعیت اشتراک و جریان تمدید (فاکتور و پرداخت) برای اپ‌های صنفی JIP: منطق خالص + کلاینت fetch + کامپوننت Angular.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "vitest run src"
+  },
+  "peerDependencies": {
+    "@angular/core": "^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@jip/design-system-angular": "workspace:*",
+    "@jip/formatting": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.0"
+  }
+}

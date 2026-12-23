@@ -79,7 +79,14 @@ function organizationIdFromRequest(request: { headers: Record<string, unknown> }
 }
 
 /** شناسهٔ اجراکنندهٔ عملیات از هدر (در غیر این صورت actor ناشناس). */
-function actorIdFromRequest(request: { headers: Record<string, unknown> }): string {
+function actorIdFromRequest(request: {
+  user?: { id: string } | null;
+  headers: Record<string, unknown>;
+}): string {
+  // اگر guard سوار باشد، فقط هویت توکن معتبر است؛ هدر x-actor-id فقط در تست‌های per-context.
+  if (request.user !== undefined && request.user !== null) {
+    return request.user.id;
+  }
   const header = request.headers['x-actor-id'];
   const value = Array.isArray(header) ? header[0] : header;
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : 'system';

@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory, CatalogFamily } from '../../core/retailer-api.service';
-import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent } from '@jip/design-system-angular';
 
 /**
  * فرم ثبت محصول جدید: خانواده (موجود/جدید) ← طرح ← واحد فروش + واریانت‌ها.
@@ -12,15 +12,14 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [RouterLink, ConfirmDialogComponent],
+  imports: [RouterLink, ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent],
   template: `
   <section class="page">
-    <h2>ثبت محصول جدید</h2>
-    <p class="page-desc">خانواده، طرح و واحد فروش را در یک گام ثبت کنید؛ سپس تصویر و جزئیات را در صفحه محصول تکمیل کنید.</p>
+    <jip-page-header title="ثبت محصول جدید" subtitle="خانواده، طرح و واحد فروش را در یک گام ثبت کنید؛ سپس تصویر و جزئیات را در صفحه محصول تکمیل کنید."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <h3>خانواده</h3>
       <div class="form-row">
         <label>حالت
@@ -43,8 +42,8 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
           <label>نام خانواده <input [value]="newFamilyName()" (input)="newFamilyName.set($any($event.target).value)" placeholder="انگشتر" /></label>
         }
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>طرح</h3>
       <div class="form-row">
         <label>کد طرح <input [value]="designCode()" (input)="designCode.set($any($event.target).value)" placeholder="ring-101" /></label>
@@ -55,8 +54,8 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
         <label>عیار (۱ تا ۱۰۰۰) <input [value]="designFineness()" (input)="designFineness.set($any($event.target).value)" placeholder="750" inputmode="numeric" /></label>
         <label>توضیح طرح <input [value]="designDesc()" (input)="designDesc.set($any($event.target).value)" placeholder="توضیح اختیاری" /></label>
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>برند و دسته‌بندی</h3>
       <div class="form-row">
         <label>برند
@@ -79,8 +78,8 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
         }
         <a routerLink="/products/brands">مدیریت برندها و دسته‌بندی‌ها</a>
       </div>
-    </div>
-    <div class="card">
+    </jip-card>
+    <jip-card>
       <h3>واحد فروش</h3>
       <div class="form-row">
         <label>کد SKU <input [value]="skuCode()" (input)="skuCode.set($any($event.target).value)" placeholder="RNG-101-A" /></label>
@@ -90,23 +89,23 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
       <div class="form-row">
         <label>ویژگی واریانت <input #vkey placeholder="size" /></label>
         <label>مقدار <input #vval placeholder="54" /></label>
-        <button type="button" class="btn-outline" (click)="addVariant(vkey.value, vval.value); vkey.value=''; vval.value=''">افزودن واریانت</button>
+        <jip-button variant="secondary" (clicked)="addVariant(vkey.value, vval.value); vkey.value=''; vval.value=''">افزودن واریانت</jip-button>
       </div>
       @if (variants().length > 0) {
         <ul class="lines">
           @for (v of variants(); track v.attributeKey + '=' + v.attributeValue) {
             <li>{{ v.attributeKey }}: {{ v.attributeValue }}
-              <button type="button" class="btn-link" (click)="removeVariant(v.attributeKey, v.attributeValue)">حذف</button>
+              <jip-button variant="ghost" size="sm" (clicked)="removeVariant(v.attributeKey, v.attributeValue)">حذف</jip-button>
             </li>
           }
         </ul>
       }
-    </div>
+    </jip-card>
     <div class="form-row">
-      <button type="button" class="btn-primary" [disabled]="saving()" (click)="submit()">
+      <jip-button variant="primary" [disabled]="saving()" (clicked)="submit()">
         {{ saving() ? 'در حال ثبت…' : 'ثبت محصول' }}
-      </button>
-      <button type="button" class="btn-outline" (click)="onCancel()">انصراف</button>
+      </jip-button>
+      <jip-button variant="secondary" (clicked)="onCancel()">انصراف</jip-button>
       <a routerLink="/products">بازگشت به فهرست</a>
     </div>
     <jip-confirm-dialog
@@ -119,19 +118,6 @@ import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular
       (cancel)="cancelOpen.set(false)"
     ></jip-confirm-dialog>
   </section>
-  `,
-  styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; background: #fff; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.btn-link { background: none; border: none; color: #a33; cursor: pointer; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
-.lines { margin: 0; padding-inline-start: 1.2rem; }
   `,
   host: { dir: 'rtl' },
 })

@@ -32,6 +32,11 @@
   box-shadow: var(--shadow-lg);
 }
 
+/* RTL: inset-inline-end resolves to the left edge, so the closed drawer must translate left (-100%). */
+.jip-sidebar--drawer[dir="rtl"] {
+  transform: translateX(-100%);
+}
+
 .jip-sidebar-header {
   display: inline-flex;
   align-items: center;

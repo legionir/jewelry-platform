@@ -7,6 +7,7 @@
  */
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 import { AuthorizationError, InvalidApprovalError } from '../domain/errors.js';
 import type { ApprovalStatus } from '../domain/approval.js';
 import {
@@ -136,7 +137,8 @@ export function registerAuthorizationRoutes(app: FastifyInstance, deps: Authoriz
     const organizationId = orgOf(request);
     const q = approvalsQuerySchema.parse(request.query);
     const items = await listApprovalsUseCase(ctx, organizationId, q.status as ApprovalStatus | undefined);
-    return { data: items, total: items.length };
+    const page = sliceList(items, q);
+    return { data: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore };
   });
 
   app.post('/auth/approvals/:id/decide', async (request) => {

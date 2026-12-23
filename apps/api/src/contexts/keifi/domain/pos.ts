@@ -79,6 +79,16 @@ export function createPosTransaction(input: CreatePosTransactionInput): PosTrans
   };
 }
 
+/** ضرب مبلغ decimal دقیق در تعداد صحیح (بدون float). */
+export function multiplyMoney(amount: string, quantity: number): string {
+  const [intPart, fracPart = ''] = amount.split('.');
+  const frac = (fracPart + '00').slice(0, 2);
+  const cents = (BigInt(intPart) * 100n + BigInt(frac)) * BigInt(quantity);
+  const whole = cents / 100n;
+  const rem = cents % 100n;
+  return `${whole}.${rem.toString().padStart(2, '0')}`;
+}
+
 /**
  * جمع مبالغ اقلام با decimal دقیق (بدون float).
  *

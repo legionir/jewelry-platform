@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Rfq, RfqLine } from '../../core/wholesaler-api.service';
-import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
 
 /**
  * صفحه درخواست‌های خرید (RFQ) بنکدار.
@@ -11,15 +11,14 @@ import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/desi
 @Component({
   selector: 'app-rfqs',
   standalone: true,
-  imports: [ConfirmDialogComponent, DialogComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>درخواست‌های خرید (RFQ)</h2>
-    <p class="page-desc">ثبت درخواست خرید از تأمین‌کننده و پیگیری وضعیت ارسال/لغو.</p>
+    <jip-page-header title="درخواست‌های خرید (RFQ)" subtitle="ثبت درخواست خرید از تأمین‌کننده و پیگیری وضعیت ارسال/لغو."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <h3>ثبت درخواست جدید</h3>
       <div class="form-row">
         <label>کد <input #code placeholder="RFQ-001" /></label>
@@ -28,28 +27,28 @@ import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/desi
       <div class="form-row">
         <label>شناسه کالا (SKU) <input #sku placeholder="sku-1" /></label>
         <label>مقدار <input #qty placeholder="10" inputmode="decimal" /></label>
-        <button type="button" class="btn-outline" (click)="addLine(sku.value, qty.value); sku.value=''; qty.value=''">افزودن قلم</button>
+        <jip-button variant="secondary" (clicked)="addLine(sku.value, qty.value); sku.value=''; qty.value=''">افزودن قلم</jip-button>
       </div>
       @if (lines().length > 0) {
         <ul class="lines">
           @for (l of lines(); track l.skuId) {
             <li>{{ l.skuId }} — مقدار: {{ l.quantity }}
-              <button type="button" class="btn-link" (click)="removeLine(l.skuId)">حذف</button>
+              <jip-button variant="ghost" size="sm" (clicked)="removeLine(l.skuId)">حذف</jip-button>
             </li>
           }
         </ul>
       }
-      <button type="button" class="btn-primary" [disabled]="creating()" (click)="create(code.value, src.value)">
+      <jip-button variant="primary" [disabled]="creating()" (clicked)="create(code.value, src.value)">
         {{ creating() ? 'در حال ثبت…' : 'ثبت درخواست' }}
-      </button>
-    </div>
-    <div class="card">
+      </jip-button>
+    </jip-card>
+    <jip-card>
       <h3>فهرست درخواست‌ها</h3>
-      <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+      <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (items().length === 0) {
-        <p class="muted">هنوز درخواستی ثبت نشده است.</p>
+        <jip-empty-state title="هنوز درخواستی ثبت نشده است."></jip-empty-state>
       } @else {
         <table class="tbl">
           <thead><tr><th>کد</th><th>منبع</th><th>وضعیت</th><th>اقلام</th><th>اقدام</th></tr></thead>
@@ -62,10 +61,10 @@ import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/desi
                 <td>{{ r.lines.length }}</td>
                 <td class="actions">
                   @if (r.status === 'draft') {
-                    <button type="button" class="btn-outline" (click)="pendingSubmit.set(r.id)">ارسال</button>
+                    <jip-button variant="secondary" (clicked)="pendingSubmit.set(r.id)">ارسال</jip-button>
                   }
                   @if (r.status === 'draft' || r.status === 'submitted') {
-                    <button type="button" class="btn-link" (click)="openCancel(r.id)">لغو</button>
+                    <jip-button variant="ghost" size="sm" (clicked)="openCancel(r.id)">لغو</jip-button>
                   }
                 </td>
               </tr>
@@ -73,7 +72,7 @@ import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/desi
           </tbody>
         </table>
       }
-    </div>
+    </jip-card>
     <jip-confirm-dialog
       [open]="pendingSubmit() !== null"
       title="ارسال درخواست"
@@ -90,33 +89,15 @@ import { ConfirmDialogComponent, DialogComponent, ToastService } from '@jip/desi
         <input [value]="cancelReason()" (input)="cancelReason.set($any($event.target).value)" placeholder="انصراف از خرید" />
       </label>
       <div class="modal-actions">
-        <button type="button" class="btn-outline" (click)="cancelOpen.set(false)">انصراف</button>
-        <button type="button" class="btn-danger" [disabled]="cancelling()" (click)="doCancel()">{{ cancelling() ? 'در حال لغو…' : 'تأیید لغو' }}</button>
+        <jip-button variant="secondary" (clicked)="cancelOpen.set(false)">انصراف</jip-button>
+        <jip-button variant="danger" [disabled]="cancelling()" (clicked)="doCancel()">{{ cancelling() ? 'در حال لغو…' : 'تأیید لغو' }}</jip-button>
       </div>
     </jip-dialog>
   </section>
   `,
-  styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.btn-link { background: none; border: none; color: #a33; cursor: pointer; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.actions { display: flex; gap: 0.4rem; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
-.lines { margin: 0; padding-inline-start: 1.2rem; }
-.modal-field { display: grid; gap: 0.3rem; font-size: 0.85rem; margin: 0; }
-.modal-field input { padding: 0.4rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-block-start: 1rem; }
-.btn-danger { background: #c0392b; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
+  styles: `    .modal-field { display: grid; gap: var(--space-1); margin: 0; }
+    .modal-actions { display: flex; gap: var(--space-2); justify-content: flex-end; margin-block-start: var(--space-4); }
+    .modal-grid { display: grid; gap: var(--space-3); }
   `,
   host: { dir: 'rtl' },
 })

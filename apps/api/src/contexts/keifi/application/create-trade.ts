@@ -52,7 +52,7 @@ export async function createTradeUseCase(
     throw new InvalidFinenessError(input.declaredFineness);
   }
 
-  const template = await deps.templateRepository.findById(input.templateId);
+  const template = await deps.templateRepository.findById(input.templateId, input.organizationId);
   if (!template || template.organizationId !== input.organizationId) {
     throw new TradeTemplateNotFoundError(input.templateId);
   }

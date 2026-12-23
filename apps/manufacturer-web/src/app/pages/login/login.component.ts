@@ -1,19 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent } from '@jip/design-system-angular';
 import { AuthService } from '../../core/auth.service';
 
 /** صفحه ورود با شماره موبایل و کد یک‌بارمصرف. */
 @Component({
   selector: 'app-login',
   standalone: true,
+  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent],
   template: `
     <main class="login-wrap" dir="rtl">
-      <section class="login-card">
-        <h1>ورود به سامانه</h1>
-        <p class="muted">شماره موبایل خود را وارد کنید تا کد تأیید برایتان ارسال شود.</p>
+      <jip-card class="login-card" padding="lg">
+        <jip-page-header [level]="1" title="ورود به سامانه" subtitle="شماره موبایل خود را وارد کنید تا کد تأیید برایتان ارسال شود."></jip-page-header>
 
         @if (error() !== null) {
-          <div class="alert-error" role="alert">{{ error() }}</div>
+          <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
         }
 
         @if (step() === 'phone') {
@@ -29,15 +30,15 @@ import { AuthService } from '../../core/auth.service';
               (input)="phone.set($any($event.target).value)"
               required
             />
-            <button type="submit" class="btn-primary" [disabled]="busy()">
+            <jip-button variant="primary" type="submit" [disabled]="busy()">
               {{ busy() ? 'در حال ارسال…' : 'دریافت کد' }}
-            </button>
+            </jip-button>
           </form>
         } @else {
           <form (submit)="confirmOtp($event)">
             <p class="muted">کد ۶ رقمی ارسال‌شده به {{ phone() }} را وارد کنید.</p>
             @if (code() !== '') {
-              <p class="muted dev-hint">کد در محیط توسعه خودکار پر شد.</p>
+              <p class="muted">کد در محیط توسعه خودکار پر شد.</p>
             }
             <label for="code">کد تأیید</label>
             <input
@@ -50,27 +51,25 @@ import { AuthService } from '../../core/auth.service';
               (input)="code.set($any($event.target).value)"
               required
             />
-            <button type="submit" class="btn-primary" [disabled]="busy()">
+            <jip-button variant="primary" type="submit" [disabled]="busy()">
               {{ busy() ? 'در حال بررسی…' : 'ورود' }}
-            </button>
-            <button type="button" class="btn-link" (click)="backToPhone()">تغییر شماره</button>
+            </jip-button>
+            <jip-button variant="ghost" size="sm" (clicked)="backToPhone()">تغییر شماره</jip-button>
           </form>
         }
-      </section>
+      </jip-card>
     </main>
   `,
   styles: `
-    .login-wrap { min-height: 100vh; display: grid; place-items: center; background: #faf6ec; padding: 1rem; }
-    .login-card { width: min(420px, 100%); background: #fffdf7; border: 1px solid #e3d9c2; border-radius: 12px; padding: 1.5rem; display: grid; gap: 0.75rem; }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .muted { margin: 0; color: #6b6250; font-size: 0.9rem; }
-    form { display: grid; gap: 0.6rem; }
-    label { font-size: 0.85rem; color: #4a4335; }
-    input { padding: 0.6rem 0.75rem; border: 1px solid #d8cdb4; border-radius: 8px; font-size: 1rem; }
-    .btn-primary { padding: 0.65rem 1rem; border: 0; border-radius: 8px; background: #8a6d1f; color: #fff; font-size: 0.95rem; cursor: pointer; }
-    .btn-primary:disabled { opacity: 0.6; cursor: default; }
-    .btn-link { background: none; border: 0; color: #8a6d1f; cursor: pointer; font-size: 0.85rem; }
-    .alert-error { background: #fdecea; border: 1px solid #f5c2bd; color: #8a1c12; padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.85rem; }
+    .login-wrap {
+      min-block-size: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: var(--space-4);
+      background: var(--color-surface-sunken);
+    }
+    .login-card { display: block; inline-size: min(420px, 100%); }
+    form { display: grid; gap: var(--space-3); }
   `,
 })
 export class LoginComponent {

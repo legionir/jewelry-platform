@@ -6,7 +6,7 @@
  */
 
 import type { Plan } from '../domain/plan.js';
-import type { Subscription } from '../domain/subscription.js';
+import type { Subscription, SubscriptionStatus } from '../domain/subscription.js';
 import type { Invoice } from '../domain/invoice.js';
 import type { Payment } from '../domain/payment.js';
 import type {
@@ -33,6 +33,17 @@ export class InMemoryPlanRepository implements PlanRepository {
 
   async list(): Promise<Plan[]> {
     return Array.from(this.plans.values());
+  }
+
+  async listWithDuePriceChange(now: Date): Promise<Plan[]> {
+    return Array.from(this.plans.values()).filter(
+      (plan) =>
+        plan.pendingPriceRial !== null &&
+        plan.pendingPriceRial !== undefined &&
+        plan.priceEffectiveAt !== null &&
+        plan.priceEffectiveAt !== undefined &&
+        plan.priceEffectiveAt.getTime() <= now.getTime(),
+    );
   }
 
   async create(plan: Plan): Promise<Plan> {
@@ -86,6 +97,59 @@ export class InMemorySubscriptionRepository implements SubscriptionRepository {
     }
     this.subscriptions.set(subscription.id, subscription);
     return subscription;
+  }
+
+  async listDueForLifecycle(now: Date, limit: number): Promise<Subscription[]> {
+    const due: Subscription[] = [];
+    for (const sub of this.subscriptions.values()) {
+      const trialDue =
+        sub.status === 'trial' && sub.trialEndsAt !== null && sub.trialEndsAt.getTime() <= now.getTime();
+      const periodDue =
+        sub.status === 'active' &&
+        sub.currentPeriodEnd !== null &&
+        sub.currentPeriodEnd.getTime() <= now.getTime();
+      const graceDue =
+        (sub.status === 'past_due' || sub.status === 'grace') &&
+        sub.graceEndsAt !== null &&
+        sub.graceEndsAt.getTime() <= now.getTime();
+      if (trialDue || periodDue || graceDue) {
+        due.push(sub);
+        if (due.length >= limit) break;
+      }
+    }
+    return due;
+  }
+
+  async listDueForRenewal(now: Date, withinDays: number, limit: number): Promise<Subscription[]> {
+    const horizon = now.getTime() + withinDays * 24 * 60 * 60 * 1000;
+    const due: Subscription[] = [];
+    for (const sub of this.subscriptions.values()) {
+      const trialDue =
+        sub.status === 'trial' && sub.trialEndsAt !== null && sub.trialEndsAt.getTime() <= horizon;
+      const periodDue =
+        sub.status === 'active' &&
+        sub.currentPeriodEnd !== null &&
+        sub.currentPeriodEnd.getTime() <= horizon;
+      if (trialDue || periodDue) {
+        due.push(sub);
+        if (due.length >= limit) break;
+      }
+    }
+    return due;
+  }
+
+  async listByStatuses(
+    statuses: readonly SubscriptionStatus[],
+    limit: number,
+  ): Promise<Subscription[]> {
+    const result: Subscription[] = [];
+    for (const sub of this.subscriptions.values()) {
+      if (statuses.includes(sub.status)) {
+        result.push(sub);
+        if (result.length >= limit) break;
+      }
+    }
+    return result;
   }
 }
 
@@ -141,6 +205,16 @@ export class InMemoryInvoiceRepository implements InvoiceRepository {
     this.invoices.set(invoice.id, invoice);
     return invoice;
   }
+  async listForRevenueReport(from: Date, to: Date): Promise<Invoice[]> {
+    return [...this.invoices.values()].filter((inv) => {
+      if (inv.status === 'paid') {
+        const at = inv.paidAt ?? inv.updatedAt;
+        return at.getTime() >= from.getTime() && at.getTime() < to.getTime();
+      }
+      return inv.status === 'issued' || inv.status === 'overdue';
+    });
+  }
+
 }
 
 /** repository پرداخت‌ها در حافظه. */
@@ -183,6 +257,13 @@ export class InMemoryPaymentRepository implements PaymentRepository {
     }
     this.payments.set(payment.id, payment);
     return payment;
+  }
+
+  async listFailed(limit: number): Promise<Payment[]> {
+    return [...this.payments.values()]
+      .filter((payment) => payment.status === 'failed')
+      .sort((a, b) => a.updatedAt.getTime() - b.updatedAt.getTime())
+      .slice(0, Math.max(0, limit));
   }
 }
 

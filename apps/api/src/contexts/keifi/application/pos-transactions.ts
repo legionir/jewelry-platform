@@ -10,7 +10,9 @@ import {
   createPosTransaction,
   isValidMoney,
   isValidRate,
+  multiplyMoney,
   PosTransactionType,
+  sumMoney,
   type PosTransaction,
 } from '../domain/pos.js';
 import { TradeStatus } from '../domain/trade.js';
@@ -18,6 +20,7 @@ import {
   InvalidMoneyError,
   InvalidRateError,
   InvalidReferenceDocumentError,
+  PosTotalMismatchError,
   TradeNotFoundError,
 } from '../domain/errors.js';
 import type { PosTransactionRepository, TradeRepository, Clock, IdGenerator } from './ports.js';
@@ -47,6 +50,12 @@ export interface CreatePosTransactionInput {
   createdByUserId: string;
 }
 
+/** یکسان‌سازی مبلغ decimal برای مقایسه رشته‌ای (حذف صفرهای انتهایی اعشار). */
+function normalizeMoney(value: string): string {
+  const [intPart, fracPart = ''] = value.split('.');
+  return `${intPart}.${(fracPart + '00').slice(0, 2)}`;
+}
+
 /** خروجی use case. */
 export interface PosTransactionOutput {
   transaction: PosTransaction;
@@ -64,13 +73,40 @@ export async function createPosTransactionUseCase(
     throw new InvalidRateError(input.rateSnapshot);
   }
 
+  // فروش/مرجوعی باید دست‌کم یک قلم معتبر داشته باشد و مبلغ کل اعلام‌شده باید
+  // دقیقاً برابر جمع «مبلغ واحد × تعداد» اقلام باشد؛ مبلغ از سمت سرور بازمحاسبه
+  // می‌شود تا کلاینت نتواند total_amount را دستکاری کند.
+  if (input.type === PosTransactionType.Sale || input.type === PosTransactionType.Return) {
+    if (input.items.length === 0) {
+      throw new InvalidMoneyError('items', 'اقلام تراکنش نباید خالی باشد.');
+    }
+    for (const item of input.items) {
+      if (!isValidMoney(item.unitAmount)) {
+        throw new InvalidMoneyError('items.unitAmount', item.unitAmount);
+      }
+      if (!Number.isInteger(item.quantity) || item.quantity < 1) {
+        throw new InvalidMoneyError('items.quantity', String(item.quantity));
+      }
+      if (!/^\d+(\.\d{1,4})?$/.test(item.weightG) || Number(item.weightG) <= 0) {
+        throw new InvalidMoneyError('items.weightG', item.weightG);
+      }
+      if (!Number.isInteger(item.fineness) || item.fineness < 1 || item.fineness > 1000) {
+        throw new InvalidMoneyError('items.fineness', String(item.fineness));
+      }
+    }
+    const expected = sumMoney(input.items.map((item) => multiplyMoney(item.unitAmount, item.quantity)));
+    if (expected !== normalizeMoney(input.totalAmount)) {
+      throw new PosTotalMismatchError(expected, input.totalAmount);
+    }
+  }
+
   // تبدیل (conversion) به سند اصلی تأییدشده نیاز دارد؛ تغییر موجودی فقط با
   // delivery تأییدشده مجاز است.
   if (input.type === PosTransactionType.Conversion) {
     if (!input.referenceDocumentId) {
       throw new InvalidReferenceDocumentError('-');
     }
-    const trade = await deps.tradeRepository.findById(input.referenceDocumentId);
+    const trade = await deps.tradeRepository.findById(input.referenceDocumentId, input.organizationId);
     if (!trade || trade.organizationId !== input.organizationId) {
       throw new TradeNotFoundError(input.referenceDocumentId);
     }
@@ -99,8 +135,9 @@ export async function createPosTransactionUseCase(
 export async function getPosTransactionUseCase(
   deps: PosTransactionDeps,
   id: string,
+  organizationId?: string,
 ): Promise<PosTransaction> {
-  const transaction = await deps.posTransactionRepository.findById(id);
+  const transaction = await deps.posTransactionRepository.findById(id, organizationId);
   if (!transaction) {
     throw new TradeNotFoundError(id);
   }

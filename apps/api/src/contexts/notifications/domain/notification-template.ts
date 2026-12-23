@@ -94,6 +94,11 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: Readonly<
     titleTemplate: 'اطلاعیه سازمان',
     bodyTemplate: '{{message}}',
   },
+  'billing.reminder': {
+    type: 'billing.reminder',
+    titleTemplate: 'یادآوری اشتراک — {{reminderKind}}',
+    bodyTemplate: '{{message}}',
+  },
 };
 
 /** استخراج نام placeholderهای یک متن قالب. */

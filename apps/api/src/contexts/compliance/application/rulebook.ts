@@ -78,7 +78,7 @@ export async function activateRulebookVersionUseCase(
     throw new InvalidEffectiveDateError(input.effectiveFrom);
   }
 
-  const version = await deps.rulebookRepository.findById(input.versionId);
+  const version = await deps.rulebookRepository.findById(input.versionId, input.organizationId);
   if (!version || version.organizationId !== input.organizationId) {
     throw new RulebookVersionNotFoundError(input.versionId);
   }
@@ -130,7 +130,7 @@ export async function getRulebookVersionUseCase(
   deps: RulebookDeps,
   input: { organizationId: string; versionId: string },
 ): Promise<{ version: RulebookVersion }> {
-  const version = await deps.rulebookRepository.findById(input.versionId);
+  const version = await deps.rulebookRepository.findById(input.versionId, input.organizationId);
   if (!version || version.organizationId !== input.organizationId) {
     throw new RulebookVersionNotFoundError(input.versionId);
   }

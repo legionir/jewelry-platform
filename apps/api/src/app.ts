@@ -1,4 +1,4 @@
-import Fastify from 'fastify';
+import Fastify, { type FastifyBaseLogger } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
@@ -9,6 +9,14 @@ import { registerErrorHandler } from './plugins/error-handler.js';
 import { registerRequestContext } from './plugins/request-context.js';
 import { registerTenantContext } from './plugins/tenant-context.js';
 import { registerAuthGuard } from './plugins/auth-guard.js';
+import { registerAccessControl } from './plugins/access-control.js';
+import { registerIdempotency } from './plugins/idempotency.js';
+import { registerSubscriptionGate } from './plugins/subscription-gate.js';
+import { InMemorySubscriptionRepository, KyselySubscriptionRepository } from './contexts/billing/infrastructure/index.js';
+import { systemClock } from './contexts/billing/application/ports.js';
+import type { MembershipRepository } from './contexts/memberships/application/ports.js';
+import { InMemoryMembershipRepository } from './contexts/memberships/infrastructure/in-memory.repositories.js';
+import { createKyselyMembershipRepository } from './contexts/memberships/infrastructure/kysely.repositories.js';
 import { registerTracing } from './plugins/tracing.js';
 import { registerSwagger } from './plugins/swagger.js';
 import { registerRoutes } from './routes/index.js';
@@ -19,6 +27,10 @@ export interface BuildAppOptions {
   env: Env;
   /** اتصال Kysely اختیاری؛ در تست‌ها بدون آن repositoryهای in-memory استفاده می‌شوند. */
   db?: JipDb;
+  /** نمونهٔ لاگر (pino) ساخته‌شده در main؛ در تست‌ها خاموش می‌ماند. */
+  logger?: object;
+  /** مخزن عضویت تزریقی (برای تست‌های یکپارچهٔ RBAC)؛ در نبود آن از db یا in-memory ساخته می‌شود. */
+  membershipRepository?: MembershipRepository;
 }
 
 /**
@@ -30,12 +42,17 @@ export async function buildApp(options: BuildAppOptions) {
   const isProduction = env.NODE_ENV === 'production';
 
   const app = Fastify({
-    logger: false,
+    ...(options.logger !== undefined
+      ? { loggerInstance: options.logger as FastifyBaseLogger }
+      : { logger: false }),
     disableRequestLogging: false,
-    trustProxy: true,
+    // فقط پشت پروکسی معتبر (env.TRUST_PROXY=true) به X-Forwarded-For اعتماد می‌کنیم.
+    trustProxy: env.TRUST_PROXY === 'true',
     requestIdHeader: 'x-request-id',
     requestIdLogLabel: 'requestId',
     genReqId: () => crypto.randomUUID(),
+    // سقف اندازهٔ بدنه (پیش‌فرض ۱ مگابایت)؛ بدنهٔ بزرگ‌تر پیش از رسیدن به handler → ۴۱۳.
+    bodyLimit: env.BODY_LIMIT_BYTES ?? 1_048_576,
   });
 
   await app.register(cors, {
@@ -51,11 +68,14 @@ export async function buildApp(options: BuildAppOptions) {
   });
 
   await app.register(rateLimit, {
-    max: 300,
+    max: env.RATE_LIMIT_MAX ?? 300,
     timeWindow: '1 minute',
   });
 
-  await registerSwagger(app);
+  const swaggerEnabled = env.SWAGGER_ENABLED ?? !isProduction;
+  if (swaggerEnabled) {
+    await registerSwagger(app);
+  }
 
   registerErrorHandler(app);
   registerRequestContext(app);
@@ -64,10 +84,32 @@ export async function buildApp(options: BuildAppOptions) {
   // احراز هویت: هر مسیر به‌جز allowlist عمومی نیازمند Bearer JWT معتبر است.
   registerAuthGuard(app, { jwtSecret: env.JWT_SECRET });
 
+  // کنترل دسترسی: عضویت فعال در سازمان + مجوز نقش (RBAC) برای هر مسیر سازمانی.
+  const membershipRepository: MembershipRepository =
+    options.membershipRepository ??
+    (options.db !== undefined
+      ? createKyselyMembershipRepository(options.db)
+      : new InMemoryMembershipRepository());
+  registerAccessControl(app, { membershipRepository });
+  // idempotency اختیاری روی هدر Idempotency-Key برای درخواست‌های نوشتن.
+  registerIdempotency(app);
+
+  // دروازه اشتراک: عملیات نوشتن سازمانی بدون اشتراک معتبر مسدود می‌شود.
+  // پیش‌فرض در production روشن و در تست/توسعه خاموش است (با SUBSCRIPTION_GATE قابل تغییر).
+  const subscriptionGateEnabled = env.SUBSCRIPTION_GATE ?? isProduction;
+  registerSubscriptionGate(app, {
+    subscriptionRepository:
+      options.db !== undefined
+        ? new KyselySubscriptionRepository(options.db)
+        : new InMemorySubscriptionRepository(),
+    clock: systemClock,
+    enabled: subscriptionGateEnabled,
+  });
+
   registerObservability(app, {
     metricsRegistry: new InMemoryMetricsRegistry(),
     securityHeaders: true,
-    rateLimit: { max: 120, windowMs: 60_000 },
+    rateLimit: { max: env.RATE_LIMIT_MAX ?? 120, windowMs: 60_000 },
     rateLimitPrefixes: ['/catalog/public', '/discovery/', '/ops/', '/auth/'],
   });
 
@@ -75,7 +117,11 @@ export async function buildApp(options: BuildAppOptions) {
     otpSecret: env.OTP_SECRET,
     jwtSecret: env.JWT_SECRET,
     ...(env.PLATFORM_ADMIN_KEY !== undefined ? { platformAdminKey: env.PLATFORM_ADMIN_KEY } : {}),
+    ...(env.DOCUMENT_SIGNING_SECRET !== undefined
+      ? { documentSigningSecret: env.DOCUMENT_SIGNING_SECRET }
+      : {}),
     ...(options.db !== undefined ? { db: options.db } : {}),
+    membershipRepository,
   });
 
   return app;

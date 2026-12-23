@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
 import { IndexPageComponent } from './index.page';
 import { LightThemePageComponent } from './light-theme.page';
 import { DarkThemePageComponent } from './dark-theme.page';

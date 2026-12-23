@@ -28,6 +28,10 @@ export interface Plan {
   readonly isActive: boolean;
   readonly features: readonly string[];
   readonly limits: PlanLimits;
+  /** قیمت زمان‌بندی‌شده (در انتظار اعتبار در priceEffectiveAt). */
+  readonly pendingPriceRial?: number | null;
+  /** لحظهٔ اعتبار قیمت زمان‌بندی‌شده؛ null یعنی زمان‌بندی فعالی نیست. */
+  readonly priceEffectiveAt?: Date | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }

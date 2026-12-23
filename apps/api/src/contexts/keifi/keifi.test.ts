@@ -479,3 +479,66 @@ describe('keifi — سفارش تعمیر/سفارشی', () => {
     ).rejects.toMatchObject({ code: 'INVALID_REPAIR_TRANSITION' });
   });
 });
+
+describe('keifi — اعتبارسنجی سمت سرور مبلغ POS', () => {
+  const ORG = '11111111-1111-4111-8111-111111111111';
+  const USER = '33333333-3333-4333-8333-333333333333';
+  let deps: {
+    posTransactionRepository: InMemoryPosTransactionRepository;
+    tradeRepository: InMemoryTradeRepository;
+    clock: Clock;
+    idGenerator: IdGenerator;
+  };
+
+  beforeEach(() => {
+    deps = {
+      posTransactionRepository: new InMemoryPosTransactionRepository(),
+      tradeRepository: new InMemoryTradeRepository(),
+      clock: fixedClock(),
+      idGenerator: sequentialIdGenerator(),
+    };
+  });
+
+  it('مبلغ کل برابر جمع «مبلغ واحد × تعداد» برای چند قلم را می‌پذیرد', async () => {
+    const result = await createPosTransactionUseCase(deps, {
+      organizationId: ORG,
+      type: PosTransactionType.Sale,
+      totalAmount: '2500.50',
+      rateSnapshot: '7450000',
+      items: [
+        { skuId: 'sku-1', weightG: '5.2500', fineness: 750, quantity: 2, unitAmount: '1000.25' },
+        { skuId: 'sku-2', weightG: '2.0000', fineness: 995, quantity: 1, unitAmount: '500.00' },
+      ],
+      createdByUserId: USER,
+    });
+    expect(result.transaction.totalAmount).toBe('2500.50');
+  });
+
+  it('مبلغ کل دستکاری‌شده را با POS_TOTAL_MISMATCH رد می‌کند', async () => {
+    await expect(
+      createPosTransactionUseCase(deps, {
+        organizationId: ORG,
+        type: PosTransactionType.Sale,
+        totalAmount: '9999.00',
+        rateSnapshot: '7450000',
+        items: [
+          { skuId: 'sku-1', weightG: '10.5000', fineness: 750, quantity: 1, unitAmount: '12500000.50' },
+        ],
+        createdByUserId: USER,
+      }),
+    ).rejects.toMatchObject({ code: 'POS_TOTAL_MISMATCH' });
+  });
+
+  it('فروش بدون قلم را رد می‌کند', async () => {
+    await expect(
+      createPosTransactionUseCase(deps, {
+        organizationId: ORG,
+        type: PosTransactionType.Sale,
+        totalAmount: '1000.00',
+        rateSnapshot: '7450000',
+        items: [],
+        createdByUserId: USER,
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_MONEY' });
+  });
+});

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>داشبورد طلافروش — مرجع سیستم طراحی</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="reference.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">ج</span><span>مرجع سیستم طراحی — طلافروش</span></div>
+      <nav class="nav" aria-label="بخش‌ها"><a href="core.html">هسته و سازمان</a><a href="manufacturer.html">تولیدکننده</a><a href="retailer.html" aria-current="page">طلافروش</a><a href="wholesaler.html">عمده‌فروش</a><a href="keifi.html">کیفی و صنف</a><a href="consumer.html">مصرف‌کننده</a><a href="admin.html">ادمین پلتفرم</a></nav>
+    </header>
+
+    <section class="page-header">
+      <h1>داشبورد طلافروش</h1>
+      <p>فروش روز، موجودی خرده‌فروشی، خرید طلا و تعمیرات.</p>
+    </section>
+
+    <div class="alert alert-warning" role="status">
+      <strong>یادآوری تمدید:</strong> اشتراک سازمان تا ۳ روز دیگر به پایان می‌رسد. برای جلوگیری از توقف نوشتن، تمدید کنید.
+      <a class="btn btn-primary" href="#states" style="margin-inline-start:auto">تمدید اشتراک</a>
+    </div>
+
+    <section class="grid-kpi" aria-label="شاخص‌های کلیدی">
+      <div class="stat"><span class="stat-label">فروش امروز (ریال)</span><span class="stat-value">۳۸٬۹۰۰٬۰۰۰</span><span class="stat-hint">۵ فاکتور</span></div>
+      <div class="stat"><span class="stat-label">موجودی کالا (قلم)</span><span class="stat-value">۲۱۴</span><span class="stat-hint">۶ مورد کم‌موجود</span></div>
+      <div class="stat"><span class="stat-label">مصرف فلز (گرم)</span><span class="stat-value">۱۲٫۳۰۰</span><span class="stat-hint">عیار میانگین ۱۸</span></div>
+      <div class="stat"><span class="stat-label">تعمیرات باز</span><span class="stat-value">۴</span><span class="stat-hint">۱ مورد آمادهٔ تحویل</span></div>
+    </section>
+
+    <section class="card">
+      <div class="form-row" style="justify-content:space-between;align-items:center">
+        <h2>فهرست طلافروش</h2>
+        <div class="form-row">
+          <div class="field"><label for="q">جست‌وجو</label><input id="q" type="search" placeholder="نام یا شماره…" /></div>
+          <button class="btn btn-secondary" type="button">به‌روزرسانی</button>
+          <button class="btn btn-primary" type="button">ثبت جدید</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">کد</th><th scope="col">کالا</th><th scope="col">وزن (گرم)</th><th scope="col">قیمت (ریال)</th><th scope="col">موجودی</th></tr></thead><tbody><tr><td class="mono">R-۱۰۱</td><td>انگشتر نگین‌دار</td><td>۵٫۲۴۰</td><td>۴۸٬۲۰۰٬۰۰۰</td><td><span class="badge badge-success">۳ عدد</span></td></tr><tr><td class="mono">N-۲۰۸</td><td>زنجیر ظریف</td><td>۳٫۱۱۰</td><td>۲۱٬۵۰۰٬۰۰۰</td><td><span class="badge badge-warning">۱ عدد</span></td></tr><tr><td class="mono">E-۰۵۲</td><td>گوشواره حلقه‌ای</td><td>۲٫۸۰۰</td><td>۱۸٬۹۰۰٬۰۰۰</td><td><span class="badge badge-success">۷ عدد</span></td></tr><tr><td class="mono">B-۰۱۴</td><td>دستبند طلا</td><td>۶٫۷۵۰</td><td>۶۴٬۰۰۰٬۰۰۰</td><td><span class="badge badge-danger">ناموجود</span></td></tr></tbody></table></div>
+      <div class="pager">
+        <span class="muted">نمایش ۱ تا ۴ از ۲۳ مورد</span>
+        <div class="form-row">
+          <button class="btn btn-secondary" type="button" disabled>قبلی</button>
+          <button class="btn btn-secondary" type="button">بعدی</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>فرم ورود داده</h2>
+      <div class="form-row">
+        <div class="field"><label for="f1">عنوان</label><input id="f1" placeholder="مثلاً فاکتور فروش" /></div>
+        <div class="field"><label for="f2">مبلغ (ریال)</label><input id="f2" inputmode="numeric" placeholder="۰" /></div>
+        <div class="field"><label for="f3">وضعیت</label><select id="f3"><option>فعال</option><option>غیرفعال</option></select></div>
+        <button class="btn btn-primary" type="button">ثبت</button>
+        <button class="btn btn-ghost" type="button">انصراف</button>
+      </div>
+      <p class="footnote">همهٔ فاصله‌ها، رنگ‌ها و شعاع‌ها از توکن‌های معنایی <span class="mono">tokens.css</span> می‌آیند.</p>
+    </section>
+
+    <section class="card" id="states">
+      <h2>حالت‌های یکدست بارگذاری، خالی، خطا و انقضای اشتراک</h2>
+      <div class="states-grid">
+        <div class="card">
+          <h3 class="muted">بارگذاری</h3>
+          <div class="state" aria-busy="true"><span class="spinner" aria-hidden="true"></span><span>در حال بارگذاری…</span></div>
+        </div>
+        <div class="card">
+          <h3 class="muted">اسکلت</h3>
+          <div style="display:grid;gap:0.6rem"><span class="skeleton w80"></span><span class="skeleton w60"></span><span class="skeleton"></span></div>
+        </div>
+        <div class="card">
+          <h3 class="muted">خالی</h3>
+          <div class="state"><strong>هنوز موردی ثبت نشده است.</strong><span>از دکمهٔ «ثبت جدید» شروع کنید.</span></div>
+        </div>
+        <div class="card">
+          <h3 class="muted">خطا</h3>
+          <div class="alert alert-danger" role="alert">ارتباط با سرور برقرار نشد. دوباره تلاش کنید.</div>
+        </div>
+        <div class="card">
+          <h3 class="muted">انقضای اشتراک</h3>
+          <div class="alert alert-warning" role="status">اشتراک منقضی شده است؛ نوشتن در این سازمان غیرفعال است.</div>
+          <button class="btn btn-primary" type="button">تمدید اشتراک</button>
+        </div>
+        <div class="card">
+          <h3 class="muted">موفقیت</h3>
+          <div class="alert alert-success" role="status">تغییرات با موفقیت ذخیره شد.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -40,6 +40,8 @@ export interface CreateRepairOrderInput {
 
 /** ورودی use case انتقال وضعیت. */
 export interface TransitionRepairOrderInput {
+  /** برای اعمال RLS سازمانی روی خواندن سفارش. */
+  organizationId?: string;
   orderId: string;
   to: RepairOrderStatus;
 }
@@ -86,7 +88,7 @@ export async function transitionRepairOrderUseCase(
   deps: RepairOrderDeps,
   input: TransitionRepairOrderInput,
 ): Promise<RepairOrderOutput> {
-  const order = await deps.repairOrderRepository.findById(input.orderId);
+  const order = await deps.repairOrderRepository.findById(input.orderId, input.organizationId);
   if (!order) {
     throw new RepairOrderNotFoundError(input.orderId);
   }

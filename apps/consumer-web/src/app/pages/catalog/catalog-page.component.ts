@@ -73,7 +73,7 @@ export class CatalogPageComponent implements OnInit {
       const fam = this.familyId();
       const result = await this.api.search({
         q: this.q(),
-        familyId: fam === '' ? undefined : fam,
+        ...(fam === '' ? {} : { familyId: fam }),
         limit: this.limit,
         offset: this.page() * this.limit,
       });

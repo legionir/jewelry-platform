@@ -8,7 +8,7 @@
 
 import type { Kysely } from 'kysely';
 import type { Database, OutboxStatus as DbOutboxStatus } from '@jip/database';
-import { withTenant } from '@jip/database';
+import { withEffectiveTenant, withPlatformScope } from '../../shared/infrastructure/tenant-db.js';
 import type { OutboxMessage } from '../domain/outbox-message.js';
 import type { InboxMessage } from '../domain/inbox-message.js';
 import type {
@@ -80,7 +80,7 @@ export function createKyselyOutboxRepository(
 ): OutboxRepository {
   return {
     async create(message: OutboxMessage): Promise<OutboxMessage> {
-      return withTenant(db, message.organizationId ?? '00000000-0000-0000-0000-000000000000', async (trx) => {
+      return withEffectiveTenant(db, message.organizationId, async (trx) => {
         const inserted = await trx
           .insertInto('outbox_messages')
           .values({
@@ -108,42 +108,47 @@ export function createKyselyOutboxRepository(
     },
 
     async findById(id: string): Promise<OutboxMessage | null> {
-      const row = await db
-        .selectFrom('outbox_messages')
-        .selectAll()
-        .where('id', '=', id)
-        .executeTakeFirst();
-      return row ? outboxMessageToDomain(row) : null;
+      return withPlatformScope(db, async (trx) => {
+        const row = await trx
+          .selectFrom('outbox_messages')
+          .selectAll()
+          .where('id', '=', id)
+          .executeTakeFirst();
+        return row ? outboxMessageToDomain(row) : null;
+      });
     },
 
     async listPending(
       options?: { limit?: number; offset?: number },
     ): Promise<{ items: OutboxMessage[]; total: number }> {
-      const rows = await db
-        .selectFrom('outbox_messages')
-        .selectAll()
-        .where('status', '=', 'pending')
-        .where('available_at', '<=', new Date())
-        .orderBy('available_at', 'asc')
-        .limit(options?.limit ?? 50)
-        .offset(options?.offset ?? 0)
-        .execute();
+      const now = new Date();
+      return withPlatformScope(db, async (trx) => {
+        const rows = await trx
+          .selectFrom('outbox_messages')
+          .selectAll()
+          .where('status', '=', 'pending')
+          .where('available_at', '<=', now)
+          .orderBy('available_at', 'asc')
+          .limit(options?.limit ?? 50)
+          .offset(options?.offset ?? 0)
+          .execute();
 
-      const [{ count }] = await db
-        .selectFrom('outbox_messages')
-        .select(({ fn }) => fn.countAll().as('count'))
-        .where('status', '=', 'pending')
-        .where('available_at', '<=', new Date())
-        .execute();
+        const [{ count }] = await trx
+          .selectFrom('outbox_messages')
+          .select(({ fn }) => fn.countAll().as('count'))
+          .where('status', '=', 'pending')
+          .where('available_at', '<=', now)
+          .execute();
 
-      return {
-        items: rows.map(outboxMessageToDomain),
-        total: Number(count),
-      };
+        return {
+          items: rows.map(outboxMessageToDomain),
+          total: Number(count),
+        };
+      });
     },
 
     async update(message: OutboxMessage): Promise<OutboxMessage> {
-      return withTenant(db, message.organizationId ?? '00000000-0000-0000-0000-000000000000', async (trx) => {
+      return withEffectiveTenant(db, message.organizationId, async (trx) => {
         const updated = await trx
           .updateTable('outbox_messages')
           .set({
@@ -167,7 +172,7 @@ export function createKyselyInboxRepository(
 ): InboxRepository {
   return {
     async create(message: InboxMessage): Promise<InboxMessage> {
-      return withTenant(db, '00000000-0000-0000-0000-000000000000', async (trx) => {
+      return withEffectiveTenant(db, null, async (trx) => {
         const inserted = await trx
           .insertInto('inbox_messages')
           .values({
@@ -227,7 +232,7 @@ export function createKyselyInboxRepository(
     },
 
     async update(message: InboxMessage): Promise<InboxMessage> {
-      return withTenant(db, '00000000-0000-0000-0000-000000000000', async (trx) => {
+      return withEffectiveTenant(db, null, async (trx) => {
         const updated = await trx
           .updateTable('inbox_messages')
           .set({

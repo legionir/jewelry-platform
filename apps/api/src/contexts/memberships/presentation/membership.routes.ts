@@ -13,6 +13,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 import { MembershipRole } from '../domain/membership.js';
 import { UnauthorizedError } from '../../shared/domain/errors.js';
 import { inviteMember } from '../application/invite-member.js';
@@ -97,8 +98,8 @@ function currentUserId(request: {
   headers: Record<string, unknown>;
 }): string {
   const raw =
-    request.user !== undefined && request.user !== null
-      ? request.user.id
+    request.user !== undefined
+      ? (request.user?.id ?? '')
       : request.headers['x-user-id'];
   if (typeof raw !== 'string' || raw.length === 0) {
     throw new UnauthorizedError('کاربر احرازشده الزامی است.');
@@ -164,7 +165,11 @@ export function registerMembershipRoutes(
   app.get('/organizations/:id/invitations', async (request, reply) => {
     const params = organizationParamsSchema.parse(request.params);
     const query = z
-      .object({ pendingOnly: z.enum(['true', 'false']).optional() })
+      .object({
+        pendingOnly: z.enum(['true', 'false']).optional(),
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
       .parse(request.query);
     const result = await listInvitations(
       {
@@ -180,14 +185,20 @@ export function registerMembershipRoutes(
           : {}),
       },
     );
+    const serialized = result.items.map((item) => ({
+      ...item,
+      expiresAt: item.expiresAt.toISOString(),
+      acceptedAt: item.acceptedAt === null ? null : item.acceptedAt.toISOString(),
+      revokedAt: item.revokedAt === null ? null : item.revokedAt.toISOString(),
+      createdAt: item.createdAt.toISOString(),
+    }));
+    const page = sliceList(serialized, query);
     return reply.status(200).send({
-      items: result.items.map((item) => ({
-        ...item,
-        expiresAt: item.expiresAt.toISOString(),
-        acceptedAt: item.acceptedAt === null ? null : item.acceptedAt.toISOString(),
-        revokedAt: item.revokedAt === null ? null : item.revokedAt.toISOString(),
-        createdAt: item.createdAt.toISOString(),
-      })),
+      items: page.items,
+      total: page.total,
+      limit: page.limit,
+      offset: page.offset,
+      hasMore: page.hasMore,
     });
   });
 
@@ -236,7 +247,11 @@ export function registerMembershipRoutes(
   app.get('/organizations/:id/members', async (request, reply) => {
     const params = organizationParamsSchema.parse(request.params);
     const query = z
-      .object({ includeRemoved: z.enum(['true', 'false']).optional() })
+      .object({
+        includeRemoved: z.enum(['true', 'false']).optional(),
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
       .parse(request.query);
     const result = await listMembers(
       { membershipRepository: deps.membershipRepository },
@@ -248,13 +263,18 @@ export function registerMembershipRoutes(
           : {}),
       },
     );
+    const serialized = result.items.map((item) => ({
+      ...item,
+      acceptedAt: item.acceptedAt === null ? null : item.acceptedAt.toISOString(),
+      createdAt: item.createdAt.toISOString(),
+    }));
+    const page = sliceList(serialized, query);
     return reply.status(200).send({
-      items: result.items.map((item) => ({
-        ...item,
-        acceptedAt:
-          item.acceptedAt === null ? null : item.acceptedAt.toISOString(),
-        createdAt: item.createdAt.toISOString(),
-      })),
+      items: page.items,
+      total: page.total,
+      limit: page.limit,
+      offset: page.offset,
+      hasMore: page.hasMore,
     });
   });
 
@@ -358,13 +378,26 @@ export function registerMembershipRoutes(
         ? await deps.membershipRepository.listByUser(userId)
         : [];
     const active = memberships.filter((m) => m.status === 'active');
-    return {
-      data: active.map((m) => ({
+    const query = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
+      .parse(request.query);
+    const page = sliceList(
+      active.map((m) => ({
         organizationId: m.organizationId,
         role: m.role,
         status: m.status,
       })),
-      total: active.length,
+      query,
+    );
+    return {
+      data: page.items,
+      total: page.total,
+      limit: page.limit,
+      offset: page.offset,
+      hasMore: page.hasMore,
     };
   });
 }

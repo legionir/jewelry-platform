@@ -163,6 +163,18 @@ export class TenantRequiredError extends KeifiError {
   }
 }
 
+/** جمع اقلام تراکنش با مبلغ کل اعلام‌شده هم‌خوانی ندارد. */
+export class PosTotalMismatchError extends KeifiError {
+  constructor(expected: string, declared: string) {
+    super(
+      'POS_TOTAL_MISMATCH',
+      `مبلغ کل (${declared}) با جمع اقلام (${expected}) هم‌خوانی ندارد.`,
+      422,
+    );
+    this.name = 'PosTotalMismatchError';
+  }
+}
+
 /** تراکنش POS یافت نشد. */
 export class PosTransactionNotFoundError extends KeifiError {
   constructor(id: string) {

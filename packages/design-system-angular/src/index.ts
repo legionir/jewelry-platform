@@ -60,6 +60,7 @@ export { BreadcrumbComponent } from './navigation/breadcrumb/breadcrumb.componen
 export { NavbarComponent } from './navigation/navbar/navbar.component';
 export { SidebarComponent } from './navigation/sidebar/sidebar.component';
 export { TabsComponent } from './navigation/tabs/tabs.component';
+export { PageHeaderComponent } from './navigation/page-header/page-header.component';
 
 // Data display
 export { TableComponent } from './data-display/table/table.component';
@@ -67,6 +68,8 @@ export { BadgeComponent } from './data-display/badge/badge.component';
 export { CardComponent } from './data-display/card/card.component';
 export { ListComponent } from './data-display/list/list.component';
 export { AvatarComponent } from './data-display/avatar/avatar.component';
+export { StatCardComponent } from './data-display/stat-card/stat-card.component';
+export type { StatCardTone } from './data-display/stat-card/stat-card.component';
 
 // Feedback
 export { AlertComponent } from './feedback/alert/alert.component';
@@ -80,6 +83,7 @@ export { ConfirmDialogComponent } from './feedback/confirm-dialog/confirm-dialog
 export { SpinnerComponent } from './feedback/spinner/spinner.component';
 export { DialogComponent } from './feedback/dialog/dialog.component';
 export { SkeletonComponent } from './feedback/skeleton/skeleton.component';
+export { EmptyStateComponent } from './feedback/empty-state/empty-state.component';
 
 // Domain display
 export { MoneyDisplayComponent } from './domain-display/money-display/money-display.component';

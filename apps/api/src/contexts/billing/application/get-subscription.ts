@@ -23,6 +23,8 @@ export type GetSubscriptionOutput = {
   graceEndsAt: Date | null;
   canceledAt: Date | null;
   suspendedAt: Date | null;
+  cancelAtPeriodEnd: boolean;
+  priceRial: number | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -48,6 +50,8 @@ export async function getSubscription(
     graceEndsAt: subscription.graceEndsAt,
     canceledAt: subscription.canceledAt,
     suspendedAt: subscription.suspendedAt,
+    cancelAtPeriodEnd: subscription.cancelAtPeriodEnd === true,
+    priceRial: subscription.priceRial ?? null,
     createdAt: subscription.createdAt,
     updatedAt: subscription.updatedAt,
   };
@@ -74,6 +78,8 @@ export async function getSubscriptionByOrganization(
     graceEndsAt: subscription.graceEndsAt,
     canceledAt: subscription.canceledAt,
     suspendedAt: subscription.suspendedAt,
+    cancelAtPeriodEnd: subscription.cancelAtPeriodEnd === true,
+    priceRial: subscription.priceRial ?? null,
     createdAt: subscription.createdAt,
     updatedAt: subscription.updatedAt,
   };

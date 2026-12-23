@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory } from '../../core/retailer-api.service';
-import { ToastService } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
 
 /**
  * مدیریت برندها و دسته‌بندی‌های کاتالوگ: هر برند چند دسته‌بندی دارد و
@@ -12,28 +12,27 @@ import { ToastService } from '@jip/design-system-angular';
 @Component({
   selector: 'app-brands-categories',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>برندها و دسته‌بندی‌ها</h2>
-    <p class="page-desc">هر محصول یک دسته‌بندی دارد و هر دسته‌بندی به یک برند تعلق دارد.</p>
+    <jip-page-header title="برندها و دسته‌بندی‌ها" subtitle="هر محصول یک دسته‌بندی دارد و هر دسته‌بندی به یک برند تعلق دارد."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <div class="form-row">
         <a routerLink="/products" class="btn-outline">بازگشت به محصولات</a>
         <a routerLink="/products/new" class="btn-primary">ثبت محصول جدید</a>
-        <button type="button" class="btn-outline" [disabled]="loading()" (click)="refresh()">به‌روزرسانی</button>
+        <jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">به‌روزرسانی</jip-button>
       </div>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else {
         <div class="grid2">
           <div>
             <h3>برندها</h3>
             @if (brands().length === 0) {
-              <p class="muted">هنوز برندی ثبت نشده است.</p>
+              <jip-empty-state title="هنوز برندی ثبت نشده است."></jip-empty-state>
             } @else {
               <ul class="lines">
                 @for (b of brands(); track b.id) {
@@ -48,7 +47,7 @@ import { ToastService } from '@jip/design-system-angular';
             <div class="form-row">
               <label>کد برند <input #bcode placeholder="tabriz-gold" /></label>
               <label>نام برند <input #bname placeholder="طلای تبریز" /></label>
-              <button type="button" class="btn-outline" [disabled]="creating()" (click)="createBrand(bcode.value, bname.value)">افزودن برند</button>
+              <jip-button variant="secondary" [disabled]="creating()" (clicked)="createBrand(bcode.value, bname.value)">افزودن برند</jip-button>
             </div>
           </div>
           <div>
@@ -56,7 +55,7 @@ import { ToastService } from '@jip/design-system-angular';
             @if (selectedBrandId() === null) {
               <p class="muted">یک برند انتخاب کنید تا دسته‌بندی‌های آن را ببینید.</p>
             } @else if (filteredCategories().length === 0) {
-              <p class="muted">برای این برند دسته‌بندی ثبت نشده است.</p>
+              <jip-empty-state title="برای این برند دسته‌بندی ثبت نشده است."></jip-empty-state>
             } @else {
               <table class="tbl">
                 <thead><tr><th>نام</th><th>کد</th></tr></thead>
@@ -74,33 +73,17 @@ import { ToastService } from '@jip/design-system-angular';
               <div class="form-row">
                 <label>کد دسته‌بندی <input #ccode placeholder="rings" /></label>
                 <label>نام دسته‌بندی <input #cname placeholder="انگشتر" /></label>
-                <button type="button" class="btn-outline" [disabled]="creating()" (click)="createCategory(ccode.value, cname.value)">افزودن دسته‌بندی</button>
+                <jip-button variant="secondary" [disabled]="creating()" (clicked)="createCategory(ccode.value, cname.value)">افزودن دسته‌بندی</jip-button>
               </div>
             }
           </div>
         </div>
       }
-    </div>
+    </jip-card>
   </section>
   `,
   styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; text-decoration: none; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; text-decoration: none; }
-.btn-link { background: none; border: none; color: #333; cursor: pointer; padding: 0.15rem 0; }
-.btn-link.active { color: #8a6d1c; font-weight: 700; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
-.lines { margin: 0; padding-inline-start: 1.2rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); align-items: start; }
   `,
   host: { dir: 'rtl' },
 })

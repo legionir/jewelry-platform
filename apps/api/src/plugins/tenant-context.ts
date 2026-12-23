@@ -11,6 +11,7 @@
 
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { assertUuid, setTenantContext } from '@jip/database';
+import { DomainError } from './error-handler.js';
 
 /** ثبت hookهای tenant context رویinstance Fastify. */
 export function registerTenantContext(app: FastifyInstance): void {
@@ -19,7 +20,11 @@ export function registerTenantContext(app: FastifyInstance): void {
     const organizationId = typeof raw === 'string' ? raw : null;
 
     if (organizationId !== null) {
-      assertUuid(organizationId);
+      try {
+        assertUuid(organizationId);
+      } catch {
+        throw new DomainError('INVALID_ORGANIZATION_ID', 'شناسه سازمان در هدر x-organization-id معتبر نیست.', 400);
+      }
     }
 
     setTenantContext(organizationId);

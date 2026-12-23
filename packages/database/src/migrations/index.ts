@@ -43,6 +43,20 @@ import { migration as catalogComplianceListings } from './028_catalog_compliance
 import { migration as pricingObservations } from './029_pricing_observations.ts';
 import { migration as networkTradeRefs } from './030_network_trade_refs.ts';
 import { migration as catalogBrandsCategories } from './031_catalog_brands_categories.ts';
+import { migration as invoiceNumberSequence } from './032_invoice_number_sequence.ts';
+import { migration as publicReadPolicies } from './033_public_read_policies.ts';
+import { migration as subscriptionRenewals } from './034_subscription_renewals.ts';
+import { migration as textRefsInventoryGold } from './035_text_refs_inventory_gold.ts';
+import { migration as financialAlignment } from './036_financial_alignment.ts';
+import { migration as financialPartyText } from './037_financial_party_text.ts';
+import { migration as procurementAlignment } from './038_procurement_alignment.ts';
+import { migration as productionActorText } from './039_production_actor_text.ts';
+import { migration as keifiAuthActorText } from './040_keifi_auth_actor_text.ts';
+import { migration as notificationsUserText } from './041_notifications_user_text.ts';
+import { migration as complianceActorText } from './042_compliance_actor_text.ts';
+import { migration as membershipSelfRead } from './043_membership_self_read.ts';
+import { migration as platformScope } from './044_platform_scope.ts';
+import { migration as planPriceSchedule } from './045_plan_price_schedule.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -75,6 +89,20 @@ export const migrations: readonly Migration[] = [
   pricingObservations,
   networkTradeRefs,
   catalogBrandsCategories,
+  invoiceNumberSequence,
+  publicReadPolicies,
+  subscriptionRenewals,
+  textRefsInventoryGold,
+  financialAlignment,
+  financialPartyText,
+  procurementAlignment,
+  productionActorText,
+  keifiAuthActorText,
+  notificationsUserText,
+  complianceActorText,
+  membershipSelfRead,
+  platformScope,
+  planPriceSchedule,
 ];
 
 export { runMigrations } from './runner.ts';

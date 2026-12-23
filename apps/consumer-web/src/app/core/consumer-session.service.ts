@@ -2,7 +2,6 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { AuthService } from './auth.service';
 
 const CONSUMER_KEY_STORAGE = 'jip.consumerKey';
-const CONSUMER_ORG_STORAGE = 'jip.consumerOrgId';
 
 function readStored(key: string, fallback: string): string {
   try {

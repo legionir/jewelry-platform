@@ -46,7 +46,18 @@ const PUBLIC_PREFIXES: readonly string[] = [
   '/discovery/sellers',
 ];
 
-function isPublicPath(url: string): boolean {
+/**
+ * مسیرهای ادمین پلتفرم: احراز هویت آن‌ها با کلید `x-platform-key` در خود
+ * route انجام می‌شود (fail-closed)، پس اینجا توکن JWT الزامی نیست.
+ */
+const PLATFORM_KEY_PREFIXES: readonly string[] = ['/admin'];
+
+function isPlatformKeyPath(url: string): boolean {
+  const path = url.split('?')[0] ?? url;
+  return PLATFORM_KEY_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix + '/'));
+}
+
+export function isPublicPath(url: string): boolean {
   // مسیر بدون query string مقایسه می‌شود.
   const path = url.split('?')[0] ?? url;
   if (PUBLIC_EXACT.includes(path)) {
@@ -69,7 +80,7 @@ export function registerAuthGuard(app: FastifyInstance, options: AuthGuardOption
     request.user = null;
 
     // preflight CORS و مسیرهای عمومی بدون توکن.
-    if (request.method === 'OPTIONS' || isPublicPath(request.url)) {
+    if (request.method === 'OPTIONS' || isPublicPath(request.url) || isPlatformKeyPath(request.url)) {
       return;
     }
 
@@ -97,15 +108,16 @@ export function registerAuthGuard(app: FastifyInstance, options: AuthGuardOption
 }
 
 /**
- * شناسه کاربر جاری: اولویت با کاربر احرازشده از توکن، در نبود آن هدر
- * `x-user-id` (فقط برای تست‌های per-context که guard را سوار نمی‌کنند).
+ * شناسه کاربر جاری: اگر auth-guard سوار باشد (`request.user` تعریف شده)، فقط
+ * توکن معتبر منبع هویت است و هدر `x-user-id` نادیده گرفته می‌شود (جلوگیری از
+ * جعل هویت). تنها وقتی guard سوار نیست (تست‌های per-context) هدر fallback است.
  */
 export function currentUserId(request: {
   user?: AuthenticatedUser | null;
   headers: Record<string, unknown>;
 }): string | null {
-  if (request.user !== undefined && request.user !== null) {
-    return request.user.id;
+  if (request.user !== undefined) {
+    return request.user !== null ? request.user.id : null;
   }
   const raw = request.headers['x-user-id'];
   return typeof raw === 'string' && raw.length > 0 ? raw : null;

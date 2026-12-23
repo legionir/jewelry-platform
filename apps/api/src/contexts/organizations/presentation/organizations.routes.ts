@@ -10,6 +10,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { sliceList } from '../../../common-api/pagination.js';
 import { createOrganizationUseCase } from '../application/create-organization.js';
 import { getOrganization } from '../application/get-organization.js';
 import { updateProfile } from '../application/update-profile.js';
@@ -72,6 +73,11 @@ export interface OrganizationRoutesDeps {
   capabilityRepository: CapabilityRepository;
   clock: Clock;
   idGenerator: IdGenerator;
+  /**
+   * قلاب پس از ایجاد سازمان (مثلاً شروع خودکار trial اشتراک پلتفرم).
+   * خطای قلاب نباید ایجاد سازمان را شکست دهد.
+   */
+  onOrganizationCreated?: (organization: { id: string; type: string }) => Promise<void>;
 }
 
 /** ثبت routeهای organizations روی instance. */
@@ -90,6 +96,13 @@ export function registerOrganizationRoutes(
       },
       { name: body.name, type: body.type, ...(body.slug !== undefined ? { slug: body.slug } : {}) },
     );
+    if (deps.onOrganizationCreated !== undefined) {
+      try {
+        await deps.onOrganizationCreated({ id: result.id, type: result.type });
+      } catch (error) {
+        request.log.warn({ err: error, organizationId: result.id }, 'auto trial provisioning failed');
+      }
+    }
     return reply.status(201).send(result);
   });
 
@@ -152,7 +165,14 @@ export function registerOrganizationRoutes(
       },
       id,
     );
-    return reply.status(200).send({ locations: result });
+    const query = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
+      .parse(request.query);
+    const page = sliceList(result, query);
+    return reply.status(200).send({ locations: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore });
   });
 
   // PUT /organizations/:id/locations/:locId/primary — تعیین شعبه اصلی.
@@ -208,6 +228,13 @@ export function registerOrganizationRoutes(
       },
       id,
     );
-    return reply.status(200).send({ capabilities: result });
+    const query = z
+      .object({
+        limit: z.coerce.number().int().min(1).max(500).optional(),
+        offset: z.coerce.number().int().min(0).optional(),
+      })
+      .parse(request.query);
+    const page = sliceList(result, query);
+    return reply.status(200).send({ capabilities: page.items, total: page.total, limit: page.limit, offset: page.offset, hasMore: page.hasMore });
   });
 }

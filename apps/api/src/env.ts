@@ -43,6 +43,23 @@ const envSchema = z.object({
     .string()
     .min(32, { message: 'OTP_SECRET must be at least 32 characters long' }),
 
+  /** اعتماد به X-Forwarded-For؛ فقط وقتی API پشت پروکسی معتبر است true شود. */
+  TRUST_PROXY: z.string().optional(),
+  /** سقف درخواست در دقیقه برای هر کلاینت (پیش‌فرض ۳۰۰). */
+  RATE_LIMIT_MAX: z.coerce.number().int().min(1).optional(),
+  /** حداکثر اندازه بدنهٔ JSON درخواست به بایت (پیش‌فرض ۱ مگابایت). بدنهٔ بزرگ‌تر → ۴۱۳. */
+  BODY_LIMIT_BYTES: z.coerce.number().int().min(1024).max(52_428_800).optional(),
+  /**
+   * secret امضای HMAC لینک‌های امضاشدهٔ فایل/سند (DOCUMENT_SIGNING_SECRET).
+   * در production الزامی است؛ مقدار dev فقط در محیط‌های غیر production استفاده می‌شود.
+   */
+  DOCUMENT_SIGNING_SECRET: z.string().min(32).optional(),
+  /** نمایش Swagger UI؛ پیش‌فرض در پروداکشن خاموش است. */
+  SWAGGER_ENABLED: z
+    .string()
+    .optional()
+    .transform((value) => (value === undefined ? undefined : value === 'true')),
+
   CORS_ORIGINS: z
     .string()
     .default('http://localhost:4200')
@@ -55,6 +72,39 @@ const envSchema = z.object({
 
   /** کلید دسترسی ادمین پلتفرم (هدر x-platform-key). در production الزامی است. */
   PLATFORM_ADMIN_KEY: z.string().min(16).optional(),
+
+  /**
+   * اجرای migrationهای @jip/database هنگام بالا آمدن سرویس (پیش‌فرض true).
+   * در استقرارهایی که migration را جدا (job/CI) اجرا می‌کنند با false خاموش شود.
+   */
+  MIGRATIONS_ON_START: z
+    .string()
+    .optional()
+    .transform((value) => (value === undefined ? true : value !== 'false' && value !== '0'))
+    .optional(),
+
+  /** فاصله polling پایه outbox worker به میلی‌ثانیه (پیش‌فرض ۵۰۰۰). */
+  OUTBOX_POLL_MS: z.coerce.number().int().min(100).optional(),
+
+  /** فاصله polling worker بیلینگ به میلی‌ثانیه (پیش‌فرض ۶۰۰۰۰). */
+  BILLING_POLL_MS: z.coerce.number().int().min(1000).optional(),
+
+  /** آدرس webhook تحویل بیرونی اعلان‌ها (push/ایمیل/SMS). خالی = Fake در dev. */
+  NOTIFICATION_WEBHOOK_URL: z.string().optional(),
+  NOTIFICATION_API_KEY: z.string().optional(),
+  NOTIFICATION_TIMEOUT_MS: z.coerce.number().int().positive().optional(),
+
+  /**
+   * کنترل دسترسی بر اساس اشتراک فعال برای درخواست‌های نوشتن سازمانی.
+   * پیش‌فرض: در production روشن، در محیط‌های دیگر خاموش. با SUBSCRIPTION_GATE=true/false صریح.
+   */
+  SUBSCRIPTION_GATE: z
+    .string()
+    .optional()
+    .transform((value) =>
+      value === undefined ? undefined : value === 'true' || value === '1',
+    )
+    .optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -75,6 +125,13 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
   if (result.data.NODE_ENV === 'production' && result.data.PLATFORM_ADMIN_KEY === undefined) {
     throw new Error(
       'Environment validation failed. Fix the following and restart:\n- PLATFORM_ADMIN_KEY: در محیط production الزامی است.',
+    );
+  }
+
+  // در production کلید امضای اسناد هم باید صریح باشد تا لینک‌های امضاشده با مقدار dev جعل‌پذیر نباشند.
+  if (result.data.NODE_ENV === 'production' && result.data.DOCUMENT_SIGNING_SECRET === undefined) {
+    throw new Error(
+      'Environment validation failed. Fix the following and restart:\n- DOCUMENT_SIGNING_SECRET: در محیط production الزامی است (حداقل ۳۲ کاراکتر).',
     );
   }
 

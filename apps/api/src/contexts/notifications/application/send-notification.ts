@@ -71,13 +71,15 @@ export async function sendNotification(
   input: SendNotificationInput,
 ): Promise<SendNotificationOutput> {
   const data = input.data ?? {};
-  const rendered =
-    input.title !== undefined && input.body !== undefined
-      ? { title: input.title, body: input.body }
-      : renderTemplate(
-          getTemplate(input.type, deps.templates ?? DEFAULT_NOTIFICATION_TEMPLATES),
-          data,
-        );
+  // عنوان/بدنهٔ صریح بر قالب اولویت دارد؛ اگر فقط یکی داده شود، دیگری از قالب می‌آید.
+  const fromTemplate = renderTemplate(
+    getTemplate(input.type, deps.templates ?? DEFAULT_NOTIFICATION_TEMPLATES),
+    data,
+  );
+  const rendered = {
+    title: input.title ?? fromTemplate.title,
+    body: input.body ?? fromTemplate.body,
+  };
 
   const notification = createNotification({
     id: deps.idGenerator.generate(),

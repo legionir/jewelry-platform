@@ -57,3 +57,15 @@ describe('GET /readyz', () => {
     expect(body.checks.s3.status).toBe('down');
   });
 });
+
+describe('tenant context header validation', () => {
+  it('answers 400 (not 500) for an invalid x-organization-id', async () => {
+    const response = await app.inject({
+      method: 'GET',
+      url: '/healthz',
+      headers: { 'x-organization-id': 'not-a-uuid' },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe('INVALID_ORGANIZATION_ID');
+  });
+});

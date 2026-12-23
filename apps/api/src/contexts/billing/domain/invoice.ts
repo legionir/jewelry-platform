@@ -122,7 +122,7 @@ export function markPaid(input: MarkPaidInput, invoice: Invoice): Invoice {
   if (invoice.status === 'paid') {
     return invoice; // idempotent
   }
-  if (invoice.status !== 'issued') {
+  if (invoice.status !== 'issued' && invoice.status !== 'overdue') {
     throw new InvalidTransitionError(invoice.status, 'paid', 'markPaid');
   }
 
@@ -137,10 +137,10 @@ export function markPaid(input: MarkPaidInput, invoice: Invoice): Invoice {
 }
 
 /**
- * لغو فاکتور (issued → void).
+ * لغو فاکتور (issued/overdue → void).
  */
 export function voidInvoice(_input: VoidInvoiceInput, invoice: Invoice): Invoice {
-  if (invoice.status !== 'issued') {
+  if (invoice.status !== 'issued' && invoice.status !== 'overdue') {
     throw new InvalidTransitionError(invoice.status, 'void', 'voidInvoice');
   }
   return {

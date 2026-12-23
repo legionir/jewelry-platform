@@ -11,7 +11,7 @@
 
 import type { Kysely } from 'kysely';
 import type { Database } from '@jip/database';
-import { withTenant } from '@jip/database';
+import { withEffectiveTenant } from '../../shared/infrastructure/tenant-db.js';
 import type { Party, PartyType } from '../domain/party.js';
 import type { Contact } from '../domain/contact.js';
 import type { Document } from '../domain/document.js';
@@ -54,10 +54,10 @@ function toParty(row: {
 
 /** repository طرف‌های حساب روی Kysely (جدول parties — tenant-scoped). */
 export class KyselyPartyRepository implements PartyRepository {
-  constructor(private readonly db: Kysely<Database>, private readonly organizationId: string) {}
+  constructor(private readonly db: Kysely<Database>) {}
 
   async findById(id: string): Promise<Party | null> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       const row = await tx
         .selectFrom('parties')
         .selectAll()
@@ -68,7 +68,7 @@ export class KyselyPartyRepository implements PartyRepository {
   }
 
   async findByOrganization(organizationId: string, type?: PartyType): Promise<Party[]> {
-    return withTenant(this.db, organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, organizationId, async (tx) => {
       let query = tx.selectFrom('parties').selectAll();
       if (type !== undefined) {
         query = query.where('type', '=', type);
@@ -79,7 +79,7 @@ export class KyselyPartyRepository implements PartyRepository {
   }
 
   async create(party: Party): Promise<Party> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       await tx
         .insertInto('parties')
         .values({
@@ -102,7 +102,7 @@ export class KyselyPartyRepository implements PartyRepository {
   }
 
   async update(party: Party): Promise<Party> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       await tx
         .updateTable('parties')
         .set({
@@ -124,10 +124,10 @@ export class KyselyPartyRepository implements PartyRepository {
 
 /** TODO(P5.1): repository مخاطبین روی Kysely (جدول contacts). */
 export class KyselyContactRepository implements ContactRepository {
-  constructor(private readonly db: Kysely<Database>, private readonly organizationId: string) {}
+  constructor(private readonly db: Kysely<Database>) {}
 
   async findById(id: string): Promise<Contact | null> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       const row = await tx
         .selectFrom('contacts')
         .selectAll()
@@ -138,7 +138,7 @@ export class KyselyContactRepository implements ContactRepository {
   }
 
   async findByParty(partyId: string): Promise<Contact[]> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       const rows = await tx
         .selectFrom('contacts')
         .selectAll()
@@ -149,7 +149,7 @@ export class KyselyContactRepository implements ContactRepository {
   }
 
   async create(contact: Contact): Promise<Contact> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       await tx
         .insertInto('contacts')
         .values({
@@ -167,7 +167,7 @@ export class KyselyContactRepository implements ContactRepository {
   }
 
   async update(contact: Contact): Promise<Contact> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       await tx
         .updateTable('contacts')
         .set({
@@ -183,7 +183,7 @@ export class KyselyContactRepository implements ContactRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await withTenant(this.db, this.organizationId, async (tx) => {
+    await withEffectiveTenant(this.db, null, async (tx) => {
       await tx.deleteFrom('contacts').where('id', '=', id).execute();
     });
   }
@@ -211,10 +211,10 @@ function toContact(row: {
 
 /** TODO(P5.1): repository اسناد روی Kysely (جدول documents). */
 export class KyselyDocumentRepository implements DocumentRepository {
-  constructor(private readonly db: Kysely<Database>, private readonly organizationId: string) {}
+  constructor(private readonly db: Kysely<Database>) {}
 
   async findById(id: string): Promise<Document | null> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       const row = await tx
         .selectFrom('documents')
         .selectAll()
@@ -229,7 +229,7 @@ export class KyselyDocumentRepository implements DocumentRepository {
     ownerType: Document['ownerType'],
     ownerId: string,
   ): Promise<Document[]> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       const rows = await tx
         .selectFrom('documents')
         .selectAll()
@@ -242,7 +242,7 @@ export class KyselyDocumentRepository implements DocumentRepository {
   }
 
   async findByChecksum(organizationId: string, checksum: string): Promise<Document | null> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       const row = await tx
         .selectFrom('documents')
         .selectAll()
@@ -254,7 +254,7 @@ export class KyselyDocumentRepository implements DocumentRepository {
   }
 
   async create(document: Document): Promise<Document> {
-    return withTenant(this.db, this.organizationId, async (tx) => {
+    return withEffectiveTenant(this.db, null, async (tx) => {
       await tx
         .insertInto('documents')
         .values({
@@ -277,7 +277,7 @@ export class KyselyDocumentRepository implements DocumentRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await withTenant(this.db, this.organizationId, async (tx) => {
+    await withEffectiveTenant(this.db, null, async (tx) => {
       await tx.deleteFrom('documents').where('id', '=', id).execute();
     });
   }

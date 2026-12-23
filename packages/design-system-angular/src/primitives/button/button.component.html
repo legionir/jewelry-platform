@@ -1,5 +1,5 @@
 <button
-  type="button"
+  [attr.type]="type()"
   class="jip-button {{ variantClass() }} {{ sizeClass() }}"
   [attr.disabled]="disabled() || null"
   [class.disabled]="disabled()"

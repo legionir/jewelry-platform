@@ -11,6 +11,7 @@
 import type { Kysely } from 'kysely';
 import type { Database } from '@jip/database';
 import { withTenant } from '@jip/database';
+import { withUserScope } from '../../shared/infrastructure/tenant-db.js';
 import type { Membership } from '../domain/membership.js';
 import type { Invitation } from '../domain/invitation.js';
 import type {
@@ -126,13 +127,15 @@ export function createKyselyMembershipRepository(
 
     async listByUser(userId: string): Promise<Membership[]> {
       // بدون tenant context: کاربر پیش از انتخاب سازمان باید عضویت‌هایش را ببیند.
-      const rows = await db
-        .selectFrom('memberships')
-        .selectAll()
-        .where('user_id', '=', userId)
-        .where('status', '!=', 'removed')
-        .orderBy('created_at', 'asc')
-        .execute();
+      const rows = await withUserScope(db, userId, (trx) =>
+        trx
+          .selectFrom('memberships')
+          .selectAll()
+          .where('user_id', '=', userId)
+          .where('status', '!=', 'removed')
+          .orderBy('created_at', 'asc')
+          .execute(),
+      );
       return rows.map(membershipToDomain);
     },
 

@@ -21,7 +21,7 @@ export class FakeSmsProvider implements SmsProvider {
     this.sent.set(phone, list);
 
     // در production این لاگ وجود نخواهد داشت؛ اینجا برای dev/test است.
-    // eslint-disable-next-line no-console
+     
     console.info(`[FakeSmsProvider] OTP for ${phone}: ${code}`);
   }
 

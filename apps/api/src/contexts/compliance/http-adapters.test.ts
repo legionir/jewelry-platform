@@ -20,6 +20,7 @@ import {
   InMemoryRulebookRepository,
 } from './infrastructure/in-memory.repositories.js';
 import { InMemoryPosTransactionRepository } from '../keifi/infrastructure/in-memory.repositories.js';
+import { keifiTransactionsForReport } from './infrastructure/keifi-pos-report.adapter.js';
 import { InMemoryReportInventoryRepository } from './infrastructure/in-memory.repositories.js';
 import { FixedClock, SequentialIdGenerator } from './infrastructure/in-memory.repositories.js';
 
@@ -174,7 +175,9 @@ describe('compliance P13.21 — فهرست نسخه‌ها و تاریخ اثر 
   beforeAll(async () => {
     const rulebookRepository = new InMemoryRulebookRepository();
     const invoiceRepository = new InMemoryInvoiceRepository();
-    const transactionRepository = new InMemoryPosTransactionRepository();
+    const transactionRepository = keifiTransactionsForReport(
+      new InMemoryPosTransactionRepository(),
+    );
     const inventoryRepository = new InMemoryReportInventoryRepository();
     const adapters = resolveComplianceAdapters({});
     const clock = new FixedClock(new Date('2026-03-01T00:00:00.000Z'));

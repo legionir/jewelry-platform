@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { TableComponent, BadgeComponent, AlertComponent, SelectComponent } from '@jip/design-system-angular';
+import { TableComponent, AlertComponent, SelectComponent } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { JobTicket } from '../../core/production-api.service';
 import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-labels';
@@ -10,7 +10,7 @@ import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-label
 @Component({
   selector: 'app-job-tickets-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, TableComponent, BadgeComponent, AlertComponent, SelectComponent],
+  imports: [CommonModule, RouterLink, TableComponent, AlertComponent, SelectComponent],
   templateUrl: './job-tickets-list.component.html',
   styleUrl: './job-tickets-list.component.scss',
 })
@@ -63,9 +63,8 @@ export class JobTicketsListComponent {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const page = await this.api.listJobTickets({
-        status: (this.statusFilter() || undefined) as JobTicket['status'] | undefined,
-      });
+      const status = (this.statusFilter() || undefined) as JobTicket['status'] | undefined;
+      const page = await this.api.listJobTickets(status === undefined ? {} : { status });
       this.tickets.set(page.items);
     } catch {
       this.error.set('خطا در بارگذاری Job Ticketها');

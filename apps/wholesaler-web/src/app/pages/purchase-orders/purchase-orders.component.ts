@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } from '../../core/wholesaler-api.service';
-import { ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
 
 interface PendingOp {
   kind: 'submit' | 'transition' | 'receipt' | 'return' | 'decide';
@@ -24,15 +24,14 @@ interface PendingOp {
 @Component({
   selector: 'app-purchase-orders',
   standalone: true,
-  imports: [ConfirmDialogComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
   template: `
   <section class="page">
-    <h2>سفارش‌های خرید</h2>
-    <p class="page-desc">ثبت سفارش از تأمین‌کننده، دریافت جزئی کالا و مرجوعی با محاسبه باقی‌مانده.</p>
+    <jip-page-header title="سفارش‌های خرید" subtitle="ثبت سفارش از تأمین‌کننده، دریافت جزئی کالا و مرجوعی با محاسبه باقی‌مانده."></jip-page-header>
     @if (error() !== null) {
-      <div class="alert-error" role="alert">{{ error() }}</div>
+      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
-    <div class="card">
+    <jip-card>
       <h3>ثبت سفارش جدید</h3>
       <div class="form-row">
         <label>کد <input #pcode placeholder="PO-001" /></label>
@@ -43,28 +42,28 @@ interface PendingOp {
         <label>SKU <input #psku placeholder="sku-1" /></label>
         <label>مقدار <input #pqty placeholder="10" inputmode="decimal" /></label>
         <label>قیمت واحد (ریال) <input #pprice placeholder="100000" inputmode="numeric" /></label>
-        <button type="button" class="btn-outline" (click)="addLine(psku.value, pqty.value, pprice.value); psku.value=''; pqty.value=''; pprice.value=''">افزودن قلم</button>
+        <jip-button variant="secondary" (clicked)="addLine(psku.value, pqty.value, pprice.value); psku.value=''; pqty.value=''; pprice.value=''">افزودن قلم</jip-button>
       </div>
       @if (lines().length > 0) {
         <ul class="lines">
           @for (l of lines(); track l.skuId) {
             <li>{{ l.skuId }} — {{ l.quantity }} × {{ l.unitPriceRial }} ریال
-              <button type="button" class="btn-link" (click)="removeLine(l.skuId)">حذف</button>
+              <jip-button variant="ghost" size="sm" (clicked)="removeLine(l.skuId)">حذف</jip-button>
             </li>
           }
         </ul>
       }
-      <button type="button" class="btn-primary" [disabled]="creating()" (click)="create(pcode.value, psup.value, psrc.value)">
+      <jip-button variant="primary" [disabled]="creating()" (clicked)="create(pcode.value, psup.value, psrc.value)">
         {{ creating() ? 'در حال ثبت…' : 'ثبت سفارش' }}
-      </button>
-    </div>
-    <div class="card">
+      </jip-button>
+    </jip-card>
+    <jip-card>
       <h3>فهرست سفارش‌ها</h3>
-      <button type="button" class="btn-outline" (click)="refresh()">به‌روزرسانی</button>
+      <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <p class="muted">در حال بارگذاری…</p>
+        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else if (items().length === 0) {
-        <p class="muted">سفارشی ثبت نشده است.</p>
+        <jip-empty-state title="سفارشی ثبت نشده است."></jip-empty-state>
       } @else {
         <table class="tbl">
           <thead><tr><th>کد</th><th>تأمین‌کننده</th><th>وضعیت</th><th>اقلام</th><th>اقدام</th></tr></thead>
@@ -76,9 +75,9 @@ interface PendingOp {
                 <td>{{ o.status }}</td>
                 <td>{{ o.lines.length }}</td>
                 <td class="actions">
-                  <button type="button" class="btn-outline" (click)="select(o.id)">جزئیات</button>
+                  <jip-button variant="secondary" (clicked)="select(o.id)">جزئیات</jip-button>
                   @if (o.status === 'draft') {
-                    <button type="button" class="btn-link" (click)="askSubmit(o.id)">ارسال</button>
+                    <jip-button variant="ghost" size="sm" (clicked)="askSubmit(o.id)">ارسال</jip-button>
                   }
                 </td>
               </tr>
@@ -86,9 +85,9 @@ interface PendingOp {
           </tbody>
         </table>
       }
-    </div>
+    </jip-card>
     @if (detail() !== null) {
-      <div class="card">
+      <jip-card>
         <h3>جزئیات سفارش {{ detail()?.code }}</h3>
         <p class="muted">وضعیت: {{ detail()?.status }} — شناسه: <span class="mono">{{ detail()?.id }}</span></p>
         <div class="form-row">
@@ -102,14 +101,14 @@ interface PendingOp {
               <option value="cancelled">لغو</option>
             </select>
           </label>
-          <button type="button" class="btn-outline" (click)="askTransition(st.value)">اعمال وضعیت</button>
+          <jip-button variant="secondary" (clicked)="askTransition(st.value)">اعمال وضعیت</jip-button>
         </div>
         <h4>ثبت دریافت جزئی</h4>
         <div class="form-row">
           <label>شناسه قلم <input #rline placeholder="line id" /></label>
           <label>مقدار <input #rqty placeholder="4" inputmode="decimal" /></label>
           <label>قیمت واحد (ریال) <input #rprice placeholder="100000" inputmode="numeric" /></label>
-          <button type="button" class="btn-outline" (click)="askReceipt(rline.value, rqty.value, rprice.value)">ثبت دریافت</button>
+          <jip-button variant="secondary" (clicked)="askReceipt(rline.value, rqty.value, rprice.value)">ثبت دریافت</jip-button>
         </div>
         <h4>ثبت مرجوعی</h4>
         <div class="form-row">
@@ -117,7 +116,7 @@ interface PendingOp {
           <label>شناسه قلم <input #rtline placeholder="line id" /></label>
           <label>مقدار <input #rtqty placeholder="1" inputmode="decimal" /></label>
           <label>قیمت واحد (ریال) <input #rtprice placeholder="100000" inputmode="numeric" /></label>
-          <button type="button" class="btn-outline" (click)="askReturn(rtid.value, rtline.value, rtqty.value, rtprice.value)">ثبت مرجوعی</button>
+          <jip-button variant="secondary" (clicked)="askReturn(rtid.value, rtline.value, rtqty.value, rtprice.value)">ثبت مرجوعی</jip-button>
         </div>
         <h4>اقلام سفارش</h4>
         <ul class="lines">
@@ -127,7 +126,7 @@ interface PendingOp {
         </ul>
         <h4>درخواست‌های تغییر</h4>
         @if (changes().length === 0) {
-          <p class="muted">درخواست بازی وجود ندارد.</p>
+        <jip-empty-state title="درخواست بازی وجود ندارد."></jip-empty-state>
         } @else {
           <table class="tbl">
             <thead><tr><th>شناسه</th><th>وضعیت</th><th>دلیل</th><th>اقدام</th></tr></thead>
@@ -139,8 +138,8 @@ interface PendingOp {
                   <td>{{ c.reason }}</td>
                   <td class="actions">
                     @if (c.status === 'pending') {
-                      <button type="button" class="btn-outline" (click)="askDecide(c.id, true)">تأیید</button>
-                      <button type="button" class="btn-link" (click)="askDecide(c.id, false)">رد</button>
+                      <jip-button variant="secondary" (clicked)="askDecide(c.id, true)">تأیید</jip-button>
+                      <jip-button variant="ghost" size="sm" (clicked)="askDecide(c.id, false)">رد</jip-button>
                     }
                   </td>
                 </tr>
@@ -148,7 +147,7 @@ interface PendingOp {
             </tbody>
           </table>
         }
-      </div>
+      </jip-card>
     }
     <jip-confirm-dialog
       [open]="pendingOp() !== null"
@@ -163,24 +162,7 @@ interface PendingOp {
     ></jip-confirm-dialog>
   </section>
   `,
-  styles: `
-.page { display: grid; gap: 0.75rem; padding: 0.5rem 0; }
-.page-desc { margin: 0; color: #555; }
-.card { border: 1px solid #e3d9c2; border-radius: 8px; padding: 1rem; background: #fffdf7; display: grid; gap: 0.6rem; }
-.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
-label { display: grid; gap: 0.2rem; font-size: 0.85rem; }
-input, select { padding: 0.35rem 0.5rem; border: 1px solid #cbbf9f; border-radius: 6px; }
-.btn-primary { background: #8a6d1c; color: #fff; border: none; border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
-.btn-outline { background: transparent; border: 1px solid #8a6d1c; color: #8a6d1c; border-radius: 6px; padding: 0.4rem 0.9rem; cursor: pointer; }
-.btn-link { background: none; border: none; color: #a33; cursor: pointer; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.tbl th, .tbl td { border-bottom: 1px solid #eee3c8; padding: 0.4rem; text-align: start; }
-.mono { direction: ltr; unicode-bidi: embed; font-size: 0.75rem; }
-.actions { display: flex; gap: 0.4rem; }
-.muted { color: #777; }
-.alert-error { background: #fdecec; border: 1px solid #e5a0a0; color: #8f1d1d; border-radius: 6px; padding: 0.6rem; }
-.lines { margin: 0; padding-inline-start: 1.2rem; }
-h4 { margin: 0.4rem 0 0; }
+  styles: `    h4 { margin: var(--space-3) 0 0; }
   `,
   host: { dir: 'rtl' },
 })
