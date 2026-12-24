@@ -36,7 +36,14 @@ const targets = [
   { name: 'admin-billing-reports', app: 'platform-admin-web', path: '/billing-reports', click: 'نمایش گزارش' },
 ];
 const viewports = [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }];
-const browser = await chromium.launch();
+let browser;
+try {
+  browser = await chromium.launch();
+} catch (err) {
+  const fallback = process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : null);
+  if (!fallback) throw err;
+  browser = await chromium.launch({ executablePath: fallback, args: ['--no-sandbox'] });
+}
 let failed = 0;
 for (const t of targets) {
   const server = await serve(t.app);

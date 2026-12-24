@@ -53,9 +53,9 @@ body.jip-app .login-wrap {
   display: grid;
   place-items: center;
   padding: var(--space-4);
-  background: var(--color-surface-sunken);
+  background: var(--color-background);
 }
-body.jip-app .login-card { display: block; inline-size: min(420px, 100%); }
+body.jip-app .login-card { display: block; inline-size: min(440px, 100%); box-shadow: var(--shadow-md); }
 body.jip-app .login-wrap form { display: grid; gap: var(--space-3); }
 body.jip-app .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 body.jip-app .chip {

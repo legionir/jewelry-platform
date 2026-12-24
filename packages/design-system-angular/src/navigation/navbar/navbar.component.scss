@@ -35,14 +35,16 @@
 }
 
 .jip-navbar-brand-text {
-  font-family: var(--font-family-latin);
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-bold);
 }
 
 .jip-navbar-org {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--color-surface-sunken);
   border: var(--border-width-thin) solid var(--color-border);
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
@@ -52,7 +54,8 @@
 }
 
 .jip-navbar-org-label {
-  font-family: var(--font-family-latin);
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-medium);
 }
 
 .jip-navbar-org-arrow {
@@ -76,7 +79,7 @@
   color: var(--color-on-surface);
   background-color: var(--color-surface-sunken);
   border: var(--border-width-thin) solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
 }
 
 .jip-navbar-search-input::placeholder {
@@ -87,7 +90,8 @@
 .jip-navbar-search-input:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 .jip-navbar-search-icon {

@@ -23,7 +23,7 @@
 
 .jip-page-header__title {
   margin: 0;
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-on-surface);
   line-height: var(--line-height-heading);
@@ -67,6 +67,6 @@
     max-inline-size: 100%;
   }
   .jip-page-header__title {
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-2xl);
   }
 }

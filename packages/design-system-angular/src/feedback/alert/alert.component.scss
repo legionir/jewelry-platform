@@ -17,10 +17,10 @@
   animation: jip-alert-in var(--motion-duration-normal) var(--motion-easing-standard);
 }
 
-.jip-alert--success { background: var(--color-success-soft); border-inline-start-color: var(--color-success); }
-.jip-alert--warning { background: var(--color-warning-soft); border-inline-start-color: var(--color-warning); }
-.jip-alert--danger { background: var(--color-danger-soft); border-inline-start-color: var(--color-danger); }
-.jip-alert--info { background: var(--color-info-soft); border-inline-start-color: var(--color-info); }
+.jip-alert--success { background: var(--color-success-soft); border-inline-start-color: var(--color-success); color: var(--color-on-success-soft); }
+.jip-alert--warning { background: var(--color-warning-soft); border-inline-start-color: var(--color-warning); color: var(--color-on-warning-soft); }
+.jip-alert--danger { background: var(--color-danger-soft); border-inline-start-color: var(--color-danger); color: var(--color-on-danger-soft); }
+.jip-alert--info { background: var(--color-info-soft); border-inline-start-color: var(--color-info); color: var(--color-on-info-soft); }
 
 .jip-alert-message {
   flex: 1;

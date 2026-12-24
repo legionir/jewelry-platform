@@ -88,3 +88,33 @@ test('ui-smoke CI job builds all six apps, runs the responsive gate and check:ui
   assert.ok(ui.includes('pnpm check:ui'));
   assert.ok(ui.includes('playwright install'));
 });
+
+test('check:ui asserts real visual quality (WCAG AA contrast, palette, type scale)', async () => {
+  const src = readFileSync(new URL('./check-ui.mjs', import.meta.url), 'utf8');
+  const audit = readFileSync(new URL('./ui-page-audit.mjs', import.meta.url), 'utf8');
+  const { auditPage } = await import('./ui-page-audit.mjs');
+  assert.equal(typeof auditPage, 'function');
+  // expected body background is read from the token single source of truth, never hardcoded twice
+  assert.match(src, /packages\/design-tokens\/src\/tokens\.css/);
+  assert.match(src, /lightToken\('background'\)/);
+  // the gate fails on contrast / typography / palette regressions
+  for (const needle of ['WCAG AA contrast failures', 'h1 font-size too small', 'body background', 'text below 12px', 'fonts.status']) {
+    assert.ok(src.includes(needle), `check-ui.mjs must assert: ${needle}`);
+  }
+  // the in-page audit computes WCAG contrast against the effective (layered) background
+  for (const needle of ['parseColor', 'effectiveBg', 'contrastChecked', 'bodyBg', 'h1FontSize', 'minTextSize']) {
+    assert.ok(audit.includes(needle), `ui-page-audit.mjs must measure: ${needle}`);
+  }
+  // palette wired to DESIGN.md warm-gold theme (not the old blue-grey)
+  const tokens = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  assert.match(tokens, /--color-background:\s*#fff8f0/);
+  assert.match(tokens, /--color-primary:\s*#735c00/);
+  assert.match(tokens, /--color-primary-container:\s*#d4af37/);
+  assert.ok(!/#f5f6f8/i.test(tokens), 'old #f5f6f8 palette must not return');
+  // both light and dark mobile headings keep the 32/24 type scale
+  const headerScss = readFileSync(new URL('../packages/design-system-angular/src/navigation/page-header/page-header.component.scss', import.meta.url), 'utf8');
+  assert.match(headerScss, /__title\s*\{[^}]*font-size:\s*var\(--font-size-3xl\)/s);
+  const mobileTitle = headerScss.indexOf('__title {\n    font-size: var(--font-size-2xl);');
+  assert.ok(mobileTitle > 0, 'mobile header title must use the 24px (2xl) size');
+  assert.ok(headerScss.lastIndexOf('@media', mobileTitle) > headerScss.indexOf('__title'), '24px title must live under a mobile media query');
+});

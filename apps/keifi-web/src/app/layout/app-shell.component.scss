@@ -3,7 +3,7 @@
   flex-direction: column;
   height: 100vh;
   direction: rtl;
-  background-color: var(--color-surface-sunken);
+  background-color: var(--color-background);
   font-family: var(--font-family-base);
   color: var(--color-on-surface);
 }
@@ -12,7 +12,6 @@ jip-navbar {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  box-shadow: var(--shadow-sm);
 }
 
 .shell-body {
@@ -30,13 +29,13 @@ jip-sidebar {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-6);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
   overflow-y: auto;
   overflow-x: clip;
   min-inline-size: 0;
   inline-size: 100%;
-  max-inline-size: var(--layout-max-width);
+  max-inline-size: 1400px;
   margin-inline: auto;
 }
 

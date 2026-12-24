@@ -65,8 +65,10 @@
 
 .jip-sidebar-list {
   margin: 0;
-  padding: 0;
+  padding: var(--space-3);
   list-style: none;
+  display: grid;
+  gap: var(--space-0-5);
 }
 
 .jip-sidebar-item {
@@ -80,13 +82,19 @@
   gap: var(--space-2);
   width: 100%;
   padding: var(--space-2) var(--space-3);
+  padding-inline-start: calc(var(--space-3) - 3px);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   color: var(--color-on-surface-muted);
   text-decoration: none;
   background: none;
   border: none;
+  border-inline-start: 3px solid transparent;
+  border-radius: var(--radius-md);
   text-align: start;
   cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard);
 }
 
 .jip-sidebar-link:hover,
@@ -114,15 +122,16 @@
 }
 
 .jip-sidebar-sub {
-  margin: 0;
+  margin: 0 0 var(--space-1) 0;
   padding: 0;
   list-style: none;
-  padding-inline-start: var(--space-4);
+  padding-inline-start: var(--space-6);
 }
 
 .jip-sidebar-sub-link {
   display: block;
   padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
   color: var(--color-on-surface-muted);
   text-decoration: none;
@@ -145,6 +154,7 @@
 }
 .jip-sidebar-link--active {
   background-color: var(--color-primary-soft);
+  border-inline-start-color: var(--color-primary);
   color: var(--color-primary-strong);
   font-weight: var(--font-weight-semibold);
 }

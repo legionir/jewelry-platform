@@ -12,10 +12,11 @@
 //   node tools/check-ui.mjs --screenshots   # also write 120 screenshots + report
 //   UI_DEBUG=1 node tools/check-ui.mjs      # log fixture misses / console output
 import { createServer } from 'node:http';
-import { existsSync, statSync, createReadStream, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, statSync, createReadStream, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { extname, join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { auditPage } from './ui-page-audit.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -97,6 +98,14 @@ export const VIEWPORTS = [
 ];
 export const SCREENSHOT_VIEWPORTS = ['desktop', 'mobile'];
 export const TOUCH_TARGET_MIN_PX = 44;
+// Expected palette comes from the single source of truth (tokens.css light theme).
+const TOKENS_CSS = readFileSync(join(ROOT, 'packages/design-tokens/src/tokens.css'), 'utf8');
+const lightToken = (name) => {
+  const m = new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`).exec(TOKENS_CSS);
+  if (!m) throw new Error(`token --color-${name} missing`);
+  return m[1].toLowerCase();
+};
+const EXPECTED_BODY_BG = lightToken('background');
 export const APPS = ['consumer-web', 'keifi-web', 'manufacturer-web', 'platform-admin-web', 'retailer-web', 'wholesaler-web'];
 
 // ---------------------------------------------------------------------------
@@ -317,59 +326,6 @@ function serve(app) {
 // ---------------------------------------------------------------------------
 // In-page audit (runs inside the browser)
 // ---------------------------------------------------------------------------
-function auditPage(touchMin) {
-  const doc = document.documentElement;
-  const visible = (el) => {
-    const r = el.getBoundingClientRect();
-    if (r.width < 1 || r.height < 1) return false;
-    const cs = getComputedStyle(el);
-    return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
-  };
-  const describe = (el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 42)}"`;
-  const h1s = [...document.querySelectorAll('h1')].filter(visible);
-  const unnamedSelects = [...document.querySelectorAll('jip-select')].map((host) => {
-    const select = host.querySelector('select.jip-select-field');
-    if (select === null) return describe(host);
-    const name = select.getAttribute('aria-label') || '';
-    const labelledBy = select.getAttribute('aria-labelledby');
-    const id = select.getAttribute('id');
-    const label = id ? document.querySelector(`label[for="${id}"]`) : null;
-    const hasName = name.trim().length > 0 || (labelledBy !== null && labelledBy.trim().length > 0) || (label !== null && label.textContent.trim().length > 0);
-    return hasName ? null : describe(host) + ' [select بدون نام دسترس‌پذیر]';
-  }).filter((x) => x !== null);
-  const touchSelector = [
-    'button',
-    'a.jip-button',
-    'a[class*="jip-button"]',
-    '.jip-icon-button',
-    '.shell-menu-btn',
-    'select.jip-select-field',
-    'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])',
-    'textarea',
-    '.jip-sidebar-link',
-    '.jip-sidebar-sub-link',
-    '.jip-sidebar-group-btn',
-  ].join(',');
-  const smallTargets = [];
-  for (const el of document.querySelectorAll(touchSelector)) {
-    if (!visible(el)) continue;
-    const r = el.getBoundingClientRect();
-    if (r.width < touchMin - 0.5 || r.height < touchMin - 0.5) {
-      smallTargets.push(`${describe(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
-    }
-  }
-  return {
-    h1Count: h1s.length,
-    h1Text: (h1s[0]?.textContent ?? '').trim(),
-    h1All: [...document.querySelectorAll('h1')].map((h) => (h.textContent ?? '').trim()),
-    scrollWidth: doc.scrollWidth,
-    innerWidth: window.innerWidth,
-    bodyScrollWidth: document.body.scrollWidth,
-    unnamedSelects,
-    smallTargets: smallTargets.slice(0, 12),
-    selectCount: document.querySelectorAll('jip-select').length,
-  };
-}
 
 // ---------------------------------------------------------------------------
 // Runner
@@ -419,6 +375,8 @@ async function main() {
         if (['document', 'script', 'stylesheet', 'font', 'image', 'manifest', 'media'].includes(rt)) return route.continue();
         const url = new URL(req.url());
         if (url.origin !== `http://127.0.0.1:${port}`) return route.continue();
+        // Static assets (favicon, fonts, images) are never API calls, even when Chromium reports them as resourceType "other".
+        if (url.pathname.startsWith('/assets/') || /\.(svg|ico|png|jpe?g|webp|woff2?)$/i.test(url.pathname)) return route.continue();
         const fixture = resolveFixture(req.method(), url.pathname);
         if (fixture === null) {
           misses.add(`${req.method()} ${url.pathname}`);
@@ -448,11 +406,17 @@ async function main() {
         if (misses.size > 0) problems.push(`uncovered API requests: ${[...misses].join(', ')}`);
         if (pageErrors.length > 0) problems.push(`page errors: ${pageErrors.join(' | ')}`);
         if (consoleErrors.length > 0) problems.push(`console errors: ${consoleErrors.join(' | ')}`);
+        const v = res.visual;
+        if (v.contrastFailCount > 0) problems.push(`WCAG AA contrast failures (${v.contrastFailCount}): ${v.contrastFails.slice(0, 4).join(' | ')}`);
+        if (v.tinyText.length > 0) problems.push(`text below 12px: ${v.tinyText.join(' | ')}`);
+        if (v.h1FontSize < (viewport.width <= 480 ? 22 : 28)) problems.push(`h1 font-size too small: ${v.h1FontSize}px`);
+        if (v.bodyBg !== EXPECTED_BODY_BG) problems.push(`body background ${v.bodyBg} != token background ${EXPECTED_BODY_BG}`);
+        if (v.fontsStatus !== 'loaded') problems.push(`fonts.status=${v.fontsStatus}`);
 
         const okRun = problems.length === 0;
         if (!okRun) failed++;
         const status = okRun ? 'ok  ' : 'FAIL';
-        console.log(`${status} ${app}/${r.page} @${viewport.name}(${viewport.width}px) h1=${res.h1Count} select=${res.selectCount} sw=${res.scrollWidth}/${res.innerWidth}${okRun ? '' : '\n      - ' + problems.join('\n      - ')}`);
+        console.log(`${status} ${app}/${r.page} @${viewport.name}(${viewport.width}px) h1=${res.h1Count} select=${res.selectCount} sw=${res.scrollWidth}/${res.innerWidth} h1px=${v.h1FontSize} cr=${v.contrastFailCount}/${v.contrastChecked}${okRun ? '' : '\n      - ' + problems.join('\n      - ')}`);
 
         if (debug) {
           const text = await page.evaluate(() => document.querySelector('.shell-main, main, app-root')?.innerText ?? '');
@@ -467,6 +431,7 @@ async function main() {
           app, page: r.page, route: r.path, viewport: viewport.name, width: viewport.width, height: viewport.height,
           ok: okRun, problems,
           h1Count: res.h1Count, h1: res.h1Text, selectCount: res.selectCount,
+          visual: { bodyBg: v.bodyBg, h1FontSize: v.h1FontSize, cards: v.cards, tables: v.tables, contrastChecked: v.contrastChecked, contrastFailCount: v.contrastFailCount, minTextSize: v.minTextSize, fontsStatus: v.fontsStatus },
           scrollWidth: res.scrollWidth, innerWidth: res.innerWidth,
           screenshot: wantScreenshots && SCREENSHOT_VIEWPORTS.includes(viewport.name) ? `docs/audit/ui-screenshots/${app}/${viewport.name}/${r.page}.png` : undefined,
         });
@@ -487,6 +452,12 @@ async function main() {
       viewports: VIEWPORTS.map((v) => `${v.name}:${v.width}x${v.height}`),
       checks: { total: results.length, passed: checked, failed: results.length - checked },
       screenshotCount: shots.length,
+      visual: {
+        expectedBodyBackground: EXPECTED_BODY_BG,
+        palette: Object.fromEntries(['background', 'surface', 'primary', 'primary-container', 'on-surface', 'on-surface-muted', 'danger', 'success', 'warning', 'info'].map((k) => [k, lightToken(k)])),
+        contrastChecks: results.reduce((n, x) => n + (x.visual?.contrastChecked ?? 0), 0),
+        contrastFailures: results.reduce((n, x) => n + (x.visual?.contrastFailCount ?? 0), 0),
+      },
       screenshots: shots.map((s) => ({ app: s.app, page: s.page, route: s.route, viewport: s.viewport, path: s.screenshot, ok: s.ok, h1: s.h1 })),
       results,
     };
