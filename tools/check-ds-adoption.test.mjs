@@ -86,6 +86,11 @@ test('current repository pins the remaining raw form controls and page style blo
     [],
     'retailer-web pages (including products, POS, refunds, repairs, custom orders, purchases) migrated to DS controls',
   );
+  assert.deepEqual(
+    Object.keys(controls).filter((file) => file.startsWith('apps/wholesaler-web/')),
+    [],
+    'wholesaler-web pages (RFQs, quotations, sales orders, purchase orders, shipments) migrated to DS controls',
+  );
 });
 
 test('DS button exposes an active/toggle state announced via aria-pressed', () => {
@@ -139,4 +144,18 @@ test('DS input forwards inputmode/maxlength and DS select reflects bound value i
   const selectHtml = readFileSync(join(ds, 'select/select.component.html'), 'utf8');
   assert.match(selectHtml, /\[value\]="value\(\)"/, 'jip-select must bind the select value');
   assert.match(selectHtml, /opt\.value === value\(\)/, 'jip-select must mark the matching option selected');
+});
+
+test('migrated wholesaler dialogs and per-row selects drive DS controls from signals', () => {
+  const read = (rel) => readFileSync(join(REPO, rel), 'utf8');
+  const shipments = read('apps/wholesaler-web/src/app/pages/shipments/shipments.component.ts');
+  assert.match(shipments, /\[value\]="rowStatus\(x\.id\)" \(valueChange\)="setRowStatus\(x\.id, \$event\)"/, 'per-row shipment status select must be a bound DS select');
+  assert.match(shipments, /askTransition\(x\.id, rowStatus\(x\.id\)\)/, 'applying a transition must read the per-row signal');
+  assert.match(shipments, /jip-select label="وضعیت"/, 'shipment status select must be rendered by jip-select');
+  const quotations = read('apps/wholesaler-web/src/app/pages/quotations/quotations.component.ts');
+  assert.match(quotations, /this\.rfqId\.set\(rfqs\[0\]\.id\)/, 'quotation form must preselect the first RFQ once loaded');
+  const purchaseOrders = read('apps/wholesaler-web/src/app/pages/purchase-orders/purchase-orders.component.ts');
+  assert.match(purchaseOrders, /\(clicked\)="askReceipt\(receiptLine\(\), receiptQty\(\), receiptPrice\(\)\)"/, 'partial receipt must read signal values');
+  const rfqs = read('apps/wholesaler-web/src/app/pages/rfqs/rfqs.component.ts');
+  assert.match(rfqs, /addLineDraft\(\): void/, 'RFQ line draft must clear its signals after adding');
 });

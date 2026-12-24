@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { SalesOrder } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, SelectComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه سفارش‌های فروش (آینه سفارش خرید طرف مقابل).
@@ -14,7 +14,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-sales-orders',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, SelectComponent],
   template: `
   <section class="page">
     <jip-page-header title="سفارش‌های فروش (آینه)" subtitle="نمای فروشنده از سفارش‌های دوطرفه به‌همراه ارجاع تجاری به سفارش خرید."></jip-page-header>
@@ -48,17 +48,8 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
         <h3>تغییر وضعیت مشترک</h3>
         <p class="muted">سفارش: <span class="mono">{{ detailCode() }}</span> — وضعیت فعلی: {{ detailStatusFa() }}</p>
         <div class="form-row">
-          <label>وضعیت جدید
-            <select #st>
-              <option value="accepted">پذیرش</option>
-              <option value="in_progress">در جریان</option>
-              <option value="fulfilled">تحقق‌یافته</option>
-              <option value="closed">بسته</option>
-              <option value="rejected">رد</option>
-              <option value="cancelled">لغو</option>
-            </select>
-          </label>
-          <jip-button variant="primary" (clicked)="askTransition(st.value)">اعمال وضعیت</jip-button>
+          <jip-select label="وضعیت جدید" name="nextStatus" [options]="transitionOptions" [value]="nextStatus()" (valueChange)="nextStatus.set($event)"></jip-select>
+          <jip-button variant="primary" (clicked)="askTransition(nextStatus())">اعمال وضعیت</jip-button>
         </div>
       </jip-card>
     }
@@ -89,6 +80,15 @@ export class SalesOrdersComponent implements OnInit {
   readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
   readonly pendingStatus = signal<string | null>(null);
+  readonly nextStatus = signal('accepted');
+  readonly transitionOptions = [
+    { value: 'accepted', label: 'پذیرش' },
+    { value: 'in_progress', label: 'در جریان' },
+    { value: 'fulfilled', label: 'تحقق‌یافته' },
+    { value: 'closed', label: 'بسته' },
+    { value: 'rejected', label: 'رد' },
+    { value: 'cancelled', label: 'لغو' },
+  ];
 
   shortId(id: string): string {
     return '#' + id.slice(0, 8);

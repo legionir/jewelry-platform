@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Shipment, StoredFileMeta } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه ارسال‌ها (دفتر فروشنده): ثبت محموله جزئی/کامل، تغییر وضعیت
@@ -12,7 +12,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-shipments',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
   template: `
   <section class="page">
     <jip-page-header title="ارسال‌ها" subtitle="ثبت محموله برای سفارش فروش، پیگیری ارسال جزئی و مرجوعی."></jip-page-header>
@@ -22,18 +22,18 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
     <jip-card>
       <h3>ثبت محموله جدید</h3>
       <div class="form-row">
-        <label>کد <input #scode placeholder="SH-001" /></label>
-        <label>سازمان خریدار <input #sbuyer placeholder="org-buyer" /></label>
-        <label>سفارش فروش <input #sso placeholder="sales order id" /></label>
-        <label>سفارش خرید مبنا <input #spo placeholder="purchase order id" /></label>
+        <jip-input label="کد" name="scode" placeholder="SH-001" [value]="code()" (valueChange)="code.set($event)"></jip-input>
+        <jip-input label="سازمان خریدار" name="sbuyer" placeholder="org-buyer" [value]="buyerOrganizationId()" (valueChange)="buyerOrganizationId.set($event)"></jip-input>
+        <jip-input label="سفارش فروش" name="sso" placeholder="sales order id" [value]="salesOrderId()" (valueChange)="salesOrderId.set($event)"></jip-input>
+        <jip-input label="سفارش خرید مبنا" name="spo" placeholder="purchase order id" [value]="sourcePurchaseOrderId()" (valueChange)="sourcePurchaseOrderId.set($event)"></jip-input>
       </div>
       <div class="form-row">
-        <label>شناسه قلم <input #sline placeholder="line id" /></label>
-        <label>SKU <input #ssku placeholder="sku-1" /></label>
-        <label>مقدار سفارش <input #sord placeholder="10" inputmode="decimal" /></label>
-        <label>مقدار ارسال <input #sshp placeholder="4" inputmode="decimal" /></label>
-        <label>قیمت واحد (ریال) <input #sup placeholder="100000" inputmode="numeric" /></label>
-        <jip-button variant="primary" (clicked)="create(scode.value, sbuyer.value, sso.value, spo.value, sline.value, ssku.value, sord.value, sshp.value, sup.value)">ثبت محموله</jip-button>
+        <jip-input label="شناسه قلم" name="sline" placeholder="line id" [value]="lineId()" (valueChange)="lineId.set($event)"></jip-input>
+        <jip-input label="SKU" name="ssku" placeholder="sku-1" [value]="lineSku()" (valueChange)="lineSku.set($event)"></jip-input>
+        <jip-input label="مقدار سفارش" name="sord" placeholder="10" inputmode="decimal" [value]="orderedQty()" (valueChange)="orderedQty.set($event)"></jip-input>
+        <jip-input label="مقدار ارسال" name="sshp" placeholder="4" inputmode="decimal" [value]="shippedQty()" (valueChange)="shippedQty.set($event)"></jip-input>
+        <jip-input label="قیمت واحد (ریال)" name="sup" placeholder="100000" inputmode="numeric" [value]="unitPrice()" (valueChange)="unitPrice.set($event)"></jip-input>
+        <jip-button variant="primary" (clicked)="createDraft()">ثبت محموله</jip-button>
       </div>
     </jip-card>
     <jip-card>
@@ -49,17 +49,8 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
           <ng-template jipCell="status" let-x>{{ x.status }}</ng-template>
           <ng-template jipCell="actions" let-x>
             <div class="actions">
-              <label>وضعیت
-                <select #ts>
-                  <option value="shipped">ارسال شد</option>
-                  <option value="partially_delivered">تحویل جزئی</option>
-                  <option value="delivered">تحویل کامل</option>
-                  <option value="disputed">مغایرت</option>
-                  <option value="closed">بسته</option>
-                  <option value="cancelled">لغو</option>
-                </select>
-              </label>
-              <jip-button variant="secondary" (clicked)="askTransition(x.id, ts.value)">اعمال</jip-button>
+              <jip-select label="وضعیت" [name]="'ts' + x.id" [options]="statusOptions" [value]="rowStatus(x.id)" (valueChange)="setRowStatus(x.id, $event)"></jip-select>
+              <jip-button variant="secondary" (clicked)="askTransition(x.id, rowStatus(x.id))">اعمال</jip-button>
               <jip-button variant="ghost" size="sm" (clicked)="openReturn(x.id)">مرجوعی</jip-button>
               <jip-button variant="secondary" (clicked)="togglePhotos(x.id)">{{ expandedId() === x.id ? 'بستن تصاویر' : 'تصاویر' }}</jip-button>
             </div>
@@ -109,15 +100,9 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
     ></jip-confirm-dialog>
     <jip-dialog dir="rtl" title="ثبت مرجوعی" [open]="returnOpen()" (close)="returnOpen.set(false)">
       <div class="modal-grid">
-        <label class="modal-field">شناسه قلم
-          <input [value]="returnLine()" (input)="returnLine.set($any($event.target).value)" placeholder="line id" />
-        </label>
-        <label class="modal-field">مقدار
-          <input [value]="returnQty()" (input)="returnQty.set($any($event.target).value)" placeholder="1" inputmode="decimal" />
-        </label>
-        <label class="modal-field">دلیل مرجوعی
-          <input [value]="returnReason()" (input)="returnReason.set($any($event.target).value)" placeholder="مغایرت کالا" />
-        </label>
+        <jip-input label="شناسه قلم" name="returnLine" placeholder="line id" [value]="returnLine()" (valueChange)="returnLine.set($event)"></jip-input>
+        <jip-input label="مقدار" name="returnQty" placeholder="1" inputmode="decimal" [value]="returnQty()" (valueChange)="returnQty.set($event)"></jip-input>
+        <jip-input label="دلیل مرجوعی" name="returnReason" placeholder="مغایرت کالا" [value]="returnReason()" (valueChange)="returnReason.set($event)"></jip-input>
       </div>
       <div class="modal-actions">
         <jip-button variant="secondary" (clicked)="returnOpen.set(false)">انصراف</jip-button>
@@ -152,6 +137,24 @@ export class ShipmentsComponent implements OnInit {
   readonly returnQty = signal('1');
   readonly returnReason = signal('مغایرت کالا');
   readonly returning = signal(false);
+  readonly code = signal('');
+  readonly buyerOrganizationId = signal('');
+  readonly salesOrderId = signal('');
+  readonly sourcePurchaseOrderId = signal('');
+  readonly lineId = signal('');
+  readonly lineSku = signal('');
+  readonly orderedQty = signal('');
+  readonly shippedQty = signal('');
+  readonly unitPrice = signal('');
+  readonly rowStatuses = signal<Record<string, string>>({});
+  readonly statusOptions = [
+    { value: 'shipped', label: 'ارسال شد' },
+    { value: 'partially_delivered', label: 'تحویل جزئی' },
+    { value: 'delivered', label: 'تحویل کامل' },
+    { value: 'disputed', label: 'مغایرت' },
+    { value: 'closed', label: 'بسته' },
+    { value: 'cancelled', label: 'لغو' },
+  ];
   readonly columns: TableColumn[] = [
     { key: 'code', label: 'کد' },
     { key: 'salesOrder', label: 'سفارش فروش' },
@@ -179,6 +182,28 @@ export class ShipmentsComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  rowStatus(id: string): string {
+    return this.rowStatuses()[id] ?? 'shipped';
+  }
+
+  setRowStatus(id: string, status: string): void {
+    this.rowStatuses.update((prev) => ({ ...prev, [id]: status }));
+  }
+
+  createDraft(): void {
+    void this.create(
+      this.code(),
+      this.buyerOrganizationId(),
+      this.salesOrderId(),
+      this.sourcePurchaseOrderId(),
+      this.lineId(),
+      this.lineSku(),
+      this.orderedQty(),
+      this.shippedQty(),
+      this.unitPrice(),
+    );
   }
 
   async create(

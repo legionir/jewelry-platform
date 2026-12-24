@@ -1,10 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatMoneyPair } from '@jip/formatting';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه پیش‌فاکتورها (پذیرش/رد + صدور برای RFQ).
@@ -13,7 +13,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-quotations',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
   template: `
   <section class="page">
     <jip-page-header title="پیش‌فاکتورها" subtitle="صدور پیش‌فاکتور برای درخواست خرید و پذیرش/رد آن‌ها."></jip-page-header>
@@ -23,20 +23,14 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
     <jip-card>
       <h3>صدور پیش‌فاکتور برای RFQ</h3>
       <div class="form-row">
-        <label>RFQ
-          <select #rfqSel>
-            @for (r of rfqs(); track r.id) {
-              <option [value]="r.id">{{ r.code }} ({{ r.status }})</option>
-            }
-          </select>
-        </label>
-        <label>کد پیش‌فاکتور <input #qcode placeholder="Q-001" /></label>
+        <jip-select label="RFQ" name="rfqId" placeholder="— انتخاب —" [options]="rfqOptions()" [value]="rfqId()" (valueChange)="rfqId.set($event)"></jip-select>
+        <jip-input label="کد پیش‌فاکتور" name="qcode" placeholder="Q-001" [value]="quotationCode()" (valueChange)="quotationCode.set($event)"></jip-input>
       </div>
       <div class="form-row">
-        <label>SKU <input #qsku placeholder="sku-1" /></label>
-        <label>مقدار <input #qqty placeholder="10" inputmode="decimal" /></label>
-        <label>قیمت واحد (ریال) <input #qprice placeholder="100000" inputmode="numeric" /></label>
-        <jip-button variant="secondary" (clicked)="addLine(qsku.value, qqty.value, qprice.value); qsku.value=''; qqty.value=''; qprice.value=''">افزودن قلم</jip-button>
+        <jip-input label="SKU" name="qsku" placeholder="sku-1" [value]="lineSku()" (valueChange)="lineSku.set($event)"></jip-input>
+        <jip-input label="مقدار" name="qqty" placeholder="10" inputmode="decimal" [value]="lineQty()" (valueChange)="lineQty.set($event)"></jip-input>
+        <jip-input label="قیمت واحد (ریال)" name="qprice" placeholder="100000" inputmode="numeric" [value]="linePrice()" (valueChange)="linePrice.set($event)"></jip-input>
+        <jip-button variant="secondary" (clicked)="addLineDraft()">افزودن قلم</jip-button>
       </div>
       @if (lines().length > 0) {
         <ul class="lines">
@@ -47,15 +41,15 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
           }
         </ul>
       }
-      <jip-button variant="primary" [disabled]="issuing()" (clicked)="issue(rfqSel.value, qcode.value)">
+      <jip-button variant="primary" [disabled]="issuing()" (clicked)="issue(rfqId(), quotationCode())">
         {{ issuing() ? 'در حال صدور…' : 'صدور پیش‌فاکتور' }}
       </jip-button>
     </jip-card>
     <jip-card>
       <h3>فهرست پیش‌فاکتورها</h3>
       <div class="form-row">
-        <label>پالایش با RFQ <input #fq placeholder="rfq id (خالی = همه)" /></label>
-        <jip-button variant="secondary" (clicked)="refresh(fq.value)">به‌روزرسانی</jip-button>
+        <jip-input label="پالایش با RFQ" name="fq" placeholder="rfq id (خالی = همه)" [value]="filterRfqId()" (valueChange)="filterRfqId.set($event)"></jip-input>
+        <jip-button variant="secondary" (clicked)="refresh(filterRfqId())">به‌روزرسانی</jip-button>
       </div>
       @if (loading()) {
         <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
@@ -109,6 +103,15 @@ export class QuotationsComponent implements OnInit {
   readonly confirmBusy = signal(false);
   readonly error = signal<string | null>(null);
   readonly pendingDecision = signal<{ id: string; approve: boolean } | null>(null);
+  readonly rfqId = signal('');
+  readonly quotationCode = signal('');
+  readonly lineSku = signal('');
+  readonly lineQty = signal('');
+  readonly linePrice = signal('');
+  readonly filterRfqId = signal('');
+  readonly rfqOptions = computed(() =>
+    this.rfqs().map((r) => ({ value: r.id, label: `${r.code} (${r.status})` })),
+  );
 
   ngOnInit(): void {
     void this.refresh('');
@@ -117,7 +120,11 @@ export class QuotationsComponent implements OnInit {
 
   async loadRfqs(): Promise<void> {
     try {
-      this.rfqs.set(await this.api.listRfqs());
+      const rfqs = await this.api.listRfqs();
+      this.rfqs.set(rfqs);
+      if (this.rfqId().length === 0 && rfqs.length > 0) {
+        this.rfqId.set(rfqs[0].id);
+      }
     } catch {
       // فهرست RFQ برای فرم صدور است؛ خطا را نادیده می‌گیریم
     }
@@ -134,6 +141,13 @@ export class QuotationsComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  addLineDraft(): void {
+    this.addLine(this.lineSku(), this.lineQty(), this.linePrice());
+    this.lineSku.set('');
+    this.lineQty.set('');
+    this.linePrice.set('');
   }
 
   addLine(skuId: string, quantity: string, unitPriceRial: string): void {

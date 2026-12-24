@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Rfq, RfqLine } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه درخواست‌های خرید (RFQ) بنکدار.
@@ -12,7 +12,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-rfqs',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
   template: `
   <section class="page">
     <jip-page-header title="درخواست‌های خرید (RFQ)" subtitle="ثبت درخواست خرید از تأمین‌کننده و پیگیری وضعیت ارسال/لغو."></jip-page-header>
@@ -22,13 +22,13 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
     <jip-card>
       <h3>ثبت درخواست جدید</h3>
       <div class="form-row">
-        <label>کد <input #code placeholder="RFQ-001" /></label>
-        <label>سازمان منبع <input #src placeholder="org-supplier" /></label>
+        <jip-input label="کد" name="code" placeholder="RFQ-001" [value]="code()" (valueChange)="code.set($event)"></jip-input>
+        <jip-input label="سازمان منبع" name="src" placeholder="org-supplier" [value]="sourceOrganizationId()" (valueChange)="sourceOrganizationId.set($event)"></jip-input>
       </div>
       <div class="form-row">
-        <label>شناسه کالا (SKU) <input #sku placeholder="sku-1" /></label>
-        <label>مقدار <input #qty placeholder="10" inputmode="decimal" /></label>
-        <jip-button variant="secondary" (clicked)="addLine(sku.value, qty.value); sku.value=''; qty.value=''">افزودن قلم</jip-button>
+        <jip-input label="شناسه کالا (SKU)" name="sku" placeholder="sku-1" [value]="lineSku()" (valueChange)="lineSku.set($event)"></jip-input>
+        <jip-input label="مقدار" name="qty" placeholder="10" inputmode="decimal" [value]="lineQty()" (valueChange)="lineQty.set($event)"></jip-input>
+        <jip-button variant="secondary" (clicked)="addLineDraft()">افزودن قلم</jip-button>
       </div>
       @if (lines().length > 0) {
         <ul class="lines">
@@ -39,7 +39,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
           }
         </ul>
       }
-      <jip-button variant="primary" [disabled]="creating()" (clicked)="create(code.value, src.value)">
+      <jip-button variant="primary" [disabled]="creating()" (clicked)="create(code(), sourceOrganizationId())">
         {{ creating() ? 'در حال ثبت…' : 'ثبت درخواست' }}
       </jip-button>
     </jip-card>
@@ -80,9 +80,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
       (cancel)="pendingSubmit.set(null)"
     ></jip-confirm-dialog>
     <jip-dialog dir="rtl" title="لغو درخواست" [open]="cancelOpen()" (close)="cancelOpen.set(false)">
-      <label class="modal-field">دلیل لغو
-        <input [value]="cancelReason()" (input)="cancelReason.set($any($event.target).value)" placeholder="انصراف از خرید" />
-      </label>
+      <jip-input label="دلیل لغو" name="cancelReason" placeholder="انصراف از خرید" [value]="cancelReason()" (valueChange)="cancelReason.set($event)"></jip-input>
       <div class="modal-actions">
         <jip-button variant="secondary" (clicked)="cancelOpen.set(false)">انصراف</jip-button>
         <jip-button variant="danger" [disabled]="cancelling()" (clicked)="doCancel()">{{ cancelling() ? 'در حال لغو…' : 'تأیید لغو' }}</jip-button>
@@ -112,6 +110,10 @@ export class RfqsComponent implements OnInit {
   readonly cancelOpen = signal(false);
   readonly cancelId = signal<string | null>(null);
   readonly cancelReason = signal('انصراف از خرید');
+  readonly code = signal('');
+  readonly sourceOrganizationId = signal('');
+  readonly lineSku = signal('');
+  readonly lineQty = signal('');
   readonly cancelling = signal(false);
 
   ngOnInit(): void {
@@ -137,6 +139,12 @@ export class RfqsComponent implements OnInit {
   rfqStatusFa(status: string): string {
     const label: Record<string, string> = { draft: 'پیش‌نویس', submitted: 'ثبت‌شده', cancelled: 'لغوشده', closed: 'بسته‌شده' };
     return label[status] ?? status;
+  }
+
+  addLineDraft(): void {
+    this.addLine(this.lineSku(), this.lineQty());
+    this.lineSku.set('');
+    this.lineQty.set('');
   }
 
   addLine(skuId: string, quantity: string): void {
