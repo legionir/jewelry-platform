@@ -77,3 +77,17 @@ export class DuplicateMetalAccountCodeError extends GoldLedgerError {
     super('DUPLICATE_METAL_ACCOUNT_CODE', `کد حساب فلز قبلاً استفاده شده است: ${code}`, 409);
   }
 }
+
+/** موجودی حساب پس از حرکت منفی می‌شود. */
+export class NegativeMetalBalanceError extends GoldLedgerError {
+  constructor(accountId: string) {
+    super('INSUFFICIENT_METAL_BALANCE', `موجودی حساب فلز کافی نیست: ${accountId}`, 409);
+  }
+}
+
+/** یک کلید idempotency قبلی با payload متفاوت استفاده شده است. */
+export class IdempotencyKeyConflictError extends GoldLedgerError {
+  constructor() {
+    super('IDEMPOTENCY_KEY_CONFLICT', 'این کلید idempotency قبلاً با درخواست دیگری استفاده شده است.', 409);
+  }
+}

@@ -60,6 +60,7 @@ import { migration as planPriceSchedule } from './045_plan_price_schedule.ts';
 import { migration as atomicSettlement } from './046_atomic_settlement.ts';
 import { migration as consumerOrders } from './047_consumer_orders.ts';
 import { migration as productionCosting } from './048_production_costing.ts';
+import { migration as goldLedgerSafety } from './049_gold_ledger_safety.ts';
 
 export const migrations: readonly Migration[] = [
   initial,
@@ -109,6 +110,7 @@ export const migrations: readonly Migration[] = [
   atomicSettlement,
   consumerOrders,
   productionCosting,
+  goldLedgerSafety,
 ];
 
 export { runMigrations } from './runner.ts';

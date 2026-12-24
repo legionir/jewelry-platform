@@ -29,6 +29,7 @@ export interface PostMovementInput {
   referenceType: string;
   referenceId?: string | null;
   postedBy?: string;
+  idempotencyKey?: string;
 }
 
 /**
@@ -60,6 +61,7 @@ export async function postMovement(
     reason: input.reason as never,
     referenceType: input.referenceType as never,
     referenceId: input.referenceId ?? null,
+    idempotencyKey: input.idempotencyKey ?? null,
     postedBy: input.postedBy ?? 'system',
   });
   return deps.metalMovementRepository.append(movement);

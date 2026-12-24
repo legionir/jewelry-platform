@@ -81,6 +81,15 @@ describePg('postSettlementUseCase اتمیک روی PostgreSQL واقعی', () =
         .insertInto('metal_accounts')
         .values({ id: goldAccountId, organization_id: orgId, code: 'GOLD-1', name: 'حساب طلای تسویه', metal: 'gold', fineness: 750, is_active: true })
         .execute();
+      // تسویهٔ طلا یک credit (برداشت از موجودی) ثبت می‌کند؛ ماندهٔ اولیه لازم است.
+      await trx.insertInto('metal_movements').values({
+        id: randomUUID(), organization_id: orgId, account_id: goldAccountId,
+        direction: 'debit', weight_g: '20.000000', fineness: 750,
+        fine_gold_equivalent_g: '15.000000', reason: 'opening',
+        reference_type: 'manual', reference_id: null,
+        idempotency_key: 'settlement-fixture-opening', reversal_of_id: null,
+        posted_by: userId,
+      }).execute();
     });
 
     deps = {
@@ -124,7 +133,7 @@ describePg('postSettlementUseCase اتمیک روی PostgreSQL واقعی', () =
     expect(Number(lines.rows[0]?.count ?? '0')).toBe(0);
     expect(await countRows('party_ledger_entries', 'organization_id', orgId)).toBe(0);
     expect(await countRows('settlements', 'organization_id', orgId)).toBe(0);
-    expect(await countRows('metal_movements', 'organization_id', orgId)).toBe(0);
+    expect(await countRows('metal_movements', 'organization_id', orgId)).toBe(1);
     expect(await countRows('atomic_postings', 'organization_id', orgId)).toBe(0);
     const outbox = await withTenant(db, orgId, async (trx) =>
       sql<{ count: string }>`select count(*)::text as count from outbox_messages where organization_id = ${orgId}::uuid and topic = 'settlement.posted'`.execute(trx));
@@ -148,7 +157,7 @@ describePg('postSettlementUseCase اتمیک روی PostgreSQL واقعی', () =
     expect(await countRows('journal_entries', 'organization_id', orgId)).toBe(1);
     expect(await countRows('party_ledger_entries', 'organization_id', orgId)).toBe(1);
     expect(await countRows('settlements', 'organization_id', orgId)).toBe(1);
-    expect(await countRows('metal_movements', 'organization_id', orgId)).toBe(1);
+    expect(await countRows('metal_movements', 'organization_id', orgId)).toBe(2);
     expect(await countRows('atomic_postings', 'organization_id', orgId)).toBe(1);
 
     // تکرار همان درخواست: نتیجهٔ ذخیره‌شده، بدون ردیف جدید.
@@ -167,7 +176,7 @@ describePg('postSettlementUseCase اتمیک روی PostgreSQL واقعی', () =
     expect(replay.replayed).toBe(true);
     expect(replay.journalEntryId).toBe(ok.journalEntryId);
     expect(await countRows('journal_entries', 'organization_id', orgId)).toBe(1);
-    expect(await countRows('metal_movements', 'organization_id', orgId)).toBe(1);
+    expect(await countRows('metal_movements', 'organization_id', orgId)).toBe(2);
   });
 
   it('concurrency: دو درخواست هم‌زمان با کلید یکسان → یک ثبت واقعی، یکی replay، بدون سند دوم', async () => {

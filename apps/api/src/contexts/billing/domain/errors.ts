@@ -75,6 +75,13 @@ export class PaymentNotFoundError extends BillingError {
   }
 }
 
+/** نتیجهٔ تأیید درگاه با مبلغ مورد انتظار/تراکنش ذخیره‌شده تطبیق ندارد. */
+export class PaymentVerificationMismatchError extends BillingError {
+  constructor() {
+    super('PAYMENT_VERIFICATION_MISMATCH', 'نتیجهٔ تأیید درگاه با پرداخت مورد انتظار تطبیق ندارد.', 409);
+  }
+}
+
 /** فاکتور قبلاً پرداخت شده است (idempotent). */
 export class InvoiceAlreadyPaidError extends BillingError {
   constructor(id: string) {

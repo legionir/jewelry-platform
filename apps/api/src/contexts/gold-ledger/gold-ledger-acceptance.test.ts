@@ -6,9 +6,7 @@
  * پوشش: معیار ۲ (حفظ fine-gold-equivalent)، معیار ۳ (idempotent movement)،
  * معیار ۵ (ممنوعیت موجودی منفی).
  *
- * شکاف‌های پذیرش: معیار ۳ و بخش «موجودی منفی» معیار ۵ در کد موجود پیاده
- * نشده‌اند؛ تست‌های مربوط با it.fails علامت‌گذاری شده‌اند تا شکاف مستند و
- * قابل ردیابی بماند و با پیاده‌سازی آینده، تست شکست بخورد و به‌روزرسانی شود.
+ * معیارهای idempotency و ممنوعیت موجودی منفی به‌صورت اجرایی آزموده می‌شوند.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -24,7 +22,12 @@ import { listMovements } from './application/list-movements.js';
 import { createMetalAccount } from './domain/metal-account.js';
 import { createMovement, createReversal } from './domain/movement.js';
 import { computeFineGoldEquivalentG } from './domain/weight.js';
-import { AlreadyReversedError, InvalidWeightError } from './domain/errors.js';
+import {
+  AlreadyReversedError,
+  IdempotencyKeyConflictError,
+  InvalidWeightError,
+  NegativeMetalBalanceError,
+} from './domain/errors.js';
 import type { IdGenerator } from './application/ports.js';
 
 const ORG_A = '11111111-1111-4111-8111-111111111111';
@@ -162,10 +165,20 @@ describe('پذیرش فاز ۶ — معیار ۲ (ادامه): انتقال بی
       metalMovementRepository: movementRepo,
       idGenerator: sequentialIds(),
     };
-    const out = await postMovement(deps, {
+    await postMovement(deps, {
       organizationId: ORG_A,
       accountId: source.id,
       direction: 'debit',
+      weightG: '100',
+      fineness: 750,
+      reason: 'opening',
+      referenceType: 'manual',
+      postedBy: 'u1',
+    });
+    const out = await postMovement(deps, {
+      organizationId: ORG_A,
+      accountId: source.id,
+      direction: 'credit',
       weightG: '100',
       fineness: 750,
       reason: 'transfer_out',
@@ -175,7 +188,7 @@ describe('پذیرش فاز ۶ — معیار ۲ (ادامه): انتقال بی
     const into = await postMovement(deps, {
       organizationId: ORG_A,
       accountId: target.id,
-      direction: 'credit',
+      direction: 'debit',
       weightG: '100',
       fineness: 750,
       reason: 'transfer_in',
@@ -235,7 +248,7 @@ describe('پذیرش فاز ۶ — معیار ۳: idempotent movement با idemp
     expect(movements).toHaveLength(2);
   });
 
-  it.fails('اجرای مجدد همان idempotencyKey ردیف تکراری نمی‌سازد (شکاف پذیرش)', async () => {
+  it('اجرای مجدد همان idempotencyKey ردیف تکراری نمی‌سازد', async () => {
     const { account, repo } = await seedAccount();
     const movementRepo = new InMemoryMetalMovementRepository();
     const deps = {
@@ -254,8 +267,8 @@ describe('پذیرش فاز ۶ — معیار ۳: idempotent movement با idemp
       postedBy: 'u1',
       idempotencyKey: 'key-1',
     };
-    const first = await postMovement(deps, input as never);
-    const second = await postMovement(deps, input as never);
+    const first = await postMovement(deps, input);
+    const second = await postMovement(deps, input);
     expect(second.id).toBe(first.id);
     const movements = await listMovements(
       { metalMovementRepository: movementRepo },
@@ -263,10 +276,8 @@ describe('پذیرش فاز ۶ — معیار ۳: idempotent movement با idemp
     );
     expect(movements).toHaveLength(1);
   });
-});
 
-describe('پذیرش فاز ۶ — معیار ۵: ممنوعیت موجودی منفی', () => {
-  it('رفتار فعلی: computeBalance موجودی منفی را مجاز می‌داند (مستندسازی)', async () => {
+  it('استفاده مجدد از کلید برای payload متفاوت تعارض می‌دهد', async () => {
     const { account, repo } = await seedAccount();
     const movementRepo = new InMemoryMetalMovementRepository();
     const deps = {
@@ -274,17 +285,19 @@ describe('پذیرش فاز ۶ — معیار ۵: ممنوعیت موجودی م
       metalMovementRepository: movementRepo,
       idGenerator: sequentialIds(),
     };
-    await postMovement(deps, { organizationId: ORG_A, accountId: account.id, direction: 'debit', weightG: '40', fineness: 750, reason: 'purchase', referenceType: 'manual', postedBy: 'u1' });
-    await postMovement(deps, { organizationId: ORG_A, accountId: account.id, direction: 'credit', weightG: '100', fineness: 750, reason: 'sale', referenceType: 'manual', postedBy: 'u1' });
-    const balance = await getBalance(
-      { metalAccountRepository: repo, metalMovementRepository: movementRepo },
-      { organizationId: ORG_A, accountId: account.id },
-    );
-    expect(balance.weightG).toBe('-60');
-    expect(balance.fineGoldEquivalentG).toBe('-45');
+    const input = {
+      organizationId: ORG_A, accountId: account.id, direction: 'debit' as const,
+      weightG: '10', fineness: 750, reason: 'purchase', referenceType: 'manual',
+      postedBy: 'u1', idempotencyKey: 'key-conflict',
+    };
+    await postMovement(deps, input);
+    await expect(postMovement(deps, { ...input, weightG: '11' }))
+      .rejects.toBeInstanceOf(IdempotencyKeyConflictError);
   });
+});
 
-  it.fails('حرکتی که موجودی را منفی می‌کند باید رد شود (شکاف پذیرش)', async () => {
+describe('پذیرش فاز ۶ — معیار ۵: ممنوعیت موجودی منفی', () => {
+  it('حرکتی که موجودی را منفی می‌کند رد می‌شود و دفتر تغییر نمی‌کند', async () => {
     const { account, repo } = await seedAccount();
     const movementRepo = new InMemoryMetalMovementRepository();
     const deps = {
@@ -295,6 +308,12 @@ describe('پذیرش فاز ۶ — معیار ۵: ممنوعیت موجودی م
     await postMovement(deps, { organizationId: ORG_A, accountId: account.id, direction: 'debit', weightG: '40', fineness: 750, reason: 'purchase', referenceType: 'manual', postedBy: 'u1' });
     await expect(
       postMovement(deps, { organizationId: ORG_A, accountId: account.id, direction: 'credit', weightG: '100', fineness: 750, reason: 'sale', referenceType: 'manual', postedBy: 'u1' }),
-    ).rejects.toThrow();
+    ).rejects.toBeInstanceOf(NegativeMetalBalanceError);
+    const balance = await getBalance(
+      { metalAccountRepository: repo, metalMovementRepository: movementRepo },
+      { organizationId: ORG_A, accountId: account.id },
+    );
+    expect(balance.weightG).toBe('40');
+    expect(balance.movementCount).toBe(1);
   });
 });

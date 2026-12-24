@@ -147,6 +147,7 @@ function createPgWriters(trx: Kysely<Database>): PostingWriters {
           reason: movement.reason,
           reference_type: movement.referenceType,
           reference_id: movement.referenceId,
+          idempotency_key: movement.idempotencyKey,
           reversal_of_id: movement.reversalOfId,
           posted_at: movement.postedAt,
           posted_by: movement.postedBy,

@@ -8,6 +8,9 @@
 
 import type { MetalAccount } from '../domain/metal-account.js';
 import type { MetalMovement } from '../domain/movement.js';
+import { computeBalance } from '../domain/metal-account.js';
+import { parseWeightG } from '../domain/weight.js';
+import { IdempotencyKeyConflictError, NegativeMetalBalanceError } from '../domain/errors.js';
 import type {
   MetalAccountRepository,
   MetalMovementRepository,
@@ -51,9 +54,35 @@ export class InMemoryMetalMovementRepository implements MetalMovementRepository 
 
   // متدها به‌صورت own property تعریف می‌شوند تا آزمون append-only
   // (فقط append و خواندن‌ها) سطح عمومی repository را ببیند.
-  append = (movement: MetalMovement): Promise<MetalMovement> => {
+  append = async (movement: MetalMovement): Promise<MetalMovement> => {
+    if (movement.idempotencyKey !== null) {
+      const existing = this.movements.find(
+        (entry) => entry.organizationId === movement.organizationId
+          && entry.accountId === movement.accountId
+          && entry.idempotencyKey === movement.idempotencyKey,
+      );
+      if (existing !== undefined) {
+        const sameRequest = existing.direction === movement.direction
+          && existing.weightG === movement.weightG
+          && existing.fineness === movement.fineness
+          && existing.reason === movement.reason
+          && existing.referenceType === movement.referenceType
+          && existing.referenceId === movement.referenceId
+          && existing.postedBy === movement.postedBy;
+        if (!sameRequest) throw new IdempotencyKeyConflictError();
+        return existing;
+      }
+    }
+
+    const accountMovements = this.movements.filter(
+      (entry) => entry.organizationId === movement.organizationId && entry.accountId === movement.accountId,
+    );
+    const balance = parseWeightG(computeBalance(accountMovements).weightG);
+    const delta = parseWeightG(movement.weightG) * (movement.direction === 'debit' ? 1n : -1n);
+    if (balance + delta < 0n) throw new NegativeMetalBalanceError(movement.accountId);
+
     this.movements.push(movement);
-    return Promise.resolve(movement);
+    return movement;
   };
 
   findById = (organizationId: string, id: string): Promise<MetalMovement | null> => {

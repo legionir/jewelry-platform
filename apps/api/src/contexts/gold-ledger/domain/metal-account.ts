@@ -111,11 +111,11 @@ export interface MetalBalance {
 
 /**
  * محاسبه موجودی حساب از روی حرکات:
- *   weightG = Σ(credit) − Σ(debit)
- *   fineGoldEquivalentG = Σ(credit.fine) − Σ(debit.fine)
+ *   weightG = Σ(debit) − Σ(credit)
+ *   fineGoldEquivalentG = Σ(debit.fine) − Σ(credit.fine)
  *
- * موجودی می‌تواند منفی باشد (مثلاً بدهی فلز به دیگری) و در آن صورت
- * با علامت منفی و بدون float برگردانده می‌شود.
+ * دادهٔ تاریخی ناسازگار ممکن است منفی باشد؛ ثبت حرکت جدیدِ منفی در repository
+ * و قید دیتابیس رد می‌شود.
  */
 export function computeBalance(movements: readonly MetalMovement[]): MetalBalance {
   let weightMicrograms = 0n;
