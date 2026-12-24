@@ -32,6 +32,7 @@ export interface MetalMovementsTable {
   reason: string;
   reference_type: string;
   reference_id: string | null;
+  idempotency_key: string | null;
   reversal_of_id: string | null;
   posted_at: Generated<Date>;
   posted_by: string;
