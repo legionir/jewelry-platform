@@ -15,9 +15,12 @@ const DEV_SECRET = 'dev-only-document-signing-secret';
 export class LocalDocumentStorage implements DocumentStorage {
   private readonly objects = new Map<string, { content: Uint8Array; mimeType: string }>();
   private readonly secret: string;
+  private readonly previousSecret: string | undefined;
 
-  constructor(secret?: string) {
+  constructor(secret?: string, previousSecret?: string) {
     this.secret = secret ?? process.env.DOCUMENT_SIGNING_SECRET ?? this.devSecret();
+    this.previousSecret =
+      previousSecret ?? process.env.DOCUMENT_SIGNING_PREVIOUS_SECRET;
   }
 
   async put(key: string, content: Uint8Array, mimeType: string): Promise<PutResult> {
@@ -56,18 +59,24 @@ export class LocalDocumentStorage implements DocumentStorage {
       if (!Number.isFinite(expires) || Date.now() / 1000 > expires) {
         return false;
       }
-      const expected = this.sign(key, expires);
-      const a = Buffer.from(signature);
-      const b = Buffer.from(expected);
-      if (a.length !== b.length) return false;
-      return timingSafeEqual(a, b);
+      const candidates = [this.secret, ...(this.previousSecret !== undefined ? [this.previousSecret] : [])];
+      return candidates.some((secret) => {
+        const expected = this.signWith(secret, key, expires);
+        const a = Buffer.from(signature);
+        const b = Buffer.from(expected);
+        return a.length === b.length && timingSafeEqual(a, b);
+      });
     } catch {
       return false;
     }
   }
 
   private sign(key: string, expires: number): string {
-    return createHmac('sha256', this.secret).update(`${key}:${expires}`).digest('hex');
+    return this.signWith(this.secret, key, expires);
+  }
+
+  private signWith(secret: string, key: string, expires: number): string {
+    return createHmac('sha256', secret).update(`${key}:${expires}`).digest('hex');
   }
 
   /** مقدار dev فقط در محیط‌های غیر production؛ در production نبودِ secret خطای صریح است. */

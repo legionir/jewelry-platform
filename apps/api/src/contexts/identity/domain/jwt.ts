@@ -74,6 +74,14 @@ export function issueAccessToken(input: {
   };
 }
 
+/** مقایسهٔ timing-safe امضای HMAC؛ طول نامساوی همیشه ناموفق است. */
+function signatureMatches(signingInput: string, signature: string, secret: string): boolean {
+  const expected = sign(signingInput, secret);
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(signature, 'utf8');
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 /** نتیجه اعتبارسنجی access token. */
 export type VerifyAccessTokenResult =
   | { ok: true; claims: AccessTokenClaims }
@@ -87,6 +95,7 @@ export function verifyAccessToken(
   token: string,
   secret: string,
   now: Date = new Date(),
+  previousSecret?: string,
 ): VerifyAccessTokenResult {
   const parts = token.split('.');
   if (parts.length !== 3) {
@@ -105,11 +114,11 @@ export function verifyAccessToken(
   }
 
   const signingInput = `${encodedHeader}.${encodedPayload}`;
-  const expected = sign(signingInput, secret);
-  const a = Buffer.from(expected, 'utf8');
-  const b = Buffer.from(signature, 'utf8');
-  if (a.length !== b.length || !timingSafeEqual(a, b)) {
-    return { ok: false, reason: 'bad_signature' };
+  if (!signatureMatches(signingInput, signature, secret)) {
+    // پنجرهٔ چرخش: توکن‌های صادرشده با secret قبلی تا انقضای کوتاه‌مدت پذیرفته می‌شوند.
+    if (previousSecret === undefined || !signatureMatches(signingInput, signature, previousSecret)) {
+      return { ok: false, reason: 'bad_signature' };
+    }
   }
 
   let claims: AccessTokenClaims;

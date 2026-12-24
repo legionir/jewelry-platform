@@ -42,4 +42,12 @@ describe('parseEnv — الزام کلیدها در production (API-B-04)', () =
     const env = parseEnv({ ...rest, NODE_ENV: 'development' });
     expect(env.DOCUMENT_SIGNING_SECRET).toBeUndefined();
   });
+
+  it('secretهای قبلی چرخش اگر تنظیم شوند حداقل ۳۲ کاراکتر می‌خواهند', () => {
+    expect(() => parseEnv({ ...base, JWT_PREVIOUS_SECRET: 'short' })).toThrow(/JWT_PREVIOUS_SECRET/);
+    expect(() => parseEnv({ ...base, DOCUMENT_SIGNING_PREVIOUS_SECRET: 'short' })).toThrow(/DOCUMENT_SIGNING_PREVIOUS_SECRET/);
+    const env = parseEnv({ ...base, JWT_PREVIOUS_SECRET: 'p'.repeat(40), DOCUMENT_SIGNING_PREVIOUS_SECRET: 'q'.repeat(40) });
+    expect(env.JWT_PREVIOUS_SECRET).toBe('p'.repeat(40));
+    expect(env.DOCUMENT_SIGNING_PREVIOUS_SECRET).toBe('q'.repeat(40));
+  });
 });

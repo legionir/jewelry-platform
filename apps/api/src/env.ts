@@ -38,6 +38,12 @@ const envSchema = z.object({
     .string()
     .min(32, { message: 'JWT_SECRET must be at least 32 characters long' }),
 
+  /** secret قبلی JWT فقط در پنجرهٔ چرخش (برای پذیرش توکن‌های صادرشده با کلید قدیمی). */
+  JWT_PREVIOUS_SECRET: z
+    .string()
+    .min(32, { message: 'JWT_PREVIOUS_SECRET must be at least 32 characters long' })
+    .optional(),
+
   /** secret (pepper) برای هش کردن کد OTP؛ هرگز در DB ذخیره نمی‌شود. */
   OTP_SECRET: z
     .string()
@@ -54,6 +60,8 @@ const envSchema = z.object({
    * در production الزامی است؛ مقدار dev فقط در محیط‌های غیر production استفاده می‌شود.
    */
   DOCUMENT_SIGNING_SECRET: z.string().min(32).optional(),
+  /** secret قبلی امضای اسناد فقط در پنجرهٔ چرخش؛ برای اعتبارسنجی لینک‌های قدیمی. */
+  DOCUMENT_SIGNING_PREVIOUS_SECRET: z.string().min(32).optional(),
   /** نمایش Swagger UI؛ پیش‌فرض در پروداکشن خاموش است. */
   SWAGGER_ENABLED: z
     .string()

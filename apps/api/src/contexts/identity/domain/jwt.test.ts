@@ -72,4 +72,16 @@ describe('issueAccessToken / verifyAccessToken', () => {
       reason: 'malformed',
     });
   });
+
+  it('پنجرهٔ چرخش: توکن کلید قبلی فقط با previousSecret پذیرفته می‌شود و پس از حذف آن رد می‌شود', () => {
+    const newer = 'new-jwt-secret-that-is-long-enough-0001';
+    const older = 'old-jwt-secret-that-is-long-enough-0002';
+    const { token: oldToken } = issueAccessToken({ userId: 'u2', phone: '09120000000', secret: older, now: NOW });
+    const { token: newToken } = issueAccessToken({ userId: 'u3', phone: '09120000001', secret: newer, now: NOW });
+    expect(verifyAccessToken(oldToken, newer, NOW).ok).toBe(false);
+    expect(verifyAccessToken(oldToken, newer, NOW, older).ok).toBe(true);
+    expect(verifyAccessToken(newToken, newer, NOW, older).ok).toBe(true);
+    // پایان پنجره: previous حذف می‌شود و توکن قدیمی دیگر پذیرفته نیست.
+    expect(verifyAccessToken(oldToken, newer, NOW).ok).toBe(false);
+  });
 });
