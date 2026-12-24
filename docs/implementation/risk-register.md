@@ -12,3 +12,8 @@
 | R8 | نسخه‌های Angular/Node در زمان اجرا تغییر کنند | نیاز به ارتقا/lockfile جدید | متوسط | متوسط | کنترل منابع رسمی در آغاز هر فاز و ثبت در versions.md |
 | R9 | سقف ۶۰۰ خط فایل رعایت نشود | بدهی ساختاری | متوسط | کم | CI gate با check-file-lines.mjs + fixture fail |
 | R10 | وابستگی به منابع خبری ثانویه برای قوانین | فعال‌سازی قاعده نادرست | متوسط | بالا | قاعده از خبر فعال نشود؛ فقط منبع رسمی + تاریخ اجرا |
+
+| R11 | دفتر طلا: هم‌زمانی/اجرای trigger روی PostgreSQL واقعی هنوز در CI تأیید نشده | ثبت دوباره یا برداشت بیش از مانده | متوسط | بالا | اجرای migration 049 و تست idempotency/overdraw با role `jip_app` در CI؛ عدم انتشار تا سبزشدن gate |
+| R12 | callback پرداخت هنوز provider-agnostic است و امضای واقعی/credential ندارد | callback جعلی یا تأیید مبلغ از adapter ناموثوق | بالا | بسیار بالا | نگه‌داشتن blocker باز؛ پیاده‌سازی adapter رسمی و امضا فقط با قرارداد provider، secrets و sandbox tests |
+| R13 | `main` سه commit یکتا و workflow متفاوت دارد | حذف ناخواستهٔ history یا برگشت CI ناقص | متوسط | بالا | integration PR مجزا، حفظ merge history، حل conflict با حفظ master gates و اجرای کامل CI |
+| R14 | shared Redis، dashboard/alerts و staging/SLO موجود نیستند | رفتار چندنمونه‌ای و آمادگی عملیات اثبات‌نشده | بالا | بالا | blocker عملیاتی باقی بماند؛ از نتایج in-memory/load smoke برای بستن استفاده نشود |
