@@ -9,6 +9,7 @@
  */
 
 import type { SmsProvider } from '../application/ports.js';
+import { SmsProviderUnavailableError } from '../domain/errors.js';
 
 /** پیاده‌سازی ساختگی برای dev/test: کد در حافظه + لاگ کنسول. */
 export class FakeSmsProvider implements SmsProvider {
@@ -76,13 +77,25 @@ export class HttpSmsProvider implements SmsProvider {
         signal: controller.signal,
       });
       if (!res.ok) {
-        throw new Error(`[sms:${this.options.provider}] HTTP ${res.status}`);
+        throw new SmsProviderUnavailableError(
+          this.options.provider,
+          `HTTP ${res.status}`,
+        );
       }
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw new Error(`[sms:${this.options.provider}] timeout after ${timeoutMs}ms`);
+      if (error instanceof SmsProviderUnavailableError) {
+        throw error;
       }
-      throw error;
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new SmsProviderUnavailableError(
+          this.options.provider,
+          `timeout after ${timeoutMs}ms`,
+        );
+      }
+      throw new SmsProviderUnavailableError(
+        this.options.provider,
+        error instanceof Error ? error.message : String(error),
+      );
     } finally {
       clearTimeout(timer);
     }

@@ -8,6 +8,7 @@
  */
 
 import type { PaymentGateway } from '../application/ports.js';
+import { PaymentGatewayUnavailableError } from '../domain/errors.js';
 import { FakePaymentGateway } from './fake-payment-gateway.js';
 
 /** تنظیمات درگاه HTTP. */
@@ -43,14 +44,26 @@ export class HttpPaymentGateway implements PaymentGateway {
         signal: controller.signal,
       });
       if (!res.ok) {
-        throw new Error(`[payment:${this.options.provider}] HTTP ${res.status}`);
+        throw new PaymentGatewayUnavailableError(
+          this.options.provider,
+          `HTTP ${res.status}`,
+        );
       }
       return (await res.json()) as unknown;
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw new Error(`[payment:${this.options.provider}] timeout after ${timeoutMs}ms`);
+      if (error instanceof PaymentGatewayUnavailableError) {
+        throw error;
       }
-      throw error;
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new PaymentGatewayUnavailableError(
+          this.options.provider,
+          `timeout after ${timeoutMs}ms`,
+        );
+      }
+      throw new PaymentGatewayUnavailableError(
+        this.options.provider,
+        error instanceof Error ? error.message : String(error),
+      );
     } finally {
       clearTimeout(timer);
     }
@@ -67,7 +80,10 @@ export class HttpPaymentGateway implements PaymentGateway {
       amountRial: invoice.amountRial,
     })) as { gatewayRef?: string; redirectUrl?: string };
     if (typeof result.gatewayRef !== 'string' || result.gatewayRef.length === 0) {
-      throw new Error(`[payment:${this.options.provider}] پاسخ نامعتبر: gatewayRef`);
+      throw new PaymentGatewayUnavailableError(
+        this.options.provider,
+        'پاسخ نامعتبر: gatewayRef',
+      );
     }
     return {
       gatewayRef: result.gatewayRef,
@@ -85,8 +101,16 @@ export class HttpPaymentGateway implements PaymentGateway {
       paymentId?: string;
       amountRial?: number;
     };
-    if (typeof result.succeeded !== 'boolean' || typeof result.paymentId !== 'string' || typeof result.amountRial !== 'number') {
-      throw new Error(`[payment:${this.options.provider}] پاسخ نامعتبر: verify`);
+    if (
+      typeof result.succeeded !== 'boolean' ||
+      typeof result.paymentId !== 'string' ||
+      typeof result.amountRial !== 'number' ||
+      Number.isFinite(result.amountRial) === false
+    ) {
+      throw new PaymentGatewayUnavailableError(
+        this.options.provider,
+        'پاسخ نامعتبر: verify',
+      );
     }
     return {
       succeeded: result.succeeded,

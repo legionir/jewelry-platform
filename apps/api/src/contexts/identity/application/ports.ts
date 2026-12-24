@@ -53,6 +53,8 @@ export interface OtpRepository {
   incrementAttempts(id: string): Promise<number>;
   /** تعداد challengeهای صادرشده برای شماره در بازه زمانی (برای rate limit). */
   countRecent(phone: string, purpose: string, since: Date): Promise<number>;
+  /** حذف یک challenge (برای rollback وقتی ارسال پیامک شکست خورد). */
+  deleteById(id: string): Promise<void>;
   deleteForPhone(phone: string): Promise<void>;
 }
 

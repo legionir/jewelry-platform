@@ -13,7 +13,7 @@ import {
   generateOtpCode,
   hashOtpCode,
 } from '../domain/otp.js';
-import { InvalidPhoneError } from '../domain/errors.js';
+import { InvalidPhoneError, SmsProviderUnavailableError } from '../domain/errors.js';
 import { enforceOtpRequestLimit } from './rate-limit.js';
 import type { Clock, IdGenerator, OtpRepository, SmsProvider } from './ports.js';
 
@@ -94,8 +94,9 @@ export async function requestOtp(
   const codeHash = hashOtpCode(code, deps.otpSecret);
   const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
 
+  const challengeId = deps.idGenerator.generate();
   await deps.otpRepository.create({
-    id: deps.idGenerator.generate(),
+    id: challengeId,
     phone,
     codeHash,
     purpose: LOGIN_OTP_PURPOSE,
@@ -104,7 +105,20 @@ export async function requestOtp(
   });
 
   // ارسال کد خام فقط از طریق provider؛ در FakeSmsProvider برای dev/test نگه داشته می‌شود.
-  await deps.smsProvider.sendOtp(phone, code);
+  // اگر ارسال شکست بخورد، چالش ساخته‌شده باید rollback شود تا نه کد یتیمی باقی بماند
+  // و نه سهمیهٔ rate-limit کاربر بیدلیل مصرف شود.
+  try {
+    await deps.smsProvider.sendOtp(phone, code);
+  } catch (error) {
+    await deps.otpRepository.deleteById(challengeId);
+    if (error instanceof SmsProviderUnavailableError) {
+      throw error;
+    }
+    throw new SmsProviderUnavailableError(
+      'sms',
+      error instanceof Error ? error.message : 'ارسال پیامک ناموفق بود.',
+    );
+  }
 
   const output: RequestOtpOutput = { phone, expiresInSec: Math.floor(OTP_TTL_MS / 1000) };
   if (deps.exposeDevCode === true) {

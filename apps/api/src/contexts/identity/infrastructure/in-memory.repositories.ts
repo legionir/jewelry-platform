@@ -137,6 +137,10 @@ export class InMemoryOtpRepository implements OtpRepository {
     return attempts;
   }
 
+  async deleteById(id: string): Promise<void> {
+    this.challenges.delete(id);
+  }
+
   async deleteForPhone(phone: string): Promise<void> {
     for (const [id, challenge] of this.challenges) {
       if (challenge.phone === phone) this.challenges.delete(id);

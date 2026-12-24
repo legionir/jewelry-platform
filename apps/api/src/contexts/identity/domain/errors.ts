@@ -64,3 +64,15 @@ export class UnauthorizedError extends IdentityError {
     super('UNAUTHORIZED', 'احراز هویت لازم است.', 401);
   }
 }
+
+/** ارائه‌دهنده پیامک بیرونی در دسترس نیست یا پاسخ نامعتبر داد (502). */
+export class SmsProviderUnavailableError extends IdentityError {
+  constructor(provider: string, reason: string) {
+    super(
+      'SMS_PROVIDER_UNAVAILABLE',
+      `ارائه‌دهنده پیامک ${provider} در دسترس نیست: ${reason}`,
+      502,
+    );
+    this.name = 'SmsProviderUnavailableError';
+  }
+}

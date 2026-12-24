@@ -47,29 +47,68 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
+interface RecordedAdapterRequest {
+  url: string;
+  authorization: string | undefined;
+  body: Record<string, unknown>;
+}
+
 describe('compliance P13.21 — HTTP adapters', () => {
   let server: Server;
   let baseUrl = '';
+  const recorded: RecordedAdapterRequest[] = [];
 
   beforeAll(async () => {
     server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
       const url = req.url ?? '/';
+      if (req.method === 'POST' && url.startsWith('/slow/')) {
+        // عمداً پاسخ نمی‌دهیم تا timeout سمت adapter واقعاً فعال شود.
+        return;
+      }
+      if (req.method === 'GET' && url.startsWith('/slow/')) {
+        return;
+      }
+      if (req.method === 'POST' && url.startsWith('/badshape/')) {
+        await readBody(req);
+        sendJson(res, 200, { rate: 12 });
+        return;
+      }
+      if (req.method === 'POST' && url.startsWith('/badpayload/')) {
+        await readBody(req);
+        sendJson(res, 200, ['not', 'an', 'object']);
+        return;
+      }
       if (req.method === 'GET' && url === '/health') {
         sendJson(res, 200, { ok: true });
         return;
       }
-      if (req.method === 'POST' && url === '/send') {
-        await readBody(req);
+      if (req.method === 'POST' && url.endsWith('/send')) {
+        const body = await readBody(req);
+        recorded.push({
+          url,
+          authorization: req.headers['authorization'] as string | undefined,
+          body,
+        });
         sendJson(res, 200, { accepted: true, providerMessageId: 'sms-1' });
         return;
       }
-      if (req.method === 'POST' && url === '/charge') {
-        await readBody(req);
+      if (req.method === 'POST' && url.endsWith('/charge')) {
+        const body = await readBody(req);
+        recorded.push({
+          url,
+          authorization: req.headers['authorization'] as string | undefined,
+          body,
+        });
         sendJson(res, 200, { accepted: true, transactionId: 'pay-1' });
         return;
       }
-      if (req.method === 'POST' && url === '/quote') {
+      if (req.method === 'POST' && url.endsWith('/quote')) {
         const body = await readBody(req);
+        recorded.push({
+          url,
+          authorization: req.headers['authorization'] as string | undefined,
+          body,
+        });
         if (typeof body['currency'] === 'string') {
           if (body['currency'] === 'BAD') {
             sendJson(res, 200, { rate: 'abc' });
@@ -79,9 +118,6 @@ describe('compliance P13.21 — HTTP adapters', () => {
           return;
         }
         sendJson(res, 200, { taxAmount: '90.00', rate: '0.09' });
-        return;
-      }
-      if (req.method === 'POST' && url === '/slow') {
         return;
       }
       sendJson(res, 404, { error: 'not found' });
@@ -132,11 +168,56 @@ describe('compliance P13.21 — HTTP adapters', () => {
     });
   });
 
-  it('timeout به ADAPTER_INVOCATION_FAILED نگاشت می‌شود', async () => {
+  it('timeout واقعی به ADAPTER_INVOCATION_FAILED (۵۰۲) نگاشت می‌شود', async () => {
     const slow = new HttpTaxAdapter({ provider: 'slow', baseUrl: baseUrl + '/slow', timeoutMs: 50 });
     await expect(
       slow.quote({ organizationId: ORG, taxableAmount: '1.00' }),
-    ).rejects.toMatchObject({ code: 'ADAPTER_INVOCATION_FAILED' });
+    ).rejects.toMatchObject({ code: 'ADAPTER_INVOCATION_FAILED', statusCode: 502 });
+    await expect(
+      slow.quote({ organizationId: ORG, taxableAmount: '1.00' }),
+    ).rejects.toThrowError(/timeout/);
+  });
+
+  it('قرارداد سیم adapterها: مسیر، متد POST، Bearer و بدنهٔ JSON دقیق', async () => {
+    recorded.length = 0;
+    const sms = new HttpSmsAdapter({ provider: 'smsir', baseUrl, apiKey: 'key-s' });
+    const payment = new HttpPaymentAdapter({ provider: 'zarinpal', baseUrl, apiKey: 'key-p' });
+    const rate = new HttpRateAdapter({ provider: 'gold', baseUrl });
+    const tax = new HttpTaxAdapter({ provider: 'tax', baseUrl, apiKey: 'key-t' });
+    await sms.send({ to: '09121234567', text: 'سلام' });
+    await payment.charge({ amount: '100.00', currency: 'IRT', reference: 'r-9' });
+    await rate.quote({ currency: 'XAU' });
+    await tax.quote({ organizationId: ORG, taxableAmount: '1000.00' });
+    expect(recorded).toEqual([
+      {
+        url: '/send',
+        authorization: 'Bearer key-s',
+        body: { to: '09121234567', text: 'سلام' },
+      },
+      {
+        url: '/charge',
+        authorization: 'Bearer key-p',
+        body: { amount: '100.00', currency: 'IRT', reference: 'r-9' },
+      },
+      { url: '/quote', authorization: undefined, body: { currency: 'XAU' } },
+      {
+        url: '/quote',
+        authorization: 'Bearer key-t',
+        body: { organizationId: ORG, taxableAmount: '1000.00' },
+      },
+    ]);
+  });
+
+  it('پاسخ نامعتبر ارائه‌دهنده: نرخ غیرعددی INVALID_RATE_VALUE و شکل غیرشیء AdapterInvocationError', async () => {
+    const badRate = new HttpRateAdapter({ provider: 'gold', baseUrl: baseUrl + '/badshape' });
+    await expect(badRate.quote({ currency: 'XAU' })).rejects.toMatchObject({
+      code: 'INVALID_RATE_VALUE',
+    });
+    const nonObject = new HttpRateAdapter({ provider: 'gold', baseUrl: baseUrl + '/badpayload' });
+    await expect(nonObject.quote({ currency: 'XAU' })).rejects.toMatchObject({
+      code: 'ADAPTER_INVOCATION_FAILED',
+      statusCode: 502,
+    });
   });
 
   it('factory: پیش‌فرض fake، واقعی بدون baseUrl خطا، ناشناخته خطا', () => {

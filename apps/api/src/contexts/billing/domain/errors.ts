@@ -128,3 +128,15 @@ export class SubscriptionInactiveError extends BillingError {
     );
   }
 }
+
+/** درگاه پرداخت بیرونی در دسترس نیست یا پاسخ نامعتبر داد (502). */
+export class PaymentGatewayUnavailableError extends BillingError {
+  constructor(provider: string, reason: string) {
+    super(
+      'PAYMENT_GATEWAY_UNAVAILABLE',
+      `درگاه پرداخت ${provider} در دسترس نیست یا پاسخ نامعتبر داد: ${reason}`,
+      502,
+    );
+    this.name = 'PaymentGatewayUnavailableError';
+  }
+}

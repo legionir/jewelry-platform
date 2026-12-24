@@ -270,3 +270,10 @@
 - قرارداد `total/limit/offset/hasMore` و سازگاری بدون `limit/offset` (کل فهرست، `limit=null`، `offset=0`، `hasMore=false`) روی ۱۸ endpoint فهرست از مسیر HTTP واقعی تست شد؛ `limit>500` در اعتبارسنجی route → ۴۰۰ و clamp در `sliceList` جداگانه تست شد.
 - `pagination.contract.routes.test.ts` (۱۹ تست) + assertهای واحد `sliceList`؛ بدون تغییر رفتار تولیدی.
 - **وضعیت ۲.۴:** کد/تست ✅ (CI روی همان SHA).
+
+## D-61 — ۲.۵: قرارداد واقعی providerهای بیرونی و نگاشت خطای دامنه‌ای بدون دادهٔ ناقص (فایل تفصیلی: `decisions/D-61.fa.md`)
+- `HttpPaymentGateway` (billing): قرارداد سیم `POST /payment-intents`، `/payment-verify`، `/payment-refund` با Bearer اختیاری؛ هر خطای HTTP/timeout/پاسخ نامعتبر → `PaymentGatewayUnavailableError` (`PAYMENT_GATEWAY_UNAVAILABLE`، ۵۰۲)؛ شکست درگاه در `initiatePaymentUseCase` هیچ پرداخت نیمه‌کاره‌ای ثبت نمی‌کند.
+- `HttpSmsProvider` (identity): قرارداد `POST /send` با متن حاوی کد؛ HTTP غیر-2xx/timeout → `SmsProviderUnavailableError` (`SMS_PROVIDER_UNAVAILABLE`، ۵۰۲)؛ در `requestOtp` شکست ارسال چالش ساخته‌شده را با `deleteById` (پورت/دو پیاده‌سازی) rollback می‌کند تا چالش یتیم و مصرف سهمیهٔ rate-limit رخ ندهد.
+- آداپترهای compliance: قرارداد سیم چهار adapter تست شد؛ timeout واقعی (سرور بدون پاسخ) و پاسخ نامعتبر → `ADAPTER_INVOCATION_FAILED` ۵۰۲؛ نرخ غیرعددی → `INVALID_RATE_VALUE`.
+- تست‌ها: `billing/infrastructure/payment-gateway.contract.test.ts` (۶)، `identity/infrastructure/sms-provider.contract.test.ts` (۴)، `compliance/http-adapters.test.ts` (۹) — مجموعاً ۱۹ تست؛ کل API ۱۰۵ فایل/۷۰۹ تست pass؛ typecheck/lint ۰ error/check:lines ✅.
+- **وضعیت ۲.۵:** کد/تست/CI ✅؛ **باز (وابسته بیرونی):** اجرای زندهٔ SMS/درگاه/نرخ طلا با credential واقعی و امضای webhook. ✅ نمی‌شود.
