@@ -320,3 +320,21 @@
 - راستی‌آزمایی: typecheck، lint (۰ خطا/۴۲ هشدار موجود)، check:ds/theme/colors/lines/locale/a11y/context/audit/secrets، `ng build` هر شش اپ، `pnpm test` سبز.
 - **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۸۷ کنترل خام در ۲۵ فایل در چهار اپ، `form-row`/`state-loading`/`btn-primary` و ۳۰ بلوک استایل صفحه‌ای.
 - تأیید زندهٔ CI روی `271c4e0e0c4c91b5d6ee2cfb2f2659346325fc15`: CI `51600941494`، Redis `51600941530`، Migrations `51600941805`، RLS `51600941462`، Security `51600941411` همگی success (کد/تست/CI این گام ✅؛ خود ۳.۴ 🟡).
+
+## D-68 — ۳.۴ گام ۵: مهاجرت کامل `wholesaler-web` به کنترل‌های DS (فایل تفصیلی: `decisions/D-68.fa.md`)
+- هر ۵ صفحهٔ wholesaler-web (۳۹ کنترل خام → ۰): RFQs، sales-orders، quotations (پیش‌فرض RFQ)، shipments (select هر ردیف با `rowStatus`/`setRowStatus`)، purchase-orders (رسید جزئی از سیگنال‌ها)؛ draftها پس از افزودن پاک می‌شوند.
+- ratchet: `rawFormControls` ۸۷/۲۵ → **۴۸/۲۰**؛ ۱ تست جدید در `tools/check-ds-adoption.test.mjs` (`test:tools` ۱۹/۱۹)؛ build/typecheck/lint/test/gateها سبز.
+- تأیید زندهٔ CI روی `78692a29f174755870711fcf11b621635c6d3206`: CI `51603085289`، Redis `51603085189`، Migrations `51603085194`، RLS `51603085180`، Security `51603085219` همگی success.
+- **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۴۸ کنترل در ۲۰ فایل (platform-admin ۲۷/۱۰، consumer ۱۷/۶، manufacturer ۴/۴).
+
+## D-69 — ۳.۴ گام ۶: `type="date"` در `jip-input` و مهاجرت کامل `platform-admin-web` (فایل تفصیلی: `decisions/D-69.fa.md`)
+- DS: `InputType` با `'date'` گسترش یافت. هر ۱۰ صفحهٔ platform-admin-web (۲۷ کنترل خام → ۰): audit، billing-reports (دو `jip-input type="date"`)، invoices-list، plan-form (select دوره + دکمهٔ لغو `jip-button`)، providers (select هر ردیف با `rowStatuses`)، subscription-detail، subscriptions-list (checkbox آزمایشی → `jip-checkbox`)، support (draft سیگنالی هر تیکت)، tenants.
+- ratchet: `rawFormControls` ۴۸/۲۰ → **۲۱/۱۰**؛ ۱ تست جدید (`test:tools` ۲۰/۲۰)؛ build/typecheck/lint/test/gateها سبز.
+- تأیید زندهٔ CI روی `537b7b0724515a1d15e9ed7288dd3f6c2429a816`: CI `51603624964`، Redis `51603624893`، Migrations `51603624924`، RLS `51603624972`، Security `51603624992` همگی success.
+- **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۲۱ کنترل در ۱۰ فایل (consumer ۱۷/۶، manufacturer ۴/۴).
+
+## D-70 — ۳.۴ گام ۷: مهاجرت `consumer-web` و `manufacturer-web`؛ صفر شدن کنترل‌های خام فرم (فایل تفصیلی: `decisions/D-70.fa.md`)
+- DS: `jip-button` ورودی `ariaLabel` گرفت (انتقال به `aria-label` دکمهٔ داخلی).
+- consumer-web (۱۷/۶ → ۰): catalog (search + `jip-select` خانواده)، product-detail (بندانگشتی‌ها → `jip-button` با `[active]`/`[ariaLabel]`)، favorites، inquiry (`jip-textarea`، `jip-checkbox`، پاسخ هر ردیف از `answerDrafts`)، seller-detail، sellers. manufacturer-web (۴/۴ → ۰): job-ticket-detail (`jip-input type="number"` با `returnQuantities` هر خط)، work-order-detail (`jip-select` با `karigarOptions()`)، دو دکمهٔ لغو → `jip-button`.
+- ratchet: `rawFormControls` ۲۱/۱۰ → **۰/۰**؛ ۱ تست جدید (`test:tools` ۲۱/۲۱)؛ build/typecheck/lint/test/gateها سبز.
+- **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۳۰ بلوک استایل صفحه‌ای و `form-row` ۶۸/۳۲، `state-loading` ۳۶/۳۱، `btn-primary` ۲/۲.
