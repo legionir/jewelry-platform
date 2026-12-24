@@ -12,7 +12,6 @@ import { KARIGAR_TYPE_LABEL, OPERATION_TYPE_OPTIONS, RATE_UNIT_OPTIONS, OPERATIO
   standalone: true,
   imports: [CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, SelectComponent, InputComponent, TableComponent],
   templateUrl: './karigar-detail.component.html',
-  styleUrl: './karigar-detail.component.scss',
 })
 export class KarigarDetailComponent {
   private readonly api = inject(ProductionApiService);

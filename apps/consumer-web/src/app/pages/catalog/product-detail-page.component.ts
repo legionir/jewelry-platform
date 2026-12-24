@@ -21,7 +21,6 @@ import type { PublicCatalogView, PublicProductImage } from '../../core/catalog-p
   standalone: true,
   imports: [CommonModule, RouterLink, ButtonComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent, TableComponent],
   templateUrl: './product-detail-page.component.html',
-  styleUrl: './product-detail-page.component.scss',
   host: { dir: 'rtl' },
 })
 export class ProductDetailPageComponent implements OnInit {

@@ -13,7 +13,6 @@ import { PermissionService, ProductionPermissions } from '../../core/permission.
   standalone: true,
   imports: [CommonModule, RouterLink, TableComponent, AlertComponent, SelectComponent],
   templateUrl: './production-orders-list.component.html',
-  styleUrl: './production-orders-list.component.scss',
 })
 export class ProductionOrdersListComponent {
   private readonly api = inject(ProductionApiService);

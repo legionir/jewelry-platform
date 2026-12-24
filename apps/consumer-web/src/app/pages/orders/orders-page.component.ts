@@ -43,7 +43,6 @@ const STATUS_LABELS: Record<ConsumerOrder['status'], string> = {
       }
     </section>
   `,
-  styleUrl: './orders-page.component.scss',
 })
 export class OrdersPageComponent implements OnInit {
   private readonly api = inject(ConsumerOrdersApiService);

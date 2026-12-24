@@ -1,0 +1,276 @@
+/*!
+ * @jip/design-system-angular — page-utilities (global layer, bridge)
+ *
+ * ابزارهای صفحه‌ای مشترک (ورودی، نوار فیلتر، جزئیات، کارت سفارش، پنل عکس و ...)
+ * که از بلوک‌های استایل صفحه‌ای بیرون کشیده شده‌اند. فقط توکن‌های معنایی.
+ */
+/* ---------- Helpers used by migrated pages (DS components + bridge) ---------- */
+body.jip-app .state-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  min-block-size: 4rem;
+}
+body.jip-app .grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+body.jip-app .total {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+body.jip-app .badge,
+body.jip-app .badge-ok {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 2px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-sunken);
+  color: var(--color-on-surface-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+body.jip-app .badge-ok {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  border-color: transparent;
+  font-weight: var(--font-weight-medium);
+}
+body.jip-app .preview {
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-sunken);
+}
+body.jip-app .link {
+  color: var(--color-primary-strong);
+}
+
+/* ---------- Auth shell ---------- */
+body.jip-app .login-wrap {
+  min-block-size: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--color-surface-sunken);
+}
+body.jip-app .login-card { display: block; inline-size: min(420px, 100%); }
+body.jip-app .login-wrap form { display: grid; gap: var(--space-3); }
+body.jip-app .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+body.jip-app .chip {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-xs);
+}
+body.jip-app .photos-panel {
+  padding: var(--space-3);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+body.jip-app .gallery figure { margin: 0; display: grid; gap: var(--space-1); }
+body.jip-app .gallery img {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+body.jip-app .gallery figcaption {
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  word-break: break-all;
+}
+body.jip-app .modal-field { display: grid; gap: var(--space-1); margin: 0; }
+body.jip-app .modal-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  margin-block-start: var(--space-4);
+}
+body.jip-app .modal-grid { display: grid; gap: var(--space-3); }
+
+/* ---------- Bridge: page layout utilities migrated out of page style blocks (3.4 step 8) ---------- */
+body.jip-app .catalog-page,
+body.jip-app .detail-page { padding: var(--space-4); }
+body.jip-app .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3);
+}
+body.jip-app .thumb {
+  inline-size: 100%;
+  block-size: 10rem;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  display: block;
+}
+body.jip-app .pager { display: flex; gap: var(--space-3); align-items: center; }
+body.jip-app .detail-page .gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  max-inline-size: 28rem;
+}
+body.jip-app .detail-page .gallery .main {
+  inline-size: 100%;
+  max-block-size: 22rem;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  display: block;
+}
+body.jip-app .thumbs { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+body.jip-app .thumb-btn { padding: 0; border: 2px solid transparent; }
+body.jip-app .thumb-btn.jip-button--active { border-color: var(--color-primary); }
+body.jip-app .thumb-btn img {
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  display: block;
+}
+body.jip-app .variants {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  display: grid;
+  gap: var(--space-1);
+}
+body.jip-app .filters { margin-block-end: var(--space-4); max-inline-size: 320px; }
+body.jip-app .subtitle {
+  margin: 0 0 var(--space-2);
+  color: var(--color-on-surface-muted);
+  font-size: var(--font-size-sm);
+}
+body.jip-app .details {
+  margin: 0 0 var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+body.jip-app .details .row,
+body.jip-app .details > .row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  align-items: stretch;
+  border-block-end: 1px solid var(--color-border);
+}
+body.jip-app .details .row:last-child { border-block-end: 0; }
+body.jip-app .details dt {
+  flex: 0 0 180px;
+  padding: var(--space-3) var(--space-4);
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-surface-sunken);
+}
+body.jip-app .details dd { margin: 0; padding: var(--space-3) var(--space-4); flex: 1; }
+body.jip-app .form { display: grid; gap: var(--space-4); }
+body.jip-app .return-cell,
+body.jip-app .op-actions { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+body.jip-app .rate-row,
+body.jip-app .issue-row,
+body.jip-app .close-row,
+body.jip-app .ticket-row { display: flex; gap: var(--space-4); align-items: flex-end; flex-wrap: wrap; }
+body.jip-app .rate-row jip-input,
+body.jip-app .rate-row jip-select,
+body.jip-app .issue-row jip-input,
+body.jip-app .close-row jip-input,
+body.jip-app .ticket-row jip-input { flex: 1; min-inline-size: 140px; max-inline-size: 400px; }
+body.jip-app .issue-form,
+body.jip-app .close-form,
+body.jip-app .rate-form,
+body.jip-app .ticket-form,
+body.jip-app .design-files {
+  margin-block-start: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+body.jip-app .qty-input { inline-size: 5rem; }
+body.jip-app .orders-list { display: grid; gap: var(--space-3); }
+body.jip-app .order-card { display: grid; gap: var(--space-3); }
+body.jip-app .order-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+body.jip-app .order-card .total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  padding-block-start: var(--space-3);
+}
+body.jip-app .order-heading h3 { margin-block-end: var(--space-1); }
+body.jip-app .status {
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-surface-sunken);
+  white-space: nowrap;
+}
+body.jip-app .status.pending { color: var(--color-warning); }
+body.jip-app .items { display: grid; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+body.jip-app .items li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  padding-block: var(--space-1);
+}
+body.jip-app .payment-box {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+body.jip-app .reports {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-2);
+}
+body.jip-app .reports-head { display: grid; gap: var(--space-1); }
+body.jip-app .reports-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: end;
+  padding: var(--space-3);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+body.jip-app .reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+body.jip-app .reports-grid--two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+body.jip-app .kpi-value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-surface);
+  line-height: var(--line-height-heading);
+  overflow-wrap: anywhere;
+}
+body.jip-app .period { margin: 0; font-size: var(--font-size-sm); color: var(--color-on-surface-muted); }
+body.jip-app .retry { display: flex; gap: var(--space-2); }
+@media (max-width: 640px) {
+  body.jip-app .reports { padding: var(--space-3) var(--space-1); }
+  body.jip-app .reports-filter { flex-direction: column; align-items: stretch; }
+  body.jip-app .details .row { flex-direction: column; }
+  body.jip-app .details dt { flex: none; }
+}
+@media (max-width: 600px) {
+  body.jip-app .items li { align-items: flex-start; flex-direction: column; }
+}

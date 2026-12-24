@@ -11,7 +11,6 @@ import { PRODUCTION_ORDER_STATUS_LABEL, productionOrderStatusVariant, PRODUCTION
   standalone: true,
   imports: [RouterModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, FileUploadComponent],
   templateUrl: './production-order-detail.component.html',
-  styleUrls: ['./production-order-detail.component.scss'],
   host: { dir: 'rtl' },
 })
 export class ProductionOrderDetailComponent {

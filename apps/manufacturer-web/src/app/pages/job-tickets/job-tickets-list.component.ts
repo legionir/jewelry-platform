@@ -12,7 +12,6 @@ import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-label
   standalone: true,
   imports: [CommonModule, RouterLink, TableComponent, AlertComponent, SelectComponent],
   templateUrl: './job-tickets-list.component.html',
-  styleUrl: './job-tickets-list.component.scss',
 })
 export class JobTicketsListComponent {
   private readonly api = inject(ProductionApiService);

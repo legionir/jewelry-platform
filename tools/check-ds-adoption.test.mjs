@@ -15,6 +15,9 @@ import {
 } from './check-ds-adoption.mjs';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
+const themeSources = () => ['app-theme.scss', 'page-utilities.scss']
+  .map((f) => readFileSync(join(REPO, 'packages/design-system-angular/src/foundations', f), 'utf8'))
+  .join('\n');
 
 function fixture(tables) {
   const dir = mkdtempSync(join(tmpdir(), 'ds-adoption-'));
@@ -206,7 +209,7 @@ test('consumer-web and manufacturer-web pages use DS controls with signal drafts
 });
 
 test('migrated pages rely on shared DS utilities: login shell, chips, photo panel and modal helpers', () => {
-  const theme = readFileSync(join(REPO, 'packages/design-system-angular/src/foundations/app-theme.scss'), 'utf8');
+  const theme = themeSources();
   for (const sel of ['.login-wrap', '.login-card', '.login-wrap form', '.chips', '.chip', '.photos-panel', '.gallery figure', '.gallery img', '.modal-field', '.modal-actions', '.modal-grid']) {
     assert.ok(theme.includes(`body.jip-app ${sel}`), `shared utility ${sel} must live in app-theme.scss`);
   }
@@ -233,4 +236,28 @@ test('migrated pages rely on shared DS utilities: login shell, chips, photo pane
     assert.equal(baseline.pageStyleBlocks[file], undefined, `${file} must be removed from the pinned baseline`);
   }
   assert.deepEqual(checkAgainstBaseline(styles, baseline.pageStyleBlocks), []);
+});
+
+test('no page-level style blocks remain: page layout utilities live in the DS theme', () => {
+  assert.deepEqual(scanPageStyleBlocks(REPO), {});
+  const baseline = readBaseline(REPO);
+  assert.deepEqual(baseline.pageStyleBlocks, {});
+  const theme = themeSources();
+  for (const sel of ['.details', '.details dt', '.details dd', '.subtitle', '.filters', '.form {', '.thumb', '.pager', '.order-card', '.reports-filter', '.reports-grid', '.kpi-value']) {
+    assert.ok(theme.includes(`body.jip-app ${sel}`), `page utility ${sel} must live in app-theme.scss`);
+  }
+  const pages = [
+    'apps/consumer-web/src/app/pages/catalog/catalog-page.component.ts',
+    'apps/consumer-web/src/app/pages/catalog/product-detail-page.component.ts',
+    'apps/consumer-web/src/app/pages/orders/orders-page.component.ts',
+    'apps/manufacturer-web/src/app/pages/job-tickets/job-ticket-detail.component.ts',
+    'apps/manufacturer-web/src/app/pages/work-orders/work-order-detail.component.ts',
+    'apps/platform-admin-web/src/app/pages/billing-reports/billing-reports.component.ts',
+    'apps/retailer-web/src/app/pages/products/product-detail.component.ts',
+  ];
+  for (const file of pages) {
+    const src = readFileSync(join(REPO, file), 'utf8');
+    assert.ok(!/styleUrl|[^a-z]styles\s*:/.test(src), `${file} must not declare page styles`);
+    assert.ok(!src.includes('.scss'), `${file} must not reference a page stylesheet`);
+  }
 });

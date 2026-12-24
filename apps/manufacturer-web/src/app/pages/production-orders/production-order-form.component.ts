@@ -10,7 +10,6 @@ import { PRODUCTION_PRIORITY_LABEL } from '../status-labels';
   standalone: true,
   imports: [CommonModule, RouterLink, InputComponent, SelectComponent, ButtonComponent, AlertComponent, TextareaComponent, ConfirmDialogComponent],
   templateUrl: './production-order-form.component.html',
-  styleUrl: './production-order-form.component.scss',
 })
 export class ProductionOrderFormComponent {
   private readonly api = inject(ProductionApiService);

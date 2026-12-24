@@ -13,7 +13,6 @@ import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant, OPERATION_STATUS_LABEL
   standalone: true,
   imports: [CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, InputComponent, SelectComponent, TableComponent, TableCellDirective],
   templateUrl: './work-order-detail.component.html',
-  styleUrl: './work-order-detail.component.scss',
 })
 export class WorkOrderDetailComponent {
   private readonly api = inject(ProductionApiService);

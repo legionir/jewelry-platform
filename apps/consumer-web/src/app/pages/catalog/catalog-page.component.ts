@@ -21,7 +21,6 @@ import type { PublicCatalogView } from '../../core/catalog-public-api.service';
   standalone: true,
   imports: [CommonModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent],
   templateUrl: './catalog-page.component.html',
-  styleUrl: './catalog-page.component.scss',
   host: { dir: 'rtl' },
 })
 export class CatalogPageComponent implements OnInit {

@@ -37,7 +37,6 @@ const STATUS_LABELS: Record<keyof RevenueReport['counts'], string> = {
   standalone: true,
   imports: [AlertComponent, ButtonComponent, CardComponent, InputComponent, SkeletonComponent, TableComponent, TextComponent],
   templateUrl: './billing-reports.component.html',
-  styleUrl: './billing-reports.component.scss',
   host: { dir: 'rtl' },
 })
 export class BillingReportsComponent {

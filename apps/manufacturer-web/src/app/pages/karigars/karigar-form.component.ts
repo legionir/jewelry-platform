@@ -11,7 +11,6 @@ import { KARIGAR_TYPE_LABEL, OPERATION_TYPE_OPTIONS } from '../status-labels';
   standalone: true,
   imports: [CommonModule, RouterLink, InputComponent, SelectComponent, ButtonComponent, AlertComponent, ConfirmDialogComponent],
   templateUrl: './karigar-form.component.html',
-  styleUrl: './karigar-form.component.scss',
 })
 export class KarigarFormComponent {
   private readonly api = inject(ProductionApiService);

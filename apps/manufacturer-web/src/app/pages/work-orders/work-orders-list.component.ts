@@ -12,7 +12,6 @@ import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant } from '../status-label
   standalone: true,
   imports: [CommonModule, RouterLink, TableComponent, AlertComponent, SelectComponent],
   templateUrl: './work-orders-list.component.html',
-  styleUrl: './work-orders-list.component.scss',
 })
 export class WorkOrdersListComponent {
   private readonly api = inject(ProductionApiService);

@@ -13,7 +13,6 @@ import { PermissionService, ProductionPermissions } from '../../core/permission.
   standalone: true,
   imports: [CommonModule, RouterLink, TableComponent, AlertComponent],
   templateUrl: './karigars-list.component.html',
-  styleUrl: './karigars-list.component.scss',
 })
 export class KarigarsListComponent {
   private readonly api = inject(ProductionApiService);

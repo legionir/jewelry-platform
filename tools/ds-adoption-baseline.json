@@ -1,21 +1,5 @@
 {
   "rawTables": {},
   "rawFormControls": {},
-  "pageStyleBlocks": {
-    "apps/consumer-web/src/app/pages/catalog/catalog-page.component.ts": 1,
-    "apps/consumer-web/src/app/pages/catalog/product-detail-page.component.ts": 1,
-    "apps/consumer-web/src/app/pages/orders/orders-page.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/job-tickets/job-ticket-detail.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/job-tickets/job-tickets-list.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/karigars/karigar-detail.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/karigars/karigar-form.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/karigars/karigars-list.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/production-orders/production-order-detail.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/production-orders/production-order-form.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/production-orders/production-orders-list.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/work-orders/work-order-detail.component.ts": 1,
-    "apps/manufacturer-web/src/app/pages/work-orders/work-orders-list.component.ts": 1,
-    "apps/platform-admin-web/src/app/pages/billing-reports/billing-reports.component.ts": 1,
-    "apps/retailer-web/src/app/pages/products/product-detail.component.ts": 1
-  }
+  "pageStyleBlocks": {}
 }

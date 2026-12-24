@@ -23,7 +23,6 @@ import type {
   standalone: true,
   imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, InputComponent, SelectComponent, CheckboxComponent],
   templateUrl: './product-detail.component.html',
-  styleUrl: './product-detail.component.scss',
   host: { dir: 'rtl' },
 })
 export class ProductDetailComponent implements OnInit {
