@@ -338,3 +338,11 @@
 - consumer-web (۱۷/۶ → ۰): catalog (search + `jip-select` خانواده)، product-detail (بندانگشتی‌ها → `jip-button` با `[active]`/`[ariaLabel]`)، favorites، inquiry (`jip-textarea`، `jip-checkbox`، پاسخ هر ردیف از `answerDrafts`)، seller-detail، sellers. manufacturer-web (۴/۴ → ۰): job-ticket-detail (`jip-input type="number"` با `returnQuantities` هر خط)، work-order-detail (`jip-select` با `karigarOptions()`)، دو دکمهٔ لغو → `jip-button`.
 - ratchet: `rawFormControls` ۲۱/۱۰ → **۰/۰**؛ ۱ تست جدید (`test:tools` ۲۱/۲۱)؛ build/typecheck/lint/test/gateها سبز.
 - **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۳۰ بلوک استایل صفحه‌ای و `form-row` ۶۸/۳۲، `state-loading` ۳۶/۳۱، `btn-primary` ۲/۲.
+
+## D-71 — ۳.۴ گام ۸: صفر شدن بلوک‌های استایل صفحه‌ای و لایهٔ مشترک `page-utilities` (فایل تفصیلی: `decisions/D-71.fa.md`)
+- DS: فایل جدید `packages/design-system-angular/src/foundations/page-utilities.scss` (از `app-theme.scss` با `@use` بارگذاری می‌شود) شامل پوستهٔ ورود، چیپ‌ها، پنل عکس، مودال، جدول مشخصات، فیلترها، کارت سفارش و KPI گزارش‌ها؛ فقط توکن معنایی.
+- حذف ۳۰ بلوک استایل: ۱۵ بلوک inline (`2d4ae5c`) و ۱۵ صفحهٔ scssدار (`975f292`)؛ فایل‌های scss یتیم حذف شدند.
+- ratchet: `pageStyleBlocks` ۳۰/۳۰ → **۰/۰**؛ baseline هر سه فهرست خالی شد؛ ۲ تست جدید (`test:tools` ۲۳/۲۳).
+- راستی‌آزمایی: typecheck، lint (۰ خطا/۴۲ هشدار)، `check:*`، `ng build` هر شش اپ سبز.
+- تأیید زندهٔ CI — `2d4ae5c`: CI `51605204355`، Redis `51605204299`، Migrations `51605204285`، RLS `51605204303`، Security `51605204339`؛ `975f292`: CI `51605797981`، Redis `51605797994`، Migrations `51605798063`، RLS `51605797874`، Security `51605797985` — همگی success.
+- **وضعیت ۳.۴:** 🟡 باز؛ جدول/کنترل/بلوک استایل همه صفر؛ باقی‌مانده `form-row` ۶۸/۳۲، `state-loading` ۳۶/۳۱، `btn-primary` ۲/۲.
