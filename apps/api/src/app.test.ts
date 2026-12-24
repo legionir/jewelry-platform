@@ -69,3 +69,84 @@ describe('tenant context header validation', () => {
     expect(response.json().error.code).toBe('INVALID_ORGANIZATION_ID');
   });
 });
+
+describe('production hardening (item 0.2)', () => {
+  const productionEnv = (overrides: Partial<Env> = {}): Env => ({
+    ...testEnv,
+    NODE_ENV: 'production',
+    PLATFORM_ADMIN_KEY: 'ci-admin-key-0123456789',
+    DOCUMENT_SIGNING_SECRET: 'ci-document-signing-secret-0123456789ab',
+    SWAGGER_ENABLED: undefined,
+    ...overrides,
+  });
+
+  it('hides /docs in production by default and enables it only with SWAGGER_ENABLED=true', async () => {
+    const prod = await buildApp({ env: productionEnv() });
+    try {
+      const hidden = await prod.inject({ method: 'GET', url: '/docs' });
+      expect(hidden.statusCode).toBe(404);
+    } finally {
+      await prod.close();
+    }
+
+    const prodWithDocs = await buildApp({ env: productionEnv({ SWAGGER_ENABLED: true }) });
+    try {
+      const shown = await prodWithDocs.inject({ method: 'GET', url: '/docs' });
+      expect(shown.statusCode).toBe(200);
+    } finally {
+      await prodWithDocs.close();
+    }
+  });
+
+  it('uses X-Forwarded-For only when TRUST_PROXY=true', async () => {
+    const behindProxy = await buildApp({ env: { ...testEnv, TRUST_PROXY: 'true', RATE_LIMIT_MAX: 1 } });
+    try {
+      const first = await behindProxy.inject({
+        method: 'GET', url: '/healthz', remoteAddress: '10.0.0.1', headers: { 'x-forwarded-for': '203.0.113.1' },
+      });
+      const second = await behindProxy.inject({
+        method: 'GET', url: '/healthz', remoteAddress: '10.0.0.1', headers: { 'x-forwarded-for': '203.0.113.2' },
+      });
+      expect(first.statusCode).toBe(200);
+      expect(second.statusCode).toBe(200);
+    } finally {
+      await behindProxy.close();
+    }
+
+    const direct = await buildApp({ env: { ...testEnv, TRUST_PROXY: undefined, RATE_LIMIT_MAX: 1 } });
+    try {
+      const first = await direct.inject({
+        method: 'GET', url: '/healthz', remoteAddress: '10.0.0.1', headers: { 'x-forwarded-for': '203.0.113.1' },
+      });
+      const second = await direct.inject({
+        method: 'GET', url: '/healthz', remoteAddress: '10.0.0.1', headers: { 'x-forwarded-for': '203.0.113.2' },
+      });
+      expect(first.statusCode).toBe(200);
+      expect(second.statusCode).toBe(429);
+    } finally {
+      await direct.close();
+    }
+  });
+
+  it('accepts a typed pino logger without casts and emits structured JSON logs', async () => {
+    const pino = (await import('pino')).default;
+    const lines: string[] = [];
+    const destination = {
+      write(chunk: string) {
+        lines.push(chunk);
+      },
+    };
+    const logger = pino({ level: 'info' }, destination);
+    const logged = await buildApp({ env: testEnv, logger });
+    try {
+      const response = await logged.inject({ method: 'GET', url: '/healthz' });
+      expect(response.statusCode).toBe(200);
+      expect(lines.length).toBeGreaterThan(0);
+      const parsed = JSON.parse(lines[0] ?? '{}') as { requestId?: unknown; req?: { url?: string } };
+      expect(typeof parsed.requestId).toBe('string');
+      expect(parsed.req?.url).toBe('/healthz');
+    } finally {
+      await logged.close();
+    }
+  });
+});

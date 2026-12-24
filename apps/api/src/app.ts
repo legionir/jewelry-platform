@@ -30,7 +30,7 @@ export interface BuildAppOptions {
   /** اتصال Kysely اختیاری؛ در تست‌ها بدون آن repositoryهای in-memory استفاده می‌شوند. */
   db?: JipDb;
   /** نمونهٔ لاگر (pino) ساخته‌شده در main؛ در تست‌ها خاموش می‌ماند. */
-  logger?: object;
+  logger?: FastifyBaseLogger;
   /** مخزن عضویت تزریقی (برای تست‌های یکپارچهٔ RBAC)؛ در نبود آن از db یا in-memory ساخته می‌شود. */
   membershipRepository?: MembershipRepository;
 }
@@ -45,7 +45,7 @@ export async function buildApp(options: BuildAppOptions) {
 
   const app = Fastify({
     ...(options.logger !== undefined
-      ? { loggerInstance: options.logger as FastifyBaseLogger }
+      ? { loggerInstance: options.logger }
       : { logger: false }),
     disableRequestLogging: false,
     // فقط پشت پروکسی معتبر (env.TRUST_PROXY=true) به X-Forwarded-For اعتماد می‌کنیم.
