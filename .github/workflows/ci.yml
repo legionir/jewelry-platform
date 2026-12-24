@@ -73,6 +73,9 @@ jobs:
       - name: Theme layer contract (six apps, fonts, RTL shell)
         run: pnpm check:theme
 
+      - name: DS adoption ratchet (raw <table> count may only shrink)
+        run: pnpm check:ds
+
       - name: Tooling unit tests (static gates)
         run: pnpm test:tools
 

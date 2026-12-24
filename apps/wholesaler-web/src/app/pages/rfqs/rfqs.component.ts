@@ -2,7 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Rfq, RfqLine } from '../../core/wholesaler-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /**
  * صفحه درخواست‌های خرید (RFQ) بنکدار.
@@ -11,7 +12,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-rfqs',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="درخواست‌های خرید (RFQ)" subtitle="ثبت درخواست خرید از تأمین‌کننده و پیگیری وضعیت ارسال/لغو."></jip-page-header>
@@ -50,27 +51,21 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
       } @else if (items().length === 0) {
         <jip-empty-state title="هنوز درخواستی ثبت نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>کد</th><th>منبع</th><th>وضعیت</th><th>اقلام</th><th>اقدام</th></tr></thead>
-          <tbody>
-            @for (r of items(); track r.id) {
-              <tr>
-                <td>{{ r.code }}</td>
-                <td class="mono">{{ shortId(r.sourceOrganizationId) }}</td>
-                <td>{{ rfqStatusFa(r.status) }}</td>
-                <td>{{ r.lines.length }}</td>
-                <td class="actions">
-                  @if (r.status === 'draft') {
-                    <jip-button variant="secondary" (clicked)="pendingSubmit.set(r.id)">ارسال</jip-button>
-                  }
-                  @if (r.status === 'draft' || r.status === 'submitted') {
-                    <jip-button variant="ghost" size="sm" (clicked)="openCancel(r.id)">لغو</jip-button>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="source" let-r><span class="mono">{{ shortId(r.sourceOrganizationId) }}</span></ng-template>
+          <ng-template jipCell="status" let-r>{{ rfqStatusFa(r.status) }}</ng-template>
+          <ng-template jipCell="lines" let-r>{{ r.lines.length }}</ng-template>
+          <ng-template jipCell="actions" let-r>
+            <div class="actions">
+              @if (r.status === 'draft') {
+                <jip-button variant="secondary" (clicked)="pendingSubmit.set(r.id)">ارسال</jip-button>
+              }
+              @if (r.status === 'draft' || r.status === 'submitted') {
+                <jip-button variant="ghost" size="sm" (clicked)="openCancel(r.id)">لغو</jip-button>
+              }
+            </div>
+          </ng-template>
+        </jip-table>
       }
     </jip-card>
     <jip-confirm-dialog
@@ -104,6 +99,8 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 export class RfqsComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
   private readonly toast = inject(ToastService);
+
+  readonly columns: TableColumn[] = [{ key: 'code', label: 'کد' }, { key: 'source', label: 'منبع' }, { key: 'status', label: 'وضعیت' }, { key: 'lines', label: 'اقلام' }, { key: 'actions', label: 'اقدام' }];
 
   readonly items = signal<Rfq[]>([]);
   readonly lines = signal<RfqLine[]>([]);

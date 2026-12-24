@@ -3,7 +3,7 @@
     <caption *ngIf="caption()" class="jip-table-caption">{{ caption() }}</caption>
     <thead>
       <tr class="jip-table-header-row">
-        <th *ngFor="let col of columns()" class="jip-table-header-cell" [scope]="'col'" [attr.dir]="col.align === 'end' ? 'ltr' : dir()">
+        <th *ngFor="let col of columns()" class="jip-table-header-cell" scope="col" [attr.dir]="col.align === 'end' ? 'ltr' : dir()">
           {{ col.label }}
         </th>
       </tr>
@@ -12,11 +12,19 @@
       <tr *ngIf="!hasRows()" class="jip-table-empty-row">
         <td [attr.colspan]="columns().length || 1" class="jip-table-empty-cell">{{ emptyMessage() }}</td>
       </tr>
-      <tr *ngFor="let row of rows()" class="jip-table-row" [attr.dir]="dir()">
-        <td *ngFor="let col of columns()" class="jip-table-cell" [attr.dir]="col.align === 'end' ? 'ltr' : dir()">
-          {{ row[col.key] }}
-        </td>
-      </tr>
+      @for (row of rows(); track $index) {
+        <tr class="jip-table-row" [attr.dir]="dir()">
+          @for (col of columns(); track col.key) {
+            <td class="jip-table-cell" [attr.dir]="col.align === 'end' ? 'ltr' : dir()">
+              @if (cellTemplate(col.key); as cellTpl) {
+                <ng-container [ngTemplateOutlet]="cellTpl" [ngTemplateOutletContext]="{ $implicit: $any(row) }"></ng-container>
+              } @else {
+                {{ cellValue(row, col.key) }}
+              }
+            </td>
+          }
+        </tr>
+      }
     </tbody>
   </table>
 </div>

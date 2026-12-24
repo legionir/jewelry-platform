@@ -3,7 +3,8 @@ import type { OnInit } from '@angular/core';
 import { formatMoneyPair } from '@jip/formatting';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /**
  * صفحه پیش‌فاکتورها (پذیرش/رد + صدور برای RFQ).
@@ -12,7 +13,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-quotations',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="پیش‌فاکتورها" subtitle="صدور پیش‌فاکتور برای درخواست خرید و پذیرش/رد آن‌ها."></jip-page-header>
@@ -61,25 +62,18 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
       } @else if (items().length === 0) {
         <jip-empty-state title="پیش‌فاکتوری یافت نشد."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>کد</th><th>RFQ</th><th>وضعیت</th><th>اقلام</th><th>اقدام</th></tr></thead>
-          <tbody>
-            @for (q of items(); track q.id) {
-              <tr>
-                <td>{{ q.code }}</td>
-                <td class="mono">{{ q.rfqId }}</td>
-                <td>{{ q.status }}</td>
-                <td>{{ q.lines.length }}</td>
-                <td class="actions">
-                  @if (q.status === 'issued' || q.status === 'draft') {
-                    <jip-button variant="secondary" (clicked)="pendingDecision.set({ id: q.id, approve: true })">پذیرش</jip-button>
-                    <jip-button variant="ghost" size="sm" (clicked)="pendingDecision.set({ id: q.id, approve: false })">رد</jip-button>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="rfq" let-q><span class="mono">{{ q.rfqId }}</span></ng-template>
+          <ng-template jipCell="lines" let-q>{{ q.lines.length }}</ng-template>
+          <ng-template jipCell="actions" let-q>
+            <div class="actions">
+              @if (q.status === 'issued' || q.status === 'draft') {
+                <jip-button variant="secondary" (clicked)="pendingDecision.set({ id: q.id, approve: true })">پذیرش</jip-button>
+                <jip-button variant="ghost" size="sm" (clicked)="pendingDecision.set({ id: q.id, approve: false })">رد</jip-button>
+              }
+            </div>
+          </ng-template>
+        </jip-table>
       }
     </jip-card>
     <jip-confirm-dialog
@@ -100,6 +94,8 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 export class QuotationsComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
   private readonly toast = inject(ToastService);
+
+  readonly columns: TableColumn[] = [{ key: 'code', label: 'کد' }, { key: 'rfq', label: 'RFQ' }, { key: 'status', label: 'وضعیت' }, { key: 'lines', label: 'اقلام' }, { key: 'actions', label: 'اقدام' }];
 
   readonly items = signal<Quotation[]>([]);
   readonly rfqs = signal<Rfq[]>([]);

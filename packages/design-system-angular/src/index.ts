@@ -63,7 +63,8 @@ export { TabsComponent } from './navigation/tabs/tabs.component';
 export { PageHeaderComponent } from './navigation/page-header/page-header.component';
 
 // Data display
-export { TableComponent } from './data-display/table/table.component';
+export { TableComponent, TableCellDirective } from './data-display/table/table.component';
+export type { TableColumn, TableRow } from './data-display/table/table.component';
 export { BadgeComponent } from './data-display/badge/badge.component';
 export { CardComponent } from './data-display/card/card.component';
 export { ListComponent } from './data-display/list/list.component';

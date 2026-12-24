@@ -2,7 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { SalesOrder } from '../../core/wholesaler-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /**
  * صفحه سفارش‌های فروش (آینه سفارش خرید طرف مقابل).
@@ -13,7 +14,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-sales-orders',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="سفارش‌های فروش (آینه)" subtitle="نمای فروشنده از سفارش‌های دوطرفه به‌همراه ارجاع تجاری به سفارش خرید."></jip-page-header>
@@ -29,22 +30,17 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
       } @else if (items().length === 0) {
         <jip-empty-state title="سفارش فروشی ثبت نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>شناسه</th><th>خریدار</th><th>وضعیت</th><th>ارجاع خرید</th><th>اقدام</th></tr></thead>
-          <tbody>
-            @for (o of items(); track o.id) {
-              <tr>
-                <td class="mono">{{ o.code ?? shortId(o.id) }}</td>
-                <td class="mono">{{ shortIdOrDash(o.buyerOrganizationId) }}</td>
-                <td>{{ orderStatusFa(o.status) }}</td>
-                <td class="mono">{{ shortIdOrDash(o.sourcePurchaseOrderId) }}</td>
-                <td class="actions">
-                  <jip-button variant="secondary" (clicked)="select(o.id)">جزئیات</jip-button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="code" let-o><span class="mono">{{ o.code ?? shortId(o.id) }}</span></ng-template>
+          <ng-template jipCell="buyer" let-o><span class="mono">{{ shortIdOrDash(o.buyerOrganizationId) }}</span></ng-template>
+          <ng-template jipCell="status" let-o>{{ orderStatusFa(o.status) }}</ng-template>
+          <ng-template jipCell="source" let-o><span class="mono">{{ shortIdOrDash(o.sourcePurchaseOrderId) }}</span></ng-template>
+          <ng-template jipCell="actions" let-o>
+            <div class="actions">
+              <jip-button variant="secondary" (clicked)="select(o.id)">جزئیات</jip-button>
+            </div>
+          </ng-template>
+        </jip-table>
       }
     </jip-card>
     @if (detail() !== null) {
@@ -84,6 +80,8 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 export class SalesOrdersComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
   private readonly toast = inject(ToastService);
+
+  readonly columns: TableColumn[] = [{ key: 'code', label: 'شناسه' }, { key: 'buyer', label: 'خریدار' }, { key: 'status', label: 'وضعیت' }, { key: 'source', label: 'ارجاع خرید' }, { key: 'actions', label: 'اقدام' }];
 
   readonly items = signal<SalesOrder[]>([]);
   readonly detail = signal<SalesOrder | null>(null);

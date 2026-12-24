@@ -2,7 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } from '../../core/wholesaler-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 interface PendingOp {
   kind: 'submit' | 'transition' | 'receipt' | 'return' | 'decide';
@@ -24,7 +25,7 @@ interface PendingOp {
 @Component({
   selector: 'app-purchase-orders',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="سفارش‌های خرید" subtitle="ثبت سفارش از تأمین‌کننده، دریافت جزئی کالا و مرجوعی با محاسبه باقی‌مانده."></jip-page-header>
@@ -65,25 +66,17 @@ interface PendingOp {
       } @else if (items().length === 0) {
         <jip-empty-state title="سفارشی ثبت نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>کد</th><th>تأمین‌کننده</th><th>وضعیت</th><th>اقلام</th><th>اقدام</th></tr></thead>
-          <tbody>
-            @for (o of items(); track o.id) {
-              <tr>
-                <td>{{ o.code }}</td>
-                <td>{{ o.supplierOrganizationId }}</td>
-                <td>{{ o.status }}</td>
-                <td>{{ o.lines.length }}</td>
-                <td class="actions">
-                  <jip-button variant="secondary" (clicked)="select(o.id)">جزئیات</jip-button>
-                  @if (o.status === 'draft') {
-                    <jip-button variant="ghost" size="sm" (clicked)="askSubmit(o.id)">ارسال</jip-button>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="lines" let-o>{{ o.lines.length }}</ng-template>
+          <ng-template jipCell="actions" let-o>
+            <div class="actions">
+              <jip-button variant="secondary" (clicked)="select(o.id)">جزئیات</jip-button>
+              @if (o.status === 'draft') {
+                <jip-button variant="ghost" size="sm" (clicked)="askSubmit(o.id)">ارسال</jip-button>
+              }
+            </div>
+          </ng-template>
+        </jip-table>
       }
     </jip-card>
     @if (detail() !== null) {
@@ -128,24 +121,17 @@ interface PendingOp {
         @if (changes().length === 0) {
         <jip-empty-state title="درخواست بازی وجود ندارد."></jip-empty-state>
         } @else {
-          <table class="tbl">
-            <thead><tr><th>شناسه</th><th>وضعیت</th><th>دلیل</th><th>اقدام</th></tr></thead>
-            <tbody>
-              @for (c of changes(); track c.id) {
-                <tr>
-                  <td class="mono">{{ c.id }}</td>
-                  <td>{{ c.status }}</td>
-                  <td>{{ c.reason }}</td>
-                  <td class="actions">
-                    @if (c.status === 'pending') {
-                      <jip-button variant="secondary" (clicked)="askDecide(c.id, true)">تأیید</jip-button>
-                      <jip-button variant="ghost" size="sm" (clicked)="askDecide(c.id, false)">رد</jip-button>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <jip-table [columns]="changeColumns" [rows]="changes()">
+            <ng-template jipCell="id" let-c><span class="mono">{{ c.id }}</span></ng-template>
+            <ng-template jipCell="actions" let-c>
+              <div class="actions">
+                @if (c.status === 'pending') {
+                  <jip-button variant="secondary" (clicked)="askDecide(c.id, true)">تأیید</jip-button>
+                  <jip-button variant="ghost" size="sm" (clicked)="askDecide(c.id, false)">رد</jip-button>
+                }
+              </div>
+            </ng-template>
+          </jip-table>
         }
       </jip-card>
     }
@@ -169,6 +155,10 @@ interface PendingOp {
 export class PurchaseOrdersComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
   private readonly toast = inject(ToastService);
+
+  readonly columns: TableColumn[] = [{ key: 'code', label: 'کد' }, { key: 'supplier', label: 'تأمین‌کننده' }, { key: 'status', label: 'وضعیت' }, { key: 'lines', label: 'اقلام' }, { key: 'actions', label: 'اقدام' }];
+
+  readonly changeColumns: TableColumn[] = [{ key: 'id', label: 'شناسه' }, { key: 'status', label: 'وضعیت' }, { key: 'reason', label: 'دلیل' }, { key: 'actions', label: 'اقدام' }];
 
   readonly items = signal<PurchaseOrder[]>([]);
   readonly lines = signal<QuotationLine[]>([]);

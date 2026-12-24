@@ -28,6 +28,7 @@
     "check:secrets": "node tools/secret-scan.mjs .",
     "check:colors": "node tools/check-design-tokens.mjs .",
     "check:theme": "node tools/check-theme-contract.mjs .",
+    "check:ds": "node tools/check-ds-adoption.mjs .",
     "test:tools": "node --test tools/*.test.mjs"
   },
   "devDependencies": {

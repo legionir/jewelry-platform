@@ -1,0 +1,30 @@
+{
+  "rawTables": {
+    "apps/consumer-web/src/app/pages/catalog/product-detail-page.component.html": 1,
+    "apps/consumer-web/src/app/pages/favorites/favorites.component.ts": 1,
+    "apps/consumer-web/src/app/pages/inquiry/inquiry.component.ts": 1,
+    "apps/consumer-web/src/app/pages/sellers/sellers.component.ts": 1,
+    "apps/keifi-web/src/app/pages/pos/pos.component.ts": 1,
+    "apps/keifi-web/src/app/pages/repairs/repairs.component.ts": 1,
+    "apps/keifi-web/src/app/pages/trade-templates/trade-templates.component.ts": 1,
+    "apps/keifi-web/src/app/pages/trades/trades.component.ts": 1,
+    "apps/manufacturer-web/src/app/pages/job-tickets/job-ticket-detail.component.html": 1,
+    "apps/manufacturer-web/src/app/pages/work-orders/work-order-detail.component.html": 1,
+    "apps/platform-admin-web/src/app/pages/audit/audit.component.ts": 1,
+    "apps/platform-admin-web/src/app/pages/invoices/invoices-list.component.ts": 1,
+    "apps/platform-admin-web/src/app/pages/plans/plans-list.component.ts": 1,
+    "apps/platform-admin-web/src/app/pages/providers/providers.component.ts": 1,
+    "apps/platform-admin-web/src/app/pages/support/support.component.ts": 1,
+    "apps/platform-admin-web/src/app/pages/tenants/tenants.component.ts": 1,
+    "apps/retailer-web/src/app/pages/catalog/catalog.component.ts": 1,
+    "apps/retailer-web/src/app/pages/custom-orders/custom-orders.component.ts": 1,
+    "apps/retailer-web/src/app/pages/finance/finance.component.ts": 1,
+    "apps/retailer-web/src/app/pages/pos/pos.component.ts": 1,
+    "apps/retailer-web/src/app/pages/products/brands-categories.component.ts": 1,
+    "apps/retailer-web/src/app/pages/products/product-detail.component.html": 2,
+    "apps/retailer-web/src/app/pages/products/products-list.component.ts": 1,
+    "apps/retailer-web/src/app/pages/purchases/purchases.component.ts": 1,
+    "apps/retailer-web/src/app/pages/refunds/refunds.component.ts": 1,
+    "apps/retailer-web/src/app/pages/repairs/repairs.component.ts": 1
+  }
+}

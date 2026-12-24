@@ -478,3 +478,11 @@
 - **تست:** ۵ تست fixture در `tools/check-theme-contract.test.mjs` (مجموع `pnpm test:tools` = ۸/۸) هر رگرسیون (حذف وزن ۶۰۰، گم شدن فایل Bold یا `font-display: swap`، حذف لایه از `angular.json`، شکستن `dir="rtl"`، حذف `:focus-visible`، افزودن `padding-left`، حذف توکن) را رد می‌کند.
 - **راستی‌آزمایی محلی:** check:theme، test:tools، check:colors (۱۰۷۱ فایل/۰ رنگ خام)، check:lines (۱۵۵۰ فایل)، check:a11y، check:locale، check:context، typecheck، lint (۰ خطا/۴۲ هشدار موجود) و کل `pnpm test` سبز (۷۰۹ تست API + تست‌های وب/پکیج).
 - **وضعیت ۳.۲:** ✅ کد/تست/CI پس از تأیید زندهٔ پنج workflow روی همان SHA؛ بازدید بصری دستی ⛔ عملیاتی (نیازمند مرورگر واقعی/انسان) و در فهرست بازها می‌ماند.
+
+## ۲۰) به‌روزرسانی ۳.۴ گام ۱ — سلول‌های projected در `jip-table` و گیت ratchet پذیرش DS (۲۰۲۶-۱۲-۲۴، D-64)
+
+- **قابلیت DS:** `jip-table` اکنون `ng-template[jipCell="<columnKey>"]` را می‌پذیرد و قالب سلول را با ردیف جاری (`let-row`) رندر می‌کند؛ `rows` نوع `readonly unknown[]` گرفت تا ردیف‌های typed صفحات بدون cast کار کنند. بدون شکستن API قبلی (`columns/rows` ساده).
+- **مهاجرت:** پنج صفحهٔ `wholesaler-web` (rfqs، quotations، sales-orders، purchase-orders با دو جدول، shipments) از `<table class="tbl">` به `jip-table` رفتند (۶ جدول). در shipments پنل تصاویر/آپلود به زیر جدول منتقل شد و handlers حفظ شدند.
+- **گیت:** `pnpm check:ds` (`tools/check-ds-adoption.mjs`) + `tools/ds-adoption-baseline.json` + ۵ تست fixture (`test:tools` ۱۳/۱۳)؛ جدول خام جدید/افزایش شمارش/baseline کهنه رد می‌شود.
+- **راستی‌آزمایی:** `ng build` هر شش اپ سبز، typecheck، lint ۰ خطا، check:theme/colors/lines/a11y/locale/context، کل `pnpm test` (API ۷۰۹ + وب/پکیج‌ها) سبز.
+- **وضعیت ۳.۴:** 🟡 باز؛ ۲۷ جدول خام در ۲۶ فایل و بلوک‌های استایل صفحه‌ای باقی است.

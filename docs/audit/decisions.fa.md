@@ -291,3 +291,10 @@
 - ۵ تست در `tools/check-theme-contract.test.mjs` (مجموع `test:tools` = ۸) با fixture و اثبات رد هر رگرسیون.
 - **راستی‌آزمایی:** check:theme، test:tools، check:colors، check:lines (۱۵۵۰)، check:a11y/locale/context، typecheck، lint (۰ خطا) و کل `pnpm test` سبز.
 - **وضعیت ۳.۲:** ✅ کد/تست/CI (پس از تأیید زنده روی همان SHA).
+
+## D-64 — ۳.۴ گام ۱: سلول‌های projected در `jip-table`، گیت ratchet پذیرش DS و مهاجرت پنج صفحهٔ بنکدار (فایل تفصیلی: `decisions/D-64.fa.md`)
+- `TableCellDirective` (`ng-template[jipCell]`) + رندر قالب سلول با context ردیف در `jip-table`؛ `rows` به `readonly unknown[]` باز شد و `TableColumn`/`TableRow` صادر شدند.
+- مهاجرت ۶ جدول خام پنج صفحهٔ `wholesaler-web` (rfqs، quotations، sales-orders، purchase-orders×۲، shipments) به `jip-table`؛ در shipments پنل تصاویر/آپلود به زیر جدول منتقل شد و همهٔ رفتارها حفظ شد.
+- گیت `pnpm check:ds` (`tools/check-ds-adoption.mjs`) با baseline pin شده (`tools/ds-adoption-baseline.json`) + ۵ تست fixture (`test:tools` = ۱۳/۱۳)؛ شمارش از ۳۳ جدول/۳۱ فایل به ۲۷ جدول/۲۶ فایل رسید.
+- `ng build` هر شش اپ، typecheck، lint (۰ خطا)، check:theme/colors/lines/a11y/locale/context و کل `pnpm test` سبز.
+- **وضعیت ۳.۴:** 🟡 همچنان باز؛ دسته‌های بعدی (۲۶ فایل) و بلوک‌های استایل صفحه‌ای در دورهای بعد.
