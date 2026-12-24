@@ -91,6 +91,7 @@ export async function buildApp(options: BuildAppOptions) {
     jwtSecret: env.JWT_SECRET,
     userRepository,
     ...(env.PLATFORM_ADMIN_KEY !== undefined ? { platformKey: env.PLATFORM_ADMIN_KEY } : {}),
+    ...(env.JWT_PREVIOUS_SECRET !== undefined ? { previousJwtSecret: env.JWT_PREVIOUS_SECRET } : {}),
   });
 
   // کنترل دسترسی: عضویت فعال در سازمان + مجوز نقش (RBAC) برای هر مسیر سازمانی.

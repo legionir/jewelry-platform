@@ -79,6 +79,8 @@ export interface AuthGuardOptions {
   userRepository?: UserRepository;
   /** کلید ادمین پلتفرم؛ فقط برای اعتبارسنجی مسیرهای /admin با x-platform-key. */
   platformKey?: string;
+  /** secret قبلی JWT در پنجرهٔ چرخش (اختیاری). */
+  previousJwtSecret?: string;
 }
 
 /** ثبت hook احراز هویت روی نمونه Fastify. */
@@ -118,7 +120,12 @@ export function registerAuthGuard(app: FastifyInstance, options: AuthGuardOption
       return reply.status(401).send(unauthorized('توکن دسترسی الزامی است.'));
     }
 
-    const result = verifyAccessToken(token, options.jwtSecret);
+    const result = verifyAccessToken(
+      token,
+      options.jwtSecret,
+      new Date(),
+      options.previousJwtSecret,
+    );
     if (!result.ok) {
       const message =
         result.reason === 'expired'
