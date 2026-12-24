@@ -70,6 +70,9 @@ jobs:
       - name: Design tokens (no raw colors outside design-tokens)
         run: pnpm check:colors
 
+      - name: Theme layer contract (six apps, fonts, RTL shell)
+        run: pnpm check:theme
+
       - name: Tooling unit tests (static gates)
         run: pnpm test:tools
 

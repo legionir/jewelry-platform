@@ -28,6 +28,10 @@
 - **RTL:** استفاده از logical properties (`margin-inline`, `padding-inline`, `inset-inline`) و آزمون بصری در ۳۹۰/۷۶۸/۱۴۴۰px.
 - **دسترس‌پذیری:** کنتراست WCAG 2.2 AA برای متن/کنترل‌ها و `prefers-reduced-motion` برای انیمیشن‌ها.
 
+## ۲.۱) تایپوگرافی اجرایی
+
+Vazirmatn (لایسنس SIL OFL 1.1 در `docs/licenses/Vazirmatn-OFL.txt`) به‌صورت self-hosted در هر شش اپ با چهار وزن واقعی بارگذاری می‌شود: 400 Regular، 500 Medium، 600 SemiBold، 700 Bold؛ همه با `font-display: swap` و Regular/SemiBold به‌صورت `rel="preload"`. ترتیب لایه‌های استایل هر اپ در `angular.json` اجباری است: `packages/design-tokens/src/tokens.css` ← `animations.scss` ← `app-theme.scss` ← `apps/<app>/src/styles.scss`. قرارداد بالا با `pnpm check:theme` (`tools/check-theme-contract.mjs`) در CI تضمین می‌شود.
+
 ## ۳) اجرای منع رنگ خام
 
 بررسی خودکار در CI با `pnpm check:colors` (`tools/check-design-tokens.mjs`) اجرا می‌شود و هر هگز/`rgb()`/`hsl()` خارج از `packages/design-tokens` را در `.scss/.css/.html/.ts` (به‌جز فایل‌های تست و `meta name="theme-color"`) رد می‌کند. رنگ `meta theme-color` هر شش اپ باید با `--color-primary` هم‌ارز بماند. تست‌های ابزار با `pnpm test:tools` اجرا می‌شوند.

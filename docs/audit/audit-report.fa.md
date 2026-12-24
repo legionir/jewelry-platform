@@ -470,3 +470,11 @@
 - **گیت CI:** `pnpm check:colors` (`tools/check-design-tokens.mjs`) در `ci.yml` + `pnpm test:tools` (۳ تست)؛ نتیجهٔ محلی: ۱۰۷۱ فایل اسکن‌شده و ۰ رنگ خام.
 - **راستی‌آزمایی محلی:** check:colors، test:tools، typecheck، lint (۰ خطا)، check:lines (۱۵۴۶ فایل)، check:a11y، check:locale، check:context و کل `pnpm test` سبز.
 - **وضعیت ۳.۱:** ✅ کد/تست/CI پس از تأیید زندهٔ همهٔ workflowها روی همان SHA. UI-03 (جریان ورود مشترک و نقش از سرور) موضوع آیتم ۳.۱ نیست و در جای خود باز می‌ماند.
+
+## ۱۹) به‌روزرسانی ۳.۲ / UI-05 — قرارداد لایهٔ تم سراسری و وزن‌های واقعی وزیرمتن (۲۰۲۶-۱۲-۲۴، D-63)
+
+- **رفع UI-05:** هر شش اپ اکنون `Vazirmatn-Regular/Medium/SemiBold/Bold.woff2` (وزن‌های ۴۰۰/۵۰۰/۶۰۰/۷۰۰، نسخهٔ رسمی v33.003، لایسنس SIL OFL 1.1 در `docs/licenses/Vazirmatn-OFL.txt`) را self-host می‌کنند؛ `styles.scss` هر شش اپ یکسان‌سازی شد (چهار `@font-face` با `font-display: swap`, `direction: rtl`) و `index.html` وزن‌های Regular و SemiBold را preload می‌کند. دیگر مرورگر برای تیترها/دکمه‌ها فونت مصنوعی نمی‌سازد.
+- **قفل‌کردن لایهٔ تم (UI-04/06/07/08):** `tools/check-theme-contract.mjs` + `pnpm check:theme` در `ci.yml` برای هر شش اپ ترتیب دقیق `styles` در `angular.json` (`tokens.css` ← `animations.scss` ← `app-theme.scss` ← `src/styles.scss`)، وجود چهار وزن و فایل‌ها، `lang="fa" dir="rtl"`، `theme-color` و preload را بررسی می‌کند؛ در `app-theme.scss` وجود قواعد کارت/ورودی/`aria-invalid`/دکمه/disabled/جدول با `overflow-x:auto`/alert/loading/`:focus-visible`/`@media (max-width)`/`prefers-reduced-motion`، نبود خواص فیزیکی `left/right` و وجود توکن‌های کلیدی را می‌سنجد.
+- **تست:** ۵ تست fixture در `tools/check-theme-contract.test.mjs` (مجموع `pnpm test:tools` = ۸/۸) هر رگرسیون (حذف وزن ۶۰۰، گم شدن فایل Bold یا `font-display: swap`، حذف لایه از `angular.json`، شکستن `dir="rtl"`، حذف `:focus-visible`، افزودن `padding-left`، حذف توکن) را رد می‌کند.
+- **راستی‌آزمایی محلی:** check:theme، test:tools، check:colors (۱۰۷۱ فایل/۰ رنگ خام)، check:lines (۱۵۵۰ فایل)، check:a11y، check:locale، check:context، typecheck، lint (۰ خطا/۴۲ هشدار موجود) و کل `pnpm test` سبز (۷۰۹ تست API + تست‌های وب/پکیج).
+- **وضعیت ۳.۲:** ✅ کد/تست/CI پس از تأیید زندهٔ پنج workflow روی همان SHA؛ بازدید بصری دستی ⛔ عملیاتی (نیازمند مرورگر واقعی/انسان) و در فهرست بازها می‌ماند.

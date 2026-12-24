@@ -284,3 +284,10 @@
 - گیت `pnpm check:colors` (`tools/check-design-tokens.mjs`) در CI + ۳ تست `pnpm test:tools`؛ نتیجه: ۱۰۷۱ فایل، ۰ رنگ خام خارج از design-tokens.
 - **راستی‌آزمایی:** typecheck، lint (۰ خطا)، check:lines/a11y/locale/context و کل `pnpm test` سبز.
 - **وضعیت ۳.۱:** ✅ کد/تست/CI (پس از تأیید زنده روی همان SHA).
+
+## D-63 — ۳.۲: قرارداد لایهٔ تم سراسری شش اپ + وزن‌های واقعی وزیرمتن (فایل تفصیلی: `decisions/D-63.fa.md`)
+- رفع UI-05: افزودن وزن‌های Vazirmatn ۵۰۰/۶۰۰/۷۰۰ (Medium/SemiBold/Bold، OFL در `docs/licenses/Vazirmatn-OFL.txt`) کنار ۴۰۰ در هر شش اپ، چهار `@font-face` با `font-display: swap`، `preload` در `index.html` و یکسان‌سازی `styles.scss`.
+- گیت `pnpm check:theme` (`tools/check-theme-contract.mjs`) در CI: ترتیب لایه‌های `styles` در `angular.json`، وجود چهار وزن و فایل‌ها، RTL/theme-color/preload، قواعد کارت/فرم/دکمه/جدول/هشدار/بارگذاری/focus-visible/ریسپانسیو/reduced-motion و نبود خواص فیزیکی left/right در `app-theme.scss`.
+- ۵ تست در `tools/check-theme-contract.test.mjs` (مجموع `test:tools` = ۸) با fixture و اثبات رد هر رگرسیون.
+- **راستی‌آزمایی:** check:theme، test:tools، check:colors، check:lines (۱۵۵۰)، check:a11y/locale/context، typecheck، lint (۰ خطا) و کل `pnpm test` سبز.
+- **وضعیت ۳.۲:** ✅ کد/تست/CI (پس از تأیید زنده روی همان SHA).

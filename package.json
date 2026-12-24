@@ -27,6 +27,7 @@
     "check:audit": "node tools/audit-gate.mjs",
     "check:secrets": "node tools/secret-scan.mjs .",
     "check:colors": "node tools/check-design-tokens.mjs .",
+    "check:theme": "node tools/check-theme-contract.mjs .",
     "test:tools": "node --test tools/*.test.mjs"
   },
   "devDependencies": {
