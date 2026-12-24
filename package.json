@@ -23,7 +23,9 @@
     "check:a11y": "node tools/check-a11y.mjs .",
     "check:context": "node tools/check-context-boundaries.mjs .",
     "check:responsive": "node tools/check-responsive.mjs .",
-    "check:env": "node tools/validate-env.mjs"
+    "check:env": "node tools/validate-env.mjs",
+    "check:audit": "node tools/audit-gate.mjs",
+    "check:secrets": "node tools/secret-scan.mjs ."
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "22.3.0",

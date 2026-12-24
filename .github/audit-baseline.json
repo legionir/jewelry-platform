@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-12-24",
+  "note": "موارد high/critical موجود در زمان افزودن دروازه؛ هر مورد جدید باعث شکست CI می‌شود.",
+  "advisories": {
+    "GHSA-37g9-w4hg-h9qr": {
+      "severity": "high",
+      "module": "ws",
+      "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+      "reason": "وابستگی transitive ابزار توسعه"
+    },
+    "GHSA-3g43-6gmg-66jw": {
+      "severity": "high",
+      "module": "axios",
+      "title": "axios Vulnerable to Credential Theft and Response Hijacking via Prototype Pollution Gadget in Config Merge",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    },
+    "GHSA-43fc-jf86-j433": {
+      "severity": "high",
+      "module": "axios",
+      "title": "Axios is Vulnerable to Denial of Service via __proto__ Key in mergeConfig",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    },
+    "GHSA-587h-7wmj-h5pm": {
+      "severity": "high",
+      "module": "vite",
+      "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+      "reason": "dev/build tool"
+    },
+    "GHSA-5gmw-xhrv-c9v3": {
+      "severity": "critical",
+      "module": "tinypool",
+      "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution",
+      "reason": "dev/test runner (vitest)"
+    },
+    "GHSA-5xrq-8626-4rwp": {
+      "severity": "critical",
+      "module": "vitest",
+      "title": "When Vitest UI server is listening, arbitrary file can be read and executed",
+      "reason": "dev/test runner"
+    },
+    "GHSA-6chq-wfr3-2hj9": {
+      "severity": "high",
+      "module": "axios",
+      "title": "Axios: Header Injection via Prototype Pollution",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    },
+    "GHSA-83w8-p2f5-377r": {
+      "severity": "high",
+      "module": "@fastify/static",
+      "title": "@fastify/static vulnerable to route guard bypass via path traversal",
+      "reason": "transitive از @fastify/swagger-ui؛ Swagger در production خاموش است"
+    },
+    "GHSA-85c8-ppgw-ccpr": {
+      "severity": "critical",
+      "module": "tinypool",
+      "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options",
+      "reason": "dev/test runner (vitest)"
+    },
+    "GHSA-89w7-5q45-r53w": {
+      "severity": "high",
+      "module": "lite-server",
+      "title": "lite-server vulnerable to Denial of Service",
+      "reason": "dev dependency (dev server docs)؛ در prod اجرا نمی‌شود"
+    },
+    "GHSA-hfxv-24rg-xrqf": {
+      "severity": "high",
+      "module": "axios",
+      "title": "Axios: Regular Expression Denial of Service (ReDoS) via Cookie Name Injection",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    },
+    "GHSA-hvp5-3mrg-q5hg": {
+      "severity": "high",
+      "module": "http-proxy-middleware",
+      "title": "http-proxy-middleware: Unauthenticated remote gateway crash via an `Upgrade` request to a path outside `pathFilter` followed by a TCP RST (ws: true)",
+      "reason": "dev server Angular"
+    },
+    "GHSA-j5f8-grm9-p9fc": {
+      "severity": "high",
+      "module": "axios",
+      "title": "Axios: Proxy-Authorization header leaks to redirect target when proxy is re-evaluated to direct connection",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    },
+    "GHSA-jr5f-v2jv-69x6": {
+      "severity": "high",
+      "module": "axios",
+      "title": "axios Requests Vulnerable To Possible SSRF and Credential Leakage via Absolute URL",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    },
+    "GHSA-mrhx-c7xc-m3w5": {
+      "severity": "high",
+      "module": "zod",
+      "title": "Zod can exhaust memory while validating oversized constrained collections",
+      "reason": "وابستگی runtime؛ نیازمند ارزیابی ارتقا به 4.x (پیگیری جدا)"
+    },
+    "GHSA-p4f5-76q4-ffq7": {
+      "severity": "critical",
+      "module": "vite",
+      "title": "Vite: Network-exposed development server permits remote code execution",
+      "reason": "dev/build tool"
+    },
+    "GHSA-p92q-9vqr-4j8v": {
+      "severity": "high",
+      "module": "axios",
+      "title": "Axios: Proxy-Authorization Credential Leak to Origin Server Across HTTP-to-HTTPS Redirect in Axios Node.js HTTP Adapter",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    },
+    "GHSA-pf86-5x62-jrwf": {
+      "severity": "high",
+      "module": "axios",
+      "title": "Axios: Prototype Pollution Gadgets - Response Tampering, Data Exfiltration, and Request Hijacking",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    },
+    "GHSA-pjwm-pj3p-43mv": {
+      "severity": "high",
+      "module": "axios",
+      "title": "axios's shouldBypassProxy does not recognize IPv4-mapped IPv6 addresses, allowing NO_PROXY bypass (incomplete fix for CVE-2025-62718)",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    },
+    "GHSA-pmwg-cvhr-8vh7": {
+      "severity": "high",
+      "module": "axios",
+      "title": "Axios: Incomplete Fix for CVE-2025-62718 — NO_PROXY Protection Bypassed via RFC 1122 Loopback Subnet (127.0.0.0/8) in Axios 1.15.0",
+      "reason": "وابستگی transitive ابزار توسعه؛ مسیر prod مستقیم نیست"
+    }
+  }
+}
