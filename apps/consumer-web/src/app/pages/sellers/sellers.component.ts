@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscoveryApiService } from '../../core/discovery-api.service';
@@ -10,9 +10,9 @@ import type { SellerProfileView } from '../../core/discovery-api.service';
 @Component({
   selector: 'app-sellers',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent, FormRowComponent ],
   template: `
-  <section class="page"><jip-page-header title="فروشندگان" subtitle="جست‌وجوی فروشندگان بر اساس نام، شهر و قابلیت. فقط اطلاعات عمومی نمایش داده می‌شود."></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><div class="form-row"><jip-input label="جست‌وجو" name="seller-q" placeholder="نام فروشنده" [value]="q()" (valueChange)="onQ($event)"></jip-input><jip-input label="شهر" name="seller-city" placeholder="تهران" [value]="city()" (valueChange)="onCity($event)"></jip-input><jip-input label="قابلیت" name="seller-capability" placeholder="ساخت" [value]="capability()" (valueChange)="onCapability($event)"></jip-input><jip-button variant="primary" (clicked)="search()">جست‌وجو</jip-button></div></jip-card><jip-card><h3>نتایج ({{ total() }})</h3>@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (items().length === 0) {
+  <section class="page"><jip-page-header title="فروشندگان" subtitle="جست‌وجوی فروشندگان بر اساس نام، شهر و قابلیت. فقط اطلاعات عمومی نمایش داده می‌شود."></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><jip-form-row><jip-input label="جست‌وجو" name="seller-q" placeholder="نام فروشنده" [value]="q()" (valueChange)="onQ($event)"></jip-input><jip-input label="شهر" name="seller-city" placeholder="تهران" [value]="city()" (valueChange)="onCity($event)"></jip-input><jip-input label="قابلیت" name="seller-capability" placeholder="ساخت" [value]="capability()" (valueChange)="onCapability($event)"></jip-input><jip-button variant="primary" (clicked)="search()">جست‌وجو</jip-button></jip-form-row></jip-card><jip-card><h3>نتایج ({{ total() }})</h3>@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (items().length === 0) {
         <jip-empty-state title="فروشنده‌ای یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="items()">
   <ng-template jipCell="verified" let-s>{{ s.verified ? 'تأییدشده' : '—' }}</ng-template>
   <ng-template jipCell="actions" let-s><jip-button variant="secondary" (clicked)="open(s.organizationId)">مشاهده</jip-button></ng-template>

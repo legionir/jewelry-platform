@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import type { PosTransaction } from '../../core/keifi-api.service';
 
 const POS_TYPE_LABEL: Record<string, string> = {
@@ -18,7 +18,7 @@ const POS_TYPE_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-pos',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="صندوق کیفی (POS)" subtitle="ثبت فروش، مرجوعی و تبدیل با مبلغ کل و نرخ لحظه‌ای."></jip-page-header>
@@ -27,14 +27,14 @@ const POS_TYPE_LABEL: Record<string, string> = {
     }
     <jip-card>
       <h3>تراکنش جدید</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-select label="نوع" name="ptype" [options]="typeOptions" [value]="type()" (valueChange)="type.set($event)"></jip-select>
         <jip-input label="مبلغ کل (ریال)" name="pamount" placeholder="5000000" inputmode="decimal" [value]="amount()" (valueChange)="amount.set($event)"></jip-input>
         <jip-input label="نرخ لحظه‌ای" name="prate" placeholder="1.5" inputmode="decimal" [value]="rate()" (valueChange)="rate.set($event)"></jip-input>
         <jip-button variant="primary" [disabled]="creating()" (clicked)="create(type(), amount(), rate())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت تراکنش' }}
         </jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>فهرست تراکنش‌ها</h3>

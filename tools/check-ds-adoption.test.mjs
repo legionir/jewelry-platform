@@ -307,3 +307,30 @@ test('pages have no leftover stylesheets or legacy button classes; anchor action
   const list = readFileSync(join(REPO, 'apps/retailer-web/src/app/pages/products/products-list.component.ts'), 'utf8');
   assert.ok(list.includes('<jip-button variant="primary" routerLink="/products/new">ثبت محصول جدید</jip-button>'));
 });
+
+test('form field groups use the DS jip-form-row component; the legacy form-row bridge class is gone', () => {
+  const comp = readFileSync(join(REPO, 'packages/design-system-angular/src/primitives/form-row/form-row.component.ts'), 'utf8');
+  assert.match(comp, /selector: 'jip-form-row'/);
+  const html = readFileSync(join(REPO, 'packages/design-system-angular/src/primitives/form-row/form-row.component.html'), 'utf8');
+  assert.ok(html.includes('<ng-content>'));
+  const scss = readFileSync(join(REPO, 'packages/design-system-angular/src/primitives/form-row/form-row.component.scss'), 'utf8');
+  assert.match(scss, /grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 180px\), 1fr\)\)/);
+  assert.ok(!/#[0-9a-fA-F]{3,6}\b/.test(scss), 'form-row must not hardcode colors');
+  assert.ok(readFileSync(join(REPO, 'packages/design-system-angular/src/index.ts'), 'utf8').includes('FormRowComponent'));
+  let groups = 0;
+  for (const app of readdirSync(join(REPO, 'apps'))) {
+    const dir = join(REPO, 'apps', app, 'src', 'app');
+    if (!existsSync(dir)) continue;
+    for (const f of walk(dir)) {
+      if (!f.endsWith('.ts') && !f.endsWith('.html')) continue;
+      const src = readFileSync(f, 'utf8');
+      assert.ok(!/class="[^"]*\bform-row\b/.test(src), `${f} still uses the form-row div`);
+      groups += (src.match(/<jip-form-row>/g) || []).length;
+    }
+  }
+  assert.equal(groups, 69);
+  assert.ok(!themeSources().includes('.form-row'), 'bridge rule .form-row must be removed from the DS theme');
+  const repairs = readFileSync(join(REPO, 'apps/retailer-web/src/app/pages/repairs/repairs.component.ts'), 'utf8');
+  assert.match(repairs, /<jip-form-row>[\s\S]*?<jip-input label="عنوان"[\s\S]*?<\/jip-form-row>/);
+  assert.ok(repairs.includes('FormRowComponent'));
+});

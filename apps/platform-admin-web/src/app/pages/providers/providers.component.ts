@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { ProviderRecordView } from '../../core/platform-api.service';
@@ -9,18 +9,18 @@ import type { ProviderRecordView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-providers',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SelectComponent, TableComponent, TableCellDirective, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SelectComponent, TableComponent, TableCellDirective, LoadingStateComponent, FormRowComponent ],
   template: `
-  <section class="page"><jip-page-header title="ارائه‌دهندگان"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><div class="form-row"><jip-button variant="secondary" (clicked)='refresh()'>به‌روزرسانی</jip-button><jip-button variant="secondary" (clicked)='replay()'>اجرای مجدد outbox</jip-button></div></jip-card><jip-card>@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (providers().length === 0) {
+  <section class="page"><jip-page-header title="ارائه‌دهندگان"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><jip-form-row><jip-button variant="secondary" (clicked)='refresh()'>به‌روزرسانی</jip-button><jip-button variant="secondary" (clicked)='replay()'>اجرای مجدد outbox</jip-button></jip-form-row></jip-card><jip-card>@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (providers().length === 0) {
         <jip-empty-state title="رکوردی یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="providers()">
   <ng-template jipCell="kind" let-p><span class="mono">{{ p.kind }}</span></ng-template>
   <ng-template jipCell="latency" let-p>{{ p.latencyMs ?? '—' }}</ng-template>
   <ng-template jipCell="message" let-p>{{ p.message ?? '—' }}</ng-template>
-  <ng-template jipCell="actions" let-p><div class="form-row">
+  <ng-template jipCell="actions" let-p><jip-form-row>
     <jip-select label="وضعیت ارائه‌دهنده" [name]="'st' + p.kind" [options]="statusOptions" [value]="rowStatus(p.kind)" (valueChange)="setRowStatus(p.kind, $event)"></jip-select>
     <jip-button variant="secondary" (clicked)="setStatus(p.kind, rowStatus(p.kind))">ثبت</jip-button>
     <jip-button variant="secondary" (clicked)="check(p.kind)">بررسی</jip-button>
-  </div></ng-template>
+  </jip-form-row></ng-template>
 </jip-table>}</jip-card></section>
   `,
   host: { dir: 'rtl' },

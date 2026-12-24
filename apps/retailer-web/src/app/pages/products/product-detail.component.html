@@ -23,11 +23,11 @@
           }
         </ul>
       }
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="ویژگی" name="vkey" placeholder="size" [value]="variantKey()" (valueChange)="variantKey.set($event)"></jip-input>
         <jip-input label="مقدار" name="vval" placeholder="54" [value]="variantValue()" (valueChange)="variantValue.set($event)"></jip-input>
         <jip-button variant="secondary" [disabled]="saving()" (clicked)="addVariantDraft()">افزودن واریانت</jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>تصاویر محصول</h3>
@@ -43,7 +43,7 @@
           }
         </div>
       }
-      <div class="form-row">
+      <jip-form-row>
         <jip-file-upload
           label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
           accept="image/png,image/jpeg"
@@ -52,7 +52,7 @@
           (fileSelected)="onFileSelected($event)"
         />
         <jip-checkbox label="نمایش عمومی" name="publicUpload" [checked]="isPublicUpload()" (checkedChange)="isPublicUpload.set($event)"></jip-checkbox>
-      </div>
+      </jip-form-row>
       @if (files().length > 0) {
         <h4>همه فایل‌ها</h4>
         <ul class="lines">
@@ -81,13 +81,13 @@
       } @else {
         <jip-empty-state title="شناسه انطباق ثبت نشده است."></jip-empty-state>
       }
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="کد سازنده" name="mcode" placeholder="MFR-1" [value]="manufacturerCode()" (valueChange)="manufacturerCode.set($event)"></jip-input>
         <jip-input label="نشان استاندارد" name="smark" placeholder="اختیاری" [value]="standardMark()" (valueChange)="standardMark.set($event)"></jip-input>
         <jip-input label="مرجع عیارسنجی" name="assay" placeholder="اختیاری" [value]="assayReference()" (valueChange)="assayReference.set($event)"></jip-input>
         <jip-input label="سند گواهی" name="cert" placeholder="شناسه سند (اختیاری)" [value]="certificateId()" (valueChange)="certificateId.set($event)"></jip-input>
         <jip-button variant="secondary" [disabled]="saving()" (clicked)="saveCompliance(manufacturerCode(), standardMark(), assayReference(), certificateId())">ثبت انطباق</jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>انتشار در ویترین</h3>
@@ -107,14 +107,14 @@
           }
         </ul>
       }
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="توضیح عمومی" name="ldesc" placeholder="توضیح نمایشی" [value]="listingDescription()" (valueChange)="listingDescription.set($event)"></jip-input>
         <jip-button variant="secondary" [disabled]="saving()" (clicked)="createListingDraft()">ساخت آگهی</jip-button>
-      </div>
-      <div class="form-row">
+      </jip-form-row>
+      <jip-form-row>
         <jip-select label="نحوه نمایش" name="publishVisibility" [options]="visibilityOptions" [value]="publishVisibility()" (valueChange)="publishVisibility.set($event)"></jip-select>
         <jip-input label="تأییدکننده انتشار" name="publishConsent" placeholder="نام تأییدکننده" [value]="publishConsent()" (valueChange)="publishConsent.set($event)"></jip-input>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-confirm-dialog
       [open]="publishOpen()"

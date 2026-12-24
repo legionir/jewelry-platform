@@ -1,0 +1,19 @@
+// @jip/design-system-angular — jip-form-row styles
+// All colors/spacing from design tokens. No raw colors.
+
+.jip-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--space-3);
+  align-items: end;
+  padding: var(--space-4);
+  background: var(--color-surface-sunken);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 768px) {
+  .jip-form-row {
+    padding: var(--space-3);
+  }
+}

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
 
 /**
@@ -12,7 +12,7 @@ import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
 @Component({
   selector: 'app-repairs',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="تعمیر / سفارش مشتری" subtitle="ثبت سفارش تعمیر یا ساخت و پیگیری وضعیت تا تحویل."></jip-page-header>
@@ -21,19 +21,19 @@ import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
     }
     <jip-card>
       <h3>سفارش جدید</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-select label="نوع" name="rkind" [options]="kindOptions" [value]="kind()" (valueChange)="kind.set($event)"></jip-select>
         <jip-input label="عنوان" name="rtitle" placeholder="تعویض قفل زنجیر" [value]="title()" (valueChange)="title.set($event)"></jip-input>
         <jip-input label="مشتری" name="rcust" placeholder="customer-1" [value]="customer()" (valueChange)="customer.set($event)"></jip-input>
-      </div>
-      <div class="form-row">
+      </jip-form-row>
+      <jip-form-row>
         <jip-input label="وزن (گرم)" name="rweight" placeholder="5.2" inputmode="decimal" [value]="weight()" (valueChange)="weight.set($event)"></jip-input>
         <jip-input label="عیار" name="rfin" placeholder="750" inputmode="numeric" [value]="fineness()" (valueChange)="fineness.set($event)"></jip-input>
         <jip-input label="برآورد هزینه (ریال)" name="rcost" placeholder="800000" inputmode="decimal" [value]="cost()" (valueChange)="cost.set($event)"></jip-input>
         <jip-button variant="primary" [disabled]="creating()" (clicked)="create(kind(), title(), customer(), weight(), fineness(), cost())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت سفارش' }}
         </jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>فهرست سفارش‌ها</h3>

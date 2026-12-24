@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PurchaseOrder } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه خرید کالا خرده‌فروش: ثبت سفارش خرید از تأمین‌کننده
@@ -12,7 +12,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-purchases',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="خرید / رسید کالا" subtitle="ثبت سفارش خرید از تأمین‌کننده و پیگیری وضعیت رسید."></jip-page-header>
@@ -21,16 +21,16 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
     }
     <jip-card>
       <h3>سفارش خرید جدید</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="کد" name="pcode" placeholder="PO-R-001" [value]="code()" (valueChange)="code.set($event)"></jip-input>
         <jip-input label="سازمان تأمین‌کننده" name="psup" placeholder="org-supplier" [value]="supplier()" (valueChange)="supplier.set($event)"></jip-input>
-      </div>
-      <div class="form-row">
+      </jip-form-row>
+      <jip-form-row>
         <jip-input label="SKU" name="psku" placeholder="sku-1" [value]="lineSku()" (valueChange)="lineSku.set($event)"></jip-input>
         <jip-input label="مقدار" name="pqty" placeholder="10" inputmode="decimal" [value]="lineQty()" (valueChange)="lineQty.set($event)"></jip-input>
         <jip-input label="قیمت واحد (ریال)" name="pprice" placeholder="100000" inputmode="numeric" [value]="linePrice()" (valueChange)="linePrice.set($event)"></jip-input>
         <jip-button variant="secondary" (clicked)="addLineDraft()">افزودن قلم</jip-button>
-      </div>
+      </jip-form-row>
       @if (lines().length > 0) {
         <ul class="lines">
           @for (l of lines(); track l.skuId) {

@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Shipment, StoredFileMeta } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه ارسال‌ها (دفتر فروشنده): ثبت محموله جزئی/کامل، تغییر وضعیت
@@ -12,7 +12,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-shipments',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="ارسال‌ها" subtitle="ثبت محموله برای سفارش فروش، پیگیری ارسال جزئی و مرجوعی."></jip-page-header>
@@ -21,20 +21,20 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
     }
     <jip-card>
       <h3>ثبت محموله جدید</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="کد" name="scode" placeholder="SH-001" [value]="code()" (valueChange)="code.set($event)"></jip-input>
         <jip-input label="سازمان خریدار" name="sbuyer" placeholder="org-buyer" [value]="buyerOrganizationId()" (valueChange)="buyerOrganizationId.set($event)"></jip-input>
         <jip-input label="سفارش فروش" name="sso" placeholder="sales order id" [value]="salesOrderId()" (valueChange)="salesOrderId.set($event)"></jip-input>
         <jip-input label="سفارش خرید مبنا" name="spo" placeholder="purchase order id" [value]="sourcePurchaseOrderId()" (valueChange)="sourcePurchaseOrderId.set($event)"></jip-input>
-      </div>
-      <div class="form-row">
+      </jip-form-row>
+      <jip-form-row>
         <jip-input label="شناسه قلم" name="sline" placeholder="line id" [value]="lineId()" (valueChange)="lineId.set($event)"></jip-input>
         <jip-input label="SKU" name="ssku" placeholder="sku-1" [value]="lineSku()" (valueChange)="lineSku.set($event)"></jip-input>
         <jip-input label="مقدار سفارش" name="sord" placeholder="10" inputmode="decimal" [value]="orderedQty()" (valueChange)="orderedQty.set($event)"></jip-input>
         <jip-input label="مقدار ارسال" name="sshp" placeholder="4" inputmode="decimal" [value]="shippedQty()" (valueChange)="shippedQty.set($event)"></jip-input>
         <jip-input label="قیمت واحد (ریال)" name="sup" placeholder="100000" inputmode="numeric" [value]="unitPrice()" (valueChange)="unitPrice.set($event)"></jip-input>
         <jip-button variant="primary" (clicked)="createDraft()">ثبت محموله</jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>فهرست محموله‌ها</h3>

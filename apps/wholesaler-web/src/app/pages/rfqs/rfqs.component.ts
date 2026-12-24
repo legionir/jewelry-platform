@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Rfq, RfqLine } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه درخواست‌های خرید (RFQ) بنکدار.
@@ -12,7 +12,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-rfqs',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, DialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="درخواست‌های خرید (RFQ)" subtitle="ثبت درخواست خرید از تأمین‌کننده و پیگیری وضعیت ارسال/لغو."></jip-page-header>
@@ -21,15 +21,15 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
     }
     <jip-card>
       <h3>ثبت درخواست جدید</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="کد" name="code" placeholder="RFQ-001" [value]="code()" (valueChange)="code.set($event)"></jip-input>
         <jip-input label="سازمان منبع" name="src" placeholder="org-supplier" [value]="sourceOrganizationId()" (valueChange)="sourceOrganizationId.set($event)"></jip-input>
-      </div>
-      <div class="form-row">
+      </jip-form-row>
+      <jip-form-row>
         <jip-input label="شناسه کالا (SKU)" name="sku" placeholder="sku-1" [value]="lineSku()" (valueChange)="lineSku.set($event)"></jip-input>
         <jip-input label="مقدار" name="qty" placeholder="10" inputmode="decimal" [value]="lineQty()" (valueChange)="lineQty.set($event)"></jip-input>
         <jip-button variant="secondary" (clicked)="addLineDraft()">افزودن قلم</jip-button>
-      </div>
+      </jip-form-row>
       @if (lines().length > 0) {
         <ul class="lines">
           @for (l of lines(); track l.skuId) {

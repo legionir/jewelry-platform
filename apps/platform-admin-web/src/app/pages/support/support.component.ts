@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { SupportTicketView } from '../../core/platform-api.service';
@@ -9,16 +9,16 @@ import type { SupportTicketView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-support',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page"><jip-page-header title="پشتیبانی"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><h3>تیکت‌های سازمان جاری</h3><jip-button variant="secondary" (clicked)='refresh()'>به‌روزرسانی</jip-button>@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (tickets().length === 0) {
         <jip-empty-state title="تیکتی یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="tickets()">
-  <ng-template jipCell="actions" let-t><div class="form-row">
+  <ng-template jipCell="actions" let-t><jip-form-row>
     <jip-input label="یادداشت" [name]="'note' + t.id" placeholder="یادداشت" [value]="noteDraft(t.id)" (valueChange)="setNoteDraft(t.id, $event)"></jip-input>
     <jip-button variant="secondary" (clicked)="note(t.id, noteDraft(t.id))">یادداشت</jip-button>
     <jip-input label="متن رفع" [name]="'res' + t.id" placeholder="متن رفع" [value]="resolveDraft(t.id)" (valueChange)="setResolveDraft(t.id, $event)"></jip-input>
     <jip-button variant="secondary" (clicked)="resolve(t.id, resolveDraft(t.id))">رفع</jip-button>
-  </div></ng-template>
+  </jip-form-row></ng-template>
 </jip-table>}</jip-card></section>
   `,
   host: { dir: 'rtl' },

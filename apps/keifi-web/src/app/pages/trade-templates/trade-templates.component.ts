@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import type { TradeTemplate } from '../../core/keifi-api.service';
 
 /**
@@ -12,7 +12,7 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
 @Component({
   selector: 'app-trade-templates',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="قالب‌های معامله" subtitle="قالب‌های صنفی معاملات کیفی؛ هر معامله از یک قالب فعال ساخته می‌شود."></jip-page-header>
@@ -21,13 +21,13 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
     }
     <jip-card>
       <h3>قالب جدید</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="کد" name="tcode" placeholder="GOLD-BUY" [value]="code()" (valueChange)="code.set($event)"></jip-input>
         <jip-input label="عنوان" name="ttitle" placeholder="خرید طلا" [value]="title()" (valueChange)="title.set($event)"></jip-input>
         <jip-button variant="primary" [disabled]="creating()" (clicked)="create(code(), title())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت قالب' }}
         </jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>فهرست قالب‌ها</h3>

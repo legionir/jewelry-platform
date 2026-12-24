@@ -44,6 +44,7 @@ export { DividerComponent } from './primitives/divider/divider.component';
 export { SurfaceComponent } from './primitives/surface/surface.component';
 export { StackComponent } from './primitives/stack/stack.component';
 export { GridComponent } from './primitives/grid/grid.component';
+export { FormRowComponent } from './primitives/form-row/form-row.component';
 
 // Inputs
 export { InputComponent } from './inputs/input/input.component';

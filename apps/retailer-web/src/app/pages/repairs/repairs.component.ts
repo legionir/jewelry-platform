@@ -3,13 +3,13 @@ import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { RepairOrder, StoredFileMeta } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /** تعمیرات خرده‌فروش. */
 @Component({
   selector: 'app-repairs',
   standalone: true,
-  imports: [ ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
+  imports: [ ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="تعمیرات" subtitle="پذیرش و پیگیری تعمیرات مشتری با گردش وضعیت."></jip-page-header>
@@ -18,7 +18,7 @@ import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertCompone
     }
     <jip-card>
       <h3>ثبت جدید</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="عنوان" name="rtitle" placeholder="شرح کار" [value]="title()" (valueChange)="title.set($event)"></jip-input>
         <jip-input label="مشتری" name="rcust" placeholder="customer-1" [value]="customer()" (valueChange)="customer.set($event)"></jip-input>
         <jip-input label="وزن (گرم)" name="rweight" placeholder="5.2" inputmode="decimal" [value]="weight()" (valueChange)="weight.set($event)"></jip-input>
@@ -27,7 +27,7 @@ import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertCompone
         <jip-button variant="primary" [disabled]="creating()" (clicked)="create(title(), customer(), weight(), fineness(), cost())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت' }}
         </jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>فهرست</h3>

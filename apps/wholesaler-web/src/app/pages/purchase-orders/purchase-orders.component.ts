@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { ChangeRequest, PurchaseOrder, PurchaseOrderLine, QuotationLine } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 
 interface PendingOp {
   kind: 'submit' | 'transition' | 'receipt' | 'return' | 'decide';
@@ -25,7 +25,7 @@ interface PendingOp {
 @Component({
   selector: 'app-purchase-orders',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="سفارش‌های خرید" subtitle="ثبت سفارش از تأمین‌کننده، دریافت جزئی کالا و مرجوعی با محاسبه باقی‌مانده."></jip-page-header>
@@ -34,17 +34,17 @@ interface PendingOp {
     }
     <jip-card>
       <h3>ثبت سفارش جدید</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="کد" name="pcode" placeholder="PO-001" [value]="code()" (valueChange)="code.set($event)"></jip-input>
         <jip-input label="سازمان تأمین‌کننده" name="psup" placeholder="org-supplier" [value]="supplierOrganizationId()" (valueChange)="supplierOrganizationId.set($event)"></jip-input>
         <jip-input label="پیش‌فاکتور مبنا (اختیاری)" name="psrc" placeholder="quotation id" [value]="sourceQuotationId()" (valueChange)="sourceQuotationId.set($event)"></jip-input>
-      </div>
-      <div class="form-row">
+      </jip-form-row>
+      <jip-form-row>
         <jip-input label="SKU" name="psku" placeholder="sku-1" [value]="lineSku()" (valueChange)="lineSku.set($event)"></jip-input>
         <jip-input label="مقدار" name="pqty" placeholder="10" inputmode="decimal" [value]="lineQty()" (valueChange)="lineQty.set($event)"></jip-input>
         <jip-input label="قیمت واحد (ریال)" name="pprice" placeholder="100000" inputmode="numeric" [value]="linePrice()" (valueChange)="linePrice.set($event)"></jip-input>
         <jip-button variant="secondary" (clicked)="addLineDraft()">افزودن قلم</jip-button>
-      </div>
+      </jip-form-row>
       @if (lines().length > 0) {
         <ul class="lines">
           @for (l of lines(); track l.skuId) {
@@ -83,25 +83,25 @@ interface PendingOp {
       <jip-card>
         <h3>جزئیات سفارش {{ detail()?.code }}</h3>
         <p class="muted">وضعیت: {{ detail()?.status }} — شناسه: <span class="mono">{{ detail()?.id }}</span></p>
-        <div class="form-row">
+        <jip-form-row>
           <jip-select label="تغییر وضعیت" name="nextStatus" [options]="transitionOptions" [value]="nextStatus()" (valueChange)="nextStatus.set($event)"></jip-select>
           <jip-button variant="secondary" (clicked)="askTransition(nextStatus())">اعمال وضعیت</jip-button>
-        </div>
+        </jip-form-row>
         <h4>ثبت دریافت جزئی</h4>
-        <div class="form-row">
+        <jip-form-row>
           <jip-input label="شناسه قلم" name="rline" placeholder="line id" [value]="receiptLine()" (valueChange)="receiptLine.set($event)"></jip-input>
           <jip-input label="مقدار" name="rqty" placeholder="4" inputmode="decimal" [value]="receiptQty()" (valueChange)="receiptQty.set($event)"></jip-input>
           <jip-input label="قیمت واحد (ریال)" name="rprice" placeholder="100000" inputmode="numeric" [value]="receiptPrice()" (valueChange)="receiptPrice.set($event)"></jip-input>
           <jip-button variant="secondary" (clicked)="askReceipt(receiptLine(), receiptQty(), receiptPrice())">ثبت دریافت</jip-button>
-        </div>
+        </jip-form-row>
         <h4>ثبت مرجوعی</h4>
-        <div class="form-row">
+        <jip-form-row>
           <jip-input label="شناسه رسید" name="rtid" placeholder="receipt id" [value]="returnReceiptId()" (valueChange)="returnReceiptId.set($event)"></jip-input>
           <jip-input label="شناسه قلم" name="rtline" placeholder="line id" [value]="returnLine()" (valueChange)="returnLine.set($event)"></jip-input>
           <jip-input label="مقدار" name="rtqty" placeholder="1" inputmode="decimal" [value]="returnQty()" (valueChange)="returnQty.set($event)"></jip-input>
           <jip-input label="قیمت واحد (ریال)" name="rtprice" placeholder="100000" inputmode="numeric" [value]="returnPrice()" (valueChange)="returnPrice.set($event)"></jip-input>
           <jip-button variant="secondary" (clicked)="askReturn(returnReceiptId(), returnLine(), returnQty(), returnPrice())">ثبت مرجوعی</jip-button>
-        </div>
+        </jip-form-row>
         <h4>اقلام سفارش</h4>
         <ul class="lines">
           @for (l of (detail()?.lines ?? []); track lineKey(l)) {

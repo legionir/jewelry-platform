@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatFineness, formatWeight } from '@jip/formatting';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { StoredFileMeta, Trade, TradeTemplate } from '../../core/keifi-api.service';
 
@@ -25,7 +25,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-trades',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="معاملات کیفی" subtitle="ثبت معامله، تأیید طرف مقابل و تحویل وزن‌شده با عیار مشخص."></jip-page-header>
@@ -34,7 +34,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
     }
     <jip-card>
       <h3>معامله جدید</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-select label="قالب" name="tsel" placeholder="انتخاب قالب" [options]="templateOptions()" [value]="templateId()" (valueChange)="templateId.set($event)"></jip-select>
         <jip-input label="عنوان" name="ttitle" placeholder="معامله امروز" [value]="title()" (valueChange)="title.set($event)"></jip-input>
         <jip-input label="وزن اعلامی (گرم)" name="tweight" placeholder="10.5" inputmode="decimal" [value]="weight()" (valueChange)="weight.set($event)"></jip-input>
@@ -42,7 +42,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
         <jip-button variant="primary" [disabled]="creating()" (clicked)="create(templateId(), title(), weight(), fineness())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت معامله' }}
         </jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>فهرست معاملات</h3>
@@ -95,13 +95,13 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
     @if (deliveryFor() !== null) {
       <jip-card>
         <h3>ثبت تحویل برای معامله <span class="mono">{{ shortDeliveryFor() }}</span></h3>
-        <div class="form-row">
+        <jip-form-row>
           <jip-input label="وزن تحویل (گرم)" name="dweight" placeholder="10.4" inputmode="decimal" [value]="deliveryWeight()" (valueChange)="deliveryWeight.set($event)"></jip-input>
           <jip-input label="عیار تحویل" name="dfin" placeholder="750" inputmode="numeric" [value]="deliveryFineness()" (valueChange)="deliveryFineness.set($event)"></jip-input>
           <jip-button variant="primary" (clicked)="askDeliver(deliveryWeight(), deliveryFineness())">ثبت تحویل</jip-button>
           <jip-input label="شناسه تحویل" name="did" placeholder="delivery id" [value]="deliveryId()" (valueChange)="deliveryId.set($event)"></jip-input>
           <jip-button variant="secondary" (clicked)="askConfirmDelivery(deliveryId())">تأیید تحویل موجود</jip-button>
-        </div>
+        </jip-form-row>
       </jip-card>
     }
     <jip-confirm-dialog

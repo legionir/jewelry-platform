@@ -4,7 +4,7 @@
       <jip-text variant="heading">کاتالوگ عمومی</jip-text>
       <jip-text variant="body">جستجو و مشاهده محصولات عمومی — بدون نمایش اطلاعات خصوصی.</jip-text>
 
-      <div class="form-row">
+      <jip-form-row>
         <jip-input
           type="text"
           name="catalog-q"
@@ -21,7 +21,7 @@
           (valueChange)="onFamilyChange($event)"
         ></jip-select>
         <jip-button variant="primary" (clicked)="onSearchSubmit()">جستجو</jip-button>
-      </div>
+      </jip-form-row>
 
       @if (error()) {
         <jip-alert variant="danger">{{ error() }}</jip-alert>

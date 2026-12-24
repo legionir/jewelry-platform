@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { TenantRecordView } from '../../core/platform-api.service';
 
@@ -9,7 +9,7 @@ import type { TenantRecordView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-tenants',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="مستاجران"></jip-page-header>
@@ -18,20 +18,20 @@ import type { TenantRecordView } from '../../core/platform-api.service';
     }
     <jip-card>
       <h3>کلید پلتفرم و سازمان</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="کلید پلتفرم" name="platformKey" [value]="platformKey()" (valueChange)="onKey($event)"></jip-input>
         <jip-input label="شناسه سازمان اپراتور" name="operatorOrg" [value]="operatorOrg()" (valueChange)="onOrg($event)"></jip-input>
         <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>ثبت/همگام‌سازی مستاجر</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="شناسه سازمان" name="syncOrg" [value]="syncOrg()" (valueChange)="syncOrg.set($event)"></jip-input>
         <jip-input label="نام" name="syncName" [value]="syncName()" (valueChange)="syncName.set($event)"></jip-input>
         <jip-input label="کد پلن" name="syncPlan" [value]="syncPlan()" (valueChange)="syncPlan.set($event)"></jip-input>
         <jip-button variant="primary" [disabled]="saving()" (clicked)="sync()">ثبت</jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>فهرست ({{ total() }})</h3>
@@ -44,10 +44,10 @@ import type { TenantRecordView } from '../../core/platform-api.service';
           <ng-template jipCell="plan" let-t><span class="mono">{{ t.planCode }}</span></ng-template>
           <ng-template jipCell="status" let-t>{{ tenantStatusFa(t.status) }}</ng-template>
           <ng-template jipCell="actions" let-t>
-            <div class="form-row">
+            <jip-form-row>
               <jip-button variant="secondary" (clicked)="askSuspend(t.organizationId)">تعلیق</jip-button>
               <jip-button variant="secondary" (clicked)="askReactivate(t.organizationId)">فعال‌سازی</jip-button>
-            </div>
+            </jip-form-row>
           </ng-template>
         </jip-table>
       }

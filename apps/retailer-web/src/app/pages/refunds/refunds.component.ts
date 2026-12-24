@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه مرجوعی/تبدیل خرده‌فروش: ثبت مرجوعی متصل به سند اصلی.
@@ -12,7 +12,7 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
 @Component({
   selector: 'app-refunds',
   standalone: true,
-  imports: [ ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
+  imports: [ ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="مرجوعی / تبدیل" subtitle="ثبت مرجوعی یا تبدیل کالا؛ هر سند به تراکنش اصلی متصل می‌ماند."></jip-page-header>
@@ -21,14 +21,14 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
     }
     <jip-card>
       <h3>ثبت مرجوعی / تبدیل</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-select label="نوع" name="rtype" [options]="typeOptions" [value]="type()" (valueChange)="type.set($event)"></jip-select>
         <jip-input label="مبلغ (ریال)" name="ramount" placeholder="2000000" inputmode="decimal" [value]="amount()" (valueChange)="amount.set($event)"></jip-input>
         <jip-input label="نرخ لحظه‌ای" name="rrate" placeholder="1.5" inputmode="decimal" [value]="rate()" (valueChange)="rate.set($event)"></jip-input>
         <jip-button variant="primary" [disabled]="creating()" (clicked)="askSubmit(type(), amount(), rate())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت' }}
         </jip-button>
-      </div>
+      </jip-form-row>
     </jip-card>
     <jip-card>
       <h3>اسناد مرجوعی / تبدیل</h3>

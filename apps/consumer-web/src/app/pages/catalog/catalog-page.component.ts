@@ -10,6 +10,7 @@ import {
   StackComponent,
   SurfaceComponent,
   AlertComponent,
+  FormRowComponent,
 } from '@jip/design-system-angular';
 import { formatKarat, formatWeight } from '@jip/formatting';
 import { CatalogPublicApiService } from '../../core/catalog-public-api.service';
@@ -19,7 +20,7 @@ import type { PublicCatalogView } from '../../core/catalog-public-api.service';
 @Component({
   selector: 'app-catalog-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent],
+  imports: [ CommonModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent, FormRowComponent ],
   templateUrl: './catalog-page.component.html',
   host: { dir: 'rtl' },
 })

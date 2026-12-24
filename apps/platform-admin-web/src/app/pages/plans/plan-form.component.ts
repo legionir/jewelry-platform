@@ -2,15 +2,15 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BillingApiService } from '../../core/billing-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, ToastService, InputComponent, SelectComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, ToastService, InputComponent, SelectComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /** ساخت پلن جدید؛ در حالت ویرایش، مقادیر پلن موجود پیش‌پر می‌شود. */
 @Component({
   selector: 'app-plan-form',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, InputComponent, SelectComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, InputComponent, SelectComponent, FormRowComponent ],
   template: `
-  <section class="page"><jip-page-header title="پلن"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><div class="form-row"><jip-input label="کد" name="code" [value]="code()" (valueChange)="code.set($event)"></jip-input><jip-input label="نام" name="name" [value]="name()" (valueChange)="name.set($event)"></jip-input><jip-input label="قیمت (ریال)" name="price" inputmode="decimal" [value]="price()" (valueChange)="price.set($event)"></jip-input><jip-select label="دوره" name="cycle" [options]="cycleOptions" [value]="cycle()" (valueChange)="cycle.set($event)"></jip-select><jip-input label="روز آزمایشی" name="trial" inputmode="numeric" [value]="trial()" (valueChange)="trial.set($event)"></jip-input></div><jip-input label="قابلیت‌ها (کاما جدا)" name="features" placeholder="feature1,feature2" [value]="features()" (valueChange)="features.set($event)"></jip-input><jip-button variant="primary" [disabled]='saving()' (clicked)='save()'>{{ saving() ? 'در حال ثبت…' : 'ثبت پلن' }}</jip-button></jip-card></section>
+  <section class="page"><jip-page-header title="پلن"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><jip-form-row><jip-input label="کد" name="code" [value]="code()" (valueChange)="code.set($event)"></jip-input><jip-input label="نام" name="name" [value]="name()" (valueChange)="name.set($event)"></jip-input><jip-input label="قیمت (ریال)" name="price" inputmode="decimal" [value]="price()" (valueChange)="price.set($event)"></jip-input><jip-select label="دوره" name="cycle" [options]="cycleOptions" [value]="cycle()" (valueChange)="cycle.set($event)"></jip-select><jip-input label="روز آزمایشی" name="trial" inputmode="numeric" [value]="trial()" (valueChange)="trial.set($event)"></jip-input></jip-form-row><jip-input label="قابلیت‌ها (کاما جدا)" name="features" placeholder="feature1,feature2" [value]="features()" (valueChange)="features.set($event)"></jip-input><jip-button variant="primary" [disabled]='saving()' (clicked)='save()'>{{ saving() ? 'در حال ثبت…' : 'ثبت پلن' }}</jip-button></jip-card></section>
   `,
   host: { dir: 'rtl' },
 })

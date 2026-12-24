@@ -4,7 +4,7 @@ import { formatMoneyPair } from '@jip/formatting';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه پیش‌فاکتورها (پذیرش/رد + صدور برای RFQ).
@@ -13,7 +13,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-quotations',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="پیش‌فاکتورها" subtitle="صدور پیش‌فاکتور برای درخواست خرید و پذیرش/رد آن‌ها."></jip-page-header>
@@ -22,16 +22,16 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
     }
     <jip-card>
       <h3>صدور پیش‌فاکتور برای RFQ</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-select label="RFQ" name="rfqId" placeholder="— انتخاب —" [options]="rfqOptions()" [value]="rfqId()" (valueChange)="rfqId.set($event)"></jip-select>
         <jip-input label="کد پیش‌فاکتور" name="qcode" placeholder="Q-001" [value]="quotationCode()" (valueChange)="quotationCode.set($event)"></jip-input>
-      </div>
-      <div class="form-row">
+      </jip-form-row>
+      <jip-form-row>
         <jip-input label="SKU" name="qsku" placeholder="sku-1" [value]="lineSku()" (valueChange)="lineSku.set($event)"></jip-input>
         <jip-input label="مقدار" name="qqty" placeholder="10" inputmode="decimal" [value]="lineQty()" (valueChange)="lineQty.set($event)"></jip-input>
         <jip-input label="قیمت واحد (ریال)" name="qprice" placeholder="100000" inputmode="numeric" [value]="linePrice()" (valueChange)="linePrice.set($event)"></jip-input>
         <jip-button variant="secondary" (clicked)="addLineDraft()">افزودن قلم</jip-button>
-      </div>
+      </jip-form-row>
       @if (lines().length > 0) {
         <ul class="lines">
           @for (l of lines(); track l.skuId) {
@@ -47,10 +47,10 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
     </jip-card>
     <jip-card>
       <h3>فهرست پیش‌فاکتورها</h3>
-      <div class="form-row">
+      <jip-form-row>
         <jip-input label="پالایش با RFQ" name="fq" placeholder="rfq id (خالی = همه)" [value]="filterRfqId()" (valueChange)="filterRfqId.set($event)"></jip-input>
         <jip-button variant="secondary" (clicked)="refresh(filterRfqId())">به‌روزرسانی</jip-button>
-      </div>
+      </jip-form-row>
       @if (loading()) {
         <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {

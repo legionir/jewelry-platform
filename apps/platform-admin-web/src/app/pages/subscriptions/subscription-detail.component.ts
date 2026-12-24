@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BillingApiService } from '../../core/billing-api.service';
@@ -9,9 +9,9 @@ import type { Subscription } from '../../core/billing-api.service';
 @Component({
   selector: 'app-subscription-detail',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SelectComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
-  <section class="page"><jip-page-header title="جزئیات اشتراک"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (sub() === null) {<p class="muted">اشتراکی یافت نشد.</p>} @else {<jip-card><p>سازمان: <span class="mono">{{ sub()?.organizationId }}</span></p><p>وضعیت: <strong>{{ sub()?.status }}</strong></p><p>پایان دوره: {{ sub()?.currentPeriodEnd ?? '—' }}</p><div class="form-row"><jip-button variant="secondary" [disabled]='saving()' (clicked)='cancel()'>لغو</jip-button><jip-button variant="secondary" [disabled]='saving()' (clicked)='reactivate()'>فعال‌سازی مجدد</jip-button></div></jip-card><jip-card><h3>اعمال رویداد</h3><div class="form-row"><jip-select label="رویداد" name="event" [options]="eventOptions" [value]="event()" (valueChange)="event.set($event)"></jip-select><jip-button variant="primary" [disabled]='saving()' (clicked)='applyEvent()'>اعمال</jip-button></div></jip-card>}</section>
+  <section class="page"><jip-page-header title="جزئیات اشتراک"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (sub() === null) {<p class="muted">اشتراکی یافت نشد.</p>} @else {<jip-card><p>سازمان: <span class="mono">{{ sub()?.organizationId }}</span></p><p>وضعیت: <strong>{{ sub()?.status }}</strong></p><p>پایان دوره: {{ sub()?.currentPeriodEnd ?? '—' }}</p><jip-form-row><jip-button variant="secondary" [disabled]='saving()' (clicked)='cancel()'>لغو</jip-button><jip-button variant="secondary" [disabled]='saving()' (clicked)='reactivate()'>فعال‌سازی مجدد</jip-button></jip-form-row></jip-card><jip-card><h3>اعمال رویداد</h3><jip-form-row><jip-select label="رویداد" name="event" [options]="eventOptions" [value]="event()" (valueChange)="event.set($event)"></jip-select><jip-button variant="primary" [disabled]='saving()' (clicked)='applyEvent()'>اعمال</jip-button></jip-form-row></jip-card>}</section>
   `,
   host: { dir: 'rtl' },
 })

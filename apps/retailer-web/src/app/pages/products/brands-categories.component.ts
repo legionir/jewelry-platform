@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /**
  * مدیریت برندها و دسته‌بندی‌های کاتالوگ: هر برند چند دسته‌بندی دارد و
@@ -13,7 +13,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-brands-categories',
   standalone: true,
-  imports: [ RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
+  imports: [ RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="برندها و دسته‌بندی‌ها" subtitle="هر محصول یک دسته‌بندی دارد و هر دسته‌بندی به یک برند تعلق دارد."></jip-page-header>
@@ -21,11 +21,11 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
       <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
     <jip-card>
-      <div class="form-row">
+      <jip-form-row>
         <jip-button variant="secondary" routerLink="/products">بازگشت به محصولات</jip-button>
         <jip-button variant="primary" routerLink="/products/new">ثبت محصول جدید</jip-button>
         <jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">به‌روزرسانی</jip-button>
-      </div>
+      </jip-form-row>
       @if (loading()) {
         <jip-loading-state></jip-loading-state>
       } @else {
@@ -45,11 +45,11 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
                 }
               </ul>
             }
-            <div class="form-row">
+            <jip-form-row>
               <jip-input label="کد برند" name="bcode" placeholder="tabriz-gold" [value]="brandCode()" (valueChange)="brandCode.set($event)"></jip-input>
               <jip-input label="نام برند" name="bname" placeholder="طلای تبریز" [value]="brandName()" (valueChange)="brandName.set($event)"></jip-input>
               <jip-button variant="secondary" [disabled]="creating()" (clicked)="createBrand(brandCode(), brandName())">افزودن برند</jip-button>
-            </div>
+            </jip-form-row>
           </div>
           <div>
             <h3>دسته‌بندی‌ها</h3>
@@ -63,11 +63,11 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
               </jip-table>
             }
             @if (selectedBrandId() !== null) {
-              <div class="form-row">
+              <jip-form-row>
                 <jip-input label="کد دسته‌بندی" name="ccode" placeholder="rings" [value]="categoryCode()" (valueChange)="categoryCode.set($event)"></jip-input>
                 <jip-input label="نام دسته‌بندی" name="cname" placeholder="انگشتر" [value]="categoryName()" (valueChange)="categoryName.set($event)"></jip-input>
                 <jip-button variant="secondary" [disabled]="creating()" (clicked)="createCategory(categoryCode(), categoryName())">افزودن دسته‌بندی</jip-button>
-              </div>
+              </jip-form-row>
             }
           </div>
         </div>

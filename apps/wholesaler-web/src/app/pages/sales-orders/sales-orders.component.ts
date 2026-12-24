@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { SalesOrder } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه سفارش‌های فروش (آینه سفارش خرید طرف مقابل).
@@ -14,7 +14,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-sales-orders',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, SelectComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, SelectComponent, LoadingStateComponent, FormRowComponent ],
   template: `
   <section class="page">
     <jip-page-header title="سفارش‌های فروش (آینه)" subtitle="نمای فروشنده از سفارش‌های دوطرفه به‌همراه ارجاع تجاری به سفارش خرید."></jip-page-header>
@@ -22,9 +22,9 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
       <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
     }
     <jip-card>
-      <div class="form-row">
+      <jip-form-row>
         <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
-      </div>
+      </jip-form-row>
       @if (loading()) {
         <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {
@@ -47,10 +47,10 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
       <jip-card>
         <h3>تغییر وضعیت مشترک</h3>
         <p class="muted">سفارش: <span class="mono">{{ detailCode() }}</span> — وضعیت فعلی: {{ detailStatusFa() }}</p>
-        <div class="form-row">
+        <jip-form-row>
           <jip-select label="وضعیت جدید" name="nextStatus" [options]="transitionOptions" [value]="nextStatus()" (valueChange)="nextStatus.set($event)"></jip-select>
           <jip-button variant="primary" (clicked)="askTransition(nextStatus())">اعمال وضعیت</jip-button>
-        </div>
+        </jip-form-row>
       </jip-card>
     }
     <jip-confirm-dialog
