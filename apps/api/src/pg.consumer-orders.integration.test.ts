@@ -16,9 +16,11 @@ import {
   cancelConsumerOrderUseCase,
   payConsumerOrderUseCase,
   placeConsumerOrderUseCase,
+  createConsumerOrderPaymentIntentUseCase,
   type ConsumerOrderDeps,
 } from './contexts/consumer-orders/application/orders.js';
 import { OrderError } from './contexts/consumer-orders/domain/errors.js';
+import { FakePaymentGateway } from './contexts/billing/infrastructure/fake-payment-gateway.js';
 import type { OutboxMessage } from './contexts/outbox/domain/outbox-message.js';
 import type { OutboxRepository } from './contexts/outbox/application/ports.js';
 
@@ -56,6 +58,7 @@ describePg('consumer orders روی PostgreSQL واقعی', () => {
   const deps: ConsumerOrderDeps = {
     orders: undefined as unknown as ConsumerOrderDeps['orders'],
     outbox,
+    paymentGateway: new FakePaymentGateway(),
     clock: { now: () => new Date() },
     idGenerator: { generate: () => randomUUID() },
   };
@@ -117,13 +120,16 @@ describePg('consumer orders روی PostgreSQL واقعی', () => {
       items,
     });
     const before = outbox.published.length;
+    const intent = await createConsumerOrderPaymentIntentUseCase(deps, {
+      organizationId: orgA, consumerId, orderId: order.id,
+    });
 
     const [first, second] = await Promise.all([
       payConsumerOrderUseCase(deps, {
-        organizationId: orgA, consumerId, orderId: order.id, method: 'gateway', paymentRef: 'GW-PG-1',
+        organizationId: orgA, consumerId, orderId: order.id, method: 'gateway', paymentRef: intent.gatewayRef,
       }),
       payConsumerOrderUseCase(deps, {
-        organizationId: orgA, consumerId, orderId: order.id, method: 'gateway', paymentRef: 'GW-PG-1',
+        organizationId: orgA, consumerId, orderId: order.id, method: 'gateway', paymentRef: intent.gatewayRef,
       }),
     ]);
     const flags = [first.replayed, second.replayed].sort();

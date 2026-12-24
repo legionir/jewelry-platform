@@ -4,6 +4,7 @@ import { systemClock, uuidGenerator } from '../contexts/memberships/application/
 import { registerHealthRoutes } from './health.js';
 import { complianceReportSources } from '../contexts/compliance/infrastructure/report-sources.js';
 import { buildBillingDeps } from './billing-deps.js';
+import type { PaymentGateway } from '../contexts/billing/application/ports.js';
 import {
   registerAuditRoutes,
   type AuditRoutesDeps,
@@ -231,6 +232,8 @@ export interface RegisterRoutesOptions {
    * مخزن عضویت مشترک با access-control؛ اگر داده نشود از db یا in-memory ساخته می‌شود.
    */
   membershipRepository?: MembershipRepository;
+  /** درگاه پرداخت تزریقی (تست)؛ در نبود آن از پیکربندی محیط ساخته می‌شود. */
+  paymentGateway?: PaymentGateway;
 }
 
 export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOptions): void {
@@ -267,6 +270,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     ...(opts?.db !== undefined ? { db: opts.db } : {}),
     ...(opts?.platformAdminKey !== undefined ? { platformAdminKey: opts.platformAdminKey } : {}),
     outboxRepository: outboxDeps.outboxRepository,
+    ...(opts?.paymentGateway !== undefined ? { paymentGateway: opts.paymentGateway } : {}),
   });
   registerBillingRoutes(app, billingDeps);
 
@@ -571,6 +575,7 @@ export function registerRoutes(app: FastifyInstance, opts?: RegisterRoutesOption
     billing: {
       planRepository: billingDeps.planRepository,
       subscriptionRepository: billingDeps.subscriptionRepository,
+      paymentGateway: billingDeps.paymentGateway,
     },
     ...(opts?.db !== undefined ? { db: opts.db } : {}),
   });

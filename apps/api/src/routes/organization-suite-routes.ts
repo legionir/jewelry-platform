@@ -122,6 +122,8 @@ import {
 import { KyselyNotificationRepository } from '../contexts/notifications/infrastructure/kysely.repositories.js';
 import { InMemoryNotificationRepository } from '../contexts/notifications/infrastructure/in-memory.repositories.js';
 import { buildNotificationDeliveryDeps } from './notification-delivery-deps.js';
+import type { PaymentGateway } from '../contexts/billing/application/ports.js';
+import { FakePaymentGateway } from '../contexts/billing/infrastructure/fake-payment-gateway.js';
 
 
 export interface OrganizationSuiteDeps {
@@ -132,6 +134,7 @@ export interface OrganizationSuiteDeps {
   billing?: {
     planRepository: import('../contexts/billing/application/ports.js').PlanRepository;
     subscriptionRepository: import('../contexts/billing/application/ports.js').SubscriptionRepository;
+    paymentGateway?: PaymentGateway;
   };
 }
 
@@ -298,6 +301,7 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
   registerNotificationRoutes(app, notificationDeps);
 
   const consumerOrderDeps = {
+    paymentGateway: billing?.paymentGateway ?? new FakePaymentGateway(),
     orders: db !== undefined
       ? new KyselyConsumerOrderRepository(db)
       : new InMemoryConsumerOrderRepository(),

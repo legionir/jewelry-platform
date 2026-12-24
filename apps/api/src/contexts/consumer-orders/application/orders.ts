@@ -16,6 +16,7 @@ import {
 } from '../domain/order.js';
 import type { ConsumerOrder, OrderItemInput, OrderPaymentMethod } from '../domain/order.js';
 import { OrderError } from '../domain/errors.js';
+import type { PaymentGateway } from '../../billing/application/ports.js';
 
 /** پورت ماندگاری سفارش‌ها. */
 export interface ConsumerOrderRepository {
@@ -34,6 +35,8 @@ export interface ConsumerOrderRepository {
 export interface ConsumerOrderDeps {
   orders: ConsumerOrderRepository;
   outbox: OutboxRepository;
+  /** درگاه پرداخت برای ساخت intent و تأیید سمت سرور پرداخت سفارش. */
+  paymentGateway: PaymentGateway;
   clock: { now(): Date };
   idGenerator: { generate(): string };
 }
@@ -109,6 +112,34 @@ export async function getConsumerOrderUseCase(
   return order;
 }
 
+/** ساخت PaymentIntent معتبر در درگاه برای یک سفارش در انتظار پرداخت. */
+export async function createConsumerOrderPaymentIntentUseCase(
+  deps: ConsumerOrderDeps,
+  input: { organizationId: string; consumerId: string; orderId: string },
+): Promise<{ orderId: string; gatewayRef: string; redirectUrl?: string }> {
+  const order = await getConsumerOrderUseCase(deps, input);
+  if (order.status !== 'pending_payment') {
+    throw new OrderError('ORDER_NOT_PAYABLE', 'فقط سفارش در انتظار پرداخت قابل شروع پرداخت است.', 409);
+  }
+  const amount = BigInt(order.totalRial);
+  if (amount <= 0n || amount > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new OrderError('ORDER_AMOUNT_OUT_OF_RANGE', 'مبلغ سفارش در بازهٔ مجاز درگاه نیست.', 422);
+  }
+  const intent = await deps.paymentGateway.createPaymentIntent({
+    id: order.id,
+    number: order.number,
+    amountRial: Number(amount),
+  });
+  if (typeof intent.gatewayRef !== 'string' || intent.gatewayRef.trim().length === 0) {
+    throw new OrderError('PAYMENT_INTENT_INVALID', 'درگاه مرجع پرداخت معتبر برنگرداند.', 502);
+  }
+  return {
+    orderId: order.id,
+    gatewayRef: intent.gatewayRef,
+    ...(intent.redirectUrl !== undefined ? { redirectUrl: intent.redirectUrl } : {}),
+  };
+}
+
 export interface PayConsumerOrderResult {
   order: ConsumerOrder;
   replayed: boolean;
@@ -127,9 +158,34 @@ export async function payConsumerOrderUseCase(
     if (same) return { order: current, replayed: true };
     throw new OrderError('ORDER_ALREADY_PAID', 'این سفارش قبلاً با پرداخت دیگری ثبت شده است.', 409);
   }
+  if (current.status !== 'pending_payment') {
+    throw new OrderError('ORDER_NOT_PAYABLE', 'فقط سفارش در انتظار پرداخت قابل پرداخت است.', 409);
+  }
+  // هیچ پرداخت gateways بدون تأیید مستقل سمت سرور از درگاه پذیرفته نمی‌شود؛
+  // مبلغ تأییدشده باید دقیقاً با مبلغ snapshot سفارش برابر باشد.
+  if (input.method !== 'gateway') {
+    throw new OrderError('PAYMENT_METHOD_UNAVAILABLE', 'این روش پرداخت در حال حاضر در دسترس نیست.', 422);
+  }
+  const gatewayRef = input.paymentRef?.trim() ?? '';
+  if (gatewayRef.length === 0) {
+    throw new OrderError('PAYMENT_REF_REQUIRED', 'کد پیگیری درگاه نامعتبر است.', 422);
+  }
+  if (BigInt(current.totalRial) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new OrderError('ORDER_AMOUNT_OUT_OF_RANGE', 'مبلغ سفارش در بازهٔ مجاز درگاه نیست.', 422);
+  }
+  const verification = await deps.paymentGateway.verifyPayment(gatewayRef);
+  if (
+    verification.succeeded !== true ||
+    !Number.isSafeInteger(verification.amountRial) ||
+    verification.amountRial !== Number(current.totalRial) ||
+    typeof verification.paymentId !== 'string' ||
+    verification.paymentId.trim().length === 0
+  ) {
+    throw new OrderError('PAYMENT_VERIFICATION_FAILED', 'پرداخت در درگاه تأیید نشد یا مبلغ آن با سفارش یکسان نیست.', 422);
+  }
   const next = payDomain(current, {
-    method: input.method,
-    ...(input.paymentRef !== undefined ? { paymentRef: input.paymentRef } : {}),
+    method: 'gateway',
+    paymentRef: gatewayRef,
     paidAt: deps.clock.now().toISOString(),
   });
   const updated = await deps.orders.transition(input.organizationId, current.id, ['pending_payment'], next);

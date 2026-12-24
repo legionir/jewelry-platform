@@ -27,6 +27,7 @@ import { InMemoryMetricsRegistry } from './contexts/ops/domain/metrics.js';
 import { RedisRateLimiter } from './contexts/ops/application/rate-limit.js';
 import { RedisIdempotencyStore } from './contexts/ops/application/redis-idempotency-store.js';
 import { RedisConnection } from './infrastructure/redis-client.js';
+import type { PaymentGateway } from './contexts/billing/application/ports.js';
 
 export interface BuildAppOptions {
   env: Env;
@@ -36,6 +37,8 @@ export interface BuildAppOptions {
   logger?: FastifyBaseLogger;
   /** مخزن عضویت تزریقی (برای تست‌های یکپارچهٔ RBAC)؛ در نبود آن از db یا in-memory ساخته می‌شود. */
   membershipRepository?: MembershipRepository;
+  /** درگاه پرداخت تزریقی برای تست؛ در production از پیکربندی محیط ساخته می‌شود. */
+  paymentGateway?: PaymentGateway;
 }
 
 /**
@@ -155,6 +158,7 @@ export async function buildApp(options: BuildAppOptions) {
     ...(options.db !== undefined ? { db: options.db } : {}),
     userRepository,
     membershipRepository,
+    ...(options.paymentGateway !== undefined ? { paymentGateway: options.paymentGateway } : {}),
   });
 
   return app;

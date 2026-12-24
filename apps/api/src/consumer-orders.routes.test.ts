@@ -72,18 +72,39 @@ describe('consumer orders routes', () => {
     });
     expect(badPay.statusCode).toBe(422);
 
+    // مرجع جعلی که در درگاه intent ندارد → هرگز سفارش را paid نمی‌کند
+    const forged = await app.inject({
+      method: 'POST', url: `/consumer-orders/${order.id}/pay`, headers: buyer.headers,
+      payload: { method: 'gateway', paymentRef: 'GW-FORGED' },
+    });
+    expect(forged.statusCode).toBe(422);
+    expect(forged.json().error.code).toBe('PAYMENT_VERIFICATION_FAILED');
+    const stillPending = await app.inject({
+      method: 'GET', url: `/consumer-orders/${order.id}`, headers: buyer.headers,
+    });
+    expect(stillPending.json().data.status).toBe('pending_payment');
+
+    // پرداخت با مرجع ساخته‌شده در درگاه و تأیید سمت سرور
+    const intent = await app.inject({
+      method: 'POST', url: `/consumer-orders/${order.id}/payment-intent`, headers: buyer.headers,
+    });
+    expect(intent.statusCode).toBe(201);
+    const gatewayRef = intent.json().data.gatewayRef as string;
+    expect(gatewayRef).toMatch(/^fake_/);
+
     const paid = await app.inject({
       method: 'POST', url: `/consumer-orders/${order.id}/pay`, headers: buyer.headers,
-      payload: { method: 'gateway', paymentRef: 'GW-1001' },
+      payload: { method: 'gateway', paymentRef: gatewayRef },
     });
     expect(paid.statusCode).toBe(200);
     expect(paid.json().data.order.status).toBe('paid');
+    expect(paid.json().data.order.paymentRef).toBe(gatewayRef);
     expect(paid.json().data.replayed).toBe(false);
 
     // ارسال دوباره با همان کد پیگیری → همان نتیجه، بدون خطا
     const replay = await app.inject({
       method: 'POST', url: `/consumer-orders/${order.id}/pay`, headers: buyer.headers,
-      payload: { method: 'gateway', paymentRef: 'GW-1001' },
+      payload: { method: 'gateway', paymentRef: gatewayRef },
     });
     expect(replay.statusCode).toBe(200);
     expect(replay.json().data.replayed).toBe(true);
@@ -141,7 +162,7 @@ describe('consumer orders routes', () => {
 
     const pay = await app.inject({
       method: 'POST', url: `/consumer-orders/${id}/pay`, headers: buyer.headers,
-      payload: { method: 'wallet' },
+      payload: { method: 'gateway', paymentRef: 'GW-NO' },
     });
     expect(pay.statusCode).toBe(409);
   });

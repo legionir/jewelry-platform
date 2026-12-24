@@ -12,6 +12,7 @@ import { OrderError } from '../domain/errors.js';
 import type { ConsumerOrderDeps } from '../application/orders.js';
 import {
   cancelConsumerOrderUseCase,
+  createConsumerOrderPaymentIntentUseCase,
   fulfillConsumerOrderUseCase,
   getConsumerOrderUseCase,
   listConsumerOrdersUseCase,
@@ -40,7 +41,7 @@ const placeSchema = z.object({
 });
 
 const paySchema = z.object({
-  method: z.enum(['gateway', 'wallet']),
+  method: z.enum(['gateway']),
   paymentRef: z.string().min(1).max(128).optional(),
 });
 
@@ -121,6 +122,20 @@ export function registerConsumerOrdersRoutes(app: FastifyInstance, deps: Consume
         orderId: request.params.id,
       });
       return { data: order };
+    } catch (error) {
+      return handle(error, reply);
+    }
+  });
+
+  app.post<{ Params: { id: string } }>('/consumer-orders/:id/payment-intent', async (request, reply) => {
+    try {
+      const intent = await createConsumerOrderPaymentIntentUseCase(deps, {
+        organizationId: orgOf(request),
+        consumerId: consumerOf(request),
+        orderId: request.params.id,
+      });
+      reply.code(201);
+      return { data: intent };
     } catch (error) {
       return handle(error, reply);
     }

@@ -3,6 +3,15 @@
 import { describe, expect, it } from 'vitest';
 import { cancelOrder, confirmFulfilled, markPaid, placeOrder } from '../domain/order.js';
 import { OrderError } from '../domain/errors.js';
+import {
+  createConsumerOrderPaymentIntentUseCase,
+  payConsumerOrderUseCase,
+  placeConsumerOrderUseCase,
+  type ConsumerOrderDeps,
+} from './orders.js';
+import { InMemoryConsumerOrderRepository } from '../infrastructure/in-memory.consumer-order.repository.js';
+import { InMemoryOutboxRepository } from '../../outbox/infrastructure/in-memory.repositories.js';
+import type { PaymentGateway } from '../../billing/application/ports.js';
 
 const base = {
   id: 'o1',
@@ -59,5 +68,71 @@ describe('consumer order domain', () => {
     expect(cancelled.status).toBe('cancelled');
     expect(cancelled.cancelReason).toBe('انصراف مشتری');
     expect(() => markPaid(cancelled, { method: 'wallet' })).toThrowError(/قابل پرداخت/);
+  });
+});
+
+
+describe('consumer order provider-side payment verification', () => {
+  const orderInput = {
+    organizationId: 'org1', consumerId: 'user1', sellerOrgId: 'seller1', number: 'CO-VERIFY-1', items: base.items,
+  };
+
+  function buildGateway(overrides: Partial<PaymentGateway> = {}): PaymentGateway {
+    return {
+      createPaymentIntent: async () => ({ gatewayRef: 'ref-valid' }),
+      verifyPayment: async () => ({ succeeded: true, paymentId: 'pay-1', amountRial: 38000000 }),
+      refund: async () => undefined,
+      ...overrides,
+    };
+  }
+
+  async function setup(gateway: PaymentGateway) {
+    const orders = new InMemoryConsumerOrderRepository();
+    const outbox = new InMemoryOutboxRepository();
+    let n = 0;
+    const deps: ConsumerOrderDeps = {
+      orders, outbox, paymentGateway: gateway,
+      clock: { now: () => new Date('2026-01-01T00:00:00Z') },
+      idGenerator: { generate: () => `id-${++n}` },
+    };
+    const order = await placeConsumerOrderUseCase(deps, orderInput);
+    return { deps, orders, outbox, order };
+  }
+
+  it('rejects a provider verification whose amount differs from the order', async () => {
+    const { deps, orders, outbox, order } = await setup(buildGateway({
+      verifyPayment: async () => ({ succeeded: true, paymentId: 'pay-1', amountRial: 37999999 }),
+    }));
+    await expect(payConsumerOrderUseCase(deps, {
+      organizationId: 'org1', consumerId: 'user1', orderId: order.id, method: 'gateway', paymentRef: 'ref-valid',
+    })).rejects.toMatchObject({ code: 'PAYMENT_VERIFICATION_FAILED', status: 422 });
+    expect((await orders.findById('org1', order.id))?.status).toBe('pending_payment');
+    expect((await outbox.listPending()).items).toHaveLength(1); // فقط placed
+  });
+
+  it('rejects failed verification and accepts only a verified provider intent', async () => {
+    const { deps, order } = await setup(buildGateway({
+      verifyPayment: async (ref) => ref === 'ref-valid'
+        ? { succeeded: true, paymentId: 'pay-1', amountRial: 38000000 }
+        : { succeeded: false, paymentId: '', amountRial: 0 },
+    }));
+    await expect(payConsumerOrderUseCase(deps, {
+      organizationId: 'org1', consumerId: 'user1', orderId: order.id, method: 'gateway', paymentRef: 'bad-ref',
+    })).rejects.toMatchObject({ code: 'PAYMENT_VERIFICATION_FAILED' });
+    const intent = await createConsumerOrderPaymentIntentUseCase(deps, {
+      organizationId: 'org1', consumerId: 'user1', orderId: order.id,
+    });
+    expect(intent.gatewayRef).toBe('ref-valid');
+    const paid = await payConsumerOrderUseCase(deps, {
+      organizationId: 'org1', consumerId: 'user1', orderId: order.id, method: 'gateway', paymentRef: intent.gatewayRef,
+    });
+    expect(paid.order.status).toBe('paid');
+  });
+
+  it('does not accept unverified wallet payments through the order API', async () => {
+    const { deps, order } = await setup(buildGateway());
+    await expect(payConsumerOrderUseCase(deps, {
+      organizationId: 'org1', consumerId: 'user1', orderId: order.id, method: 'wallet',
+    })).rejects.toMatchObject({ code: 'PAYMENT_METHOD_UNAVAILABLE', status: 422 });
   });
 });

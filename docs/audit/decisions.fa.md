@@ -250,3 +250,8 @@
 ## D-46 — حذف و ناشناس‌سازی حساب کاربر (فاز ۲، آیتم ۴.۴)
 - `DELETE /auth/account` فقط برای principal احراز‌شده؛ کاربر شماره‌اش به `deleted-<userId>` ناشناس، `phone_verified_at` پاک و status برابر `deleted` می‌شود؛ sessions و credentials revoke، OTP challengeهای شماره حذف، عضویت‌ها در همان تراکنش به `removed` تغییر می‌کنند.
 - در حذف عضویت، `app.current_user_id` و `app.current_organization_id` در transaction جاری تنظیم می‌شوند؛ تراکنش تودرتو ممنوع است تا عملیات RLS و حذف هویت اتمیک بماند. سوابق مالی/حسابداری دست‌نخورده می‌مانند؛ JWT guard کاربران غیر-active را رد می‌کند؛ endpoint در نبود adapter پاسخ 503 می‌دهد.
+
+## D-57 — ۲.۱: تأیید سمت سرور پرداخت سفارش مصرف‌کننده (فایل تفصیلی: `decisions/D-57.fa.md`)
+- `POST /consumer-orders/:id/payment-intent` برای سفارش pending همان مصرف‌کننده intent درگاه می‌سازد؛ پرداخت `gateway` فقط با `verifyPayment` سمت سرور، `succeeded===true`، `paymentId` غیرخالی و برابری دقیق `amountRial` با مبلغ snapshot سفارش پذیرفته می‌شود؛ هر مرجع جعلی `PAYMENT_VERIFICATION_FAILED` (۴۲۲) می‌گیرد و سفارش pending می‌ماند.
+- `wallet` تا adapter واقعی در API رد می‌شود؛ تزریق `PaymentGateway` در مسیر ساخت اپ انجام شد و تست‌های واحد/route/PG هم‌راستا شدند.
+- **باز (بیرونی):** درگاه واقعی با credential/webhook امضاشده و CTA پرداخت `consumer-web`؛ این بخش ✅ نمی‌شود.
