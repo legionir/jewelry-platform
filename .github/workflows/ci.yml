@@ -57,11 +57,6 @@ jobs:
       - name: Production environment validation
         run: pnpm check:env
 
-      - name: Design tokens (no raw colors outside design-tokens)
-        run: pnpm check:colors
-
-      - name: Tooling unit tests (static gates)
-        run: pnpm test:tools
         env:
           NODE_ENV: production
           PORT: '3000'
@@ -71,6 +66,12 @@ jobs:
           OTP_SECRET: ci-otp-secret-0123456789abcdef0123456789
           PLATFORM_ADMIN_KEY: ci-admin-key-0123456789
           DOCUMENT_SIGNING_SECRET: ci-document-signing-secret-0123456789ab
+
+      - name: Design tokens (no raw colors outside design-tokens)
+        run: pnpm check:colors
+
+      - name: Tooling unit tests (static gates)
+        run: pnpm test:tools
 
   web-build:
     name: Angular production builds (all six apps)
