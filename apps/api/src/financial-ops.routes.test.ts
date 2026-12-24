@@ -139,6 +139,29 @@ describe('financial ops routes', () => {
   it('reconciliation: record variance count and adjustment', async () => {
     const { app, headers, userId } = await setup();
     const cash = await account(app, headers, '1000', 'صندوق');
+    const revenue = await account(app, headers, '2000', 'درآمد');
+    const je = await app.inject({
+      method: 'POST',
+      url: '/journal-entries',
+      headers,
+      payload: {
+        number: 'JE-REC-1',
+        date: '2026-04-01',
+        description: 'کسری صندوق',
+        lines: [
+          { accountId: revenue, direction: 'debit', amountRial: '40000', description: 'بد' },
+          { accountId: cash, direction: 'credit', amountRial: '40000', description: 'بس' },
+        ],
+      },
+    });
+    expect(je.statusCode).toBe(201);
+    const postedJe = await app.inject({
+      method: 'POST',
+      url: '/journal-entries/' + je.json().data.id + '/post',
+      headers,
+      payload: { postedBy: userId },
+    });
+    expect(postedJe.statusCode).toBe(200);
     const counted = await app.inject({
       method: 'POST',
       url: '/reconciliations/counts',
@@ -161,7 +184,7 @@ describe('financial ops routes', () => {
       method: 'POST',
       url: '/reconciliations/adjustments',
       headers,
-      payload: { countId: count.id, journalEntryId: 'je-1', reason: 'کسری صندوق', approvedBy: userId },
+      payload: { countId: count.id, journalEntryId: je.json().data.id, reason: 'کسری صندوق', approvedBy: userId },
     });
     expect(adjusted.statusCode).toBe(201);
     expect(adjusted.json().data.amountRial).toBe('50000');

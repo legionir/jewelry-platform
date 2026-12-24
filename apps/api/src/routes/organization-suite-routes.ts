@@ -208,12 +208,16 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
   const partyLedgerRepository = db !== undefined
     ? new KyselyPartyLedgerRepository(db)
     : new InMemoryPartyLedgerRepository();
+  const fiscalPeriodRepository = db !== undefined
+    ? new KyselyFiscalPeriodRepository(db)
+    : new InMemoryFiscalPeriodRepository();
   const financialDeps: FinancialRoutesDeps = {
     accountRepository,
     journalEntryRepository,
     partyLedgerRepository,
     receiptRepository: db !== undefined ? new KyselyFaReceiptRepository(db) : new InMemoryReceiptRepository(),
     paymentRepository: db !== undefined ? new KyselyFaPaymentRepository(db) : new InMemoryFaPaymentRepository(),
+    fiscalPeriodRepository,
   };
   registerFinancialRoutes(app, financialDeps);
 
@@ -250,9 +254,7 @@ export function registerOrganizationSuite(app: FastifyInstance, deps: Organizati
     accountRepository,
     journalEntryRepository,
     partyLedgerRepository,
-    fiscalPeriodRepository: db !== undefined
-      ? new KyselyFiscalPeriodRepository(db)
-      : new InMemoryFiscalPeriodRepository(),
+    fiscalPeriodRepository,
     reconciliationRepository: db !== undefined
       ? new KyselyReconciliationRepository(db)
       : new InMemoryReconciliationRepository(),

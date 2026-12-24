@@ -11,11 +11,11 @@ describe('migration registry — سلامت فهرست و ترتیب (1.1)', () 
     }
   });
 
-  it('همهٔ migrationها تابع up قابل اجرا دارند و پوشش تا آخرین نسخه 049 است', () => {
+  it('همهٔ migrationها تابع up قابل اجرا دارند و پوشش تا آخرین نسخه 050 است', () => {
     expect(migrations.length).toBeGreaterThanOrEqual(48);
     for (const migration of migrations) {
       expect(typeof migration.up).toBe('function');
     }
-    expect(migrations.at(-1)?.name).toBe('049_gold_ledger_safety');
+    expect(migrations.at(-1)?.name).toBe('050_reconciliation_single_adjustment');
   });
 });

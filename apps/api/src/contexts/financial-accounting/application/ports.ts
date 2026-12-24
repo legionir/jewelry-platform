@@ -70,6 +70,8 @@ export interface ReconciliationRepository {
   findCountById(organizationId: string, id: string): Promise<ReconciliationCount | null>;
   listCountsByOrganization(organizationId: string): Promise<ReconciliationCount[]>;
   createAdjustment(adjustment: ReconciliationAdjustment): Promise<ReconciliationAdjustment>;
+  /** adjustment موجود برای یک شمارش (برای جلوگیری از تعدیل دوبارهٔ یک مغایرت). */
+  findAdjustmentByCountId(organizationId: string, countId: string): Promise<ReconciliationAdjustment | null>;
   listAdjustmentsByOrganization(organizationId: string): Promise<ReconciliationAdjustment[]>;
 }
 

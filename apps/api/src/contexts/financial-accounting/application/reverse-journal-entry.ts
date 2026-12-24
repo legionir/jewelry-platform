@@ -3,13 +3,16 @@
  */
 
 import { createReversal } from '../domain/journal-entry.js';
-import { JournalEntryNotFoundError } from '../domain/errors.js';
+import { FinancialError, JournalEntryNotFoundError } from '../domain/errors.js';
+import { assertPeriodAllowsPosting, periodContainsDate } from '../domain/fiscal-period.js';
 import type { JournalEntry } from '../domain/journal-entry.js';
-import type { JournalEntryRepository } from './ports.js';
+import type { FiscalPeriodRepository, JournalEntryRepository } from './ports.js';
 
 /** وابستگی‌های use case معکوس‌کردن دفتر ورودی. */
 export interface ReverseJournalEntryDeps {
   journalEntryRepository: JournalEntryRepository;
+  /** اگر سازمان دورهٔ حسابداری داشته باشد، reversal در دورهٔ بسته/خارج بازه ممنوع است. */
+  fiscalPeriodRepository?: FiscalPeriodRepository;
 }
 
 /** ورودی use case معکوس‌کردن دفتر ورودی. */
@@ -27,6 +30,16 @@ export async function reverseJournalEntry(
   const original = await deps.journalEntryRepository.findById(input.organizationId, input.journalEntryId);
   if (original === null) {
     throw new JournalEntryNotFoundError(input.journalEntryId);
+  }
+  if (deps.fiscalPeriodRepository !== undefined) {
+    const periods = await deps.fiscalPeriodRepository.listByOrganization(input.organizationId);
+    if (periods.length > 0) {
+      const period = periods.find((candidate) => periodContainsDate(candidate, original.date));
+      if (period === undefined) {
+        throw new FinancialError('JOURNAL_OUTSIDE_PERIOD', `تاریخ reversal (${original.date}) در بازهٔ هیچ دورهٔ حسابداری سازمان نیست.`);
+      }
+      assertPeriodAllowsPosting(period, original.date);
+    }
   }
   const existing = await deps.journalEntryRepository.listReversalsOf(input.organizationId, original.id);
   const reversal = createReversal(

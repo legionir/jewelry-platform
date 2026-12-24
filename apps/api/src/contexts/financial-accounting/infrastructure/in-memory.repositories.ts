@@ -215,6 +215,13 @@ export class InMemoryReconciliationRepository implements ReconciliationRepositor
     return adjustment;
   }
 
+  async findAdjustmentByCountId(organizationId: string, countId: string): Promise<ReconciliationAdjustment | null> {
+    for (const adjustment of this.adjustments.values()) {
+      if (adjustment.organizationId === organizationId && adjustment.countId === countId) return adjustment;
+    }
+    return null;
+  }
+
   async listAdjustmentsByOrganization(organizationId: string): Promise<ReconciliationAdjustment[]> {
     return [...this.adjustments.values()].filter((adjustment) => adjustment.organizationId === organizationId);
   }

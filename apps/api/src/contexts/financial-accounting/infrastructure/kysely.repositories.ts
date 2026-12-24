@@ -362,6 +362,12 @@ export class KyselyReconciliationRepository implements ReconciliationRepository 
     });
     return adjustment;
   }
+  async findAdjustmentByCountId(organizationId: string, countId: string): Promise<ReconciliationAdjustment | null> {
+    const row = await withEffectiveTenant(this.d, organizationId, async (trx) =>
+      (trx as unknown as Db).selectFrom('reconciliation_adjustments').selectAll()
+        .where('count_id', '=', countId).executeTakeFirst());
+    return row === undefined ? null : toAdjustment(row as Row);
+  }
   async listAdjustmentsByOrganization(organizationId: string): Promise<ReconciliationAdjustment[]> {
     const rows = await withEffectiveTenant(this.d, organizationId, async (trx) =>
       (trx as unknown as Db).selectFrom('reconciliation_adjustments').selectAll().orderBy('created_at', 'asc').execute());

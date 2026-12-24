@@ -276,7 +276,11 @@ export function registerFinancialOpsRoutes(app: FastifyInstance, deps: Financial
     if (!parsed.success) return invalid(reply);
     try {
       const adjustment = await createReconciliationAdjustmentUseCase(
-        { reconciliationRepository: deps.reconciliationRepository, auditRepository: deps.auditRepository },
+        {
+          reconciliationRepository: deps.reconciliationRepository,
+          auditRepository: deps.auditRepository,
+          journalEntryRepository: deps.journalEntryRepository,
+        },
         {
           id: uuid(),
           organizationId: orgId(request),

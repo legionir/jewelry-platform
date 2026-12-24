@@ -23,6 +23,7 @@ import { updateChequeStatusUseCase } from '../application/update-cheque-status.j
 import { FinancialError } from '../domain/errors.js';
 import type {
   AccountRepository,
+  FiscalPeriodRepository,
   JournalEntryRepository,
   PartyLedgerRepository,
   ReceiptRepository,
@@ -36,6 +37,8 @@ export interface FinancialRoutesDeps {
   partyLedgerRepository: PartyLedgerRepository;
   receiptRepository: ReceiptRepository;
   paymentRepository: PaymentRepository;
+  /** دوره‌های حسابداری؛ اگر نباشد، ثبت دفتر بدون بررسی دوره انجام می‌شود. */
+  fiscalPeriodRepository?: FiscalPeriodRepository;
 }
 
 /** شناسهٔ سازمان فعال از هدر (در فازهای بعد با auth واقعی جایگزین می‌شود). */
