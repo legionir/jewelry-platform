@@ -13,7 +13,7 @@
   max-height: 22rem;
   object-fit: cover;
   border-radius: 0.5rem;
-  border: 1px solid var(--color-border, #ccc);
+  border: 1px solid var(color-border);
   display: block;
 }
 
@@ -32,7 +32,7 @@
 }
 
 .thumb-btn.active {
-  border-color: var(--color-primary, #b8860b);
+  border-color: var(color-primary);
 }
 
 .thumb-btn img {
@@ -50,7 +50,7 @@
 
 .specs th,
 .specs td {
-  border-bottom: 1px solid var(--color-border, #ccc);
+  border-bottom: 1px solid var(color-border);
   padding: 0.4rem 0.5rem;
   text-align: start;
 }

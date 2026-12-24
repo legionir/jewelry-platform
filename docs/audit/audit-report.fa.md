@@ -462,3 +462,11 @@
 - **۴.۴ حذف حساب:** `DELETE /auth/account` برای کاربر احراز‌شده؛ تراکنش واحد برای ناشناس‌سازی شماره، پاک‌سازی OTP، ابطال sessions/credentials و برداشتن عضویت‌ها תחת RLS؛ دادهٔ مالی/حسابداری حفظ می‌شود؛ کاربران حذف‌شده در JWT guard رد می‌شوند.
 - **راستی‌آزمایی:** تست‌های هدفمند local و typecheck سبز؛ تست‌های PG محلی به‌دلیل نبود `DATABASE_URL` skip شدند؛ اما CI run `51460362950` آن‌ها را واقعاً با `DATABASE_URL` و نقش `jip_app` اجرا کرد و ۲۵/۲۵ تست PG موفق شد. چهار job روی SHA پیاده‌سازی `9ecfb17ed6e157af4451e93f404c615d5c6de59d` همگی success؛ بررسی commit docs-only نهایی در PR #2 پیگیری شد.
 - **جمع وضعیت:** ۳۶ ✅، ۵ 🟡، ۰ ⬜، ۰ در حال انجام؛ ⏳ فعال نیست. ۲.۱ برای درگاه/server verification بیرونی باقی است؛ ۰.۹/۴.۱/۴.۲/۴.۵ نیز بخش‌های CI اضافی، Redis، داشبورد/هشدار و load/SLO روی staging دارند که در جدول پلن ثبت شده‌اند.
+
+## ۱۸) به‌روزرسانی ۳.۱ / UI-01 — DESIGN.md و گیت صفر رنگ خام (۲۰۲۶-۱۲-۲۴، D-62)
+
+- **رفع UI-01:** توکن‌های معنایی در `packages/design-tokens/src/tokens.css` مرجع یگانه‌اند؛ `--shadow-inset` و `--color-overlay-subtle` افزوده شد. همهٔ fallbackهای هگز `var(--jip-*, #...)`، رنگ‌های خام مستقیم صفحات (از جمله ۱۹ مورد در `retailer product-detail`) و shadowهای خام `rgb(...)` در `app-theme.scss`/alert/surface به توکن‌های `--color-*`/`--shadow-*` نگاشت شدند؛ خروجی: صفر هگز/`rgb()`/`hsl()` در `.scss/.css/.html/.ts` زیر `apps/` و `packages/` خارج از `packages/design-tokens` (به‌جز شش `meta name="theme-color"` که با `--color-primary` هم‌ارز است).
+- **مستند:** `DESIGN.md` در ریشه، قرارداد توکن‌ها/تم تیره `[data-theme="dark"]`/حالت‌های hover-focus-disabled-loading-empty-error/وضعیت‌ها/RTL/dastresپذیری و قاعدهٔ عدم رنگ خام را روشن کرد.
+- **گیت CI:** `pnpm check:colors` (`tools/check-design-tokens.mjs`) در `ci.yml` + `pnpm test:tools` (۳ تست)؛ نتیجهٔ محلی: ۱۰۷۱ فایل اسکن‌شده و ۰ رنگ خام.
+- **راستی‌آزمایی محلی:** check:colors، test:tools، typecheck، lint (۰ خطا)، check:lines (۱۵۴۶ فایل)، check:a11y، check:locale، check:context و کل `pnpm test` سبز.
+- **وضعیت ۳.۱:** ✅ کد/تست/CI پس از تأیید زندهٔ همهٔ workflowها روی همان SHA. UI-03 (جریان ورود مشترک و نقش از سرور) موضوع آیتم ۳.۱ نیست و در جای خود باز می‌ماند.

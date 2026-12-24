@@ -277,3 +277,10 @@
 - آداپترهای compliance: قرارداد سیم چهار adapter تست شد؛ timeout واقعی (سرور بدون پاسخ) و پاسخ نامعتبر → `ADAPTER_INVOCATION_FAILED` ۵۰۲؛ نرخ غیرعددی → `INVALID_RATE_VALUE`.
 - تست‌ها: `billing/infrastructure/payment-gateway.contract.test.ts` (۶)، `identity/infrastructure/sms-provider.contract.test.ts` (۴)، `compliance/http-adapters.test.ts` (۹) — مجموعاً ۱۹ تست؛ کل API ۱۰۵ فایل/۷۰۹ تست pass؛ typecheck/lint ۰ error/check:lines ✅.
 - **وضعیت ۲.۵:** کد/تست/CI ✅؛ **باز (وابسته بیرونی):** اجرای زندهٔ SMS/درگاه/نرخ طلا با credential واقعی و امضای webhook. ✅ نمی‌شود.
+
+## D-62 — ۳.۱: DESIGN.md، توکن‌های معنایی کامل و گیت صفر رنگ خام (فایل تفصیلی: `decisions/D-62.fa.md`)
+- `DESIGN.md` ریشه قرارداد توکن‌های معنایی، تم تیره، حالت‌های اجزا، RTL و دسترس‌پذیری را مستند کرد؛ `tokens.css` تنها منبع رنگ خام است و `--shadow-inset`/`--color-overlay-subtle` افزوده شد.
+- تمام fallbackهای هگز و رنگ‌های مستقیم در شش اپ و DS به `--color-*`/`--shadow-*` مهاجرت کردند (فقط `meta theme-color` مستثناست).
+- گیت `pnpm check:colors` (`tools/check-design-tokens.mjs`) در CI + ۳ تست `pnpm test:tools`؛ نتیجه: ۱۰۷۱ فایل، ۰ رنگ خام خارج از design-tokens.
+- **راستی‌آزمایی:** typecheck، lint (۰ خطا)، check:lines/a11y/locale/context و کل `pnpm test` سبز.
+- **وضعیت ۳.۱:** ✅ کد/تست/CI (پس از تأیید زنده روی همان SHA).

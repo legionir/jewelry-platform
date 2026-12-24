@@ -18,8 +18,8 @@ html, body {
 }
 
 body {
-  color: var(--jip-color-on-surface, #0f172a);
-  background: var(--jip-surface, #ffffff);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
 }
 
 * { box-sizing: border-box; }

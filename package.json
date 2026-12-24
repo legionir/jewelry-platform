@@ -25,7 +25,9 @@
     "check:responsive": "node tools/check-responsive.mjs .",
     "check:env": "node tools/validate-env.mjs",
     "check:audit": "node tools/audit-gate.mjs",
-    "check:secrets": "node tools/secret-scan.mjs ."
+    "check:secrets": "node tools/secret-scan.mjs .",
+    "check:colors": "node tools/check-design-tokens.mjs .",
+    "test:tools": "node --test tools/*.test.mjs"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "22.3.0",

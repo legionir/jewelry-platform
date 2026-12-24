@@ -21,7 +21,7 @@
 .btn-link {
   background: transparent;
   border: none;
-  color: var(--jip-primary, #0f172a);
+  color: var(--color-on-surface);
   cursor: pointer;
   font-size: 0.95rem;
   text-decoration: underline;
@@ -30,7 +30,7 @@
 .loading {
   padding: 2rem;
   text-align: center;
-  color: var(--jip-text-muted, #64748b);
+  color: var(--color-on-surface-muted);
 }
 .actions {
   margin-top: 1rem;

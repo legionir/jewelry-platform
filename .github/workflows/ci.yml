@@ -56,6 +56,12 @@ jobs:
 
       - name: Production environment validation
         run: pnpm check:env
+
+      - name: Design tokens (no raw colors outside design-tokens)
+        run: pnpm check:colors
+
+      - name: Tooling unit tests (static gates)
+        run: pnpm test:tools
         env:
           NODE_ENV: production
           PORT: '3000'

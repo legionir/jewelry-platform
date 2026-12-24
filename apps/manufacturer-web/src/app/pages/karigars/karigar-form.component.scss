@@ -19,7 +19,7 @@
   font-weight: 700;
 }
 .btn-link {
-  color: var(--jip-primary, #0f172a);
+  color: var(--color-on-surface);
   font-size: 0.95rem;
   text-decoration: underline;
 }
@@ -36,7 +36,7 @@
 .btn-cancel {
   padding: 0.5rem 1rem;
   background: transparent;
-  border: 1px solid var(--jip-border, #e2e8f0);
+  border: 1px solid var(--color-border);
   border-radius: 0.375rem;
   cursor: pointer;
 }
