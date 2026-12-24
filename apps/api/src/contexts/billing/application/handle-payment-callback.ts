@@ -9,6 +9,7 @@
 import {
   InvoiceNotFoundError,
   PaymentNotFoundError,
+  PaymentVerificationMismatchError,
 } from '../domain/errors.js';
 import { markPaid } from '../domain/invoice.js';
 import { markFailed, markSucceeded } from '../domain/payment.js';
@@ -84,6 +85,18 @@ export async function handlePaymentCallbackUseCase(
   }
 
   if (verification.succeeded) {
+    // پاسخ «موفق» فقط وقتی معتبر است که مبلغ ریالی و شناسهٔ تراکنش واقعی وجود
+    // داشته باشند و مبلغ هم‌زمان با رکورد پرداخت و فاکتور صادرشده یکسان باشد.
+    // در هر ناسازگاری fail closed می‌مانیم و هیچ entitlementی فعال نمی‌شود.
+    if (
+      !Number.isSafeInteger(verification.amountRial)
+      || verification.amountRial !== payment.amountRial
+      || verification.amountRial !== invoice.amountRial
+      || verification.paymentId.trim().length === 0
+    ) {
+      throw new PaymentVerificationMismatchError();
+    }
+
     // پرداخت موفق: payment → succeeded، invoice → paid، subscription → active
     payment = markSucceeded({ id: payment.id }, payment);
     await deps.paymentRepository.update(payment);
