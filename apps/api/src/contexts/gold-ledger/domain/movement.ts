@@ -23,7 +23,7 @@ import { computeFineGoldEquivalentG, parseWeightG } from './weight.js';
 /** جهت حرکت فلز. */
 export const MOVEMENT_DIRECTIONS = ['debit', 'credit'] as const;
 
-/** جهت حرکت: debit = خروج فلز، credit = ورود فلز. */
+/** جهت دفتر دارایی: debit موجودی را افزایش می‌دهد و credit آن را کاهش می‌دهد. */
 export type MovementDirection = (typeof MOVEMENT_DIRECTIONS)[number];
 
 /** دلایل مجاز حرکت فلز. */
@@ -70,6 +70,8 @@ export interface MetalMovement {
   readonly reason: MovementReason;
   readonly referenceType: MovementReferenceType;
   readonly referenceId: string | null;
+  /** کلید idempotency درخواست ثبت، در صورت ارسال. */
+  readonly idempotencyKey: string | null;
   /** اگر این حرکت معکوسِ حرکت دیگری است، شناسه حرکت اصلی. */
   readonly reversalOfId: string | null;
   readonly postedAt: Date;
@@ -88,6 +90,7 @@ export interface CreateMovementInput {
   reason: MovementReason;
   referenceType: MovementReferenceType;
   referenceId?: string | null;
+  idempotencyKey?: string | null;
   postedAt?: Date;
   postedBy: string;
   createdAt?: Date;
@@ -120,6 +123,7 @@ export function createMovement(input: CreateMovementInput): MetalMovement {
     reason: input.reason,
     referenceType: input.referenceType,
     referenceId: input.referenceId ?? null,
+    idempotencyKey: input.idempotencyKey ?? null,
     reversalOfId: null,
     postedAt,
     postedBy: input.postedBy,
@@ -169,6 +173,7 @@ export function createReversal(input: CreateReversalInput): MetalMovement {
     reason: 'reversal',
     referenceType: original.referenceType,
     referenceId: original.referenceId,
+    idempotencyKey: null,
     reversalOfId: original.id,
     postedAt,
     postedBy: input.postedBy,

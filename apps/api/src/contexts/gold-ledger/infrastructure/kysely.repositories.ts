@@ -6,7 +6,14 @@
 import type { Kysely } from 'kysely';
 import type { Database } from '@jip/database';
 import { withEffectiveTenant } from '../../shared/infrastructure/tenant-db.js';
+import { computeBalance } from '../domain/metal-account.js';
 import type { MetalAccount, MetalType } from '../domain/metal-account.js';
+import { parseWeightG } from '../domain/weight.js';
+import {
+  IdempotencyKeyConflictError,
+  MetalAccountNotFoundError,
+  NegativeMetalBalanceError,
+} from '../domain/errors.js';
 import type { MetalMovement, MovementDirection, MovementReason, MovementReferenceType } from '../domain/movement.js';
 import type { MetalAccountRepository, MetalMovementRepository } from '../application/ports.js';
 
@@ -30,7 +37,8 @@ function toMovement(r: Row): MetalMovement {
     direction: str(r.direction) as MovementDirection, weightG: str(r.weight_g),
     fineness: Number(r.fineness), fineGoldEquivalentG: str(r.fine_gold_equivalent_g),
     reason: str(r.reason) as MovementReason, referenceType: str(r.reference_type) as MovementReferenceType,
-    referenceId: optStr(r.reference_id), reversalOfId: optStr(r.reversal_of_id),
+    referenceId: optStr(r.reference_id), idempotencyKey: optStr(r.idempotency_key),
+    reversalOfId: optStr(r.reversal_of_id),
     postedAt: date(r.posted_at), postedBy: str(r.posted_by), createdAt: date(r.created_at),
   };
 }
@@ -73,17 +81,46 @@ export class KyselyMetalMovementRepository implements MetalMovementRepository {
   constructor(private readonly d: Db) {}
 
   async append(movement: MetalMovement): Promise<MetalMovement> {
-    await withEffectiveTenant(this.d, movement.organizationId, async (trx) => {
-      await (trx as unknown as Db).insertInto('metal_movements').values({
+    return withEffectiveTenant(this.d, movement.organizationId, async (trx) => {
+      const executor = trx as unknown as Db;
+      const account = await executor.selectFrom('metal_accounts').select('id')
+        .where('id', '=', movement.accountId).forUpdate().executeTakeFirst();
+      if (account === undefined) throw new MetalAccountNotFoundError(movement.accountId);
+
+      if (movement.idempotencyKey !== null) {
+        const duplicate = await executor.selectFrom('metal_movements').selectAll()
+          .where('account_id', '=', movement.accountId)
+          .where('idempotency_key', '=', movement.idempotencyKey).executeTakeFirst();
+        if (duplicate !== undefined) {
+          const existing = toMovement(duplicate as Row);
+          const sameRequest = existing.direction === movement.direction
+            && existing.weightG === movement.weightG
+            && existing.fineness === movement.fineness
+            && existing.reason === movement.reason
+            && existing.referenceType === movement.referenceType
+            && existing.referenceId === movement.referenceId
+            && existing.postedBy === movement.postedBy;
+          if (!sameRequest) throw new IdempotencyKeyConflictError();
+          return existing;
+        }
+      }
+
+      const rows = await executor.selectFrom('metal_movements').selectAll()
+        .where('account_id', '=', movement.accountId).execute();
+      const balance = parseWeightG(computeBalance(rows.map((row) => toMovement(row as Row))).weightG);
+      const delta = parseWeightG(movement.weightG) * (movement.direction === 'debit' ? 1n : -1n);
+      if (balance + delta < 0n) throw new NegativeMetalBalanceError(movement.accountId);
+
+      await executor.insertInto('metal_movements').values({
         id: movement.id, organization_id: movement.organizationId, account_id: movement.accountId,
         direction: movement.direction, weight_g: movement.weightG, fineness: movement.fineness,
         fine_gold_equivalent_g: movement.fineGoldEquivalentG, reason: movement.reason,
         reference_type: movement.referenceType, reference_id: movement.referenceId,
-        reversal_of_id: movement.reversalOfId, posted_at: movement.postedAt,
-        posted_by: movement.postedBy, created_at: movement.createdAt,
+        idempotency_key: movement.idempotencyKey, reversal_of_id: movement.reversalOfId,
+        posted_at: movement.postedAt, posted_by: movement.postedBy, created_at: movement.createdAt,
       } as never).execute();
+      return movement;
     });
-    return movement;
   }
 
   async findById(organizationId: string, id: string): Promise<MetalMovement | null> {
