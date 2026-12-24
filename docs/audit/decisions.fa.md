@@ -311,3 +311,4 @@
 - گیت `pnpm check:ds` سه فهرست را با baseline دقیق قفل کرد: `rawTables` ۰/۰، `rawFormControls` ۱۸۳/۴۵ → **۱۵۲/۳۵**، `pageStyleBlocks` **۳۰/۳۰**؛ ۴ تست جدید (مجموع `test:tools` ۱۷/۱۷).
 - راستی‌آزمایی: typecheck، lint (۰ خطا/۴۲ هشدار موجود)، check:ds/theme/colors/lines/locale/a11y/context، `ng build` هر شش اپ، `pnpm test` سبز.
 - **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۱۵۲ کنترل خام در ۳۵ فایل (retailer ۶۵/۱۰، wholesaler ۳۹/۵، platform-admin ۲۷/۱۰، consumer ۱۷/۶، manufacturer ۴/۴) و ۳۰ بلوک استایل صفحه‌ای.
+- تأیید زندهٔ CI روی `20f52f09025e1a724218c6870a6c2e19a6afd130`: CI `51598944944`، Redis `51598944955`، Migrations `51598944984`، RLS `51598944971`، Security `51598944997` همگی success (کد/تست/CI این گام ✅؛ خود ۳.۴ 🟡).

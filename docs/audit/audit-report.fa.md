@@ -501,3 +501,4 @@
 - **گیت:** `pnpm check:ds` سه ratchet دارد (`rawTables` ۰/۰، `rawFormControls` ۱۸۳/۴۵ → ۱۵۲/۳۵، `pageStyleBlocks` ۳۰/۳۰) با baseline قفل‌شده؛ ۴ تست جدید (`test:tools` ۱۷/۱۷).
 - **راستی‌آزمایی:** typecheck، lint (۰ خطا/۴۲ هشدار موجود)، check:ds/theme/colors/lines/locale/a11y/context، `ng build` هر شش اپ و کل `pnpm test` سبز.
 - **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۱۵۲ کنترل خام در ۳۵ فایل (retailer ۶۵/۱۰، wholesaler ۳۹/۵، platform-admin ۲۷/۱۰، consumer ۱۷/۶، manufacturer ۴/۴)، `form-row`/`state-loading`/`btn-primary` و ۳۰ بلوک استایل صفحه‌ای.
+- **تأیید زندهٔ CI روی `20f52f09025e1a724218c6870a6c2e19a6afd130`:** CI `51598944944`، Redis integration `51598944955`، Migrations upgrade path `51598944984`، RLS catalog coverage `51598944971`، Security gates `51598944997` — همگی success.
