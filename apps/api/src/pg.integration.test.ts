@@ -337,11 +337,40 @@ describePg('PostgreSQL integration (real DB, Kysely repositories)', () => {
     const movement = await app.inject({
       method: 'POST', url: `/metal-accounts/${accountId}/movements`, headers,
       payload: {
-        direction: 'credit', weightG: '10.5', fineness: 995, reason: 'opening',
+        direction: 'debit', weightG: '10.5', fineness: 995, reason: 'opening',
         referenceType: 'manual', referenceId: 'manual-' + suffix, postedBy: 'system',
+        idempotencyKey: 'opening-' + suffix,
       },
     });
     expect(movement.statusCode, JSON.stringify(movement.json())).toBe(201);
+    const replayPayload = {
+      direction: 'debit', weightG: '10.5', fineness: 995, reason: 'opening',
+      referenceType: 'manual', referenceId: 'manual-' + suffix, postedBy: 'system',
+      idempotencyKey: 'opening-' + suffix,
+    };
+    const replays = await Promise.all([1, 2].map(() => app.inject({
+      method: 'POST', url: `/metal-accounts/${accountId}/movements`, headers,
+      payload: replayPayload,
+    })));
+    for (const replay of replays) {
+      expect(replay.statusCode, JSON.stringify(replay.json())).toBe(201);
+      expect(replay.json().data.id).toBe(movement.json().data.id);
+    }
+    const insufficient = await app.inject({
+      method: 'POST', url: `/metal-accounts/${accountId}/movements`, headers,
+      payload: {
+        direction: 'credit', weightG: '20', fineness: 995, reason: 'sale',
+        referenceType: 'manual', postedBy: 'system', idempotencyKey: 'overdraw-' + suffix,
+      },
+    });
+    expect(insufficient.statusCode, JSON.stringify(insufficient.json())).toBe(409);
+    expect(insufficient.json().error.code).toBe('INSUFFICIENT_METAL_BALANCE');
+    const missingKey = await app.inject({
+      method: 'POST', url: `/metal-accounts/${accountId}/movements`, headers,
+      payload: { direction: 'debit', weightG: '1', fineness: 995, reason: 'opening', referenceType: 'manual' },
+    });
+    expect(missingKey.statusCode).toBe(400);
+    expect(missingKey.json().error.code).toBe('IDEMPOTENCY_KEY_REQUIRED');
     const balance = await app.inject({ method: 'GET', url: `/metal-accounts/${accountId}/balance`, headers });
     expect(balance.statusCode, JSON.stringify(balance.json())).toBe(200);
 
