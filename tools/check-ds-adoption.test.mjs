@@ -91,6 +91,11 @@ test('current repository pins the remaining raw form controls and page style blo
     [],
     'wholesaler-web pages (RFQs, quotations, sales orders, purchase orders, shipments) migrated to DS controls',
   );
+  assert.deepEqual(
+    Object.keys(controls).filter((file) => file.startsWith('apps/platform-admin-web/')),
+    [],
+    'platform-admin-web pages (audit, billing reports, invoices, plans, providers, subscriptions, support, tenants) migrated to DS controls',
+  );
 });
 
 test('DS button exposes an active/toggle state announced via aria-pressed', () => {
@@ -158,4 +163,22 @@ test('migrated wholesaler dialogs and per-row selects drive DS controls from sig
   assert.match(purchaseOrders, /\(clicked\)="askReceipt\(receiptLine\(\), receiptQty\(\), receiptPrice\(\)\)"/, 'partial receipt must read signal values');
   const rfqs = read('apps/wholesaler-web/src/app/pages/rfqs/rfqs.component.ts');
   assert.match(rfqs, /addLineDraft\(\): void/, 'RFQ line draft must clear its signals after adding');
+});
+
+test('DS input accepts type="date" for date-range filters; admin pages use DS date inputs and signal drafts', () => {
+  const ds = join(REPO, 'packages/design-system-angular/src/inputs');
+  const inputTs = readFileSync(join(ds, 'input/input.component.ts'), 'utf8');
+  assert.match(inputTs, /\| 'date'/, 'jip-input InputType must accept date');
+  const read = (rel) => readFileSync(join(REPO, rel), 'utf8');
+  const billing = read('apps/platform-admin-web/src/app/pages/billing-reports/billing-reports.component.html');
+  assert.match(billing, /<jip-input label="از تاریخ" type="date" name="from" \[value\]="from\(\)" \(valueChange\)="setFrom\(\$event\)"/, 'billing report from-date must be a DS date input bound to its signal');
+  const providers = read('apps/platform-admin-web/src/app/pages/providers/providers.component.ts');
+  assert.match(providers, /\[value\]="rowStatus\(p\.kind\)" \(valueChange\)="setRowStatus\(p\.kind, \$event\)"/, 'provider status must be a per-row DS select bound to signals');
+  const support = read('apps/platform-admin-web/src/app/pages/support/support.component.ts');
+  assert.doesNotMatch(support, /#noteInput|#res\b/, 'support ticket drafts must not rely on template refs');
+  assert.match(support, /\(clicked\)="note\(t\.id, noteDraft\(t\.id\)\)"/, 'support note action must read the per-ticket draft signal');
+  const subs = read('apps/platform-admin-web/src/app/pages/subscriptions/subscriptions-list.component.ts');
+  assert.match(subs, /<jip-checkbox label="شروع آزمایشی" name="trial" \[checked\]="trial\(\)" \(checkedChange\)="trial\.set\(\$event\)"/, 'trial checkbox must be the DS checkbox bound to the trial signal');
+  const planForm = read('apps/platform-admin-web/src/app/pages/plans/plan-form.component.html');
+  assert.doesNotMatch(planForm, /<button\b/, 'plan form cancel button must use jip-button');
 });

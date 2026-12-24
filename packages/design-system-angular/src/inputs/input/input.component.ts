@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-export type InputType = 'text' | 'email' | 'number' | 'password' | 'tel';
+export type InputType = 'text' | 'email' | 'number' | 'password' | 'tel' | 'date';
 
 /** Inputmode hints for mobile keyboards (decimal/numeric/tel/email/search/url/none). */
 export type InputMode = 'text' | 'decimal' | 'numeric' | 'tel' | 'email' | 'search' | 'url' | 'none';

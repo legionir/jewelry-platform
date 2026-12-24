@@ -5,24 +5,8 @@
   </header>
 
   <form class="reports-filter" (submit)="$event.preventDefault(); load()">
-    <label class="field">
-      <span>از تاریخ</span>
-      <input
-        type="date"
-        name="from"
-        [value]="from()"
-        (input)="setFrom($any($event.target).value)"
-      />
-    </label>
-    <label class="field">
-      <span>تا تاریخ</span>
-      <input
-        type="date"
-        name="to"
-        [value]="to()"
-        (input)="setTo($any($event.target).value)"
-      />
-    </label>
+    <jip-input label="از تاریخ" type="date" name="from" [value]="from()" (valueChange)="setFrom($event)"></jip-input>
+    <jip-input label="تا تاریخ" type="date" name="to" [value]="to()" (valueChange)="setTo($event)"></jip-input>
     <jip-button variant="primary" [disabled]="loading()" (clicked)="load()">نمایش گزارش</jip-button>
   </form>
 

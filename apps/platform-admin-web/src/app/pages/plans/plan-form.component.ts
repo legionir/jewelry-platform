@@ -2,15 +2,15 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BillingApiService } from '../../core/billing-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, ToastService } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, ToastService, InputComponent, SelectComponent } from '@jip/design-system-angular';
 
 /** ساخت پلن جدید؛ در حالت ویرایش، مقادیر پلن موجود پیش‌پر می‌شود. */
 @Component({
   selector: 'app-plan-form',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, InputComponent, SelectComponent],
   template: `
-  <section class="page"><jip-page-header title="پلن"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><div class="form-row"><label>کد<input [value]='code()' (input)='code.set($any($event.target).value)' /></label><label>نام<input [value]='name()' (input)='name.set($any($event.target).value)' /></label><label>قیمت (ریال)<input inputmode='decimal' [value]='price()' (input)='price.set($any($event.target).value)' /></label><label>دوره<select [value]='cycle()' (change)='cycle.set($any($event.target).value)'><option value='monthly'>ماهانه</option><option value='yearly'>سالانه</option></select></label><label>روز آزمایشی<input inputmode='numeric' [value]='trial()' (input)='trial.set($any($event.target).value)' /></label></div><label>قابلیت‌ها (کاما جدا)<input placeholder='feature1,feature2' [value]='features()' (input)='features.set($any($event.target).value)' /></label><jip-button variant="primary" [disabled]='saving()' (clicked)='save()'>{{ saving() ? 'در حال ثبت…' : 'ثبت پلن' }}</jip-button></jip-card></section>
+  <section class="page"><jip-page-header title="پلن"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><div class="form-row"><jip-input label="کد" name="code" [value]="code()" (valueChange)="code.set($event)"></jip-input><jip-input label="نام" name="name" [value]="name()" (valueChange)="name.set($event)"></jip-input><jip-input label="قیمت (ریال)" name="price" inputmode="decimal" [value]="price()" (valueChange)="price.set($event)"></jip-input><jip-select label="دوره" name="cycle" [options]="cycleOptions" [value]="cycle()" (valueChange)="cycle.set($event)"></jip-select><jip-input label="روز آزمایشی" name="trial" inputmode="numeric" [value]="trial()" (valueChange)="trial.set($event)"></jip-input></div><jip-input label="قابلیت‌ها (کاما جدا)" name="features" placeholder="feature1,feature2" [value]="features()" (valueChange)="features.set($event)"></jip-input><jip-button variant="primary" [disabled]='saving()' (clicked)='save()'>{{ saving() ? 'در حال ثبت…' : 'ثبت پلن' }}</jip-button></jip-card></section>
   `,
   host: { dir: 'rtl' },
 })
@@ -24,6 +24,10 @@ export class PlanFormComponent implements OnInit {
   readonly name = signal('');
   readonly price = signal('');
   readonly cycle = signal('monthly');
+  readonly cycleOptions = [
+    { value: 'monthly', label: 'ماهانه' },
+    { value: 'yearly', label: 'سالانه' },
+  ];
   readonly trial = signal('0');
   readonly features = signal('');
   readonly saving = signal(false);

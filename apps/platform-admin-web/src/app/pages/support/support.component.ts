@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { SupportTicketView } from '../../core/platform-api.service';
@@ -9,15 +9,15 @@ import type { SupportTicketView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-support',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page"><jip-page-header title="پشتیبانی"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><h3>تیکت‌های سازمان جاری</h3><jip-button variant="secondary" (clicked)='refresh()'>به‌روزرسانی</jip-button>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (tickets().length === 0) {
         <jip-empty-state title="تیکتی یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="tickets()">
   <ng-template jipCell="actions" let-t><div class="form-row">
-    <input placeholder="یادداشت" #noteInput aria-label="یادداشت" />
-    <jip-button variant="secondary" (clicked)="note(t.id, noteInput.value)">یادداشت</jip-button>
-    <input placeholder="متن رفع" #res aria-label="متن رفع" />
-    <jip-button variant="secondary" (clicked)="resolve(t.id, res.value)">رفع</jip-button>
+    <jip-input label="یادداشت" [name]="'note' + t.id" placeholder="یادداشت" [value]="noteDraft(t.id)" (valueChange)="setNoteDraft(t.id, $event)"></jip-input>
+    <jip-button variant="secondary" (clicked)="note(t.id, noteDraft(t.id))">یادداشت</jip-button>
+    <jip-input label="متن رفع" [name]="'res' + t.id" placeholder="متن رفع" [value]="resolveDraft(t.id)" (valueChange)="setResolveDraft(t.id, $event)"></jip-input>
+    <jip-button variant="secondary" (clicked)="resolve(t.id, resolveDraft(t.id))">رفع</jip-button>
   </div></ng-template>
 </jip-table>}</jip-card></section>
   `,
@@ -36,9 +36,27 @@ export class SupportComponent implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
+  readonly noteDrafts = signal<Record<string, string>>({});
+  readonly resolveDrafts = signal<Record<string, string>>({});
 
   ngOnInit(): void {
     void this.refresh();
+  }
+
+  noteDraft(id: string): string {
+    return this.noteDrafts()[id] ?? '';
+  }
+
+  setNoteDraft(id: string, value: string): void {
+    this.noteDrafts.update((prev) => ({ ...prev, [id]: value }));
+  }
+
+  resolveDraft(id: string): string {
+    return this.resolveDrafts()[id] ?? '';
+  }
+
+  setResolveDraft(id: string, value: string): void {
+    this.resolveDrafts.update((prev) => ({ ...prev, [id]: value }));
   }
 
   async refresh(): Promise<void> {

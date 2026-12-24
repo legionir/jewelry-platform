@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
 import { formatRial } from '@jip/formatting';
 import { BillingApiService } from '../../core/billing-api.service';
 import type { Invoice } from '../../core/billing-api.service';
@@ -9,9 +9,9 @@ import type { Invoice } from '../../core/billing-api.service';
 @Component({
   selector: 'app-invoices-list',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
-  <section class="page"><jip-page-header title="فاکتورها"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><div class="form-row"><label>شناسه سازمان<input placeholder='org-...' [value]='orgId()' (input)='orgId.set($any($event.target).value)' /></label><jip-button variant="secondary" (clicked)='refresh()'>نمایش</jip-button></div></jip-card><jip-card><h3>صدور فاکتور</h3><div class="form-row"><label>شناسه اشتراک<input [value]='subId()' (input)='subId.set($any($event.target).value)' /></label><label>مبلغ (ریال)<input inputmode='decimal' [value]='amount()' (input)='amount.set($any($event.target).value)' /></label><jip-button variant="primary" [disabled]='saving()' (clicked)='issue()'>صدور</jip-button></div></jip-card><jip-card>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (invoices().length === 0) {
+  <section class="page"><jip-page-header title="فاکتورها"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><div class="form-row"><jip-input label="شناسه سازمان" name="orgId" placeholder="org-..." [value]="orgId()" (valueChange)="orgId.set($event)"></jip-input><jip-button variant="secondary" (clicked)='refresh()'>نمایش</jip-button></div></jip-card><jip-card><h3>صدور فاکتور</h3><div class="form-row"><jip-input label="شناسه اشتراک" name="subId" [value]="subId()" (valueChange)="subId.set($event)"></jip-input><jip-input label="مبلغ (ریال)" name="amount" inputmode="decimal" [value]="amount()" (valueChange)="amount.set($event)"></jip-input><jip-button variant="primary" [disabled]='saving()' (clicked)='issue()'>صدور</jip-button></div></jip-card><jip-card>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (invoices().length === 0) {
         <jip-empty-state title="فاکتوری یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="invoices()">
   <ng-template jipCell="number" let-inv><span class="mono">{{ inv.number }}</span></ng-template>
   <ng-template jipCell="amount" let-inv>{{ formatAmount(inv.amountRial) }}</ng-template>

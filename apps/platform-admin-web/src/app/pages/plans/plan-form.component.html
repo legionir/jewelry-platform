@@ -17,7 +17,7 @@
     <jip-input label="ویژگی‌ها (با کاما جدا شده)" name="features" [value]="form().features.join(', ')" (valueChange)="onFeaturesChange($event)" helperText="مثال: تخفیف،پشتیبانی ۲۴/۷"></jip-input>
     <div class="actions">
       <jip-button variant="primary" [disabled]="saving()">{{ saving() ? 'در حال ذخیره...' : 'ذخیره' }}</jip-button>
-      <button type="button" class="btn-cancel" (click)="onCancel()">لغو</button>
+      <jip-button variant="secondary" type="button" (clicked)="onCancel()">لغو</jip-button>
     </div>
   </form>
 </div>

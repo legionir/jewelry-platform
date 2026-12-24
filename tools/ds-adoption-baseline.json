@@ -10,17 +10,7 @@
     "apps/manufacturer-web/src/app/pages/job-tickets/job-ticket-detail.component.html": 1,
     "apps/manufacturer-web/src/app/pages/karigars/karigar-form.component.html": 1,
     "apps/manufacturer-web/src/app/pages/production-orders/production-order-form.component.html": 1,
-    "apps/manufacturer-web/src/app/pages/work-orders/work-order-detail.component.html": 1,
-    "apps/platform-admin-web/src/app/pages/audit/audit.component.ts": 2,
-    "apps/platform-admin-web/src/app/pages/billing-reports/billing-reports.component.html": 2,
-    "apps/platform-admin-web/src/app/pages/invoices/invoices-list.component.ts": 3,
-    "apps/platform-admin-web/src/app/pages/plans/plan-form.component.html": 1,
-    "apps/platform-admin-web/src/app/pages/plans/plan-form.component.ts": 6,
-    "apps/platform-admin-web/src/app/pages/providers/providers.component.ts": 1,
-    "apps/platform-admin-web/src/app/pages/subscriptions/subscription-detail.component.ts": 1,
-    "apps/platform-admin-web/src/app/pages/subscriptions/subscriptions-list.component.ts": 4,
-    "apps/platform-admin-web/src/app/pages/support/support.component.ts": 2,
-    "apps/platform-admin-web/src/app/pages/tenants/tenants.component.ts": 5
+    "apps/manufacturer-web/src/app/pages/work-orders/work-order-detail.component.html": 1
   },
   "pageStyleBlocks": {
     "apps/consumer-web/src/app/pages/catalog/catalog-page.component.ts": 1,

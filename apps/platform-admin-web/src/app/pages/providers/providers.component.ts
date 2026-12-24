@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, SelectComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { ProviderRecordView } from '../../core/platform-api.service';
@@ -9,7 +9,7 @@ import type { ProviderRecordView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-providers',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SelectComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page"><jip-page-header title="ارائه‌دهندگان"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><div class="form-row"><jip-button variant="secondary" (clicked)='refresh()'>به‌روزرسانی</jip-button><jip-button variant="secondary" (clicked)='replay()'>اجرای مجدد outbox</jip-button></div></jip-card><jip-card>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (providers().length === 0) {
         <jip-empty-state title="رکوردی یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="providers()">
@@ -17,10 +17,8 @@ import type { ProviderRecordView } from '../../core/platform-api.service';
   <ng-template jipCell="latency" let-p>{{ p.latencyMs ?? '—' }}</ng-template>
   <ng-template jipCell="message" let-p>{{ p.message ?? '—' }}</ng-template>
   <ng-template jipCell="actions" let-p><div class="form-row">
-    <select #st aria-label="وضعیت ارائه‌دهنده">
-      <option value="up">up</option><option value="degraded">degraded</option><option value="down">down</option><option value="unknown">unknown</option>
-    </select>
-    <jip-button variant="secondary" (clicked)="setStatus(p.kind, st.value)">ثبت</jip-button>
+    <jip-select label="وضعیت ارائه‌دهنده" [name]="'st' + p.kind" [options]="statusOptions" [value]="rowStatus(p.kind)" (valueChange)="setRowStatus(p.kind, $event)"></jip-select>
+    <jip-button variant="secondary" (clicked)="setStatus(p.kind, rowStatus(p.kind))">ثبت</jip-button>
     <jip-button variant="secondary" (clicked)="check(p.kind)">بررسی</jip-button>
   </div></ng-template>
 </jip-table>}</jip-card></section>
@@ -39,12 +37,27 @@ export class ProvidersComponent implements OnInit {
     { key: 'actions', label: '' },
   ];
   readonly providers = signal<ProviderRecordView[]>([]);
+  readonly rowStatuses = signal<Record<string, string>>({});
+  readonly statusOptions = [
+    { value: 'up', label: 'up' },
+    { value: 'degraded', label: 'degraded' },
+    { value: 'down', label: 'down' },
+    { value: 'unknown', label: 'unknown' },
+  ];
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
 
   ngOnInit(): void {
     void this.refresh();
+  }
+
+  rowStatus(kind: string): string {
+    return this.rowStatuses()[kind] ?? 'up';
+  }
+
+  setRowStatus(kind: string, status: string): void {
+    this.rowStatuses.update((prev) => ({ ...prev, [kind]: status }));
   }
 
   async refresh(): Promise<void> {

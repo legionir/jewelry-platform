@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { TenantRecordView } from '../../core/platform-api.service';
 
@@ -9,7 +9,7 @@ import type { TenantRecordView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-tenants',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
   template: `
   <section class="page">
     <jip-page-header title="مستاجران"></jip-page-header>
@@ -19,17 +19,17 @@ import type { TenantRecordView } from '../../core/platform-api.service';
     <jip-card>
       <h3>کلید پلتفرم و سازمان</h3>
       <div class="form-row">
-        <label>کلید پلتفرم<input [value]="platformKey()" (input)="onKey($any($event.target).value)" /></label>
-        <label>شناسه سازمان اپراتور<input [value]="operatorOrg()" (input)="onOrg($any($event.target).value)" /></label>
+        <jip-input label="کلید پلتفرم" name="platformKey" [value]="platformKey()" (valueChange)="onKey($event)"></jip-input>
+        <jip-input label="شناسه سازمان اپراتور" name="operatorOrg" [value]="operatorOrg()" (valueChange)="onOrg($event)"></jip-input>
         <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       </div>
     </jip-card>
     <jip-card>
       <h3>ثبت/همگام‌سازی مستاجر</h3>
       <div class="form-row">
-        <label>شناسه سازمان<input [value]="syncOrg()" (input)="syncOrg.set($any($event.target).value)" /></label>
-        <label>نام<input [value]="syncName()" (input)="syncName.set($any($event.target).value)" /></label>
-        <label>کد پلن<input [value]="syncPlan()" (input)="syncPlan.set($any($event.target).value)" /></label>
+        <jip-input label="شناسه سازمان" name="syncOrg" [value]="syncOrg()" (valueChange)="syncOrg.set($event)"></jip-input>
+        <jip-input label="نام" name="syncName" [value]="syncName()" (valueChange)="syncName.set($event)"></jip-input>
+        <jip-input label="کد پلن" name="syncPlan" [value]="syncPlan()" (valueChange)="syncPlan.set($event)"></jip-input>
         <jip-button variant="primary" [disabled]="saving()" (clicked)="sync()">ثبت</jip-button>
       </div>
     </jip-card>
