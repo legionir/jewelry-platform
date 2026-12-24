@@ -255,3 +255,7 @@
 - `POST /consumer-orders/:id/payment-intent` برای سفارش pending همان مصرف‌کننده intent درگاه می‌سازد؛ پرداخت `gateway` فقط با `verifyPayment` سمت سرور، `succeeded===true`، `paymentId` غیرخالی و برابری دقیق `amountRial` با مبلغ snapshot سفارش پذیرفته می‌شود؛ هر مرجع جعلی `PAYMENT_VERIFICATION_FAILED` (۴۲۲) می‌گیرد و سفارش pending می‌ماند.
 - `wallet` تا adapter واقعی در API رد می‌شود؛ تزریق `PaymentGateway` در مسیر ساخت اپ انجام شد و تست‌های واحد/route/PG هم‌راستا شدند.
 - **باز (بیرونی):** درگاه واقعی با credential/webhook امضاشده و CTA پرداخت `consumer-web`؛ این بخش ✅ نمی‌شود.
+
+## D-58 — ۲.۲: اثبات end-to-end جریان تولیدکننده (فایل تفصیلی: `decisions/D-58.fa.md`)
+- `production.e2e.test.ts` مسیر HTTP واقعی را از BOM/routing نسخه‌دار و release (با pin و immutability نسخه) → work order/operationها → job ticket و مواد با وزن اعشاری/مصرف/ضایعات/برگشت/idempotency → QC رد/پذیرش → رسید کالای ساخته‌شده با idempotency → چرخهٔ وضعیت سفارش تولید و رد گذارهای غیرمجاز پوشش می‌دهد.
+- وزن‌ها با bigint مقیاس ۱e۶ دقیق‌اند و عیار با شناسهٔ ماده (gold-18k) نمایندگی می‌شود؛ فیلد assay مستقل در context تولید وجود ندارد و ادعای پوشش آن نمی‌شود.
