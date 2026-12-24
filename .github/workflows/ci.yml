@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -12,9 +12,9 @@ concurrency:
 
 jobs:
   verify:
-    name: Lint, Typecheck, Test, Build
+    name: Lint, Typecheck, Unit tests, Static checks
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,31 +33,160 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
+      - name: Lint (eslint + typescript-eslint)
         run: pnpm lint
 
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Unit tests
+      - name: Unit tests (api + packages)
         run: pnpm test
 
       - name: File line limit
         run: pnpm check:lines
 
+      - name: Context boundary check
+        run: pnpm check:context
+
       - name: Accessibility static check
         run: pnpm check:a11y
 
-      - name: Locale static check
+      - name: Locale / formatting static check
         run: pnpm check:locale
 
-      - name: Build (tsc, all workspaces)
-        run: pnpm build
+      - name: Production environment validation
+        run: pnpm check:env
+        env:
+          NODE_ENV: production
+          PORT: '3000'
+          DATABASE_URL: postgres://ci:ci@localhost:5432/jip
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: ci-jwt-secret-0123456789abcdef0123456789
+          OTP_SECRET: ci-otp-secret-0123456789abcdef0123456789
+          PLATFORM_ADMIN_KEY: ci-admin-key-0123456789
+          DOCUMENT_SIGNING_SECRET: ci-document-signing-secret-0123456789ab
 
-      # Real production bundles: each app builds from its own directory
-      # (dist/ has no <base href>, so deep-link serving needs SPA fallback).
-      - name: Build (Angular bundles, 6 apps)
+  web-build:
+    name: Angular production builds (all six apps)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+          
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build each Angular app
         run: |
-          for app in retailer-web wholesaler-web keifi-web manufacturer-web consumer-web platform-admin-web; do
-            (cd apps/$app && npx ng build) || exit 1
+          set -euo pipefail
+          for app in consumer-web keifi-web manufacturer-web platform-admin-web retailer-web wholesaler-web; do
+            echo "::group::ng build $app"
+            (cd "apps/$app" && ../../node_modules/.bin/ng build)
+            test -f "apps/$app/dist/$app/browser/index.html"
+            echo "::endgroup::"
           done
+
+  ui-smoke:
+    name: Responsive UI smoke (Playwright, built retailer + platform-admin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build smoke-tested apps
+        run: |
+          set -euo pipefail
+          for app in retailer-web platform-admin-web; do
+            echo "::group::ng build $app"
+            (cd "apps/$app" && ../../node_modules/.bin/ng build)
+            echo "::endgroup::"
+          done
+
+      - name: Responsive overflow + mobile drawer check
+        run: pnpm check:responsive
+
+  pg-rls:
+    name: PostgreSQL integration tests as non-superuser (RLS enforced)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: jip
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d jip"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      OWNER_URL: postgres://postgres:postgres@localhost:5432/jip
+      APP_URL: postgres://jip_app:jip_app@localhost:5432/jip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Apply migrations as schema owner
+        run: DATABASE_URL="$OWNER_URL" pnpm --filter @jip/api migrate
+      - name: "Re-run migrations (idempotency: all skipped)"
+        run: DATABASE_URL="$OWNER_URL" pnpm --filter @jip/api migrate
+      - name: Create non-superuser application role
+        run: psql "$OWNER_URL" -v ON_ERROR_STOP=1 -f tools/pg-rls-role.sql
+      - name: Run all PostgreSQL integration tests as jip_app (RLS enforced)
+        env:
+          DATABASE_URL: ${{ env.APP_URL }}
+          PG_SKIP_MIGRATIONS: '1'
+        run: >-
+          pnpm --filter @jip/api exec vitest run --no-file-parallelism
+          src/pg.integration.test.ts
+          src/pg.atomic-settlement.integration.test.ts
+          src/pg.consumer-orders.integration.test.ts
+          src/pg.production-costing.integration.test.ts
+          src/pg.account-deletion.integration.test.ts
+          src/pg.trade.integration.test.ts
+          src/pg.discovery.integration.test.ts
+          src/pg.report-inventory.integration.test.ts
