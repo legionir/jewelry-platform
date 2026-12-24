@@ -130,6 +130,30 @@ describe('billing invoice + payment', () => {
     expect(savedInvoice.paymentId).toBe(callback.paymentId);
   });
 
+  it('مبلغ تأییدشدهٔ متفاوت را fail closed می‌کند و اشتراک را فعال نمی‌کند', async () => {
+    const { subscription } = await createPlanAndSubscription();
+    const invoice = await issueInvoiceUseCase(
+      { invoiceRepository, subscriptionRepository, idGenerator: idGen, clock },
+      { organizationId: 'org_1', subscriptionId: subscription.id, amountRial: 200000, dueAt: null },
+    );
+    const initiated = await initiatePaymentUseCase(
+      { invoiceRepository, paymentRepository, paymentGateway: gateway, idGenerator: idGen, clock },
+      { invoiceId: invoice.id },
+    );
+    const payment = await paymentRepository.findById(initiated.paymentId);
+    if (payment === null) throw new Error('payment not created');
+    gateway.verifyPayment = async () => ({ succeeded: true, paymentId: 'provider-tx-1', amountRial: payment.amountRial - 1 });
+
+    await expect(handlePaymentCallbackUseCase(
+      { invoiceRepository, paymentRepository, subscriptionRepository, paymentGateway: gateway, clock },
+      { gatewayRef: initiated.gatewayRef },
+    )).rejects.toMatchObject({ code: 'PAYMENT_VERIFICATION_MISMATCH', statusCode: 409 });
+
+    expect((await invoiceRepository.findById(invoice.id))?.status).toBe('issued');
+    expect((await paymentRepository.findById(payment.id))?.status).toBe('initiated');
+    expect((await subscriptionRepository.findById(subscription.id))?.status).toBe(subscription.status);
+  });
+
   it('callback تکراری idempotent: فقط یک بار paid می‌شود', async () => {
     const { subscription } = await createPlanAndSubscription();
 
