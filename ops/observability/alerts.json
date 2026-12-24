@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "service": "jip-api",
+  "notes": "قرارداد قواعد هشدار؛ متریک‌ها از /ops/metrics و کاوش‌گرهای /healthz و /readyz می‌آیند. آستانه‌ها با docs/implementation/slo.md تراز است.",
+  "alerts": [
+    {
+      "name": "JipHighErrorRate",
+      "severity": "S2",
+      "source": "metric",
+      "metric": "http_requests_total",
+      "expression": "sum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) > 0.05",
+      "threshold": 0.05,
+      "for": "5m",
+      "slo": "Availability 99.9% monthly — error-rate alert >5%",
+      "runbook": "docs/runbooks/incident.md#jiphigherrorrate"
+    },
+    {
+      "name": "JipReadLatencyBudgetHigh",
+      "severity": "S2",
+      "source": "metric",
+      "metric": "http_request_duration_ms",
+      "expression": "sum(rate(http_request_duration_ms_sum{route=~\"/catalog.*|/products.*\"}[5m])) / sum(rate(http_request_duration_ms_count{route=~\"/catalog.*|/products.*\"}[5m])) > 300",
+      "threshold": 300,
+      "unit": "ms",
+      "for": "10m",
+      "slo": "Edge p95 latency < 300ms for reads",
+      "limitation": "رجیستری درون‌حافظه‌ای histogram bucket ندارد؛ این هشدار میانگین را می‌سنجد. p95 واقعی با histogram در لایهٔ Prometheus پروداکشن (عملیاتی).",
+      "runbook": "docs/runbooks/incident.md#jipreadlatencybudgethigh"
+    },
+    {
+      "name": "JipWriteLatencyBudgetHigh",
+      "severity": "S2",
+      "source": "metric",
+      "metric": "http_request_duration_ms",
+      "expression": "sum(rate(http_request_duration_ms_sum{method=~\"POST|PUT|PATCH|DELETE\"}[5m])) / sum(rate(http_request_duration_ms_count{method=~\"POST|PUT|PATCH|DELETE\"}[5m])) > 600",
+      "threshold": 600,
+      "unit": "ms",
+      "for": "10m",
+      "slo": "Edge p95 latency < 600ms for writes",
+      "limitation": "مانند JipReadLatencyBudgetHigh: میانگین به‌جای p95 تا زمان histogram عملیاتی.",
+      "runbook": "docs/runbooks/incident.md#jipwritelatencybudgethigh"
+    },
+    {
+      "name": "JipRateLimitedSpike",
+      "severity": "S3",
+      "source": "metric",
+      "metric": "http_requests_total",
+      "expression": "sum(rate(http_requests_total{status=\"429\"}[5m])) / sum(rate(http_requests_total[5m])) > 0.1",
+      "threshold": 0.1,
+      "for": "5m",
+      "slo": "Rate limit /auth + public prefixes (0.7)",
+      "runbook": "docs/runbooks/incident.md#jipratelimitedspike"
+    },
+    {
+      "name": "JipHealthProbeFailing",
+      "severity": "S2",
+      "source": "probe",
+      "probe": "/healthz",
+      "expression": "probe_success{job=\"jip-api\",endpoint=\"/healthz\"} == 0",
+      "threshold": 1,
+      "for": "1m",
+      "slo": "Availability 99.9% monthly (health probe)",
+      "runbook": "docs/runbooks/incident.md#jiphealthprobefailing"
+    },
+    {
+      "name": "JipReadinessFailing",
+      "severity": "S1",
+      "source": "probe",
+      "probe": "/readyz",
+      "expression": "probe_success{job=\"jip-api\",endpoint=\"/readyz\"} == 0",
+      "threshold": 1,
+      "for": "1m",
+      "slo": "Availability 99.9% monthly (readiness probe incl. Postgres/Redis)",
+      "runbook": "docs/runbooks/incident.md#jipreadinessfailing"
+    }
+  ]
+}

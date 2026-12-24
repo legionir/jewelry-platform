@@ -76,6 +76,9 @@ jobs:
       - name: DS adoption ratchet (raw <table> count may only shrink)
         run: pnpm check:ds
 
+      - name: Observability contract (alerts, dashboard, SLO budgets, runbook)
+        run: pnpm check:obs
+
       - name: Tooling unit tests (static gates)
         run: pnpm test:tools
 

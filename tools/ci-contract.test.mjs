@@ -32,7 +32,7 @@ test('every static gate script in package.json is wired into a CI workflow', () 
 test('ci.yml verify job runs the full static gate set in order', () => {
   const ci = read('ci.yml');
   const verify = ci.slice(ci.indexOf('  verify:'), ci.indexOf('  web-build:'));
-  for (const gate of ['lint', 'typecheck', 'test', 'check:lines', 'check:context', 'check:a11y', 'check:locale', 'check:env', 'check:colors', 'check:theme', 'check:ds', 'test:tools']) {
+  for (const gate of ['lint', 'typecheck', 'test', 'check:lines', 'check:context', 'check:a11y', 'check:locale', 'check:env', 'check:colors', 'check:theme', 'check:ds', 'check:obs', 'test:tools']) {
     assert.ok(new RegExp(`run: pnpm ${gate}(\\s|$)`).test(verify), `verify job is missing pnpm ${gate}`);
   }
   assert.match(verify, /NODE_ENV: production/, 'check:env must run under NODE_ENV=production');

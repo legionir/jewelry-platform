@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "title": "JIP API — SLO / Operations",
+  "uid": "jip-api-slo",
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Availability — health & readiness probes",
+      "type": "stat",
+      "targets": [
+        { "refId": "A", "probe": "/healthz", "expression": "probe_success{job=\"jip-api\",endpoint=\"/healthz\"}" },
+        { "refId": "B", "probe": "/readyz", "expression": "probe_success{job=\"jip-api\",endpoint=\"/readyz\"}" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Request rate by route",
+      "type": "timeseries",
+      "targets": [
+        { "refId": "A", "metric": "http_requests_total", "expression": "sum by (route) (rate(http_requests_total[5m]))" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "5xx error ratio",
+      "type": "timeseries",
+      "targets": [
+        { "refId": "A", "metric": "http_requests_total", "expression": "sum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m]))" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Mean request duration (ms)",
+      "type": "timeseries",
+      "targets": [
+        { "refId": "A", "metric": "http_request_duration_ms", "expression": "sum by (route) (rate(http_request_duration_ms_sum[5m])) / sum by (route) (rate(http_request_duration_ms_count[5m]))" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Max request duration (ms)",
+      "type": "timeseries",
+      "targets": [
+        { "refId": "A", "metric": "http_request_duration_ms", "expression": "max by (route) (http_request_duration_ms_max)" }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Rate-limited (429) ratio",
+      "type": "timeseries",
+      "targets": [
+        { "refId": "A", "metric": "http_requests_total", "expression": "sum(rate(http_requests_total{status=\"429\"}[5m])) / sum(rate(http_requests_total[5m]))" }
+      ]
+    }
+  ],
+  "alerts": [
+    "JipHighErrorRate",
+    "JipReadLatencyBudgetHigh",
+    "JipWriteLatencyBudgetHigh",
+    "JipRateLimitedSpike",
+    "JipHealthProbeFailing",
+    "JipReadinessFailing"
+  ]
+}
