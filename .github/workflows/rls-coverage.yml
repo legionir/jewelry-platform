@@ -1,0 +1,55 @@
+name: RLS catalog coverage
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: rls-coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rls-coverage:
+    name: Every organization_id table has RLS enabled and a policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: jip_rls
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d jip_rls"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/jip_rls
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Apply migrations as schema owner
+        run: pnpm --filter @jip/api migrate
+      - name: Run RLS catalog coverage test
+        env:
+          PG_SKIP_MIGRATIONS: '1'
+        run: >-
+          pnpm --filter @jip/api exec vitest run
+          src/pg.rls-coverage.integration.test.ts
