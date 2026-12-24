@@ -10,8 +10,11 @@
 - مسیرهای عمومی (exact): `/healthz`, `/readyz`, `/ops/health`, `/auth/otp/request`,
   `/auth/otp/verify`, `/auth/refresh`, `/auth/logout`.
 - پیشوندهای عمومی: `/catalog/public`, `/docs`, `/documentation`, `/discovery/sellers`.
-- `/admin/*` از JWT معاف است ولی خود routeها با `x-platform-key` (timing-safe و fail-closed
-  با `503 PLATFORM_NOT_CONFIGURED` در نبود کلید) محافظت می‌کنند.
+- `/admin/*` فقط وقتی از JWT معاف است که هدر `x-platform-key` با `PLATFORM_ADMIN_KEY` پیکربندی‌شده
+  مطابقت کند (مقایسه timing-safe؛ بدون کلید پیکربندی‌شده هیچ درخواستی معاف نمی‌شود). در غیر این صورت
+  همان جریان JWT + عضویت اجرا می‌شود؛ تیکت‌های پشتیبانی سازمانی (`/admin/support/tickets*`) با JWT و
+  عضویت فعال سازمان محافظت می‌شوند. routeهای ادمین پلتفرم علاوه بر آن با `requirePlatform` و
+  `503 PLATFORM_NOT_CONFIGURED` در نبود کلید fail-closed هستند.
 
 ## ۲) هویت کاربر در handlerها
 
@@ -59,9 +62,11 @@
 
 - **fail-closed برای نوشتن‌های نام‌نگاشت‌شده:** هر پیشوند جدید تا افزودن به جدول، فقط برای
   owner/admin مجاز است (سخت‌گیرانه‌تر از ماتریس، نه بازتر).
-- مسیرهای معاف: `/admin/*`، `/auth/*` (خودشان با `roleResolver` نقش را از عضویت می‌خوانند)،
-  `/me/*`، `/invitations/*`، مسیرهای عمومی allowlist، و درخواست‌های بدون هدر سازمان
-  (routeهای tenant-required خودشان 400/401 می‌دهند).
+- مسیرهای معاف: درخواست `/admin/*` که auth-guard کلید پلتفرم آن را تأیید کرده (`request.platformAdmin`)،
+  `/auth/*` (خودشان با `roleResolver` نقش را از عضویت می‌خوانند)، `/me/*`، `/invitations/*`،
+  مسیرهای عمومی allowlist، و درخواست‌های بدون هدر سازمان (routeهای tenant-required خودشان 400/401
+  یا 401 از auth-guard می‌دهند). `/admin/support/tickets*` برای کاربران سازمانی از همین کنترل
+  عضویت/مجوز عبور می‌کند.
 - عضویت‌ها و مسیرهای `/me/memberships` فقط با JWT معتبر؛ هدر سازمان به‌تنهایی هیچ دسترسی
   ایجاد نمی‌کند.
 
@@ -74,13 +79,20 @@
   `/me/memberships` → دسترسی به سازمان شخصی (owner) → 403 برای سازمان دیگر →
   403 viewer روی نوشتن؛ هدر جعلی `x-user-id` بدون توکن → 401.
 - `apps/api/src/plugins/auth-guard.test.ts` — allowlist، امضا/انقضا، معافیت `/admin`.
+- `apps/api/src/app.route-coverage.test.ts` — شمارش خودکار همه‌ی routeهای ثبت‌شده:**>۸۰ مسیر محافظت‌شده**
+  بدون توکن (فقط هدر جعلی `x-user-id`/`x-platform-key`/`x-organization-id`) باید ۴۰۱ یا رد اعتبارسنجی
+  شوند و هیچ‌کدام 2xx ندهند؛ همه‌ی مسیرهای `/admin` بدون کلید معتبر نباید به handler برسند؛ مرز کلید
+  پلتفرم معتبر/نامعتبر؛ هر شش نقش روی خواندن و نوشتن `/catalog/families` طبق ماتریس تست می‌شوند؛
+  تیکت پشتیبانی بدون JWT → ۴۰۱، با JWT عضو سازمان → ۲۰۱/۲۰۰، با سازمان غیرعضو → ۴۰۳.
 
 ## ۵) کارهای باقی‌مانده پیشنهادی
 
 - جایگزینی کلید ثابت `x-platform-key` با JWT ادمین پلتفرم + نقش `platform_admin`.
 - استخراج نقش پلتفرم برای مسیرهای `/admin/*` در audit trail و دو-مرحله‌ای (approval).
 - جلوگیری از دسترسی هم‌زمان چندسازمانی با توکن‌های scopeدار (اختیاری: claim `org`).
-- افزودن تست contract برای هر route جدید (سیاست پیش‌فرض write فقط owner/admin).
+- (انجام شد در `app.route-coverage.test.ts`) تست contract خودکار برای همه routeهای ثبت‌شده؛
+  routeهای جدید به‌طور خودکار در پوشش قرار می‌گیرند. بازبینی امنیتی مستقل انسانی همچنان باز است
+  (این تست‌ها self-review خودکارند، نه ممیزی مستقل).
 
 ## ۶) ماتریس بخش × نقش × قابلیت پلن (BIZ-10)
 
