@@ -1,0 +1,28 @@
+import { createServer } from 'node:http';
+import { existsSync, statSync, createReadStream } from 'node:fs';
+import { extname, join } from 'node:path';
+import { chromium } from 'playwright';
+const root = process.argv[2];
+const dir = join(root, 'apps/retailer-web/dist/retailer-web/browser');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const s = createServer((req, r) => {
+  const p = decodeURIComponent((req.url || '/').split('?')[0]);
+  let f = join(dir, p === '/' ? 'index.html' : p.slice(1));
+  const before = f;
+  if (!f.startsWith(dir) || !existsSync(f) || statSync(f).isDirectory()) f = join(dir, 'index.html');
+  console.log(req.url, '->', f === before ? 'file' : 'FALLBACK');
+  r.writeHead(200, { 'Content-Type': MIME[extname(f).toLowerCase()] || 'application/octet-stream' });
+  createReadStream(f).pipe(r);
+}); await new Promise((res) => s.listen(0, "127.0.0.1", res));
+const port = s.address().port;
+const browser = await chromium.launch();
+const page = await browser.newPage();
+page.on('requestfailed', r => console.log('FAILED', r.url()));
+page.on('response', r => { if (r.status() !== 200) console.log('RESP', r.status(), r.url()); });
+const token = 'a.b.c';
+await page.addInitScript((t) => { for (const [k,v] of Object.entries({'jip.accessToken':t,'jip.refreshToken':t,'jip.orgId':'org-demo','jip.role':'owner'})) localStorage.setItem(k,v); }, token);
+await page.route('**/*', r => ['fetch','xhr'].includes(r.request().resourceType()) ? r.fulfill({ status:200, contentType:'application/json', body:'{"items":[],"data":[],"total":0}' }) : r.continue());
+await page.goto(`http://127.0.0.1:${port}/products/new`, { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(1500);
+console.log((await page.locator('body').innerText()).slice(0,200));
+await browser.close(); s.close();

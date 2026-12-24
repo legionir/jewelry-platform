@@ -5,7 +5,7 @@
 ## شمارش وضعیت (۴۱ آیتم جدول‌های فازها)
 | ✅ کامل | 🟡 بخشی (کد انجام‌شده، باقی‌مانده صریح) | ⬜ انجام‌نشده (توسعه) | در حال انجام | ⛔ مسدود (درون‌ردیفی) |
 |---|---|---|---|---|
-| **۳۷** | **۴** (۲.۱، ۴.۱، ۴.۲، ۴.۵) | **۰** | **۰** | موانع بیرونی زیر، درون ردیف‌های مربوط |
+| **۳۹** | **۲** (۲.۱، ۴.۵) | **۰** | **۰** | موانع بیرونی زیر، درون ردیف‌های مربوط |
 
 **هیچ آیتمی در حال انجام نیست.** نشانگر ⛔ فقط برای موانع بیرونی/تصمیم کاربر به‌کار می‌رود (نه کار مهندسی باقی‌مانده):
 - **Merge PR #2** — تصمیم مالک محصول؛ PR #1 قبلاً به `master` مرج شده است.
@@ -64,7 +64,7 @@
 | # | آیتم | ارجاع | برآورد | وابستگی | معیار پذیرش | راستی‌آزمایی | وضعیت |
 |---|------|-------|--------|---------|-------------|--------------|-------|
 | 4.1 | CI کامل: typecheck/test/build/lint + چک‌های خط/لوکال/a11y/env + سرویس Postgres/Redis | QLT-03 | S | — | هر PR تمام gateها را سبز دارد | اجرای CI | ✅ کامل شد (D-74): پنج ورک‌فلو روی push و pull_request به `master`؛ هر ۱۱ اسکریپت `check:*` + lint/typecheck/test/test:tools در CI؛ `pg-rls` مایگریشن دوباره + نقش `jip_app` + تمام تست‌های `pg.*.integration`؛ `ui-smoke` با Playwright/`check:responsive`؛ `security-gates` (secret-scan + audit)؛ بیلد شش اپ + showcase؛ تست قرارداد `tools/ci-contract.test.mjs` (۶ تست، `test:tools` ۳۲/۳۲)؛ CI سبز روی `7c6a5f4` و PR #6. محافظت شاخه/required checks ⛔ تنظیمات مالک؛ سر PR #4 بدون check run (قدیمی). |
-| 4.2 | مشاهد‌پذیری: correlation id، لاگ ساخت‌یافته، health/readiness، هشدار خطا | QLT-04 | M | 0.2 | داشبورد و هشدار؛ درخواست‌ها با شناسه قابل ردیابی | تست + بازبینی | 🟡 بخشی: requestId/correlation، لاگ pino با redaction تست‌شده، `/healthz` و `/readyz`، `/ops/metrics`؛ **داشبورد و قواعد هشدار ⛔ عملیاتی (خارج از مخزن)** |
+| 4.2 | مشاهد‌پذیری: correlation id، لاگ ساخت‌یافته، health/readiness، هشدار خطا | QLT-04 | M | 0.2 | داشبورد و هشدار؛ درخواست‌ها با شناسه قابل ردیابی | تست + بازبینی | ✅ بخش قابل‌اثبات کامل شد (D-75): requestId/correlation، لاگ pino با redaction تست‌شده، `/healthz` و `/readyz`، `/ops/metrics`؛ قرارداد `ops/observability/alerts.json` (۶ هشدار S1–S3 با آستانه‌های تراز SLO) + `dashboard.json` (۶ پنل) + بخش‌های هم‌نام `docs/runbooks/incident.md` + گیت `pnpm check:obs` در CI + ۵ تست قرارداد (`test:tools` ۳۷/۳۷). اتصال واقعی Grafana/Alertmanager و histogram واقعی p95 ⛔ عملیاتی (خارج از مخزن) |
 | 4.3 | مستندسازی API (OpenAPI در dev) و راهنمای استقرار/بکاپ/بازگردانی | QLT-05 | M | — | Swagger در dev معتبر؛ runbook بکاپ تست‌شده | بازبینی | ✅ انجام شد: Swagger فقط غیر production (`SWAGGER_ENABLED`)، `openapi-overview.md`، runbookهای deploy/dr/incident/rollback، `dr.restore.test.ts`. تمرین بکاپ/بازگردانی واقعی ⛔ عملیاتی |
 | 4.4 | سخت‌سازی حریم خصوصی و انطباق (PII، حذف حساب، لاگ بدون داده حساس) | QLT-06 | M | 0.5 | ممیزی PII؛ لاگ‌ها فاقد شماره تماس/توکن | تست identity + PG/RLS | ✅ انجام شد (D-46): `DELETE /auth/account` کاربر احراز‌شده را به‌شکل اتمیک ناشناس می‌کند، sessions/credentials را revoke و OTP را حذف می‌کند، عضویت‌ها را زیر RLS به `removed` می‌برد؛ اطلاعات مالی محفوظ می‌ماند؛ تست واحد/route و PG روی نقش `jip_app` در CI |
 | 4.5 | آزمون بار و پایداری مسیرهای پرترافیک + بودجه‌های باندل | QLT-07 | M | 4.1 | p95 در SLO؛ بودجه باندل بدون هشدار | k6 + build | 🟡 بخشی: هر ۶ اپ build سبز و **۰ هشدار** (initial ۳۴۱–۴۵۹kB زیر سقف ۵۰۰kB؛ componentStyle ۴/۶kB) + `scripts/load-test.mjs` + `slo.smoke.test.ts`؛ **اجرای بار واقعی روی staging ⛔ زیرساخت** |
@@ -279,3 +279,4 @@
 | ۳.۴ گام ۹ | این دور (D-72) | `jip-loading-state`؛ `state-loading` ۳۶ → ۰ در ۳۰ فایل؛ حذف ۵ scss یتیم؛ `jip-button`+`routerLink` برای ۳ لینک؛ ۲ تست جدید | 🟡 باز؛ فقط `form-row` ۶۸/۳۲؛ CI سبز روی `937784a` |
 | ۳.۴ گام ۱۰ | این دور (D-73) | پریمیتیو `jip-form-row`؛ مهاجرت ۶۹ گروه در ۳۵ فایل؛ حذف قاعدهٔ bridge؛ ۱ تست جدید | ✅ ۳.۴ بسته شد؛ CI سبز روی `035d379`؛ بازدید بصری دستی ⛔ عملیاتی |
 | ۴.۱ (D-74) | این دور | بیلد showcase در CI؛ `tools/ci-contract.test.mjs` با ۶ تست | ✅ کامل شد؛ CI سبز روی `7c6a5f4`؛ محافظت شاخه ⛔ مالک |
+| ۴.۲ (D-75) | این دور | قرارداد هشدار/داشبورد + runbook + `check:obs` + ۵ تست | ✅ کامل شد؛ CI سبز روی `119c95b`؛ اتصال Grafana/Alertmanager ⛔ عملیاتی |

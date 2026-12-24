@@ -366,3 +366,14 @@
 - تست جدید `tools/ci-contract.test.mjs` (۶ تست): پوشش کامل هر ۱۱ `check:*` + lint/typecheck/test/test:tools در ورک‌فلوها، تریگر push+pull_request روی master برای هر پنج ورک‌فلو، ۱۲ گام `verify`، شش اپ + showcase در `web-build`، مایگریشن دوباره/نقش `jip_app`/تمام تست‌های `pg.*.integration` در `pg-rls`، `check:responsive` در `ui-smoke` و چهار گام امنیتی در `security-gates`. `test:tools` ۳۲/۳۲.
 - تأیید زندهٔ CI روی `7c6a5f4`: CI `51608929006`، Security `51608928984`، Redis `51608928923`، RLS `51608928963`، Migrations `51608928956` همگی success. PR #6 هر چهار job `ci.yml` را pass دارد (run `51475193195`).
 - **وضعیت ۴.۱:** ✅ کامل شد؛ محافظت شاخهٔ master/required checks در تنظیمات مخزن فعال نیست (تصمیم مالک) و سر PR #4 قدیمی است و check run ندارد.
+
+## D-75 — ۴.۲: قرارداد مشاهده‌پذیری (هشدارها، داشبورد SLO، بخش‌های runbook) + گیت `check:obs` (فایل تفصیلی: `decisions/D-75.fa.md`)
+- `ops/observability/alerts.json`: شش هشدار — `JipHighErrorRate` (S2، نسبت 5xx > ۵٪ از `http_requests_total`)، `JipReadLatencyBudgetHigh` (S2، ۳۰۰ms)، `JipWriteLatencyBudgetHigh` (S2، ۶۰۰ms)، `JipRateLimitedSpike` (S3، نسبت ۴۲۹ > ۱۰٪)، `JipHealthProbeFailing` (S2، probe `/healthz`)، `JipReadinessFailing` (S1، probe `/readyz`).
+- `ops/observability/dashboard.json`: شش پنل (probeهای سلامت/آمادگی، نرخ درخواست، نسبت 5xx، میانگین و بیشینهٔ زمان، نسبت ۴۲۹) و فهرست هشدارهای متصل.
+- `tools/observability-contract.mjs` + اسکریپت `check:obs` (در `ci.yml` job `verify`): متریک‌های ارجاع‌شده باید همان‌هایی باشند که `observability.ts` واقعاً ثبت می‌کند (`http_requests_total` و `http_request_duration_ms_{sum,count,max}`)، probeها در `health.ts` موجود باشند، آستانه‌ها از بودجهٔ SLO (`docs/implementation/slo.md`: ۳۰۰/۶۰۰ms و ۵٪) شل‌تر نباشند، و هر هشدار بخش هم‌نام در `docs/runbooks/incident.md` داشته باشد.
+- `docs/runbooks/incident.md`: شش بخش «Alerts» با گام‌های triage هم‌نام با anchor هر هشدار.
+- `tools/observability-contract.test.mjs`: ۵ تست (قرارداد واقعی مخزن سبز؛ متریک ناموجود رد می‌شود؛ آستانهٔ شل‌تر از SLO و anchor نامعتبر رد می‌شود؛ نام تکراری/شدت نامعتبر/بخش نبودن runbook رد می‌شود؛ پنل آمادگی حذف‌شده و هشدار ناشناخته در داشبورد رد می‌شود). `test:tools` ۳۷/۳۷.
+- صداقت: رجیستری درون‌حافظه‌ای histogram bucket ندارد، پس هشدارهای تأخیر میانگین را می‌سنجند (در فیلد `limitation` ثبت شد)؛ p95 واقعی نیازمند histogram در Prometheus پروداکشن است.
+- **تأیید زندهٔ CI:** کد `119c95b` (CI `51609858582`، Security `51609858723`، Redis `51609858631`، RLS `51609858655`، Migrations `51609858576`) و اسناد همین commit — همگی success.
+- **وضعیت ۴.۲:** ✅ بخش کدمحور/قرارداد کامل شد؛ اتصال به Grafana/Alertmanager و ذخیره‌سازی بلندمدت متریک ⛔ عملیاتی (خارج از مخزن).
+

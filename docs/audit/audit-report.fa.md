@@ -547,3 +547,11 @@
 - راستی‌آزمایی: `test:tools` ۳۲/۳۲، lint ۰ خطا/۴۲ هشدار، همهٔ `check:*` سبز، YAML معتبر.
 - تأیید زندهٔ CI روی `7c6a5f4`: CI `51608929006`، Security `51608928984`، Redis `51608928923`، RLS `51608928963`، Migrations `51608928956` همگی success. PR #6 هر چهار job `ci.yml` را pass دارد (run `51475193195`).
 - **باز:** محافظت شاخهٔ `master` و required status checks در تنظیمات مخزن فعال نیست (API → 404، تصمیم مالک)؛ سر PR #4 قدیمی است و check run ندارد. **وضعیت ۴.۱:** ✅ (کد/تست/CI).
+
+## ۲۹) ۴.۲ — قرارداد مشاهده‌پذیری: هشدارها، داشبورد SLO و گیت check:obs (۲۰۲۶-۱۲-۲۴، D-75)
+- `ops/observability/alerts.json`: شش هشدار — نرخ خطای 5xx >۵٪ (S2)، تأخیر خواندن ۳۰۰ms (S2)، تأخیر نوشتن ۶۰۰ms (S2)، جهش ۴۲۹ >۱۰٪ (S3)، شکست `/healthz` (S2)، شکست `/readyz` (S1) — هر کدام با `expression`، `threshold`، `for` و لینک runbook.
+- `ops/observability/dashboard.json`: شش پنل (probeهای سلامت/آمادگی، نرخ درخواست، نسبت 5xx، میانگین/بیشینهٔ زمان، نسبت ۴۲۹).
+- `tools/observability-contract.mjs` + `pnpm check:obs` (در `ci.yml` job `verify`) و ۵ تست در `tools/observability-contract.test.mjs`: متریک‌ها از سورس `observability.ts` استخراج می‌شوند، probeها از `health.ts`، بودجه‌ها از `docs/implementation/slo.md` و هر هشدار باید بخش هم‌نام در `docs/runbooks/incident.md` داشته باشد.
+- راستی‌آزمایی: `check:obs` سبز، `test:tools` ۳۷/۳۷، lint ۰ خطا، سایر `check:*` سبز. CI هر پنج ورک‌فلو روی `119c95b` سبز (CI `51609858582`).
+- **صداقت:** رجیستری histogram bucket ندارد؛ هشدارهای تأخیر میانگین را می‌سنجند (در فیلد `limitation` ثبت شد). اتصال واقعی Grafana/Alertmanager و histogram پروداکشن ⛔ عملیاتی. **وضعیت ۴.۲:** ✅ بخش کدمحور/قرارداد.
+
