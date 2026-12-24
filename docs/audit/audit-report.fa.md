@@ -540,3 +540,10 @@
 - تست: ۱ تست جدید در `tools/check-ds-adoption.test.mjs` (`test:tools` ۲۶/۲۶). راستی‌آزمایی محلی: `ng build` شش اپ، typecheck، lint (۰ خطا/۴۲ هشدار)، `pnpm test` (۷۰۹/۱۰۵ + ۳۴ بسته‌ها)، `check:*` سبز.
 - تأیید زندهٔ CI روی `035d379`: CI `51607780626`، Redis `51607780625`، Migrations `51607780662`، RLS `51607780627`، Security `51607780653` همگی success. (اسناد D-72 روی `f8f4b1b` نیز با هر ۵ ورک‌فلو سبز شد.)
 - **وضعیت ۳.۴:** ✅ کامل شد (کد/تست/CI)؛ `rawTables` ۰/۰، `rawFormControls` ۰/۰، `pageStyleBlocks` ۰/۰، `state-loading` ۰، `form-row` ۰، دکمه‌های legacy ۰؛ بازدید بصری دستی ⛔ عملیاتی.
+
+## ۲۸) ۴.۱ — بستن CI کامل با قرارداد ماشینی پوشش گیت‌ها (۲۰۲۶-۱۲-۲۴، D-74)
+- `ci.yml`: گام بیلد `@jip/design-system-showcase` به job `web-build` اضافه شد (خروجی شش اپ همچنان assert می‌شود).
+- تست جدید `tools/ci-contract.test.mjs` (۶ تست): پنج ورک‌فلو با تریگر push+pull_request روی master و timeout؛ اتصال هر ۱۱ `check:*` + lint/typecheck/test/test:tools به ورک‌فلوها؛ ۱۲ گام `verify` با `check:env` در `NODE_ENV=production`؛ شش اپ + showcase در `web-build`؛ `pg-rls` با مایگریشن دوباره (idempotency)، نقش `jip_app` و فهرست دقیق `pg.*.integration.test.ts`؛ `check:responsive` در `ui-smoke`؛ چهار گام امنیتی در `security-gates`.
+- راستی‌آزمایی: `test:tools` ۳۲/۳۲، lint ۰ خطا/۴۲ هشدار، همهٔ `check:*` سبز، YAML معتبر.
+- تأیید زندهٔ CI روی `7c6a5f4`: CI `51608929006`، Security `51608928984`، Redis `51608928923`، RLS `51608928963`، Migrations `51608928956` همگی success. PR #6 هر چهار job `ci.yml` را pass دارد (run `51475193195`).
+- **باز:** محافظت شاخهٔ `master` و required status checks در تنظیمات مخزن فعال نیست (API → 404، تصمیم مالک)؛ سر PR #4 قدیمی است و check run ندارد. **وضعیت ۴.۱:** ✅ (کد/تست/CI).

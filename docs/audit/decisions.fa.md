@@ -360,3 +360,9 @@
 - تست: ۱ تست جدید (`test:tools` ۲۶/۲۶)؛ build شش اپ، typecheck، lint (۰ خطا/۴۲ هشدار)، `pnpm test` ۷۰۹/۱۰۵ و `check:*` سبز.
 - تأیید زندهٔ CI روی `035d379`: CI `51607780626`، Redis `51607780625`، Migrations `51607780662`، RLS `51607780627`، Security `51607780653` همگی success.
 - **وضعیت ۳.۴:** ✅ کامل شد (کد/تست/CI)؛ همهٔ شمارش‌های ratchet صفر؛ بازدید بصری دستی ⛔ عملیاتی.
+
+## D-74 — ۴.۱: قرارداد ماشینی پوشش گیت‌های CI و بیلد showcase (فایل تفصیلی: `decisions/D-74.fa.md`)
+- `ci.yml` job `web-build`: گام بیلد `@jip/design-system-showcase` اضافه شد.
+- تست جدید `tools/ci-contract.test.mjs` (۶ تست): پوشش کامل هر ۱۱ `check:*` + lint/typecheck/test/test:tools در ورک‌فلوها، تریگر push+pull_request روی master برای هر پنج ورک‌فلو، ۱۲ گام `verify`، شش اپ + showcase در `web-build`، مایگریشن دوباره/نقش `jip_app`/تمام تست‌های `pg.*.integration` در `pg-rls`، `check:responsive` در `ui-smoke` و چهار گام امنیتی در `security-gates`. `test:tools` ۳۲/۳۲.
+- تأیید زندهٔ CI روی `7c6a5f4`: CI `51608929006`، Security `51608928984`، Redis `51608928923`، RLS `51608928963`، Migrations `51608928956` همگی success. PR #6 هر چهار job `ci.yml` را pass دارد (run `51475193195`).
+- **وضعیت ۴.۱:** ✅ کامل شد؛ محافظت شاخهٔ master/required checks در تنظیمات مخزن فعال نیست (تصمیم مالک) و سر PR #4 قدیمی است و check run ندارد.
