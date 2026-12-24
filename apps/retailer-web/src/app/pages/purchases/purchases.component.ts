@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PurchaseOrder } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه خرید کالا خرده‌فروش: ثبت سفارش خرید از تأمین‌کننده
@@ -12,7 +12,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-purchases',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="خرید / رسید کالا" subtitle="ثبت سفارش خرید از تأمین‌کننده و پیگیری وضعیت رسید."></jip-page-header>
@@ -48,7 +48,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
       <h3>فهرست سفارش‌ها</h3>
       <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {
         <jip-empty-state title="سفارشی ثبت نشده است."></jip-empty-state>
       } @else {

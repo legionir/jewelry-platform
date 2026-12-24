@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { SalesOrder } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, SelectComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه سفارش‌های فروش (آینه سفارش خرید طرف مقابل).
@@ -14,7 +14,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-sales-orders',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, SelectComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, SelectComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="سفارش‌های فروش (آینه)" subtitle="نمای فروشنده از سفارش‌های دوطرفه به‌همراه ارجاع تجاری به سفارش خرید."></jip-page-header>
@@ -26,7 +26,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
         <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       </div>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {
         <jip-empty-state title="سفارش فروشی ثبت نشده است."></jip-empty-state>
       } @else {

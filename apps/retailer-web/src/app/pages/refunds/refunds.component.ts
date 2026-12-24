@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه مرجوعی/تبدیل خرده‌فروش: ثبت مرجوعی متصل به سند اصلی.
@@ -12,7 +12,7 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
 @Component({
   selector: 'app-refunds',
   standalone: true,
-  imports: [ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
+  imports: [ ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="مرجوعی / تبدیل" subtitle="ثبت مرجوعی یا تبدیل کالا؛ هر سند به تراکنش اصلی متصل می‌ماند."></jip-page-header>
@@ -34,7 +34,7 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
       <h3>اسناد مرجوعی / تبدیل</h3>
       <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {
         <jip-empty-state title="سندی ثبت نشده است."></jip-empty-state>
       } @else {

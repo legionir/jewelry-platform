@@ -4,7 +4,7 @@
     <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
   }
   @if (loading()) {
-    <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+    <jip-loading-state></jip-loading-state>
   }
   @if (item(); as it) {
     <jip-page-header [title]="it.design.name" [subtitle]="'SKU: ' + it.sku.skuCode"></jip-page-header>

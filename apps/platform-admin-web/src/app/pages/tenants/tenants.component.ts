@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { TenantRecordView } from '../../core/platform-api.service';
 
@@ -9,7 +9,7 @@ import type { TenantRecordView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-tenants',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="مستاجران"></jip-page-header>
@@ -36,7 +36,7 @@ import type { TenantRecordView } from '../../core/platform-api.service';
     <jip-card>
       <h3>فهرست ({{ total() }})</h3>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (tenants().length === 0) {
         <jip-empty-state title="مستاجری یافت نشد."></jip-empty-state>
       } @else {

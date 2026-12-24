@@ -3,13 +3,13 @@ import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { RepairOrder, StoredFileMeta } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
 
 /** سفارش‌های ساخت خرده‌فروش. */
 @Component({
   selector: 'app-custom-orders',
   standalone: true,
-  imports: [ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
+  imports: [ ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="سفارش‌های ساخت" subtitle="ثبت سفارش ساخت سفارشی مشتری و پیگیری تا تحویل."></jip-page-header>
@@ -33,7 +33,7 @@ import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertCompone
       <h3>فهرست</h3>
       <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {
         <jip-empty-state title="موردی ثبت نشده است."></jip-empty-state>
       } @else {
@@ -49,7 +49,7 @@ import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertCompone
         @if (expandedId(); as openId) {
           <div class="photos-panel">
             @if (photosLoading()) {
-              <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری تصاویر…"></jip-spinner></div>
+              <jip-loading-state label="در حال بارگذاری تصاویر…"></jip-loading-state>
             } @else if (photos().length === 0) {
               <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
             } @else {

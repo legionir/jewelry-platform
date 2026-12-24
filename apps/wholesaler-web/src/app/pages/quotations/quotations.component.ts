@@ -4,7 +4,7 @@ import { formatMoneyPair } from '@jip/formatting';
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { Quotation, QuotationLine, Rfq } from '../../core/wholesaler-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه پیش‌فاکتورها (پذیرش/رد + صدور برای RFQ).
@@ -13,7 +13,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
 @Component({
   selector: 'app-quotations',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="پیش‌فاکتورها" subtitle="صدور پیش‌فاکتور برای درخواست خرید و پذیرش/رد آن‌ها."></jip-page-header>
@@ -52,7 +52,7 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
         <jip-button variant="secondary" (clicked)="refresh(filterRfqId())">به‌روزرسانی</jip-button>
       </div>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {
         <jip-empty-state title="پیش‌فاکتوری یافت نشد."></jip-empty-state>
       } @else {

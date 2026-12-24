@@ -5,13 +5,6 @@
  * که از بلوک‌های استایل صفحه‌ای بیرون کشیده شده‌اند. فقط توکن‌های معنایی.
  */
 /* ---------- Helpers used by migrated pages (DS components + bridge) ---------- */
-body.jip-app .state-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-6);
-  min-block-size: 4rem;
-}
 body.jip-app .grid2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

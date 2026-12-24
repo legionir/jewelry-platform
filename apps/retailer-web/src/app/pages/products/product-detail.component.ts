@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatKarat, formatWeight } from '@jip/formatting';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, InputComponent, SelectComponent, CheckboxComponent } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, LoadingStateComponent, TableComponent, InputComponent, SelectComponent, CheckboxComponent } from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type {
   PrivateCatalogVariant,
@@ -21,7 +21,7 @@ import type {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, InputComponent, SelectComponent, CheckboxComponent],
+  imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, LoadingStateComponent, TableComponent, InputComponent, SelectComponent, CheckboxComponent],
   templateUrl: './product-detail.component.html',
   host: { dir: 'rtl' },
 })

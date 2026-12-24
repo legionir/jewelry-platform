@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatFineness, formatWeight } from '@jip/formatting';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { StoredFileMeta, Trade, TradeTemplate } from '../../core/keifi-api.service';
 
@@ -25,7 +25,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-trades',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="معاملات کیفی" subtitle="ثبت معامله، تأیید طرف مقابل و تحویل وزن‌شده با عیار مشخص."></jip-page-header>
@@ -48,7 +48,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
       <h3>فهرست معاملات</h3>
       <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {
         <jip-empty-state title="معامله‌ای ثبت نشده است."></jip-empty-state>
       } @else {
@@ -64,7 +64,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
         @if (expandedId(); as openId) {
           <div class="photos-panel">
             @if (photosLoading()) {
-              <div class="state-loading" aria-busy="true"><jip-spinner size="sm" label="در حال بارگذاری تصاویر…"></jip-spinner></div>
+              <jip-loading-state label="در حال بارگذاری تصاویر…" size="sm"></jip-loading-state>
             } @else if (photos().length === 0) {
               <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
             } @else {

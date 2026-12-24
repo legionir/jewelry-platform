@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import type { TradeTemplate } from '../../core/keifi-api.service';
 
 /**
@@ -12,7 +12,7 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
 @Component({
   selector: 'app-trade-templates',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="قالب‌های معامله" subtitle="قالب‌های صنفی معاملات کیفی؛ هر معامله از یک قالب فعال ساخته می‌شود."></jip-page-header>
@@ -33,7 +33,7 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
       <h3>فهرست قالب‌ها</h3>
       <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {
         <jip-empty-state title="قالب فعالی تعریف نشده است."></jip-empty-state>
       } @else {

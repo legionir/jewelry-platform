@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SpinnerComponent, TableComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, TableComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
@@ -12,7 +12,7 @@ import type { PosTransaction } from '../../core/retailer-api.service';
 @Component({
   selector: 'app-finance',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SpinnerComponent, TableComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, TableComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="مالی و گزارش صندوق" subtitle="جمع‌بندی فروش، مرجوعی/تبدیل و خالص صندوق از تراکنش‌های واقعی."></jip-page-header>
@@ -22,7 +22,7 @@ import type { PosTransaction } from '../../core/retailer-api.service';
     <jip-card>
       <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else {
         <jip-table [columns]="columns" [rows]="summary()"></jip-table>
       }

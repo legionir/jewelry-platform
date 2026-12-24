@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory, CatalogDesign, CatalogFamily, CatalogSku } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
 
 /**
  * فهرست و مدیریت محصولات خرده‌فروش: خانواده‌ها، طرح‌ها و SKUها
@@ -13,7 +13,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-products-list',
   standalone: true,
-  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
+  imports: [ RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="محصولات" subtitle="مدیریت خانواده‌ها، طرح‌ها و واحدهای فروش (نمای خصوصی سازمان)."></jip-page-header>
@@ -22,11 +22,11 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
     }
     <jip-card>
       <div class="form-row">
-        <a routerLink="/products/new" class="btn-primary">ثبت محصول جدید</a>
+        <jip-button variant="primary" routerLink="/products/new">ثبت محصول جدید</jip-button>
         <jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">به‌روزرسانی</jip-button>
       </div>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (families().length === 0) {
         <jip-empty-state title="هنوز خانواده‌ای ثبت نشده است. از فرم زیر شروع کنید."></jip-empty-state>
       } @else {

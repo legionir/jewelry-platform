@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BillingApiService } from '../../core/billing-api.service';
@@ -10,9 +10,9 @@ import type { Plan } from '../../core/billing-api.service';
 @Component({
   selector: 'app-plans-list',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent ],
   template: `
-  <section class="page"><jip-page-header title="پلن‌ها"></jip-page-header><jip-card><div class="form-row"><jip-button variant="primary" (clicked)='goNew()'>پلن جدید</jip-button><jip-button variant="secondary" (clicked)='refresh()'>به‌روزرسانی</jip-button></div></jip-card>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (plans().length === 0) {
+  <section class="page"><jip-page-header title="پلن‌ها"></jip-page-header><jip-card><div class="form-row"><jip-button variant="primary" (clicked)='goNew()'>پلن جدید</jip-button><jip-button variant="secondary" (clicked)='refresh()'>به‌روزرسانی</jip-button></div></jip-card>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card>@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (plans().length === 0) {
         <jip-empty-state title="پلنی ثبت نشده است."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="plans()">
   <ng-template jipCell="code" let-p><span class="mono">{{ p.code }}</span></ng-template>
   <ng-template jipCell="cycle" let-p>{{ p.billingCycle === 'monthly' ? 'ماهانه' : 'سالانه' }}</ng-template>

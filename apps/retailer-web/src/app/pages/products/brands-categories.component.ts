@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
 
 /**
  * مدیریت برندها و دسته‌بندی‌های کاتالوگ: هر برند چند دسته‌بندی دارد و
@@ -13,7 +13,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-brands-categories',
   standalone: true,
-  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
+  imports: [ RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="برندها و دسته‌بندی‌ها" subtitle="هر محصول یک دسته‌بندی دارد و هر دسته‌بندی به یک برند تعلق دارد."></jip-page-header>
@@ -22,12 +22,12 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
     }
     <jip-card>
       <div class="form-row">
-        <a routerLink="/products" class="btn-outline">بازگشت به محصولات</a>
-        <a routerLink="/products/new" class="btn-primary">ثبت محصول جدید</a>
+        <jip-button variant="secondary" routerLink="/products">بازگشت به محصولات</jip-button>
+        <jip-button variant="primary" routerLink="/products/new">ثبت محصول جدید</jip-button>
         <jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">به‌روزرسانی</jip-button>
       </div>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else {
         <div class="grid2">
           <div>

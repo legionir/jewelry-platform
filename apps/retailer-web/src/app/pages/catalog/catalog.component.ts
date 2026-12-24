@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PublicCatalogItem } from '../../core/retailer-api.service';
@@ -12,7 +12,7 @@ import type { PublicCatalogItem } from '../../core/retailer-api.service';
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="ویترین محصولات" subtitle="جست‌وجو در کاتالوگ عمومی محصولات (بدون اطلاعات خصوصی)."></jip-page-header>
@@ -25,7 +25,7 @@ import type { PublicCatalogItem } from '../../core/retailer-api.service';
         <jip-button variant="primary" [disabled]="loading()" (clicked)="search(query())">جست‌وجو</jip-button>
       </div>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (searched() && items().length === 0) {
         <jip-empty-state title="محصولی یافت نشد."></jip-empty-state>
       } @else {

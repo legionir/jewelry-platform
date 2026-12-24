@@ -84,6 +84,7 @@ export { ToastContainerComponent } from './feedback/toast-container/toast-contai
 export type { DialogSize } from './feedback/dialog/dialog.component';
 export { ConfirmDialogComponent } from './feedback/confirm-dialog/confirm-dialog.component';
 export { SpinnerComponent } from './feedback/spinner/spinner.component';
+export { LoadingStateComponent } from './feedback/loading-state/loading-state.component';
 export { DialogComponent } from './feedback/dialog/dialog.component';
 export { SkeletonComponent } from './feedback/skeleton/skeleton.component';
 export { EmptyStateComponent } from './feedback/empty-state/empty-state.component';

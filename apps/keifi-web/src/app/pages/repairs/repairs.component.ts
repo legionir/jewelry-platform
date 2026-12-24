@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
 
 /**
@@ -12,7 +12,7 @@ import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
 @Component({
   selector: 'app-repairs',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent, LoadingStateComponent ],
   template: `
   <section class="page">
     <jip-page-header title="تعمیر / سفارش مشتری" subtitle="ثبت سفارش تعمیر یا ساخت و پیگیری وضعیت تا تحویل."></jip-page-header>
@@ -39,7 +39,7 @@ import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
       <h3>فهرست سفارش‌ها</h3>
       <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
       @if (loading()) {
-        <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
+        <jip-loading-state></jip-loading-state>
       } @else if (items().length === 0) {
         <jip-empty-state title="سفارشی ثبت نشده است."></jip-empty-state>
       } @else {
@@ -55,7 +55,7 @@ import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
         @if (expandedId(); as openId) {
           <div class="photos-panel">
             @if (photosLoading()) {
-              <div class="state-loading" aria-busy="true"><jip-spinner size="sm" label="در حال بارگذاری تصاویر…"></jip-spinner></div>
+              <jip-loading-state label="در حال بارگذاری تصاویر…" size="sm"></jip-loading-state>
             } @else if (photos().length === 0) {
               <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
             } @else {

@@ -1,0 +1,10 @@
+// @jip/design-system-angular — jip-loading-state styles
+// All colors/spacing from design tokens. No raw colors.
+
+.jip-loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  min-block-size: 4rem;
+}

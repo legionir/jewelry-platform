@@ -1,10 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { statSync } from 'node:fs';
+const walk = (dir) => readdirSync(dir).flatMap((n) => {
+  const f = join(dir, n);
+  return statSync(f).isDirectory() ? walk(f) : [f];
+});
 import {
   BASELINE_PATH,
   checkAgainstBaseline,
@@ -260,4 +265,45 @@ test('no page-level style blocks remain: page layout utilities live in the DS th
     assert.ok(!/styleUrl|[^a-z]styles\s*:/.test(src), `${file} must not declare page styles`);
     assert.ok(!src.includes('.scss'), `${file} must not reference a page stylesheet`);
   }
+});
+
+test('loading state is a DS component (jip-loading-state) and the legacy state-loading wrapper is gone', () => {
+  const comp = readFileSync(join(REPO, 'packages/design-system-angular/src/feedback/loading-state/loading-state.component.ts'), 'utf8');
+  assert.match(comp, /selector: 'jip-loading-state'/);
+  assert.match(comp, /label = input<string>/);
+  const html = readFileSync(join(REPO, 'packages/design-system-angular/src/feedback/loading-state/loading-state.component.html'), 'utf8');
+  assert.match(html, /aria-busy="true"/);
+  assert.match(html, /<jip-spinner \[label\]="label\(\)"/);
+  assert.ok(readFileSync(join(REPO, 'packages/design-system-angular/src/index.ts'), 'utf8').includes('LoadingStateComponent'));
+  const pages = [];
+  for (const app of readdirSync(join(REPO, 'apps'))) {
+    const dir = join(REPO, 'apps', app, 'src', 'app', 'pages');
+    if (existsSync(dir)) pages.push(...walk(dir));
+  }
+  for (const f of pages) {
+    const src = readFileSync(f, 'utf8');
+    assert.ok(!src.includes('state-loading'), `${f} must use jip-loading-state instead of the state-loading wrapper`);
+  }
+  assert.ok(!themeSources().includes('.state-loading'), 'bridge rule .state-loading must be removed from the DS theme');
+  assert.ok(!readFileSync(join(REPO, 'apps/wholesaler-web/src/app/pages/shipments/shipments.component.ts'), 'utf8').includes('SpinnerComponent'));
+  assert.ok(readFileSync(join(REPO, 'apps/wholesaler-web/src/app/pages/shipments/shipments.component.ts'), 'utf8').includes('LoadingStateComponent'));
+  assert.match(readFileSync(join(REPO, 'apps/keifi-web/src/app/pages/trades/trades.component.ts'), 'utf8'), /<jip-loading-state label="در حال بارگذاری تصاویر…" size="sm"><\/jip-loading-state>/);
+});
+
+test('pages have no leftover stylesheets or legacy button classes; anchor actions use jip-button', () => {
+  for (const app of readdirSync(join(REPO, 'apps'))) {
+    const dir = join(REPO, 'apps', app, 'src', 'app', 'pages');
+    if (!existsSync(dir)) continue;
+    for (const f of walk(dir)) {
+      if (f.endsWith('.scss')) assert.fail(`${f} is an orphan page stylesheet`);
+      if (!f.endsWith('.ts')) continue;
+      const src = readFileSync(f, 'utf8');
+      assert.ok(!/class="[^"]*\bbtn-(primary|outline)\b/.test(src), `${f} still uses raw btn-primary/btn-outline classes`);
+    }
+  }
+  const brands = readFileSync(join(REPO, 'apps/retailer-web/src/app/pages/products/brands-categories.component.ts'), 'utf8');
+  assert.ok(brands.includes('<jip-button variant="secondary" routerLink="/products">بازگشت به محصولات</jip-button>'));
+  assert.ok(brands.includes('<jip-button variant="primary" routerLink="/products/new">ثبت محصول جدید</jip-button>'));
+  const list = readFileSync(join(REPO, 'apps/retailer-web/src/app/pages/products/products-list.component.ts'), 'utf8');
+  assert.ok(list.includes('<jip-button variant="primary" routerLink="/products/new">ثبت محصول جدید</jip-button>'));
 });
