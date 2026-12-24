@@ -4,15 +4,15 @@ import { ConsumerSessionService } from '../../core/consumer-session.service';
 import { DiscoveryApiService } from '../../core/discovery-api.service';
 import type { FavoriteView } from '../../core/discovery-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, InputComponent, SelectComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /** علاقه‌مندی‌های مصرف‌کننده: ثبت، فهرست و حذف با کلید مصرف‌کننده. */
 @Component({
   selector: 'app-favorites',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, InputComponent, SelectComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
-  <section class="page"><h2>علاقه‌مندی‌ها</h2><p class="muted">فهرست علاقه‌مندی‌های شما با کلید مصرف‌کننده: <span class="mono">{{ key() }}</span></p>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><h3>افزودن علاقه‌مندی</h3><div class="form-row"><label>نوع<select [value]="kind()" (change)="kind.set($any($event.target).value)"><option value="seller">فروشنده</option><option value="listing">آگهی</option></select></label><label>ارجاع<input placeholder="شناسه فروشنده یا آگهی" [value]="refId()" (input)="refId.set($any($event.target).value)" /></label><jip-button variant="primary" [disabled]="saving()" (clicked)="add()">افزودن</jip-button></div></jip-card><jip-card><h3>فهرست ({{ items().length }})</h3><jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (items().length === 0) {
+  <section class="page"><h2>علاقه‌مندی‌ها</h2><p class="muted">فهرست علاقه‌مندی‌های شما با کلید مصرف‌کننده: <span class="mono">{{ key() }}</span></p>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><h3>افزودن علاقه‌مندی</h3><div class="form-row"><jip-select label="نوع" name="favorite-kind" [options]="kindOptions" [value]="kind()" (valueChange)="kind.set($event)"></jip-select><jip-input label="ارجاع" name="favorite-ref" placeholder="شناسه فروشنده یا آگهی" [value]="refId()" (valueChange)="refId.set($event)"></jip-input><jip-button variant="primary" [disabled]="saving()" (clicked)="add()">افزودن</jip-button></div></jip-card><jip-card><h3>فهرست ({{ items().length }})</h3><jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (items().length === 0) {
         <jip-empty-state title="علاقه‌مندی ثبت نشده است."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="items()">
   <ng-template jipCell="ref" let-f><span class="mono">{{ f.refId }}</span></ng-template>
   <ng-template jipCell="actions" let-f><jip-button variant="secondary" (clicked)="pendingRemove.set({ kind: f.kind, refId: f.refId })">حذف</jip-button></ng-template>
@@ -36,6 +36,10 @@ export class FavoritesComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly kind = signal('seller');
+  readonly kindOptions = [
+    { value: 'seller', label: 'فروشنده' },
+    { value: 'listing', label: 'آگهی' },
+  ];
   readonly refId = signal('');
   readonly confirmBusy = signal(false);
   readonly pendingRemove = signal<{ kind: string; refId: string } | null>(null);

@@ -182,3 +182,25 @@ test('DS input accepts type="date" for date-range filters; admin pages use DS da
   const planForm = read('apps/platform-admin-web/src/app/pages/plans/plan-form.component.html');
   assert.doesNotMatch(planForm, /<button\b/, 'plan form cancel button must use jip-button');
 });
+
+test('consumer-web and manufacturer-web pages use DS controls with signal drafts; DS button forwards ariaLabel', () => {
+  const read = (rel) => readFileSync(join(REPO, rel), 'utf8');
+  assert.deepEqual(
+    Object.keys(scanRawFormControls(join(REPO))),
+    [],
+    'no raw <input>/<select>/<button> remains in any page template across all apps',
+  );
+  const btn = read('packages/design-system-angular/src/primitives/button/button.component.html');
+  assert.match(btn, /\[attr\.aria-label\]="ariaLabel\(\) \|\| null"/, 'jip-button must forward ariaLabel to the native button');
+  const detail = read('apps/consumer-web/src/app/pages/catalog/product-detail-page.component.html');
+  assert.match(detail, /\[ariaLabel\]="'نمایش تصویر ' \+ \(i \+ 1\)"/, 'thumbnail buttons must expose an accessible label through jip-button');
+  assert.match(detail, /\[active\]="i === selectedImage\(\)"/, 'selected thumbnail must use the DS active state');
+  const inquiry = read('apps/consumer-web/src/app/pages/inquiry/inquiry.component.ts');
+  assert.doesNotMatch(inquiry, /#ans\b/, 'inquiry answer draft must not rely on a template ref');
+  assert.match(inquiry, /\(clicked\)="answer\(t\.id, answerDraft\(t\.id\)\)"/, 'inquiry answer action must read the per-inquiry signal');
+  assert.match(inquiry, /<jip-textarea label="متن استعلام"/, 'inquiry message must use jip-textarea');
+  const ticket = read('apps/manufacturer-web/src/app/pages/job-tickets/job-ticket-detail.component.ts');
+  assert.match(ticket, /returnMaterial\(t\.id, lineId, quantity\)/, 'material return must submit the per-line quantity draft');
+  const wo = read('apps/manufacturer-web/src/app/pages/work-orders/work-order-detail.component.html');
+  assert.match(wo, /\[options\]="karigarOptions\(\)"\s*\n?\s*\[value\]="assignKarigarId\(\)"/, 'work-order karigar assignment must be a bound DS select');
+});

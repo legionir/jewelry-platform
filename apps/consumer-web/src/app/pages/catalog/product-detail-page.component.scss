@@ -24,14 +24,11 @@
 }
 
 .thumb-btn {
-  border: 2px solid transparent;
-  border-radius: 0.375rem;
   padding: 0;
-  cursor: pointer;
-  background: none;
+  border: 2px solid transparent;
 }
 
-.thumb-btn.active {
+.thumb-btn.jip-button--active {
   border-color: var(color-primary);
 }
 

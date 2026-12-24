@@ -14,7 +14,7 @@
 
     <div class="actions">
       <jip-button variant="primary" [disabled]="saving()">{{ saving() ? 'در حال ذخیره...' : 'ذخیره' }}</jip-button>
-      <button type="button" class="btn-cancel" (click)="onCancel()">لغو</button>
+      <jip-button variant="secondary" (clicked)="onCancel()">لغو</jip-button>
     </div>
   </form>
     <jip-confirm-dialog

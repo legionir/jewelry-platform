@@ -1,17 +1,6 @@
 {
   "rawTables": {},
-  "rawFormControls": {
-    "apps/consumer-web/src/app/pages/catalog/catalog-page.component.html": 2,
-    "apps/consumer-web/src/app/pages/catalog/product-detail-page.component.html": 1,
-    "apps/consumer-web/src/app/pages/favorites/favorites.component.ts": 2,
-    "apps/consumer-web/src/app/pages/inquiry/inquiry.component.ts": 6,
-    "apps/consumer-web/src/app/pages/sellers/seller-detail.component.ts": 3,
-    "apps/consumer-web/src/app/pages/sellers/sellers.component.ts": 3,
-    "apps/manufacturer-web/src/app/pages/job-tickets/job-ticket-detail.component.html": 1,
-    "apps/manufacturer-web/src/app/pages/karigars/karigar-form.component.html": 1,
-    "apps/manufacturer-web/src/app/pages/production-orders/production-order-form.component.html": 1,
-    "apps/manufacturer-web/src/app/pages/work-orders/work-order-detail.component.html": 1
-  },
+  "rawFormControls": {},
   "pageStyleBlocks": {
     "apps/consumer-web/src/app/pages/catalog/catalog-page.component.ts": 1,
     "apps/consumer-web/src/app/pages/catalog/product-detail-page.component.ts": 1,

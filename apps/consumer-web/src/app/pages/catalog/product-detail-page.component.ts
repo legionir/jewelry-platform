@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatKarat, formatWeight } from '@jip/formatting';
 import {
+  ButtonComponent,
   TextComponent,
   StackComponent,
   SurfaceComponent,
@@ -18,7 +19,7 @@ import type { PublicCatalogView, PublicProductImage } from '../../core/catalog-p
 @Component({
   selector: 'app-product-detail-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, TextComponent, StackComponent, SurfaceComponent, AlertComponent, TableComponent],
+  imports: [CommonModule, RouterLink, ButtonComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent, TableComponent],
   templateUrl: './product-detail-page.component.html',
   styleUrl: './product-detail-page.component.scss',
   host: { dir: 'rtl' },

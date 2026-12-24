@@ -3,6 +3,7 @@
   class="jip-button {{ variantClass() }} {{ sizeClass() }}"
   [class.jip-button--active]="active()"
   [attr.aria-pressed]="active() ? 'true' : null"
+  [attr.aria-label]="ariaLabel() || null"
   [attr.disabled]="disabled() || null"
   [class.disabled]="disabled()"
   (click)="onClick($event)"

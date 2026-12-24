@@ -4,6 +4,8 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   ButtonComponent,
+  InputComponent,
+  SelectComponent,
   TextComponent,
   StackComponent,
   SurfaceComponent,
@@ -17,7 +19,7 @@ import type { PublicCatalogView } from '../../core/catalog-public-api.service';
 @Component({
   selector: 'app-catalog-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, ButtonComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent],
+  imports: [CommonModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent],
   templateUrl: './catalog-page.component.html',
   styleUrl: './catalog-page.component.scss',
   host: { dir: 'rtl' },
@@ -42,6 +44,8 @@ export class CatalogPageComponent implements OnInit {
     { id: 'bracelets', label: 'دستبند' },
     { id: 'sets', label: 'ست' },
   ];
+
+  readonly familySelectOptions = this.familyOptions.map((opt) => ({ value: opt.id, label: opt.label }));
 
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.limit)));
 
@@ -114,6 +118,12 @@ export class CatalogPageComponent implements OnInit {
 
   onSearchInput(value: string): void {
     this.q.set(value);
+  }
+
+  /** ارسال جست‌وجو از دکمه: صفحه به اول برمی‌گردد و سپس جست‌وجو انجام می‌شود. */
+  onSearchSubmit(): void {
+    this.page.set(0);
+    void this.search();
   }
 
   onFamilyChange(value: string): void {

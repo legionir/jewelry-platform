@@ -35,7 +35,15 @@ export class JobTicketDetailComponent {
 
   readonly materialId = signal('');
   readonly issueQuantity = signal('');
-  readonly returnQuantity = signal('');
+  readonly returnQuantities = signal<Record<string, string>>({});
+
+  returnQuantity(lineId: string): string {
+    return this.returnQuantities()[lineId] ?? '';
+  }
+
+  setReturnQuantity(lineId: string, value: string): void {
+    this.returnQuantities.update((prev) => ({ ...prev, [lineId]: value }));
+  }
   readonly closeReason = signal('');
 
   readonly statusLabel = computed(() => (this.ticket() ? JOB_TICKET_STATUS_LABEL[this.ticket()!.status] : ''));
@@ -82,15 +90,16 @@ export class JobTicketDetailComponent {
   async returnMaterial(lineId: string): Promise<void> {
     const t = this.ticket();
     if (!t) return;
-    if (!this.returnQuantity().trim()) {
+    const quantity = this.returnQuantity(lineId).trim();
+    if (!quantity) {
       this.error.set('مقدار برگشت الزامی است.');
       return;
     }
     this.working.set(true);
     this.error.set(null);
     try {
-      this.ticket.set(await this.api.returnMaterial(t.id, lineId, this.returnQuantity().trim()));
-      this.returnQuantity.set('');
+      this.ticket.set(await this.api.returnMaterial(t.id, lineId, quantity));
+      this.returnQuantities.update((prev) => ({ ...prev, [lineId]: '' }));
     } catch {
       this.error.set('برگشت ماده ناموفق بود.');
     } finally {

@@ -26,17 +26,15 @@
       <ng-template jipCell="status" let-op><jip-badge [label]="operationStatusLabel(op.status)"></jip-badge></ng-template>
       <ng-template jipCell="karigar" let-op>
         @if (op.status === 'pending') {
-          <select
+          <jip-select
             class="assign-select"
+            [name]="'assign-karigar-' + op.sequence"
+            label="انتخاب استادکار"
+            placeholder="انتخاب استادکار..."
+            [options]="karigarOptions()"
             [value]="assignKarigarId()"
-            (change)="assignKarigarId.set($any($event.target).value)"
-            aria-label="انتخاب استادکار"
-          >
-            <option value="">انتخاب استادکار...</option>
-            @for (k of karigars(); track k.id) {
-              <option [value]="k.id">{{ k.code }} — {{ k.name }}</option>
-            }
-          </select>
+            (valueChange)="assignKarigarId.set($event)"
+          ></jip-select>
         } @else {
           <span>{{ op.assignedKarigarId ?? '—' }}</span>
         }

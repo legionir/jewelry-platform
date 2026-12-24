@@ -31,14 +31,15 @@
       <ng-template jipCell="return" let-line>
         @if (ticket()!.status === 'open') {
           <div class="return-cell">
-            <input
+            <jip-input
               type="number"
               class="qty-input"
-              [value]="returnQuantity()"
-              (input)="returnQuantity.set($any($event.target).value)"
+              [name]="'return-qty-' + line.lineId"
+              label="مقدار برگشت"
+              [value]="returnQuantity(line.lineId)"
+              (valueChange)="setReturnQuantity(line.lineId, $event)"
               placeholder="مقدار"
-              aria-label="مقدار برگشت"
-            />
+            ></jip-input>
             <jip-button variant="secondary" size="sm" [disabled]="working()" (clicked)="returnMaterial(line.lineId)">ثبت برگشت</jip-button>
           </div>
         }

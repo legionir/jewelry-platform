@@ -24,6 +24,8 @@ export class ButtonComponent {
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   /** حالت انتخاب‌شده (toggle) برای دکمه‌های فیلتر/انتخاب؛ با aria-pressed اعلام می‌شود. */
   readonly active = input(false);
+  /** برچسب دسترس‌پذیری دکمه‌های صرفاً آیکونی (مثل بندانگشتی تصویر). */
+  readonly ariaLabel = input('');
   readonly clicked = output<void>();
 
   readonly variantClass = computed(() => `jip-button--${this.variant()}`);

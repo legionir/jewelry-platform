@@ -5,19 +5,22 @@
       <jip-text variant="body">جستجو و مشاهده محصولات عمومی — بدون نمایش اطلاعات خصوصی.</jip-text>
 
       <div class="filters">
-        <input
+        <jip-input
           type="text"
+          name="catalog-q"
+          label="جستجو"
           placeholder="جستجو بر اساس نام یا SKU"
           [value]="q()"
-          (input)="onSearchInput($any($event.target).value)"
-          aria-label="جستجو"
-        />
-        <select (change)="onFamilyChange($any($event.target).value)" aria-label="دسته‌بندی">
-          @for (opt of familyOptions; track opt.id) {
-            <option [value]="opt.id" [selected]="opt.id === familyId()">{{ opt.label }}</option>
-          }
-        </select>
-        <jip-button variant="primary" (click)="page.set(0); search()">جستجو</jip-button>
+          (valueChange)="onSearchInput($event)"
+        ></jip-input>
+        <jip-select
+          name="catalog-family"
+          label="دسته‌بندی"
+          [options]="familySelectOptions"
+          [value]="familyId()"
+          (valueChange)="onFamilyChange($event)"
+        ></jip-select>
+        <jip-button variant="primary" (clicked)="onSearchSubmit()">جستجو</jip-button>
       </div>
 
       @if (error()) {
