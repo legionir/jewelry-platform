@@ -346,3 +346,10 @@
 - راستی‌آزمایی: typecheck، lint (۰ خطا/۴۲ هشدار)، `check:*`، `ng build` هر شش اپ سبز.
 - تأیید زندهٔ CI — `2d4ae5c`: CI `51605204355`، Redis `51605204299`، Migrations `51605204285`، RLS `51605204303`، Security `51605204339`؛ `975f292`: CI `51605797981`، Redis `51605797994`، Migrations `51605798063`، RLS `51605797874`، Security `51605797985` — همگی success.
 - **وضعیت ۳.۴:** 🟡 باز؛ جدول/کنترل/بلوک استایل همه صفر؛ باقی‌مانده `form-row` ۶۸/۳۲، `state-loading` ۳۶/۳۱، `btn-primary` ۲/۲.
+
+## D-72 — ۳.۴ گام ۹: `jip-loading-state`، حذف scssهای یتیم و دکمه‌های مسیریابی `jip-button` (فایل تفصیلی: `decisions/D-72.fa.md`)
+- DS: کامپوننت `jip-loading-state` (label/size، `aria-busy`، `jip-spinner` داخلی) و صدور آن.
+- مهاجرت هر ۳۶ wrapper `state-loading` در ۳۰ فایل به `jip-loading-state`؛ حذف قاعدهٔ bridge؛ حذف ۵ scss یتیم platform-admin (هیچ scss زیر صفحات نماند)؛ سه لینک `btn-primary`/`btn-outline` در retailer به `jip-button` با `routerLink`.
+- تست: ۲ تست جدید (`test:tools` ۲۵/۲۵)؛ build شش اپ، typecheck، lint (۰ خطا/۴۲ هشدار)، `pnpm test` ۷۰۹/۱۰۵ و `check:*` سبز.
+- تأیید زندهٔ CI روی `937784a`: CI `51606865594`، Redis `51606865830`، Migrations `51606865614`، RLS `51606865730`، Security `51606865917` همگی success.
+- **وضعیت ۳.۴:** 🟡 باز؛ فقط `form-row` ۶۸/۳۲ باقی است.

@@ -526,3 +526,10 @@
 - راستی‌آزمایی محلی: `ng build` هر شش اپ، typecheck، lint (۰ خطا/۴۲ هشدار)، `check:lines/locale/a11y/context/audit/secrets/colors/theme/ds` سبز.
 - تأیید زندهٔ CI: `2d4ae5c` (CI `51605204355`، Redis `51605204299`، Migrations `51605204285`، RLS `51605204303`، Security `51605204339`) و `975f292` (CI `51605797981`، Redis `51605797994`، Migrations `51605798063`، RLS `51605797874`، Security `51605797985`) همگی success.
 - **وضعیت ۳.۴:** 🟡 باز؛ جدول خام ۰/۰، کنترل خام فرم ۰/۰، بلوک استایل صفحه‌ای ۰/۰؛ باقی‌ماندهٔ کلاس‌های bridge: `form-row` ۶۸/۳۲، `state-loading` ۳۶/۳۱، `btn-primary` ۲/۲.
+
+## ۲۶) به‌روزرسانی ۳.۴ گام ۹ — `jip-loading-state`، حذف scssهای یتیم و دکمه‌های مسیریابی (۲۰۲۶-۱۲-۲۴، D-72)
+- DS: کامپوننت جدید `jip-loading-state` با ورودی‌های `label`/`size`، `aria-busy="true"` و `jip-spinner` داخلی؛ صادرشده از `index.ts`.
+- ۳۶ wrapper دستی `state-loading` در ۳۰ فایل شش اپ به `jip-loading-state` مهاجرت کرد و قاعدهٔ bridge از `page-utilities.scss` حذف شد. ۵ فایل scss یتیم `platform-admin-web` حذف شد (صفر scss زیر صفحات). سه لینک `btn-primary`/`btn-outline` در retailer به `jip-button` با `routerLink` تغییر کرد.
+- تست: ۲ تست جدید در `tools/check-ds-adoption.test.mjs` (`test:tools` ۲۵/۲۵). راستی‌آزمایی محلی: `ng build` شش اپ، typecheck، lint (۰ خطا/۴۲ هشدار)، `pnpm test` (۷۰۹/۱۰۵)، `check:*` سبز.
+- تأیید زندهٔ CI روی `937784a`: CI `51606865594`، Redis `51606865830`، Migrations `51606865614`، RLS `51606865730`، Security `51606865917` همگی success.
+- **وضعیت ۳.۴:** 🟡 باز؛ تنها باقی‌ماندهٔ شناخته‌شده `form-row` ۶۸/۳۲ است.
