@@ -312,3 +312,11 @@
 - راستی‌آزمایی: typecheck، lint (۰ خطا/۴۲ هشدار موجود)، check:ds/theme/colors/lines/locale/a11y/context، `ng build` هر شش اپ، `pnpm test` سبز.
 - **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۱۵۲ کنترل خام در ۳۵ فایل (retailer ۶۵/۱۰، wholesaler ۳۹/۵، platform-admin ۲۷/۱۰، consumer ۱۷/۶، manufacturer ۴/۴) و ۳۰ بلوک استایل صفحه‌ای.
 - تأیید زندهٔ CI روی `20f52f09025e1a724218c6870a6c2e19a6afd130`: CI `51598944944`، Redis `51598944955`، Migrations `51598944984`، RLS `51598944971`، Security `51598944997` همگی success (کد/تست/CI این گام ✅؛ خود ۳.۴ 🟡).
+
+## D-67 — ۳.۴ گام ۴: `jip-button` با state فعال و مهاجرت کامل `retailer-web` به DS (فایل تفصیلی: `decisions/D-67.fa.md`)
+- DS: `jip-button` ورودی `active` گرفت؛ کلاس `jip-button--active` با توکن‌های `--color-primary-soft`/`--color-primary-strong` و `aria-pressed="true"` برای دکمه‌های انتخاب/فیلتر.
+- مهاجرت ۱۰ صفحهٔ `retailer-web` (۶۵ کنترل خام → ۰): catalog، pos، refunds، brands-categories، purchases، repairs، custom-orders، products-list، product-detail (شامل `<input type=checkbox>` → `jip-checkbox`)، product-form؛ سیگنال‌ها با `(valueChange)`/`(checkedChange)` و helperهای draft (مثل `addLineDraft`/`addVariantDraft`) جای template reference را گرفتند.
+- ratchet: `rawFormControls` ۱۵۲/۳۵ → **۸۷/۲۵** (wholesaler ۳۹/۵، platform-admin ۲۷/۱۰، consumer ۱۷/۶، manufacturer ۴/۴؛ retailer صفر)؛ ۲ تست جدید/گسترش‌یافته (`test:tools` ۱۸/۱۸).
+- راستی‌آزمایی: typecheck، lint (۰ خطا/۴۲ هشدار موجود)، check:ds/theme/colors/lines/locale/a11y/context/audit/secrets، `ng build` هر شش اپ، `pnpm test` سبز.
+- **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۸۷ کنترل خام در ۲۵ فایل در چهار اپ، `form-row`/`state-loading`/`btn-primary` و ۳۰ بلوک استایل صفحه‌ای.
+- تأیید زندهٔ CI روی `271c4e0e0c4c91b5d6ee2cfb2f2659346325fc15`: CI `51600941494`، Redis `51600941530`، Migrations `51600941805`، RLS `51600941462`، Security `51600941411` همگی success (کد/تست/CI این گام ✅؛ خود ۳.۴ 🟡).
