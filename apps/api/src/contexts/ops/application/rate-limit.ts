@@ -2,7 +2,7 @@
  * Ops context — rate limit ساده per-IP (بدون وابستگی جدید).
  *
  * پنجره ثابت (fixed window) در حافظه؛ برای محیط تک‌نود کافی است. در استقرار
- * چندنود باید با Redis جایگزین شود (یادداشت در docs/runbooks/deploy.md).
+ * چندنود می‌توان با RedisRateLimiter همین قرارداد را روی Redis مشترک اجرا کرد.
  */
 
 /** پیکربندی rate limit. */
@@ -27,8 +27,15 @@ interface Bucket {
   windowStart: number;
 }
 
+import type { RedisCommandClient, RedisValue } from '../../../infrastructure/redis-client.js';
+
+/** رابط مشترک محدودکننده (همگام در حافظه یا async روی Redis). */
+export interface RateLimiter {
+  check(ip: string, now?: number): RateLimitResult | Promise<RateLimitResult>;
+}
+
 /** محدودکننده نرخ درخواست per-IP در حافظه. */
-export class InMemoryRateLimiter {
+export class InMemoryRateLimiter implements RateLimiter {
   private readonly buckets = new Map<string, Bucket>();
 
   constructor(private readonly options: RateLimitOptions) {}
@@ -68,5 +75,41 @@ export class InMemoryRateLimiter {
   /** تعداد IPهای ردیابی‌شده (برای تست). */
   get size(): number {
     return this.buckets.size;
+  }
+}
+
+const REDIS_FIXED_WINDOW_SCRIPT = `local count = redis.call('INCR', KEYS[1])
+if count == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end
+local ttl = redis.call('PTTL', KEYS[1])
+return {count, ttl}`;
+
+/**
+ * محدودکنندهٔ پنجرهٔ ثابت روی Redis؛ همهٔ نمونه‌ها یک شمارندهٔ مشترک دارند (0.7).
+ * کلید: `ratelimit:<ip>`.
+ */
+export class RedisRateLimiter implements RateLimiter {
+  constructor(
+    private readonly redis: RedisCommandClient,
+    private readonly options: RateLimitOptions,
+    private readonly keyPrefix = 'ratelimit:',
+  ) {}
+
+  async check(ip: string, now: number = Date.now()): Promise<RateLimitResult> {
+    const { max, windowMs } = this.options;
+    const reply = (await this.redis.command(
+      'EVAL',
+      REDIS_FIXED_WINDOW_SCRIPT,
+      '1',
+      `${this.keyPrefix}${ip}`,
+      String(windowMs),
+    )) as RedisValue[];
+    const count = Number(reply[0]);
+    const pttl = Math.max(0, Number(reply[1]));
+    return {
+      allowed: count <= max,
+      remaining: Math.max(0, max - count),
+      limit: max,
+      resetAt: new Date(now + (pttl > 0 ? pttl : windowMs)).toISOString(),
+    };
   }
 }

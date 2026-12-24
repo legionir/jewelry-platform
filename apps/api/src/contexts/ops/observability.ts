@@ -8,7 +8,7 @@
 import type { FastifyInstance } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import type { MetricsRegistry } from './domain/metrics.js';
-import { InMemoryRateLimiter } from './application/rate-limit.js';
+import { InMemoryRateLimiter, type RateLimiter } from './application/rate-limit.js';
 
 /** گزینه‌های پلاگین observability. */
 export interface ObservabilityOptions {
@@ -21,6 +21,8 @@ export interface ObservabilityOptions {
   readonly securityHeaders?: boolean;
   /** rate limit per-IP روی routeهای عمومی (اختیاری). */
   readonly rateLimit?: { max: number; windowMs: number };
+  /** محدودکنندهٔ تزریقی (مثلاً Redis مشترک)؛ در نبود آن in-memory. */
+  readonly rateLimiter?: RateLimiter;
   /** پیشوند مسیرهای عمومی که rate limit روی آن‌ها اعمال می‌شود. */
   readonly rateLimitPrefixes?: readonly string[];
 }
@@ -72,7 +74,7 @@ export function registerObservability(app: FastifyInstance, options: Observabili
   // ---- rate limit per-IP روی routeهای عمومی ---------------------------------
 
   if (options.rateLimit) {
-    const limiter = new InMemoryRateLimiter(options.rateLimit);
+    const limiter: RateLimiter = options.rateLimiter ?? new InMemoryRateLimiter(options.rateLimit);
     const prefixes = options.rateLimitPrefixes ?? ['/catalog/public', '/ops/'];
     app.addHook('onRequest', async (request, reply) => {
       const url = request.url.split('?')[0] ?? request.url;
@@ -81,7 +83,7 @@ export function registerObservability(app: FastifyInstance, options: Observabili
       const ip =
         (request.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ??
         request.ip;
-      const result = limiter.check(ip);
+      const result = await limiter.check(ip);
       reply.header('x-ratelimit-limit', String(result.limit));
       reply.header('x-ratelimit-remaining', String(result.remaining));
       reply.header('x-ratelimit-reset', result.resetAt);

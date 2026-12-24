@@ -24,6 +24,8 @@ import { registerSwagger } from './plugins/swagger.js';
 import { registerRoutes } from './routes/index.js';
 import { registerObservability } from './contexts/ops/observability.js';
 import { InMemoryMetricsRegistry } from './contexts/ops/domain/metrics.js';
+import { RedisRateLimiter } from './contexts/ops/application/rate-limit.js';
+import { RedisConnection } from './infrastructure/redis-client.js';
 
 export interface BuildAppOptions {
   env: Env;
@@ -116,10 +118,19 @@ export async function buildApp(options: BuildAppOptions) {
     enabled: subscriptionGateEnabled,
   });
 
+  const rateLimitConfig = { max: env.RATE_LIMIT_MAX ?? 120, windowMs: 60_000 };
+  let rateLimiter: RedisRateLimiter | undefined;
+  if (env.RATE_LIMIT_BACKEND === 'redis') {
+    const redis = await RedisConnection.connect(env.REDIS_URL);
+    app.addHook('onClose', async () => redis.close());
+    rateLimiter = new RedisRateLimiter(redis, rateLimitConfig);
+  }
+
   registerObservability(app, {
     metricsRegistry: new InMemoryMetricsRegistry(),
     securityHeaders: true,
-    rateLimit: { max: env.RATE_LIMIT_MAX ?? 120, windowMs: 60_000 },
+    rateLimit: rateLimitConfig,
+    ...(rateLimiter !== undefined ? { rateLimiter } : {}),
     rateLimitPrefixes: ['/catalog/public', '/discovery/', '/ops/', '/auth/'],
   });
 

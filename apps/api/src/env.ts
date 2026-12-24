@@ -53,6 +53,8 @@ const envSchema = z.object({
   TRUST_PROXY: z.string().optional(),
   /** سقف درخواست در دقیقه برای هر کلاینت (پیش‌فرض ۳۰۰). */
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).optional(),
+  /** store محدودکنندهٔ نرخ: memory (تک‌نمونه، پیش‌فرض) یا redis (مشترک چندنمونه‌ای). */
+  RATE_LIMIT_BACKEND: z.enum(['memory', 'redis']).optional(),
   /** حداکثر اندازه بدنهٔ JSON درخواست به بایت (پیش‌فرض ۱ مگابایت). بدنهٔ بزرگ‌تر → ۴۱۳. */
   BODY_LIMIT_BYTES: z.coerce.number().int().min(1024).max(52_428_800).optional(),
   /**
