@@ -493,3 +493,11 @@
 - **گیت ratchet:** `tools/ds-adoption-baseline.json` به `{}` رسید؛ تست `tools/check-ds-adoption.test.mjs` صفر بودن جدول خام در صفحات را assert می‌کند. `pnpm check:ds` = «0 raw table(s) remain in 0 page file(s)»؛ `test:tools` ۱۳/۱۳.
 - **راستی‌آزمایی:** `pnpm typecheck`، `pnpm lint` (۰ خطا/۴۲ هشدار موجود)، `pnpm check:colors/theme/lines/a11y/locale/context`، `ng build` هر شش اپ و کل `pnpm test` سبز.
 - **وضعیت ۳.۴:** 🟡 باز؛ بخش جدول‌ها بسته شد، باقی‌مانده مهاجرت کنترل‌های فرم (`<input>` ۱۵۳/۳۷ فایل، `<select>` ۲۳/۱۹، `<button>` ۷/۶، `form-row` ۶۸/۳۲، `state-loading` ۳۶/۳۱، `btn-primary` ۲) و ۳۰ صفحه با بلوک استایل صفحه‌ای است.
+
+## ۲۲) به‌روزرسانی ۳.۴ گام ۳ — کنترل‌های فرم `jip-input`/`jip-select` و ratchet سه‌فهرستی (۲۰۲۶-۱۲-۲۴، D-66)
+
+- **DS:** `jip-input` نوع `tel`، `inputmode` و `maxlength` را پشتیبانی می‌کند؛ `jip-select` مقدار `[value]` را روی `<select>` و گزینهٔ منطبق را `selected` می‌کند (پیش‌فرض/مقدار برنامه‌ای درست نمایش داده می‌شود). `InputType`/`InputMode`/`SelectOption` صادر شدند.
+- **مهاجرت:** هر شش صفحهٔ ورود (۱۲ `<input>` خام) و چهار صفحهٔ `keifi-web` (pos، trade-templates، repairs، trades؛ ۱۹ کنترل) به `jip-input`/`jip-select` منتقل شدند؛ `keifi-web` ۰ کنترل خام دارد.
+- **گیت:** `pnpm check:ds` سه ratchet دارد (`rawTables` ۰/۰، `rawFormControls` ۱۸۳/۴۵ → ۱۵۲/۳۵، `pageStyleBlocks` ۳۰/۳۰) با baseline قفل‌شده؛ ۴ تست جدید (`test:tools` ۱۷/۱۷).
+- **راستی‌آزمایی:** typecheck، lint (۰ خطا/۴۲ هشدار موجود)، check:ds/theme/colors/lines/locale/a11y/context، `ng build` هر شش اپ و کل `pnpm test` سبز.
+- **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۱۵۲ کنترل خام در ۳۵ فایل (retailer ۶۵/۱۰، wholesaler ۳۹/۵، platform-admin ۲۷/۱۰، consumer ۱۷/۶، manufacturer ۴/۴)، `form-row`/`state-loading`/`btn-primary` و ۳۰ بلوک استایل صفحه‌ای.

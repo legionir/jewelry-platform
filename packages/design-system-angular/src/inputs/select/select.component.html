@@ -8,10 +8,11 @@
       [attr.aria-label]="label() || null"
       [disabled]="disabled()"
       [attr.readonly]="readonly() || null"
+      [value]="value()"
       (change)="onChange($event)"
     >
       <option value="" [attr.selected]="!value() || null" [attr.disabled]="true" [attr.hidden]="true">{{ placeholder() }}</option>
-      <option *ngFor="let opt of options()" [value]="opt.value" [disabled]="opt.disabled || null">
+      <option *ngFor="let opt of options()" [value]="opt.value" [attr.selected]="opt.value === value() ? '' : null" [disabled]="opt.disabled || null">
         {{ opt.label }}
       </option>
     </select>

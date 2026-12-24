@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
 import type { PosTransaction } from '../../core/keifi-api.service';
 
 const POS_TYPE_LABEL: Record<string, string> = {
@@ -18,7 +18,7 @@ const POS_TYPE_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-pos',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
   template: `
   <section class="page">
     <jip-page-header title="صندوق کیفی (POS)" subtitle="ثبت فروش، مرجوعی و تبدیل با مبلغ کل و نرخ لحظه‌ای."></jip-page-header>
@@ -28,16 +28,10 @@ const POS_TYPE_LABEL: Record<string, string> = {
     <jip-card>
       <h3>تراکنش جدید</h3>
       <div class="form-row">
-        <label>نوع
-          <select #ptype>
-            <option value="sale">فروش</option>
-            <option value="return">مرجوعی</option>
-            <option value="conversion">تبدیل</option>
-          </select>
-        </label>
-        <label>مبلغ کل (ریال) <input #pamount placeholder="5000000" inputmode="decimal" /></label>
-        <label>نرخ لحظه‌ای <input #prate placeholder="1.5" inputmode="decimal" /></label>
-        <jip-button variant="primary" [disabled]="creating()" (clicked)="create(ptype.value, pamount.value, prate.value)">
+        <jip-select label="نوع" name="ptype" [options]="typeOptions" [value]="type()" (valueChange)="type.set($event)"></jip-select>
+        <jip-input label="مبلغ کل (ریال)" name="pamount" placeholder="5000000" inputmode="decimal" [value]="amount()" (valueChange)="amount.set($event)"></jip-input>
+        <jip-input label="نرخ لحظه‌ای" name="prate" placeholder="1.5" inputmode="decimal" [value]="rate()" (valueChange)="rate.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="creating()" (clicked)="create(type(), amount(), rate())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت تراکنش' }}
         </jip-button>
       </div>
@@ -70,6 +64,14 @@ export class PosComponent implements OnInit {
     { key: 'type', label: 'نوع' },
     { key: 'amount', label: 'مبلغ (ریال)' },
   ];
+  readonly typeOptions = [
+    { value: 'sale', label: 'فروش' },
+    { value: 'return', label: 'مرجوعی' },
+    { value: 'conversion', label: 'تبدیل' },
+  ];
+  readonly type = signal('sale');
+  readonly amount = signal('');
+  readonly rate = signal('');
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);

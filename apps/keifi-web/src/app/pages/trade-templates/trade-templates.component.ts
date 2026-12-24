@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
 import type { TradeTemplate } from '../../core/keifi-api.service';
 
 /**
@@ -12,7 +12,7 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
 @Component({
   selector: 'app-trade-templates',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
   template: `
   <section class="page">
     <jip-page-header title="قالب‌های معامله" subtitle="قالب‌های صنفی معاملات کیفی؛ هر معامله از یک قالب فعال ساخته می‌شود."></jip-page-header>
@@ -22,9 +22,9 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
     <jip-card>
       <h3>قالب جدید</h3>
       <div class="form-row">
-        <label>کد <input #tcode placeholder="GOLD-BUY" /></label>
-        <label>عنوان <input #ttitle placeholder="خرید طلا" /></label>
-        <jip-button variant="primary" [disabled]="creating()" (clicked)="create(tcode.value, ttitle.value)">
+        <jip-input label="کد" name="tcode" placeholder="GOLD-BUY" [value]="code()" (valueChange)="code.set($event)"></jip-input>
+        <jip-input label="عنوان" name="ttitle" placeholder="خرید طلا" [value]="title()" (valueChange)="title.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="creating()" (clicked)="create(code(), title())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت قالب' }}
         </jip-button>
       </div>
@@ -55,6 +55,8 @@ export class TradeTemplatesComponent implements OnInit {
     { key: 'title', label: 'عنوان' },
     { key: 'active', label: 'فعال' },
   ];
+  readonly code = signal('');
+  readonly title = signal('');
   readonly items = signal<TradeTemplate[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);

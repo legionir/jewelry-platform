@@ -1,7 +1,10 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-type InputType = 'text' | 'email' | 'number' | 'password';
+export type InputType = 'text' | 'email' | 'number' | 'password' | 'tel';
+
+/** Inputmode hints for mobile keyboards (decimal/numeric/tel/email/search/url/none). */
+export type InputMode = 'text' | 'decimal' | 'numeric' | 'tel' | 'email' | 'search' | 'url' | 'none';
 
 /**
  * jip-input — Form input.
@@ -25,6 +28,8 @@ export class InputComponent {
   readonly disabled = input(false);
   readonly readonly = input(false);
   readonly placeholder = input<string>('');
+  readonly inputmode = input<InputMode | ''>('');
+  readonly maxlength = input<number | null>(null);
   readonly name = input<string>('');
   readonly value = input<string>('');
 

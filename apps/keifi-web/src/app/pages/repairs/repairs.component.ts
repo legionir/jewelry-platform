@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
 import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
 
 /**
@@ -12,7 +12,7 @@ import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
 @Component({
   selector: 'app-repairs',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
   template: `
   <section class="page">
     <jip-page-header title="تعمیر / سفارش مشتری" subtitle="ثبت سفارش تعمیر یا ساخت و پیگیری وضعیت تا تحویل."></jip-page-header>
@@ -22,20 +22,15 @@ import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
     <jip-card>
       <h3>سفارش جدید</h3>
       <div class="form-row">
-        <label>نوع
-          <select #rkind>
-            <option value="repair">تعمیر</option>
-            <option value="custom">سفارش ساخت</option>
-          </select>
-        </label>
-        <label>عنوان <input #rtitle placeholder="تعویض قفل زنجیر" /></label>
-        <label>مشتری <input #rcust placeholder="customer-1" /></label>
+        <jip-select label="نوع" name="rkind" [options]="kindOptions" [value]="kind()" (valueChange)="kind.set($event)"></jip-select>
+        <jip-input label="عنوان" name="rtitle" placeholder="تعویض قفل زنجیر" [value]="title()" (valueChange)="title.set($event)"></jip-input>
+        <jip-input label="مشتری" name="rcust" placeholder="customer-1" [value]="customer()" (valueChange)="customer.set($event)"></jip-input>
       </div>
       <div class="form-row">
-        <label>وزن (گرم) <input #rweight placeholder="5.2" inputmode="decimal" /></label>
-        <label>عیار <input #rfin placeholder="750" inputmode="numeric" /></label>
-        <label>برآورد هزینه (ریال) <input #rcost placeholder="800000" inputmode="decimal" /></label>
-        <jip-button variant="primary" [disabled]="creating()" (clicked)="create(rkind.value, rtitle.value, rcust.value, rweight.value, rfin.value, rcost.value)">
+        <jip-input label="وزن (گرم)" name="rweight" placeholder="5.2" inputmode="decimal" [value]="weight()" (valueChange)="weight.set($event)"></jip-input>
+        <jip-input label="عیار" name="rfin" placeholder="750" inputmode="numeric" [value]="fineness()" (valueChange)="fineness.set($event)"></jip-input>
+        <jip-input label="برآورد هزینه (ریال)" name="rcost" placeholder="800000" inputmode="decimal" [value]="cost()" (valueChange)="cost.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="creating()" (clicked)="create(kind(), title(), customer(), weight(), fineness(), cost())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت سفارش' }}
         </jip-button>
       </div>
@@ -51,16 +46,8 @@ import type { RepairOrder, StoredFileMeta } from '../../core/keifi-api.service';
         <jip-table [columns]="columns" [rows]="items()">
           <ng-template jipCell="actions" let-o>
             <div class="actions">
-              <label>وضعیت
-              <select #rst>
-              <option value="received">دریافت شد</option>
-              <option value="in_progress">در جریان</option>
-              <option value="ready">آماده</option>
-              <option value="delivered">تحویل شد</option>
-              <option value="cancelled">لغو</option>
-              </select>
-              </label>
-              <jip-button variant="secondary" (clicked)="askTransition(o.id, rst.value)">اعمال</jip-button>
+              <jip-select label="وضعیت" [name]="'rst-' + o.id" [options]="transitionOptions" [value]="transitionTo(o.id)" (valueChange)="setTransition(o.id, $event)"></jip-select>
+              <jip-button variant="secondary" (clicked)="askTransition(o.id, transitionTo(o.id))">اعمال</jip-button>
               <jip-button variant="secondary" (clicked)="togglePhotos(o.id)">{{ expandedId() === o.id ? 'بستن تصاویر' : 'تصاویر' }}</jip-button>
             </div>
           </ng-template>
@@ -128,6 +115,25 @@ export class RepairsComponent implements OnInit {
     { key: 'status', label: 'وضعیت' },
     { key: 'actions', label: 'اقدام' },
   ];
+  readonly kindOptions = [
+    { value: 'repair', label: 'تعمیر' },
+    { value: 'custom', label: 'سفارش ساخت' },
+  ];
+  readonly transitionOptions = [
+    { value: 'received', label: 'دریافت شد' },
+    { value: 'in_progress', label: 'در جریان' },
+    { value: 'ready', label: 'آماده' },
+    { value: 'delivered', label: 'تحویل شد' },
+    { value: 'cancelled', label: 'لغو' },
+  ];
+  readonly kind = signal('repair');
+  readonly title = signal('');
+  readonly customer = signal('');
+  readonly weight = signal('');
+  readonly fineness = signal('');
+  readonly cost = signal('');
+  /** وضعیت انتخاب‌شده برای هر سفارش در جدول (پیش‌فرض: دریافت شد). */
+  readonly transitionByOrder = signal<Record<string, string>>({});
   readonly items = signal<RepairOrder[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);
@@ -258,6 +264,14 @@ export class RepairsComponent implements OnInit {
     } finally {
       this.uploading.set(false);
     }
+  }
+
+  transitionTo(orderId: string): string {
+    return this.transitionByOrder()[orderId] ?? 'received';
+  }
+
+  setTransition(orderId: string, to: string): void {
+    this.transitionByOrder.update((m) => ({ ...m, [orderId]: to }));
   }
 
   askTransition(id: string, to: string): void {

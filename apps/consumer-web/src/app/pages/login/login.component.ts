@@ -1,13 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent } from '@jip/design-system-angular';
 import { AuthService } from '../../core/auth.service';
 
 /** صفحه ورود با شماره موبایل و کد یک‌بارمصرف. */
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent],
   template: `
     <main class="login-wrap" dir="rtl">
       <jip-card class="login-card" padding="lg">
@@ -19,17 +19,15 @@ import { AuthService } from '../../core/auth.service';
 
         @if (step() === 'phone') {
           <form (submit)="sendOtp($event)">
-            <label for="phone">شماره موبایل</label>
-            <input
-              id="phone"
+            <jip-input
+              label="شماره موبایل"
               name="phone"
               type="tel"
               inputmode="numeric"
               placeholder="09121234567"
               [value]="phone()"
-              (input)="phone.set($any($event.target).value)"
-              required
-            />
+              (valueChange)="phone.set($event)"
+            ></jip-input>
             <jip-button variant="primary" type="submit" [disabled]="busy()">
               {{ busy() ? 'در حال ارسال…' : 'دریافت کد' }}
             </jip-button>
@@ -40,17 +38,15 @@ import { AuthService } from '../../core/auth.service';
             @if (code() !== '') {
               <p class="muted">کد در محیط توسعه خودکار پر شد.</p>
             }
-            <label for="code">کد تأیید</label>
-            <input
-              id="code"
+            <jip-input
+              label="کد تأیید"
               name="code"
-              type="text"
               inputmode="numeric"
-              maxlength="6"
+              [maxlength]="6"
+              placeholder="۶ رقمی"
               [value]="code()"
-              (input)="code.set($any($event.target).value)"
-              required
-            />
+              (valueChange)="code.set($event)"
+            ></jip-input>
             <jip-button variant="primary" type="submit" [disabled]="busy()">
               {{ busy() ? 'در حال بررسی…' : 'ورود' }}
             </jip-button>

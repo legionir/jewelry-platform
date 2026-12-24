@@ -4,7 +4,15 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASELINE_PATH, checkAgainstBaseline, readBaseline, scanRawTables } from './check-ds-adoption.mjs';
+import { readFileSync } from 'node:fs';
+import {
+  BASELINE_PATH,
+  checkAgainstBaseline,
+  readBaseline,
+  scanPageStyleBlocks,
+  scanRawFormControls,
+  scanRawTables,
+} from './check-ds-adoption.mjs';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 
@@ -57,4 +65,62 @@ test('the gate reads the baseline from tools/ds-adoption-baseline.json', () => {
   writeFileSync(join(dir, BASELINE_PATH), JSON.stringify({ rawTables: { 'apps/retailer-web/src/app/pages/catalog/catalog.component.ts': 1 } }));
   assert.equal(readBaseline(dir).rawTables['apps/retailer-web/src/app/pages/catalog/catalog.component.ts'], 1);
   rmSync(dir, { recursive: true, force: true });
+});
+
+test('current repository pins the remaining raw form controls and page style blocks as a shrinking baseline', () => {
+  const baseline = readBaseline(REPO);
+  const controls = scanRawFormControls(REPO);
+  const styles = scanPageStyleBlocks(REPO);
+  for (const file of Object.keys(baseline.rawFormControls)) {
+    assert.ok(controls[file] <= baseline.rawFormControls[file], `raw form controls regressed in ${file}`);
+  }
+  for (const file of Object.keys(baseline.pageStyleBlocks)) {
+    assert.ok((styles[file] ?? 0) <= baseline.pageStyleBlocks[file], `page style block regressed in ${file}`);
+  }
+  assert.deepEqual(checkAgainstBaseline(controls, baseline.rawFormControls), []);
+  assert.deepEqual(checkAgainstBaseline(styles, baseline.pageStyleBlocks), []);
+  assert.equal(controls['apps/keifi-web/src/app/pages/trades/trades.component.ts'], undefined, 'keifi trades migrated to DS controls');
+  assert.equal(controls['apps/retailer-web/src/app/pages/login/login.component.ts'], undefined, 'login pages migrated to jip-input');
+});
+
+test('a new raw native form control in a migrated page is rejected', () => {
+  const dir = fixture({ 'form.component.ts': '<input name="x" /><select></select><button>ثبت</button>' });
+  const controls = scanRawFormControls(dir);
+  assert.equal(controls['apps/retailer-web/src/app/pages/catalog/form.component.ts'], 3);
+  const problems = checkAgainstBaseline(controls, {}, 'form control');
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /new raw form control.*form\.component\.ts \(3\)/);
+  rmSync(dir, { recursive: true, force: true });
+  const migrated = fixture({ 'form.component.ts': '<jip-input></jip-input>' });
+  assert.deepEqual(scanRawFormControls(migrated), {});
+  const lowered = checkAgainstBaseline(scanRawFormControls(migrated), {
+    'apps/retailer-web/src/app/pages/catalog/form.component.ts': 3,
+  });
+  assert.match(lowered[0], /stale baseline.*lower it/);
+  rmSync(migrated, { recursive: true, force: true });
+});
+
+test('page-level style blocks are detected in both styles: and styleUrls: forms', () => {
+  const dir = fixture({
+    'inline.component.ts': "@Component({ styles: `.x { color: red; }` }) export class A {}",
+    'external.component.ts': "@Component({ styleUrls: ['./external.component.scss'] }) export class B {}",
+    'clean.component.ts': '@Component({ template: `<section></section>` }) export class C {}',
+  });
+  assert.deepEqual(scanPageStyleBlocks(dir), {
+    'apps/retailer-web/src/app/pages/catalog/external.component.ts': 1,
+    'apps/retailer-web/src/app/pages/catalog/inline.component.ts': 1,
+  });
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('DS input forwards inputmode/maxlength and DS select reflects bound value in its options', () => {
+  const ds = join(REPO, 'packages/design-system-angular/src/inputs');
+  const inputHtml = readFileSync(join(ds, 'input/input.component.html'), 'utf8');
+  assert.match(inputHtml, /\[attr\.inputmode\]="inputmode\(\) \|\| null"/, 'jip-input must forward inputmode hints');
+  assert.match(inputHtml, /\[attr\.maxlength\]="maxlength\(\) \?\? null"/, 'jip-input must forward maxlength');
+  const inputTs = readFileSync(join(ds, 'input/input.component.ts'), 'utf8');
+  assert.match(inputTs, /'tel'/, 'jip-input must accept type="tel" for phone login');
+  const selectHtml = readFileSync(join(ds, 'select/select.component.html'), 'utf8');
+  assert.match(selectHtml, /\[value\]="value\(\)"/, 'jip-select must bind the select value');
+  assert.match(selectHtml, /opt\.value === value\(\)/, 'jip-select must mark the matching option selected');
 });

@@ -47,7 +47,9 @@ export { GridComponent } from './primitives/grid/grid.component';
 
 // Inputs
 export { InputComponent } from './inputs/input/input.component';
+export type { InputMode, InputType } from './inputs/input/input.component';
 export { SelectComponent } from './inputs/select/select.component';
+export type { SelectOption } from './inputs/select/select.component';
 export { CheckboxComponent } from './inputs/checkbox/checkbox.component';
 export { RadioComponent } from './inputs/radio/radio.component';
 export { TextareaComponent } from './inputs/textarea/textarea.component';

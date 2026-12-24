@@ -304,3 +304,10 @@
 - `tools/ds-adoption-baseline.json` خالی شد و تست ratchet صفر بودن جدول خام در صفحات را assert می‌کند؛ `pnpm check:ds` = ۰ جدول خام در ۰ فایل؛ `test:tools` ۱۳/۱۳.
 - `ng build` هر شش اپ، typecheck، lint (۰ خطا/۴۲ هشدار موجود)، check:colors/theme/lines/a11y/locale/context و کل `pnpm test` سبز.
 - **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده: ۱۵۳ `<input>`، ۲۳ `<select>`، ۷ `<button>` خام، `form-row`/`state-loading` و ۳۰ صفحه با بلوک استایل.
+
+## D-66 — ۳.۴ گام ۳: `jip-input`/`jip-select` در `keifi-web` و شش ورود + ratchet سه‌فهرستی (فایل تفصیلی: `decisions/D-66.fa.md`)
+- DS: `jip-input` حالا `type="tel"`، `inputmode` و `maxlength` را به input داخلی می‌دهد؛ `jip-select` مقدار `[value]` را روی select و گزینهٔ منطبق (`selected`) اعمال می‌کند و `InputType`/`InputMode`/`SelectOption` صادر شدند.
+- مهاجرت: هر شش `login.component.ts` (دو `<input>` خام → `jip-input`) و چهار صفحهٔ `keifi-web` (pos، trade-templates، repairs، trades؛ ۱۹ کنترل خام → `jip-input`/`jip-select` با سیگنال‌ها، `transitionByOrder` برای select هر ردیف و `templateOptions` computed)؛ `keifi-web` صفر کنترل خام شد.
+- گیت `pnpm check:ds` سه فهرست را با baseline دقیق قفل کرد: `rawTables` ۰/۰، `rawFormControls` ۱۸۳/۴۵ → **۱۵۲/۳۵**، `pageStyleBlocks` **۳۰/۳۰**؛ ۴ تست جدید (مجموع `test:tools` ۱۷/۱۷).
+- راستی‌آزمایی: typecheck، lint (۰ خطا/۴۲ هشدار موجود)، check:ds/theme/colors/lines/locale/a11y/context، `ng build` هر شش اپ، `pnpm test` سبز.
+- **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده ۱۵۲ کنترل خام در ۳۵ فایل (retailer ۶۵/۱۰، wholesaler ۳۹/۵، platform-admin ۲۷/۱۰، consumer ۱۷/۶، manufacturer ۴/۴) و ۳۰ بلوک استایل صفحه‌ای.
