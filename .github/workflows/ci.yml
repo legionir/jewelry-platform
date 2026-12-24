@@ -110,6 +110,8 @@ jobs:
             test -f "apps/$app/dist/$app/browser/index.html"
             echo "::endgroup::"
           done
+      - name: Build design-system showcase (tsc project build)
+        run: pnpm --filter @jip/design-system-showcase build
 
   ui-smoke:
     name: Responsive UI smoke (Playwright, built retailer + platform-admin)
