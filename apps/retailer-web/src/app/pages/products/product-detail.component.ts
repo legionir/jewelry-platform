@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatKarat, formatWeight } from '@jip/formatting';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, InputComponent, SelectComponent, CheckboxComponent } from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type {
   PrivateCatalogVariant,
@@ -21,7 +21,7 @@ import type {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent],
+  imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, InputComponent, SelectComponent, CheckboxComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
   host: { dir: 'rtl' },
@@ -41,6 +41,17 @@ export class ProductDetailComponent implements OnInit {
   readonly saving = signal(false);
   readonly publishOpen = signal(false);
   readonly pendingPublishId = signal<string | null>(null);
+  readonly variantKey = signal('');
+  readonly variantValue = signal('');
+  readonly manufacturerCode = signal('');
+  readonly standardMark = signal('');
+  readonly assayReference = signal('');
+  readonly certificateId = signal('');
+  readonly listingDescription = signal('');
+  readonly visibilityOptions = [
+    { value: 'public', label: 'عمومی' },
+    { value: 'unlisted', label: 'بدون فهرست' },
+  ];
   readonly publishVisibility = signal('public');
   readonly publishConsent = signal('');
   readonly isPublicUpload = signal(false);
@@ -152,6 +163,17 @@ export class ProductDetailComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  addVariantDraft(): void {
+    void this.addVariant(this.variantKey(), this.variantValue()).then(() => {
+      this.variantKey.set('');
+      this.variantValue.set('');
+    });
+  }
+
+  createListingDraft(): void {
+    void this.createListing(this.listingDescription()).then(() => this.listingDescription.set(''));
   }
 
   async addVariant(key: string, value: string): Promise<void> {

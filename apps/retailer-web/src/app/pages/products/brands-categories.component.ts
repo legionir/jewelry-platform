@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
 
 /**
  * مدیریت برندها و دسته‌بندی‌های کاتالوگ: هر برند چند دسته‌بندی دارد و
@@ -13,7 +13,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-brands-categories',
   standalone: true,
-  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
   template: `
   <section class="page">
     <jip-page-header title="برندها و دسته‌بندی‌ها" subtitle="هر محصول یک دسته‌بندی دارد و هر دسته‌بندی به یک برند تعلق دارد."></jip-page-header>
@@ -38,17 +38,17 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
               <ul class="lines">
                 @for (b of brands(); track b.id) {
                   <li>
-                    <button type="button" class="btn-link" [class.active]="b.id === selectedBrandId()" (click)="selectBrand(b.id)">
+                    <jip-button variant="ghost" size="sm" [active]="b.id === selectedBrandId()" (clicked)="selectBrand(b.id)">
                       {{ b.name }} ({{ b.code }})
-                    </button>
+                    </jip-button>
                   </li>
                 }
               </ul>
             }
             <div class="form-row">
-              <label>کد برند <input #bcode placeholder="tabriz-gold" /></label>
-              <label>نام برند <input #bname placeholder="طلای تبریز" /></label>
-              <jip-button variant="secondary" [disabled]="creating()" (clicked)="createBrand(bcode.value, bname.value)">افزودن برند</jip-button>
+              <jip-input label="کد برند" name="bcode" placeholder="tabriz-gold" [value]="brandCode()" (valueChange)="brandCode.set($event)"></jip-input>
+              <jip-input label="نام برند" name="bname" placeholder="طلای تبریز" [value]="brandName()" (valueChange)="brandName.set($event)"></jip-input>
+              <jip-button variant="secondary" [disabled]="creating()" (clicked)="createBrand(brandCode(), brandName())">افزودن برند</jip-button>
             </div>
           </div>
           <div>
@@ -64,9 +64,9 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
             }
             @if (selectedBrandId() !== null) {
               <div class="form-row">
-                <label>کد دسته‌بندی <input #ccode placeholder="rings" /></label>
-                <label>نام دسته‌بندی <input #cname placeholder="انگشتر" /></label>
-                <jip-button variant="secondary" [disabled]="creating()" (clicked)="createCategory(ccode.value, cname.value)">افزودن دسته‌بندی</jip-button>
+                <jip-input label="کد دسته‌بندی" name="ccode" placeholder="rings" [value]="categoryCode()" (valueChange)="categoryCode.set($event)"></jip-input>
+                <jip-input label="نام دسته‌بندی" name="cname" placeholder="انگشتر" [value]="categoryName()" (valueChange)="categoryName.set($event)"></jip-input>
+                <jip-button variant="secondary" [disabled]="creating()" (clicked)="createCategory(categoryCode(), categoryName())">افزودن دسته‌بندی</jip-button>
               </div>
             }
           </div>
@@ -93,6 +93,10 @@ export class BrandsCategoriesComponent implements OnInit {
   readonly loading = signal(false);
   readonly creating = signal(false);
   readonly error = signal<string | null>(null);
+  readonly brandCode = signal('');
+  readonly brandName = signal('');
+  readonly categoryCode = signal('');
+  readonly categoryName = signal('');
 
   ngOnInit(): void {
     void this.refresh();

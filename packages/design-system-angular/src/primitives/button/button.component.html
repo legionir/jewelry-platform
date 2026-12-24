@@ -1,6 +1,8 @@
 <button
   [attr.type]="type()"
   class="jip-button {{ variantClass() }} {{ sizeClass() }}"
+  [class.jip-button--active]="active()"
+  [attr.aria-pressed]="active() ? 'true' : null"
   [attr.disabled]="disabled() || null"
   [class.disabled]="disabled()"
   (click)="onClick($event)"

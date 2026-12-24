@@ -22,6 +22,8 @@ export class ButtonComponent {
   readonly disabled = input(false);
   /** نوع نوع رندر HTML دکمه؛ برای دکمه‌های ارسال فرم `submit` بدهید. */
   readonly type = input<'button' | 'submit' | 'reset'>('button');
+  /** حالت انتخاب‌شده (toggle) برای دکمه‌های فیلتر/انتخاب؛ با aria-pressed اعلام می‌شود. */
+  readonly active = input(false);
   readonly clicked = output<void>();
 
   readonly variantClass = computed(() => `jip-button--${this.variant()}`);

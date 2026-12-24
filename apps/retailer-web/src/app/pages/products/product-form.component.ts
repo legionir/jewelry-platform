@@ -1,9 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory, CatalogFamily } from '../../core/retailer-api.service';
-import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, InputComponent, SelectComponent } from '@jip/design-system-angular';
 
 /**
  * فرم ثبت محصول جدید: خانواده (موجود/جدید) ← طرح ← واحد فروش + واریانت‌ها.
@@ -12,7 +12,7 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [RouterLink, ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent],
+  imports: [RouterLink, ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, InputComponent, SelectComponent],
   template: `
   <section class="page">
     <jip-page-header title="ثبت محصول جدید" subtitle="خانواده، طرح و واحد فروش را در یک گام ثبت کنید؛ سپس تصویر و جزئیات را در صفحه محصول تکمیل کنید."></jip-page-header>
@@ -22,59 +22,33 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
     <jip-card>
       <h3>خانواده</h3>
       <div class="form-row">
-        <label>حالت
-          <select (change)="familyMode.set($any($event.target).value === 'new' ? 'new' : 'existing')" aria-label="حالت خانواده">
-            <option value="existing">انتخاب از موجود</option>
-            <option value="new">خانواده جدید</option>
-          </select>
-        </label>
+        <jip-select label="حالت" name="familyMode" [options]="familyModeOptions" [value]="familyMode()" (valueChange)="setFamilyMode($event)"></jip-select>
         @if (familyMode() === 'existing') {
-          <label>خانواده
-            <select (change)="familyId.set($any($event.target).value)" aria-label="خانواده">
-              <option value="">— انتخاب —</option>
-              @for (f of families(); track f.id) {
-                <option [value]="f.id">{{ f.name }} ({{ f.code }})</option>
-              }
-            </select>
-          </label>
+          <jip-select label="خانواده" name="familyId" placeholder="— انتخاب —" [options]="familyOptions()" [value]="familyId()" (valueChange)="familyId.set($event)"></jip-select>
         } @else {
-          <label>کد خانواده <input [value]="newFamilyCode()" (input)="newFamilyCode.set($any($event.target).value)" placeholder="rings" /></label>
-          <label>نام خانواده <input [value]="newFamilyName()" (input)="newFamilyName.set($any($event.target).value)" placeholder="انگشتر" /></label>
+          <jip-input label="کد خانواده" name="newFamilyCode" placeholder="rings" [value]="newFamilyCode()" (valueChange)="newFamilyCode.set($event)"></jip-input>
+          <jip-input label="نام خانواده" name="newFamilyName" placeholder="انگشتر" [value]="newFamilyName()" (valueChange)="newFamilyName.set($event)"></jip-input>
         }
       </div>
     </jip-card>
     <jip-card>
       <h3>طرح</h3>
       <div class="form-row">
-        <label>کد طرح <input [value]="designCode()" (input)="designCode.set($any($event.target).value)" placeholder="ring-101" /></label>
-        <label>نام طرح <input [value]="designName()" (input)="designName.set($any($event.target).value)" placeholder="انگشتر نگین‌دار" /></label>
+        <jip-input label="کد طرح" name="designCode" placeholder="ring-101" [value]="designCode()" (valueChange)="designCode.set($event)"></jip-input>
+        <jip-input label="نام طرح" name="designName" placeholder="انگشتر نگین‌دار" [value]="designName()" (valueChange)="designName.set($event)"></jip-input>
       </div>
       <div class="form-row">
-        <label>وزن پیش‌فرض (گرم) <input [value]="designWeight()" (input)="designWeight.set($any($event.target).value)" placeholder="5.2" inputmode="decimal" /></label>
-        <label>عیار (۱ تا ۱۰۰۰) <input [value]="designFineness()" (input)="designFineness.set($any($event.target).value)" placeholder="750" inputmode="numeric" /></label>
-        <label>توضیح طرح <input [value]="designDesc()" (input)="designDesc.set($any($event.target).value)" placeholder="توضیح اختیاری" /></label>
+        <jip-input label="وزن پیش‌فرض (گرم)" name="designWeight" placeholder="5.2" inputmode="decimal" [value]="designWeight()" (valueChange)="designWeight.set($event)"></jip-input>
+        <jip-input label="عیار (۱ تا ۱۰۰۰)" name="designFineness" placeholder="750" inputmode="numeric" [value]="designFineness()" (valueChange)="designFineness.set($event)"></jip-input>
+        <jip-input label="توضیح طرح" name="designDesc" placeholder="توضیح اختیاری" [value]="designDesc()" (valueChange)="designDesc.set($event)"></jip-input>
       </div>
     </jip-card>
     <jip-card>
       <h3>برند و دسته‌بندی</h3>
       <div class="form-row">
-        <label>برند
-          <select (change)="selectedBrandId.set($any($event.target).value); categoryId.set('')" aria-label="برند">
-            <option value="">— انتخاب —</option>
-            @for (b of brands(); track b.id) {
-              <option [value]="b.id">{{ b.name }} ({{ b.code }})</option>
-            }
-          </select>
-        </label>
+        <jip-select label="برند" name="selectedBrandId" placeholder="— انتخاب —" [options]="brandOptions()" [value]="selectedBrandId()" (valueChange)="onBrandChange($event)"></jip-select>
         @if (selectedBrandId().length > 0) {
-          <label>دسته‌بندی
-            <select (change)="categoryId.set($any($event.target).value)" aria-label="دسته‌بندی">
-              <option value="">— انتخاب —</option>
-              @for (c of brandCategories(); track c.id) {
-                <option [value]="c.id">{{ c.name }} ({{ c.code }})</option>
-              }
-            </select>
-          </label>
+          <jip-select label="دسته‌بندی" name="categoryId" placeholder="— انتخاب —" [options]="categoryOptions()" [value]="categoryId()" (valueChange)="categoryId.set($event)"></jip-select>
         }
         <a routerLink="/products/brands">مدیریت برندها و دسته‌بندی‌ها</a>
       </div>
@@ -82,14 +56,14 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
     <jip-card>
       <h3>واحد فروش</h3>
       <div class="form-row">
-        <label>کد SKU <input [value]="skuCode()" (input)="skuCode.set($any($event.target).value)" placeholder="RNG-101-A" /></label>
-        <label>بارکد <input [value]="barcode()" (input)="barcode.set($any($event.target).value)" placeholder="اختیاری" /></label>
-        <label>توضیح <input [value]="skuDesc()" (input)="skuDesc.set($any($event.target).value)" placeholder="اختیاری" /></label>
+        <jip-input label="کد SKU" name="skuCode" placeholder="RNG-101-A" [value]="skuCode()" (valueChange)="skuCode.set($event)"></jip-input>
+        <jip-input label="بارکد" name="barcode" placeholder="اختیاری" [value]="barcode()" (valueChange)="barcode.set($event)"></jip-input>
+        <jip-input label="توضیح" name="skuDesc" placeholder="اختیاری" [value]="skuDesc()" (valueChange)="skuDesc.set($event)"></jip-input>
       </div>
       <div class="form-row">
-        <label>ویژگی واریانت <input #vkey placeholder="size" /></label>
-        <label>مقدار <input #vval placeholder="54" /></label>
-        <jip-button variant="secondary" (clicked)="addVariant(vkey.value, vval.value); vkey.value=''; vval.value=''">افزودن واریانت</jip-button>
+        <jip-input label="ویژگی واریانت" name="vkey" placeholder="size" [value]="variantKey()" (valueChange)="variantKey.set($event)"></jip-input>
+        <jip-input label="مقدار" name="vval" placeholder="54" [value]="variantValue()" (valueChange)="variantValue.set($event)"></jip-input>
+        <jip-button variant="secondary" (clicked)="addVariantDraft()">افزودن واریانت</jip-button>
       </div>
       @if (variants().length > 0) {
         <ul class="lines">
@@ -143,6 +117,21 @@ export class ProductFormComponent implements OnInit {
   readonly barcode = signal('');
   readonly skuDesc = signal('');
   readonly variants = signal<Array<{ attributeKey: string; attributeValue: string }>>([]);
+  readonly variantKey = signal('');
+  readonly variantValue = signal('');
+  readonly familyModeOptions = [
+    { value: 'existing', label: 'انتخاب از موجود' },
+    { value: 'new', label: 'خانواده جدید' },
+  ];
+  readonly familyOptions = computed(() =>
+    this.families().map((f) => ({ value: f.id, label: `${f.name} (${f.code})` })),
+  );
+  readonly brandOptions = computed(() =>
+    this.brands().map((b) => ({ value: b.id, label: `${b.name} (${b.code})` })),
+  );
+  readonly categoryOptions = computed(() =>
+    this.brandCategories().map((c) => ({ value: c.id, label: `${c.name} (${c.code})` })),
+  );
   readonly saving = signal(false);
   readonly cancelOpen = signal(false);
   readonly error = signal<string | null>(null);
@@ -175,6 +164,21 @@ export class ProductFormComponent implements OnInit {
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری برندها');
     }
+  }
+
+  setFamilyMode(mode: string): void {
+    this.familyMode.set(mode === 'new' ? 'new' : 'existing');
+  }
+
+  onBrandChange(brandId: string): void {
+    this.selectedBrandId.set(brandId);
+    this.categoryId.set('');
+  }
+
+  addVariantDraft(): void {
+    this.addVariant(this.variantKey(), this.variantValue());
+    this.variantKey.set('');
+    this.variantValue.set('');
   }
 
   addVariant(key: string, value: string): void {

@@ -1,10 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory, CatalogDesign, CatalogFamily, CatalogSku } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
 
 /**
  * فهرست و مدیریت محصولات خرده‌فروش: خانواده‌ها، طرح‌ها و SKUها
@@ -13,7 +13,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-products-list',
   standalone: true,
-  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
   template: `
   <section class="page">
     <jip-page-header title="محصولات" subtitle="مدیریت خانواده‌ها، طرح‌ها و واحدهای فروش (نمای خصوصی سازمان)."></jip-page-header>
@@ -36,16 +36,16 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
             <ul class="lines">
               @for (f of families(); track f.id) {
                 <li>
-                  <button type="button" class="btn-link" [class.active]="f.id === selectedFamilyId()" (click)="selectFamily(f.id)">
+                  <jip-button variant="ghost" size="sm" [active]="f.id === selectedFamilyId()" (clicked)="selectFamily(f.id)">
                     {{ f.name }} ({{ f.code }})
-                  </button>
+                  </jip-button>
                 </li>
               }
             </ul>
             <div class="form-row">
-              <label>کد <input #fcode placeholder="rings" /></label>
-              <label>نام <input #fname placeholder="انگشتر" /></label>
-              <jip-button variant="secondary" [disabled]="creating()" (clicked)="createFamily(fcode.value, fname.value)">افزودن</jip-button>
+              <jip-input label="کد" name="fcode" placeholder="rings" [value]="familyCode()" (valueChange)="familyCode.set($event)"></jip-input>
+              <jip-input label="نام" name="fname" placeholder="انگشتر" [value]="familyName()" (valueChange)="familyName.set($event)"></jip-input>
+              <jip-button variant="secondary" [disabled]="creating()" (clicked)="createFamily(familyCode(), familyName())">افزودن</jip-button>
             </div>
           </div>
           <div>
@@ -58,20 +58,20 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
               <ul class="lines">
                 @for (d of designs(); track d.id) {
                   <li>
-                    <button type="button" class="btn-link" [class.active]="d.id === selectedDesignId()" (click)="selectDesign(d.id)">
+                    <jip-button variant="ghost" size="sm" [active]="d.id === selectedDesignId()" (clicked)="selectDesign(d.id)">
                       {{ d.name }} ({{ d.code }})
-                    </button>
+                    </jip-button>
                   </li>
                 }
               </ul>
             }
             @if (selectedFamilyId() !== null) {
               <div class="form-row">
-                <label>کد <input #dcode placeholder="ring-101" /></label>
-                <label>نام <input #dname placeholder="انگشتر نگین‌دار" /></label>
-                <label>وزن (گرم) <input #dweight placeholder="5.2" inputmode="decimal" /></label>
-                <label>عیار <input #dfine placeholder="750" inputmode="numeric" /></label>
-                <jip-button variant="secondary" [disabled]="creating()" (clicked)="createDesign(dcode.value, dname.value, dweight.value, dfine.value)">افزودن</jip-button>
+                <jip-input label="کد" name="dcode" placeholder="ring-101" [value]="designCode()" (valueChange)="designCode.set($event)"></jip-input>
+                <jip-input label="نام" name="dname" placeholder="انگشتر نگین‌دار" [value]="designNameInput()" (valueChange)="designNameInput.set($event)"></jip-input>
+                <jip-input label="وزن (گرم)" name="dweight" placeholder="5.2" inputmode="decimal" [value]="designWeight()" (valueChange)="designWeight.set($event)"></jip-input>
+                <jip-input label="عیار" name="dfine" placeholder="750" inputmode="numeric" [value]="designFineness()" (valueChange)="designFineness.set($event)"></jip-input>
+                <jip-button variant="secondary" [disabled]="creating()" (clicked)="createDesign(designCode(), designNameInput(), designWeight(), designFineness())">افزودن</jip-button>
               </div>
             }
           </div>
@@ -90,17 +90,10 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
             }
             @if (selectedDesignId() !== null) {
               <div class="form-row">
-                <label>کد SKU <input #scode placeholder="RNG-101-A" /></label>
-                <label>بارکد <input #sbarcode placeholder="626..." /></label>
-                <label>دسته‌بندی
-                  <select #scat aria-label="دسته‌بندی">
-                    <option value="">— انتخاب —</option>
-                    @for (c of categories(); track c.id) {
-                      <option [value]="c.id">{{ c.name }} ({{ brandOfCategory(c.id) }})</option>
-                    }
-                  </select>
-                </label>
-                <jip-button variant="secondary" [disabled]="creating()" (clicked)="createSku(scode.value, sbarcode.value, scat.value)">افزودن</jip-button>
+                <jip-input label="کد SKU" name="scode" placeholder="RNG-101-A" [value]="skuCode()" (valueChange)="skuCode.set($event)"></jip-input>
+                <jip-input label="بارکد" name="sbarcode" placeholder="626..." [value]="skuBarcode()" (valueChange)="skuBarcode.set($event)"></jip-input>
+                <jip-select label="دسته‌بندی" name="scat" placeholder="— انتخاب —" [options]="categoryOptions()" [value]="skuCategory()" (valueChange)="skuCategory.set($event)"></jip-select>
+                <jip-button variant="secondary" [disabled]="creating()" (clicked)="createSku(skuCode(), skuBarcode(), skuCategory())">افزودن</jip-button>
               </div>
             }
           </div>
@@ -128,6 +121,18 @@ export class ProductsListComponent implements OnInit {
   readonly skus = signal<CatalogSku[]>([]);
   readonly brands = signal<CatalogBrand[]>([]);
   readonly categories = signal<CatalogCategory[]>([]);
+  readonly familyCode = signal('');
+  readonly familyName = signal('');
+  readonly designCode = signal('');
+  readonly designNameInput = signal('');
+  readonly designWeight = signal('');
+  readonly designFineness = signal('');
+  readonly skuCode = signal('');
+  readonly skuBarcode = signal('');
+  readonly skuCategory = signal('');
+  readonly categoryOptions = computed(() =>
+    this.categories().map((c) => ({ value: c.id, label: `${c.name} (${this.brandOfCategory(c.id)})` })),
+  );
   readonly selectedFamilyId = signal<string | null>(null);
   readonly selectedDesignId = signal<string | null>(null);
   readonly loading = signal(false);

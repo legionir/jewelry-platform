@@ -81,6 +81,22 @@ test('current repository pins the remaining raw form controls and page style blo
   assert.deepEqual(checkAgainstBaseline(styles, baseline.pageStyleBlocks), []);
   assert.equal(controls['apps/keifi-web/src/app/pages/trades/trades.component.ts'], undefined, 'keifi trades migrated to DS controls');
   assert.equal(controls['apps/retailer-web/src/app/pages/login/login.component.ts'], undefined, 'login pages migrated to jip-input');
+  assert.deepEqual(
+    Object.keys(controls).filter((file) => file.startsWith('apps/retailer-web/')),
+    [],
+    'retailer-web pages (including products, POS, refunds, repairs, custom orders, purchases) migrated to DS controls',
+  );
+});
+
+test('DS button exposes an active/toggle state announced via aria-pressed', () => {
+  const dir = join(REPO, 'packages/design-system-angular/src/primitives/button');
+  const ts = readFileSync(join(dir, 'button.component.ts'), 'utf8');
+  const html = readFileSync(join(dir, 'button.component.html'), 'utf8');
+  const scss = readFileSync(join(dir, 'button.component.scss'), 'utf8');
+  assert.match(ts, /readonly active = input\(false\)/, 'jip-button must accept an active input');
+  assert.match(html, /\[class\.jip-button--active\]="active\(\)"/, 'jip-button must apply the active class');
+  assert.match(html, /\[attr\.aria-pressed\]="active\(\) \? 'true' : null"/, 'jip-button must announce the pressed state');
+  assert.match(scss, /&--active \{[\s\S]*var\(--color-primary-soft\)/, 'active state must use design tokens');
 });
 
 test('a new raw native form control in a migrated page is rejected', () => {

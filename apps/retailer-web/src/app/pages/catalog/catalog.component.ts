@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PublicCatalogItem } from '../../core/retailer-api.service';
@@ -12,7 +12,7 @@ import type { PublicCatalogItem } from '../../core/retailer-api.service';
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
   template: `
   <section class="page">
     <jip-page-header title="ویترین محصولات" subtitle="جست‌وجو در کاتالوگ عمومی محصولات (بدون اطلاعات خصوصی)."></jip-page-header>
@@ -21,8 +21,8 @@ import type { PublicCatalogItem } from '../../core/retailer-api.service';
     }
     <jip-card>
       <div class="form-row">
-        <label>جست‌وجو <input #cq placeholder="نام یا SKU" /></label>
-        <jip-button variant="primary" [disabled]="loading()" (clicked)="search(cq.value)">جست‌وجو</jip-button>
+        <jip-input label="جست‌وجو" name="cq" placeholder="نام یا SKU" [value]="query()" (valueChange)="query.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="loading()" (clicked)="search(query())">جست‌وجو</jip-button>
       </div>
       @if (loading()) {
         <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
@@ -45,6 +45,7 @@ export class CatalogComponent implements OnInit {
     { key: 'sku', label: 'SKU' },
     { key: 'family', label: 'دسته' },
   ];
+  readonly query = signal('');
   readonly items = signal<PublicCatalogItem[]>([]);
   readonly loading = signal(false);
   readonly searched = signal(false);

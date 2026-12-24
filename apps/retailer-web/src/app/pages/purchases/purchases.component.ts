@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PurchaseOrder } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه خرید کالا خرده‌فروش: ثبت سفارش خرید از تأمین‌کننده
@@ -12,7 +12,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-purchases',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
   template: `
   <section class="page">
     <jip-page-header title="خرید / رسید کالا" subtitle="ثبت سفارش خرید از تأمین‌کننده و پیگیری وضعیت رسید."></jip-page-header>
@@ -22,14 +22,14 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
     <jip-card>
       <h3>سفارش خرید جدید</h3>
       <div class="form-row">
-        <label>کد <input #pcode placeholder="PO-R-001" /></label>
-        <label>سازمان تأمین‌کننده <input #psup placeholder="org-supplier" /></label>
+        <jip-input label="کد" name="pcode" placeholder="PO-R-001" [value]="code()" (valueChange)="code.set($event)"></jip-input>
+        <jip-input label="سازمان تأمین‌کننده" name="psup" placeholder="org-supplier" [value]="supplier()" (valueChange)="supplier.set($event)"></jip-input>
       </div>
       <div class="form-row">
-        <label>SKU <input #psku placeholder="sku-1" /></label>
-        <label>مقدار <input #pqty placeholder="10" inputmode="decimal" /></label>
-        <label>قیمت واحد (ریال) <input #pprice placeholder="100000" inputmode="numeric" /></label>
-        <jip-button variant="secondary" (clicked)="addLine(psku.value, pqty.value, pprice.value); psku.value=''; pqty.value=''; pprice.value=''">افزودن قلم</jip-button>
+        <jip-input label="SKU" name="psku" placeholder="sku-1" [value]="lineSku()" (valueChange)="lineSku.set($event)"></jip-input>
+        <jip-input label="مقدار" name="pqty" placeholder="10" inputmode="decimal" [value]="lineQty()" (valueChange)="lineQty.set($event)"></jip-input>
+        <jip-input label="قیمت واحد (ریال)" name="pprice" placeholder="100000" inputmode="numeric" [value]="linePrice()" (valueChange)="linePrice.set($event)"></jip-input>
+        <jip-button variant="secondary" (clicked)="addLineDraft()">افزودن قلم</jip-button>
       </div>
       @if (lines().length > 0) {
         <ul class="lines">
@@ -40,7 +40,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
           }
         </ul>
       }
-      <jip-button variant="primary" [disabled]="creating()" (clicked)="create(pcode.value, psup.value)">
+      <jip-button variant="primary" [disabled]="creating()" (clicked)="create(code(), supplier())">
         {{ creating() ? 'در حال ثبت…' : 'ثبت سفارش' }}
       </jip-button>
     </jip-card>
@@ -72,6 +72,11 @@ export class PurchasesComponent implements OnInit {
   ];
   readonly items = signal<PurchaseOrder[]>([]);
   readonly lines = signal<Array<{ skuId: string; quantity: string; unitPriceRial: string }>>([]);
+  readonly code = signal('');
+  readonly supplier = signal('');
+  readonly lineSku = signal('');
+  readonly lineQty = signal('');
+  readonly linePrice = signal('');
   readonly loading = signal(false);
   readonly creating = signal(false);
   readonly error = signal<string | null>(null);
@@ -87,6 +92,12 @@ export class PurchasesComponent implements OnInit {
     if (skuId.trim().length === 0 || quantity.trim().length === 0 || unitPriceRial.trim().length === 0) { return; }
     const line = { skuId: skuId.trim(), quantity: quantity.trim(), unitPriceRial: unitPriceRial.trim() };
     this.lines.update(function (prev) { return prev.concat([line]); });
+  }
+  addLineDraft(): void {
+    this.addLine(this.lineSku(), this.lineQty(), this.linePrice());
+    this.lineSku.set('');
+    this.lineQty.set('');
+    this.linePrice.set('');
   }
   removeLine(skuId: string): void {
     this.lines.update(function (prev) { return prev.filter(function (l) { return l.skuId !== skuId; }); });

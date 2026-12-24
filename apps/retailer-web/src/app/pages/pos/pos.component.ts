@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatMoneyPair } from '@jip/formatting';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent } from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
 
@@ -13,7 +13,7 @@ import type { PosTransaction } from '../../core/retailer-api.service';
 @Component({
   selector: 'app-pos',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent],
   template: `
   <section class="page">
     <jip-page-header title="صندوق فروش (POS)" subtitle="ثبت فروش حضوری طلا و جواهر: مبلغ کل و نرخ لحظه‌ای، صدور تراکنش."></jip-page-header>
@@ -23,9 +23,9 @@ import type { PosTransaction } from '../../core/retailer-api.service';
     <jip-card>
       <h3>فروش جدید</h3>
       <div class="form-row">
-        <label>مبلغ کل (ریال) <input #pamount placeholder="5000000" inputmode="decimal" /></label>
-        <label>نرخ لحظه‌ای <input #prate placeholder="1.5" inputmode="decimal" /></label>
-        <jip-button variant="primary" [disabled]="creating()" (clicked)="sell(pamount.value, prate.value)">
+        <jip-input label="مبلغ کل (ریال)" name="pamount" placeholder="5000000" inputmode="decimal" [value]="totalAmount()" (valueChange)="totalAmount.set($event)"></jip-input>
+        <jip-input label="نرخ لحظه‌ای" name="prate" placeholder="1.5" inputmode="decimal" [value]="rateSnapshot()" (valueChange)="rateSnapshot.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="creating()" (clicked)="sell(totalAmount(), rateSnapshot())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت فروش' }}
         </jip-button>
       </div>
@@ -58,6 +58,8 @@ export class PosComponent implements OnInit {
     { key: 'amount', label: 'مبلغ (تومان / ریال)' },
     { key: 'rate', label: 'نرخ' },
   ];
+  readonly totalAmount = signal('');
+  readonly rateSnapshot = signal('');
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);

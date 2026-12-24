@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
 import type { TableColumn } from '@jip/design-system-angular';
-import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent } from '@jip/design-system-angular';
 
 /**
  * صفحه مرجوعی/تبدیل خرده‌فروش: ثبت مرجوعی متصل به سند اصلی.
@@ -12,7 +12,7 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
 @Component({
   selector: 'app-refunds',
   standalone: true,
-  imports: [ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
+  imports: [ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective, InputComponent, SelectComponent],
   template: `
   <section class="page">
     <jip-page-header title="مرجوعی / تبدیل" subtitle="ثبت مرجوعی یا تبدیل کالا؛ هر سند به تراکنش اصلی متصل می‌ماند."></jip-page-header>
@@ -22,15 +22,10 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
     <jip-card>
       <h3>ثبت مرجوعی / تبدیل</h3>
       <div class="form-row">
-        <label>نوع
-          <select #rtype>
-            <option value="return">مرجوعی</option>
-            <option value="conversion">تبدیل</option>
-          </select>
-        </label>
-        <label>مبلغ (ریال) <input #ramount placeholder="2000000" inputmode="decimal" /></label>
-        <label>نرخ لحظه‌ای <input #rrate placeholder="1.5" inputmode="decimal" /></label>
-        <jip-button variant="primary" [disabled]="creating()" (clicked)="askSubmit(rtype.value, ramount.value, rrate.value)">
+        <jip-select label="نوع" name="rtype" [options]="typeOptions" [value]="type()" (valueChange)="type.set($event)"></jip-select>
+        <jip-input label="مبلغ (ریال)" name="ramount" placeholder="2000000" inputmode="decimal" [value]="amount()" (valueChange)="amount.set($event)"></jip-input>
+        <jip-input label="نرخ لحظه‌ای" name="rrate" placeholder="1.5" inputmode="decimal" [value]="rate()" (valueChange)="rate.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="creating()" (clicked)="askSubmit(type(), amount(), rate())">
           {{ creating() ? 'در حال ثبت…' : 'ثبت' }}
         </jip-button>
       </div>
@@ -73,6 +68,13 @@ export class RefundsComponent implements OnInit {
     { key: 'type', label: 'نوع' },
     { key: 'amount', label: 'مبلغ (ریال)' },
   ];
+  readonly typeOptions = [
+    { value: 'return', label: 'مرجوعی' },
+    { value: 'conversion', label: 'تبدیل' },
+  ];
+  readonly type = signal('return');
+  readonly amount = signal('');
+  readonly rate = signal('');
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);

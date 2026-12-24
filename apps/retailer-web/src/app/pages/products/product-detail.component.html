@@ -24,9 +24,9 @@
         </ul>
       }
       <div class="form-row">
-        <label>ویژگی <input #vkey placeholder="size" /></label>
-        <label>مقدار <input #vval placeholder="54" /></label>
-        <jip-button variant="secondary" [disabled]="saving()" (clicked)="addVariant(vkey.value, vval.value); vkey.value=''; vval.value=''">افزودن واریانت</jip-button>
+        <jip-input label="ویژگی" name="vkey" placeholder="size" [value]="variantKey()" (valueChange)="variantKey.set($event)"></jip-input>
+        <jip-input label="مقدار" name="vval" placeholder="54" [value]="variantValue()" (valueChange)="variantValue.set($event)"></jip-input>
+        <jip-button variant="secondary" [disabled]="saving()" (clicked)="addVariantDraft()">افزودن واریانت</jip-button>
       </div>
     </jip-card>
     <jip-card>
@@ -51,9 +51,7 @@
           [uploading]="uploading()"
           (fileSelected)="onFileSelected($event)"
         />
-        <label>نمایش عمومی
-          <input type="checkbox" [checked]="isPublicUpload()" (change)="isPublicUpload.set($any($event.target).checked)" aria-label="نمایش عمومی تصویر" />
-        </label>
+        <jip-checkbox label="نمایش عمومی" name="publicUpload" [checked]="isPublicUpload()" (checkedChange)="isPublicUpload.set($event)"></jip-checkbox>
       </div>
       @if (files().length > 0) {
         <h4>همه فایل‌ها</h4>
@@ -84,11 +82,11 @@
         <jip-empty-state title="شناسه انطباق ثبت نشده است."></jip-empty-state>
       }
       <div class="form-row">
-        <label>کد سازنده <input #mcode placeholder="MFR-1" /></label>
-        <label>نشان استاندارد <input #smark placeholder="اختیاری" /></label>
-        <label>مرجع عیارسنجی <input #assay placeholder="اختیاری" /></label>
-        <label>سند گواهی <input #cert placeholder="شناسه سند (اختیاری)" /></label>
-        <jip-button variant="secondary" [disabled]="saving()" (clicked)="saveCompliance(mcode.value, smark.value, assay.value, cert.value)">ثبت انطباق</jip-button>
+        <jip-input label="کد سازنده" name="mcode" placeholder="MFR-1" [value]="manufacturerCode()" (valueChange)="manufacturerCode.set($event)"></jip-input>
+        <jip-input label="نشان استاندارد" name="smark" placeholder="اختیاری" [value]="standardMark()" (valueChange)="standardMark.set($event)"></jip-input>
+        <jip-input label="مرجع عیارسنجی" name="assay" placeholder="اختیاری" [value]="assayReference()" (valueChange)="assayReference.set($event)"></jip-input>
+        <jip-input label="سند گواهی" name="cert" placeholder="شناسه سند (اختیاری)" [value]="certificateId()" (valueChange)="certificateId.set($event)"></jip-input>
+        <jip-button variant="secondary" [disabled]="saving()" (clicked)="saveCompliance(manufacturerCode(), standardMark(), assayReference(), certificateId())">ثبت انطباق</jip-button>
       </div>
     </jip-card>
     <jip-card>
@@ -110,17 +108,12 @@
         </ul>
       }
       <div class="form-row">
-        <label>توضیح عمومی <input #ldesc placeholder="توضیح نمایشی" /></label>
-        <jip-button variant="secondary" [disabled]="saving()" (clicked)="createListing(ldesc.value); ldesc.value=''">ساخت آگهی</jip-button>
+        <jip-input label="توضیح عمومی" name="ldesc" placeholder="توضیح نمایشی" [value]="listingDescription()" (valueChange)="listingDescription.set($event)"></jip-input>
+        <jip-button variant="secondary" [disabled]="saving()" (clicked)="createListingDraft()">ساخت آگهی</jip-button>
       </div>
       <div class="form-row">
-        <label>نحوه نمایش
-          <select (change)="publishVisibility.set($any($event.target).value)" aria-label="نحوه نمایش">
-            <option value="public">عمومی</option>
-            <option value="unlisted">بدون فهرست</option>
-          </select>
-        </label>
-        <label>تأییدکننده انتشار <input [value]="publishConsent()" (input)="publishConsent.set($any($event.target).value)" placeholder="نام تأییدکننده" /></label>
+        <jip-select label="نحوه نمایش" name="publishVisibility" [options]="visibilityOptions" [value]="publishVisibility()" (valueChange)="publishVisibility.set($event)"></jip-select>
+        <jip-input label="تأییدکننده انتشار" name="publishConsent" placeholder="نام تأییدکننده" [value]="publishConsent()" (valueChange)="publishConsent.set($event)"></jip-input>
       </div>
     </jip-card>
     <jip-confirm-dialog
