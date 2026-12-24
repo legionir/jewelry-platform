@@ -3,16 +3,20 @@ import type { OnInit } from '@angular/core';
 import { ConsumerSessionService } from '../../core/consumer-session.service';
 import { DiscoveryApiService } from '../../core/discovery-api.service';
 import type { FavoriteView } from '../../core/discovery-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /** علاقه‌مندی‌های مصرف‌کننده: ثبت، فهرست و حذف با کلید مصرف‌کننده. */
 @Component({
   selector: 'app-favorites',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page"><h2>علاقه‌مندی‌ها</h2><p class="muted">فهرست علاقه‌مندی‌های شما با کلید مصرف‌کننده: <span class="mono">{{ key() }}</span></p>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><h3>افزودن علاقه‌مندی</h3><div class="form-row"><label>نوع<select [value]="kind()" (change)="kind.set($any($event.target).value)"><option value="seller">فروشنده</option><option value="listing">آگهی</option></select></label><label>ارجاع<input placeholder="شناسه فروشنده یا آگهی" [value]="refId()" (input)="refId.set($any($event.target).value)" /></label><jip-button variant="primary" [disabled]="saving()" (clicked)="add()">افزودن</jip-button></div></jip-card><jip-card><h3>فهرست ({{ items().length }})</h3><jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (items().length === 0) {
-        <jip-empty-state title="علاقه‌مندی ثبت نشده است."></jip-empty-state>} @else {<table class="tbl"><thead><tr><th>نوع</th><th>ارجاع</th><th></th></tr></thead><tbody>@for (f of items(); track f.id) {<tr><td>{{ f.kind }}</td><td class="mono">{{ f.refId }}</td><td><jip-button variant="secondary" (clicked)="pendingRemove.set({ kind: f.kind, refId: f.refId })">حذف</jip-button></td></tr>}</tbody></table>}</jip-card></section><jip-confirm-dialog [open]="pendingRemove() !== null" title="حذف علاقه‌مندی" message="این علاقه‌مندی حذف شود؟" confirmText="حذف" cancelText="انصراف" [danger]="false" [loading]="confirmBusy()" (confirm)="doRemove()" (cancel)="pendingRemove.set(null)"></jip-confirm-dialog>
+        <jip-empty-state title="علاقه‌مندی ثبت نشده است."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="items()">
+  <ng-template jipCell="ref" let-f><span class="mono">{{ f.refId }}</span></ng-template>
+  <ng-template jipCell="actions" let-f><jip-button variant="secondary" (clicked)="pendingRemove.set({ kind: f.kind, refId: f.refId })">حذف</jip-button></ng-template>
+</jip-table>}</jip-card></section><jip-confirm-dialog [open]="pendingRemove() !== null" title="حذف علاقه‌مندی" message="این علاقه‌مندی حذف شود؟" confirmText="حذف" cancelText="انصراف" [danger]="false" [loading]="confirmBusy()" (confirm)="doRemove()" (cancel)="pendingRemove.set(null)"></jip-confirm-dialog>
   `,
   host: { dir: 'rtl' },
 })
@@ -21,6 +25,11 @@ export class FavoritesComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly session = inject(ConsumerSessionService);
 
+  readonly columns: TableColumn[] = [
+    { key: 'kind', label: 'نوع' },
+    { key: 'ref', label: 'ارجاع' },
+    { key: 'actions', label: '' },
+  ];
   readonly items = signal<FavoriteView[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);

@@ -2,13 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { RepairOrder, StoredFileMeta } from '../../core/retailer-api.service';
-import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /** تعمیرات خرده‌فروش. */
 @Component({
   selector: 'app-repairs',
   standalone: true,
-  imports: [ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="تعمیرات" subtitle="پذیرش و پیگیری تعمیرات مشتری با گردش وضعیت."></jip-page-header>
@@ -36,62 +37,52 @@ import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertCompone
       } @else if (items().length === 0) {
         <jip-empty-state title="موردی ثبت نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>عنوان</th><th>مشتری</th><th>وضعیت</th><th>اقدام</th></tr></thead>
-          <tbody>
-            @for (o of items(); track o.id) {
-              <tr>
-                <td>{{ o.title }}</td>
-                <td>{{ o.customer_id }}</td>
-                <td>{{ o.status }}</td>
-                <td class="actions">
-                  <label>وضعیت
-                    <select #rst>
-                      <option value="received">دریافت شد</option>
-                      <option value="in_progress">در جریان</option>
-                      <option value="ready">آماده</option>
-                      <option value="delivered">تحویل شد</option>
-                      <option value="cancelled">لغو</option>
-                    </select>
-                  </label>
-                  <jip-button variant="secondary" (clicked)="askTransition(o.id, rst.value)">اعمال</jip-button>
-                  <jip-button variant="secondary" (clicked)="togglePhotos(o.id)">{{ expandedId() === o.id ? 'بستن تصاویر' : 'تصاویر' }}</jip-button>
-                </td>
-              </tr>
-              @if (expandedId() === o.id) {
-                <tr class="photos-row">
-                  <td colspan="4">
-                    @if (photosLoading()) {
-                      <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری تصاویر…"></jip-spinner></div>
-                    } @else if (photos().length === 0) {
-                      <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="actions" let-o>
+            <div class="actions">
+              <label>وضعیت
+                <select #rst>
+                  <option value="received">دریافت شد</option>
+                  <option value="in_progress">در جریان</option>
+                  <option value="ready">آماده</option>
+                  <option value="delivered">تحویل شد</option>
+                  <option value="cancelled">لغو</option>
+                </select>
+              </label>
+              <jip-button variant="secondary" (clicked)="askTransition(o.id, rst.value)">اعمال</jip-button>
+              <jip-button variant="secondary" (clicked)="togglePhotos(o.id)">{{ expandedId() === o.id ? 'بستن تصاویر' : 'تصاویر' }}</jip-button>
+            </div>
+          </ng-template>
+        </jip-table>
+        @if (expandedId(); as openId) {
+          <div class="photos-panel">
+            @if (photosLoading()) {
+              <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری تصاویر…"></jip-spinner></div>
+            } @else if (photos().length === 0) {
+              <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
+            } @else {
+              <div class="gallery">
+                @for (ph of photos(); track ph.id) {
+                  <figure>
+                    @if (photoUrls()[ph.id] !== undefined) {
+                      <img [src]="photoUrls()[ph.id]" [alt]="ph.fileName" loading="lazy" />
                     } @else {
-                      <div class="gallery">
-                        @for (ph of photos(); track ph.id) {
-                          <figure>
-                            @if (photoUrls()[ph.id] !== undefined) {
-                              <img [src]="photoUrls()[ph.id]" [alt]="ph.fileName" loading="lazy" />
-                            } @else {
-                              <span class="muted">…</span>
-                            }
-                            <figcaption>{{ ph.fileName }}</figcaption>
-                          </figure>
-                        }
-                      </div>
+                      <span class="muted">…</span>
                     }
-                    <jip-file-upload
-                      label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
-                      accept="image/png,image/jpeg"
-                      [maxSizeBytes]="10 * 1024 * 1024"
-                      [uploading]="uploading()"
-                      (fileSelected)="onPhotoSelected(o.id, $event)"
-                    />
-                  </td>
-                </tr>
-              }
+                    <figcaption>{{ ph.fileName }}</figcaption>
+                  </figure>
+                }
+              </div>
             }
-          </tbody>
-        </table>
+            <jip-file-upload
+              label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
+              accept="image/png,image/jpeg"
+              [maxSizeBytes]="10 * 1024 * 1024"
+              [uploading]="uploading()"
+              (fileSelected)="onPhotoSelected(openId, $event)"
+            />
+          </div>
+        }
       }
     </jip-card>
     <jip-confirm-dialog
@@ -113,6 +104,12 @@ export class RepairsComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
   private readonly toast = inject(ToastService);
   private readonly kind = 'repair';
+  readonly columns: TableColumn[] = [
+    { key: 'title', label: 'عنوان' },
+    { key: 'customer', label: 'مشتری' },
+    { key: 'status', label: 'وضعیت' },
+    { key: 'actions', label: 'اقدام' },
+  ];
   readonly items = signal<RepairOrder[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);

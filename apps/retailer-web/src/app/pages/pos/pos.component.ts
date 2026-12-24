@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatMoneyPair } from '@jip/formatting';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
 
@@ -12,7 +13,7 @@ import type { PosTransaction } from '../../core/retailer-api.service';
 @Component({
   selector: 'app-pos',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="صندوق فروش (POS)" subtitle="ثبت فروش حضوری طلا و جواهر: مبلغ کل و نرخ لحظه‌ای، صدور تراکنش."></jip-page-header>
@@ -37,18 +38,11 @@ import type { PosTransaction } from '../../core/retailer-api.service';
       } @else if (sales().length === 0) {
         <jip-empty-state title="فروشی ثبت نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>شناسه</th><th>مبلغ (تومان / ریال)</th><th>نرخ</th></tr></thead>
-          <tbody>
-            @for (t of sales(); track t.id) {
-              <tr>
-                <td class="mono">{{ shortId(t.id) }}</td>
-                <td>{{ formatAmount(t.totalAmount) }}</td>
-                <td>{{ t.rateSnapshot ?? '—' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="sales()">
+          <ng-template jipCell="id" let-t><span class="mono">{{ shortId(t.id) }}</span></ng-template>
+          <ng-template jipCell="amount" let-t>{{ formatAmount(t.totalAmount) }}</ng-template>
+          <ng-template jipCell="rate" let-t>{{ t.rateSnapshot ?? '—' }}</ng-template>
+        </jip-table>
       }
     </jip-card>
   </section>
@@ -59,6 +53,11 @@ export class PosComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
   private readonly toast = inject(ToastService);
 
+  readonly columns: TableColumn[] = [
+    { key: 'id', label: 'شناسه' },
+    { key: 'amount', label: 'مبلغ (تومان / ریال)' },
+    { key: 'rate', label: 'نرخ' },
+  ];
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);

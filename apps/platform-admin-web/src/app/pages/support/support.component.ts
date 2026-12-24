@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { SupportTicketView } from '../../core/platform-api.service';
@@ -8,16 +9,29 @@ import type { SupportTicketView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-support',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page"><jip-page-header title="پشتیبانی"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><h3>تیکت‌های سازمان جاری</h3><jip-button variant="secondary" (clicked)='refresh()'>به‌روزرسانی</jip-button>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (tickets().length === 0) {
-        <jip-empty-state title="تیکتی یافت نشد."></jip-empty-state>} @else {<table class="tbl"><thead><tr><th>موضوع</th><th>اولویت</th><th>وضعیت</th><th></th></tr></thead><tbody>@for (t of tickets(); track t.id) {<tr><td>{{ t.subject }}</td><td>{{ t.priority }}</td><td>{{ t.status }}</td><td><div class="form-row"><input placeholder='یادداشت' #noteInput /><jip-button variant="secondary" (clicked)='note(t.id, noteInput.value)'>یادداشت</jip-button><input placeholder='متن رفع' #res /><jip-button variant="secondary" (clicked)='resolve(t.id, res.value)'>رفع</jip-button></div></td></tr>}</tbody></table>}</jip-card></section>
+        <jip-empty-state title="تیکتی یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="tickets()">
+  <ng-template jipCell="actions" let-t><div class="form-row">
+    <input placeholder="یادداشت" #noteInput aria-label="یادداشت" />
+    <jip-button variant="secondary" (clicked)="note(t.id, noteInput.value)">یادداشت</jip-button>
+    <input placeholder="متن رفع" #res aria-label="متن رفع" />
+    <jip-button variant="secondary" (clicked)="resolve(t.id, res.value)">رفع</jip-button>
+  </div></ng-template>
+</jip-table>}</jip-card></section>
   `,
   host: { dir: 'rtl' },
 })
 export class SupportComponent implements OnInit {
   private readonly api = inject(PlatformApiService);
 
+  readonly columns: TableColumn[] = [
+    { key: 'subject', label: 'موضوع' },
+    { key: 'priority', label: 'اولویت' },
+    { key: 'status', label: 'وضعیت' },
+    { key: 'actions', label: '' },
+  ];
   readonly tickets = signal<SupportTicketView[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);

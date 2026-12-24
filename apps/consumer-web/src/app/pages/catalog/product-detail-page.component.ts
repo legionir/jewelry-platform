@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -8,7 +8,9 @@ import {
   StackComponent,
   SurfaceComponent,
   AlertComponent,
+  TableComponent,
 } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
 import { CatalogPublicApiService } from '../../core/catalog-public-api.service';
 import type { PublicCatalogView, PublicProductImage } from '../../core/catalog-public-api.service';
 
@@ -16,7 +18,7 @@ import type { PublicCatalogView, PublicProductImage } from '../../core/catalog-p
 @Component({
   selector: 'app-product-detail-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, TextComponent, StackComponent, SurfaceComponent, AlertComponent],
+  imports: [CommonModule, RouterLink, TextComponent, StackComponent, SurfaceComponent, AlertComponent, TableComponent],
   templateUrl: './product-detail-page.component.html',
   styleUrl: './product-detail-page.component.scss',
   host: { dir: 'rtl' },
@@ -30,6 +32,22 @@ export class ProductDetailPageComponent implements OnInit {
   readonly item = signal<PublicCatalogView | null>(null);
   readonly images = signal<PublicProductImage[]>([]);
   readonly selectedImage = signal(0);
+  readonly specColumns: TableColumn[] = [
+    { key: 'label', label: 'ویژگی' },
+    { key: 'value', label: 'مقدار' },
+  ];
+  /** همان ردیف‌های شرطی جدول مشخصات: هر ردیف فقط وقتی مقدارش موجود است نمایش داده می‌شود. */
+  readonly specRows = computed(() => {
+    const it = this.item();
+    if (it === null) return [];
+    const rows: Array<{ label: string; value: string }> = [];
+    if (it.familyName ?? it.familyId) rows.push({ label: 'دسته', value: it.familyName ?? it.familyId ?? '—' });
+    if (it.brandName) rows.push({ label: 'برند', value: it.brandName });
+    if (it.categoryName) rows.push({ label: 'دسته‌بندی', value: it.categoryName });
+    rows.push({ label: 'وزن', value: this.weightLabel() });
+    rows.push({ label: 'عیار', value: this.finenessLabel() });
+    return rows;
+  });
 
   async ngOnInit(): Promise<void> {
     await this.load();

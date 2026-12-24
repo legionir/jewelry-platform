@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import type { TradeTemplate } from '../../core/keifi-api.service';
 
 /**
@@ -11,7 +12,7 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
 @Component({
   selector: 'app-trade-templates',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="قالب‌های معامله" subtitle="قالب‌های صنفی معاملات کیفی؛ هر معامله از یک قالب فعال ساخته می‌شود."></jip-page-header>
@@ -36,18 +37,9 @@ import type { TradeTemplate } from '../../core/keifi-api.service';
       } @else if (items().length === 0) {
         <jip-empty-state title="قالب فعالی تعریف نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>کد</th><th>عنوان</th><th>فعال</th></tr></thead>
-          <tbody>
-            @for (t of items(); track t.id) {
-              <tr>
-                <td>{{ t.code }}</td>
-                <td>{{ t.title }}</td>
-                <td>{{ t.active ? 'بله' : 'خیر' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="active" let-t>{{ t.active ? 'بله' : 'خیر' }}</ng-template>
+        </jip-table>
       }
     </jip-card>
   </section>
@@ -58,6 +50,11 @@ export class TradeTemplatesComponent implements OnInit {
   private readonly api = inject(KeifiApiService);
   private readonly toast = inject(ToastService);
 
+  readonly columns: TableColumn[] = [
+    { key: 'code', label: 'کد' },
+    { key: 'title', label: 'عنوان' },
+    { key: 'active', label: 'فعال' },
+  ];
   readonly items = signal<TradeTemplate[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);

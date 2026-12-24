@@ -23,35 +23,27 @@
     </dl>
 
     <h3 class="section-title">خطوط مواد</h3>
-    <table class="lines-table">
-      <thead>
-        <tr>
-          <th>ماده</th><th>توضیح</th><th>تحویل‌شده</th><th>برگشت‌شده</th><th>مانده</th><th>برگشت</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let line of ticket()!.lines">
-          <td>{{ line.materialId }}</td>
-          <td>{{ line.description ?? '—' }}</td>
-          <td>{{ formatNumber(Number(line.issuedQuantity)) }}</td>
-          <td>{{ formatNumber(Number(line.returnedQuantity)) }}</td>
-          <td>{{ outstanding(line) }}</td>
-          <td>
-            <div class="return-cell" *ngIf="ticket()!.status === 'open'">
-              <input
-                type="number"
-                class="qty-input"
-                [value]="returnQuantity()"
-                (input)="returnQuantity.set($any($event.target).value)"
-                placeholder="مقدار"
-                aria-label="مقدار برگشت"
-              />
-              <jip-button variant="secondary" size="sm" [disabled]="working()" (clicked)="returnMaterial(line.lineId)">ثبت برگشت</jip-button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <jip-table [columns]="columns" [rows]="lineRows()">
+      <ng-template jipCell="description" let-line>{{ line.description ?? '—' }}</ng-template>
+      <ng-template jipCell="issued" let-line>{{ formatNumber(Number(line.issuedQuantity)) }}</ng-template>
+      <ng-template jipCell="returned" let-line>{{ formatNumber(Number(line.returnedQuantity)) }}</ng-template>
+      <ng-template jipCell="outstanding" let-line>{{ outstanding(line) }}</ng-template>
+      <ng-template jipCell="return" let-line>
+        @if (ticket()!.status === 'open') {
+          <div class="return-cell">
+            <input
+              type="number"
+              class="qty-input"
+              [value]="returnQuantity()"
+              (input)="returnQuantity.set($any($event.target).value)"
+              placeholder="مقدار"
+              aria-label="مقدار برگشت"
+            />
+            <jip-button variant="secondary" size="sm" [disabled]="working()" (clicked)="returnMaterial(line.lineId)">ثبت برگشت</jip-button>
+          </div>
+        }
+      </ng-template>
+    </jip-table>
 
     <div class="issue-form" *ngIf="ticket()!.status === 'open'">
       <h3 class="section-title">تحویل ماده</h3>

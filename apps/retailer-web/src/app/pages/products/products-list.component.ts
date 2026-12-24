@@ -3,7 +3,8 @@ import type { OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory, CatalogDesign, CatalogFamily, CatalogSku } from '../../core/retailer-api.service';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /**
  * فهرست و مدیریت محصولات خرده‌فروش: خانواده‌ها، طرح‌ها و SKUها
@@ -12,7 +13,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-products-list',
   standalone: true,
-  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="محصولات" subtitle="مدیریت خانواده‌ها، طرح‌ها و واحدهای فروش (نمای خصوصی سازمان)."></jip-page-header>
@@ -81,19 +82,11 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
             } @else if (skus().length === 0) {
               <jip-empty-state title="SKU ثبت نشده است."></jip-empty-state>
             } @else {
-              <table class="tbl">
-                <thead><tr><th>نام</th><th>SKU</th><th>دسته‌بندی</th><th>جزئیات</th></tr></thead>
-                <tbody>
-                  @for (s of skus(); track s.id) {
-                    <tr>
-                      <td>{{ designName(selectedDesignId()) }}</td>
-                      <td>{{ s.skuCode }}</td>
-                      <td>{{ categoryName(s.categoryId) }} ({{ brandOfCategory(s.categoryId) }})</td>
-                      <td><a [routerLink]="['/products', s.id]">مشاهده</a></td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+              <jip-table [columns]="columns" [rows]="skus()">
+                <ng-template jipCell="name" let-s>{{ designName(selectedDesignId()) }}</ng-template>
+                <ng-template jipCell="category" let-s>{{ categoryName(s.categoryId) }} ({{ brandOfCategory(s.categoryId) }})</ng-template>
+                <ng-template jipCell="details" let-s><a [routerLink]="['/products', s.id]">مشاهده</a></ng-template>
+              </jip-table>
             }
             @if (selectedDesignId() !== null) {
               <div class="form-row">
@@ -126,6 +119,12 @@ export class ProductsListComponent implements OnInit {
   private readonly toast = inject(ToastService);
   readonly families = signal<CatalogFamily[]>([]);
   readonly designs = signal<CatalogDesign[]>([]);
+  readonly columns: TableColumn[] = [
+    { key: 'name', label: 'نام' },
+    { key: 'sku', label: 'SKU' },
+    { key: 'category', label: 'دسته‌بندی' },
+    { key: 'details', label: 'جزئیات' },
+  ];
   readonly skus = signal<CatalogSku[]>([]);
   readonly brands = signal<CatalogBrand[]>([]);
   readonly categories = signal<CatalogCategory[]>([]);

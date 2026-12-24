@@ -298,3 +298,9 @@
 - گیت `pnpm check:ds` (`tools/check-ds-adoption.mjs`) با baseline pin شده (`tools/ds-adoption-baseline.json`) + ۵ تست fixture (`test:tools` = ۱۳/۱۳)؛ شمارش از ۳۳ جدول/۳۱ فایل به ۲۷ جدول/۲۶ فایل رسید.
 - `ng build` هر شش اپ، typecheck، lint (۰ خطا)، check:theme/colors/lines/a11y/locale/context و کل `pnpm test` سبز.
 - **وضعیت ۳.۴:** 🟡 همچنان باز؛ دسته‌های بعدی (۲۶ فایل) و بلوک‌های استایل صفحه‌ای در دورهای بعد.
+
+## D-65 — ۳.۴ گام ۲: پایان جدول‌های خام، همهٔ صفحات شش اپ روی `jip-table` (فایل تفصیلی: `decisions/D-65.fa.md`)
+- ۲۶ فایل/۲۷ جدول باقی‌مانده در retailer/keifi/platform-admin/consumer/manufacturer مهاجرت شد؛ پنل‌های تصاویر به `.photos-panel` زیر جدول و جدول‌های مشخصات به `computed` rows منتقل شدند؛ cssهای `.tbl`/`.specs`/`.lines-table`/`.ops-table` حذف شد.
+- `tools/ds-adoption-baseline.json` خالی شد و تست ratchet صفر بودن جدول خام در صفحات را assert می‌کند؛ `pnpm check:ds` = ۰ جدول خام در ۰ فایل؛ `test:tools` ۱۳/۱۳.
+- `ng build` هر شش اپ، typecheck، lint (۰ خطا/۴۲ هشدار موجود)، check:colors/theme/lines/a11y/locale/context و کل `pnpm test` سبز.
+- **وضعیت ۳.۴:** 🟡 باز؛ باقی‌مانده: ۱۵۳ `<input>`، ۲۳ `<select>`، ۷ `<button>` خام، `form-row`/`state-loading` و ۳۰ صفحه با بلوک استایل.

@@ -10,18 +10,7 @@
     <jip-page-header [title]="it.design.name" [subtitle]="'SKU: ' + it.sku.skuCode"></jip-page-header>
     <jip-card>
       <h3>مشخصات فنی</h3>
-      <table class="tbl">
-        <tbody>
-          <tr><th scope="row">خانواده</th><td>{{ it.family.name }} ({{ it.family.code }})</td></tr>
-          <tr><th scope="row">طرح</th><td>{{ it.design.name }} ({{ it.design.code }})</td></tr>
-          <tr><th scope="row">برند</th><td>{{ it.brand.name }} ({{ it.brand.code }})</td></tr>
-          <tr><th scope="row">دسته‌بندی</th><td>{{ it.category.name }} ({{ it.category.code }})</td></tr>
-          <tr><th scope="row">وزن پیش‌فرض</th><td>{{ weightLabel() }}</td></tr>
-          <tr><th scope="row">عیار</th><td>{{ finenessLabel() }}</td></tr>
-          <tr><th scope="row">بارکد</th><td>{{ it.sku.barcode ?? '—' }}</td></tr>
-          <tr><th scope="row">توضیح</th><td>{{ skuDescription() }}</td></tr>
-        </tbody>
-      </table>
+      <jip-table [columns]="specColumns" [rows]="specRows()"></jip-table>
     </jip-card>
     <jip-card>
       <h3>واریانت‌ها</h3>
@@ -90,14 +79,7 @@
     <jip-card>
       <h3>شناسه انطباق</h3>
       @if (compliance(); as c) {
-        <table class="tbl">
-          <tbody>
-            <tr><th scope="row">کد سازنده</th><td>{{ c.manufacturerCode }}</td></tr>
-            <tr><th scope="row">نشان استاندارد</th><td>{{ c.standardMark ?? '—' }}</td></tr>
-            <tr><th scope="row">مرجع عیارسنجی</th><td>{{ c.assayReference ?? '—' }}</td></tr>
-            <tr><th scope="row">وضعیت</th><td>{{ c.status }}</td></tr>
-          </tbody>
-        </table>
+        <jip-table [columns]="complianceColumns" [rows]="complianceRows()"></jip-table>
       } @else {
         <jip-empty-state title="شناسه انطباق ثبت نشده است."></jip-empty-state>
       }

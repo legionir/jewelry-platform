@@ -32,21 +32,7 @@
             }
           </div>
         }
-        <table class="specs">
-          <tbody>
-            @if (it.familyName ?? it.familyId) {
-              <tr><th scope="row">دسته</th><td>{{ it.familyName ?? it.familyId }}</td></tr>
-            }
-            @if (it.brandName) {
-              <tr><th scope="row">برند</th><td>{{ it.brandName }}</td></tr>
-            }
-            @if (it.categoryName) {
-              <tr><th scope="row">دسته‌بندی</th><td>{{ it.categoryName }}</td></tr>
-            }
-            <tr><th scope="row">وزن</th><td>{{ weightLabel() }}</td></tr>
-            <tr><th scope="row">عیار</th><td>{{ finenessLabel() }}</td></tr>
-          </tbody>
-        </table>
+        <jip-table [columns]="specColumns" [rows]="specRows()"></jip-table>
         @if (it.variants !== undefined && it.variants.length > 0) {
           <jip-text variant="heading">واریانت‌ها</jip-text>
           <ul class="variants">

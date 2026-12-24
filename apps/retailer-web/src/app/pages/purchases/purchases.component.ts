@@ -2,7 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PurchaseOrder } from '../../core/retailer-api.service';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /**
  * صفحه خرید کالا خرده‌فروش: ثبت سفارش خرید از تأمین‌کننده
@@ -11,7 +12,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-purchases',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="خرید / رسید کالا" subtitle="ثبت سفارش خرید از تأمین‌کننده و پیگیری وضعیت رسید."></jip-page-header>
@@ -51,19 +52,9 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
       } @else if (items().length === 0) {
         <jip-empty-state title="سفارشی ثبت نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>کد</th><th>تأمین‌کننده</th><th>وضعیت</th><th>اقلام</th></tr></thead>
-          <tbody>
-            @for (o of items(); track o.id) {
-              <tr>
-                <td>{{ o.code }}</td>
-                <td>{{ o.supplierOrganizationId }}</td>
-                <td>{{ o.status }}</td>
-                <td>{{ o.lines.length }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="lines" let-o>{{ o.lines.length }}</ng-template>
+        </jip-table>
       }
     </jip-card>
   </section>
@@ -73,6 +64,12 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 export class PurchasesComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
   private readonly toast = inject(ToastService);
+  readonly columns: TableColumn[] = [
+    { key: 'code', label: 'کد' },
+    { key: 'supplier', label: 'تأمین‌کننده' },
+    { key: 'status', label: 'وضعیت' },
+    { key: 'lines', label: 'اقلام' },
+  ];
   readonly items = signal<PurchaseOrder[]>([]);
   readonly lines = signal<Array<{ skuId: string; quantity: string; unitPriceRial: string }>>([]);
   readonly loading = signal(false);

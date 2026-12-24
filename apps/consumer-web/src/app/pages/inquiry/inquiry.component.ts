@@ -4,16 +4,26 @@ import { ConsumerSessionService } from '../../core/consumer-session.service';
 import { formatDateJalali } from '@jip/formatting';
 import { DiscoveryApiService } from '../../core/discovery-api.service';
 import type { InquiryView } from '../../core/discovery-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /** ثبت استعلام مصرف‌کننده + صندوق فروشنده (پاسخ/بستن با SLA). */
 @Component({
   selector: 'app-inquiry',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page"><h2>استعلام</h2>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><h3>ثبت استعلام جدید</h3><div class="form-row"><label>شناسه فروشنده<input placeholder="org-..." [value]="sellerOrg()" (input)="sellerOrg.set($any($event.target).value)" /></label><label>راه تماس<input placeholder="شماره تماس" [value]="contact()" (input)="contact.set($any($event.target).value)" /></label></div><label>متن استعلام<textarea rows="3" [value]="message()" (input)="message.set($any($event.target).value)"></textarea></label><label><input type="checkbox" [checked]="consent()" (change)="consent.set($any($event.target).checked)" /> با تماس فروشنده موافقم</label><jip-button variant="primary" [disabled]="sending()" (clicked)="submit()">{{ sending() ? 'در حال ثبت…' : 'ثبت استعلام' }}</jip-button></jip-card><jip-card><h3>صندوق فروشنده</h3><div class="form-row"><label>شناسه سازمان فروشنده<input [value]="orgId()" (input)="onOrg($any($event.target).value)" /></label><label><input type="checkbox" [checked]="overdueOnly()" (change)="overdueOnly.set($any($event.target).checked)" /> فقط overdue</label><jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button></div>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (items().length === 0) {
-        <jip-empty-state title="استعلامی ثبت نشده است."></jip-empty-state>} @else {<table class="tbl"><thead><tr><th>وضعیت</th><th>متن</th><th>تماس</th><th>پاسخ</th><th>مهلت</th><th></th></tr></thead><tbody>@for (t of items(); track t.id) {<tr><td>{{ t.status }}</td><td>{{ t.message }}</td><td class="mono">{{ t.contact }}</td><td>{{ t.answerMessage ?? '—' }}</td><td>{{ formatDue(t.dueAt) }}</td><td><div class="form-row"><input placeholder="متن پاسخ" #ans /><jip-button variant="secondary" (clicked)="answer(t.id, ans.value)">پاسخ</jip-button><jip-button variant="secondary" (clicked)="pendingClose.set(t.id)">بستن</jip-button></div></td></tr>}</tbody></table>}</jip-card></section><jip-confirm-dialog [open]="pendingClose() !== null" title="بستن استعلام" message="این استعلام بسته شود؟" confirmText="بستن" cancelText="انصراف" [danger]="true" [loading]="confirmBusy()" (confirm)="doClose()" (cancel)="pendingClose.set(null)"></jip-confirm-dialog>
+        <jip-empty-state title="استعلامی ثبت نشده است."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="items()">
+  <ng-template jipCell="contact" let-t><span class="mono">{{ t.contact }}</span></ng-template>
+  <ng-template jipCell="answer" let-t>{{ t.answerMessage ?? '—' }}</ng-template>
+  <ng-template jipCell="due" let-t>{{ formatDue(t.dueAt) }}</ng-template>
+  <ng-template jipCell="actions" let-t><div class="form-row">
+    <input placeholder="متن پاسخ" #ans aria-label="متن پاسخ" />
+    <jip-button variant="secondary" (clicked)="answer(t.id, ans.value)">پاسخ</jip-button>
+    <jip-button variant="secondary" (clicked)="pendingClose.set(t.id)">بستن</jip-button>
+  </div></ng-template>
+</jip-table>}</jip-card></section><jip-confirm-dialog [open]="pendingClose() !== null" title="بستن استعلام" message="این استعلام بسته شود؟" confirmText="بستن" cancelText="انصراف" [danger]="true" [loading]="confirmBusy()" (confirm)="doClose()" (cancel)="pendingClose.set(null)"></jip-confirm-dialog>
   `,
   host: { dir: 'rtl' },
 })
@@ -30,6 +40,14 @@ export class InquiryComponent implements OnInit {
   readonly confirmBusy = signal(false);
   readonly pendingClose = signal<string | null>(null);
 
+  readonly columns: TableColumn[] = [
+    { key: 'status', label: 'وضعیت' },
+    { key: 'message', label: 'متن' },
+    { key: 'contact', label: 'تماس' },
+    { key: 'answer', label: 'پاسخ' },
+    { key: 'due', label: 'مهلت' },
+    { key: 'actions', label: '' },
+  ];
   readonly items = signal<InquiryView[]>([]);
   readonly loading = signal(false);
   readonly overdueOnly = signal(false);

@@ -3,7 +3,8 @@ import type { OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory } from '../../core/retailer-api.service';
-import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /**
  * مدیریت برندها و دسته‌بندی‌های کاتالوگ: هر برند چند دسته‌بندی دارد و
@@ -12,7 +13,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 @Component({
   selector: 'app-brands-categories',
   standalone: true,
-  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [RouterLink, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="برندها و دسته‌بندی‌ها" subtitle="هر محصول یک دسته‌بندی دارد و هر دسته‌بندی به یک برند تعلق دارد."></jip-page-header>
@@ -57,17 +58,9 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
             } @else if (filteredCategories().length === 0) {
               <jip-empty-state title="برای این برند دسته‌بندی ثبت نشده است."></jip-empty-state>
             } @else {
-              <table class="tbl">
-                <thead><tr><th>نام</th><th>کد</th></tr></thead>
-                <tbody>
-                  @for (c of filteredCategories(); track c.id) {
-                    <tr>
-                      <td>{{ c.name }}</td>
-                      <td class="mono">{{ c.code }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+              <jip-table [columns]="categoryColumns" [rows]="filteredCategories()">
+                <ng-template jipCell="code" let-c><span class="mono">{{ c.code }}</span></ng-template>
+              </jip-table>
             }
             @if (selectedBrandId() !== null) {
               <div class="form-row">
@@ -90,6 +83,10 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
 export class BrandsCategoriesComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
   private readonly toast = inject(ToastService);
+  readonly categoryColumns: TableColumn[] = [
+    { key: 'name', label: 'نام' },
+    { key: 'code', label: 'کد' },
+  ];
   readonly brands = signal<CatalogBrand[]>([]);
   readonly categories = signal<CatalogCategory[]>([]);
   readonly selectedBrandId = signal<string | null>(null);

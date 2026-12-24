@@ -2,7 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
-import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 
 /**
  * صفحه مرجوعی/تبدیل خرده‌فروش: ثبت مرجوعی متصل به سند اصلی.
@@ -11,7 +12,7 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
 @Component({
   selector: 'app-refunds',
   standalone: true,
-  imports: [ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="مرجوعی / تبدیل" subtitle="ثبت مرجوعی یا تبدیل کالا؛ هر سند به تراکنش اصلی متصل می‌ماند."></jip-page-header>
@@ -42,18 +43,11 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
       } @else if (items().length === 0) {
         <jip-empty-state title="سندی ثبت نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>شناسه</th><th>نوع</th><th>مبلغ (ریال)</th></tr></thead>
-          <tbody>
-            @for (t of items(); track t.id) {
-              <tr>
-                <td class="mono">{{ t.id }}</td>
-                <td>{{ t.type === 'return' ? 'مرجوعی' : 'تبدیل' }}</td>
-                <td>{{ t.totalAmount ?? '—' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="id" let-t><span class="mono">{{ t.id }}</span></ng-template>
+          <ng-template jipCell="type" let-t>{{ t.type === 'return' ? 'مرجوعی' : 'تبدیل' }}</ng-template>
+          <ng-template jipCell="amount" let-t>{{ t.totalAmount ?? '—' }}</ng-template>
+        </jip-table>
       }
     </jip-card>
     <jip-confirm-dialog
@@ -74,6 +68,11 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
 export class RefundsComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
   private readonly toast = inject(ToastService);
+  readonly columns: TableColumn[] = [
+    { key: 'id', label: 'شناسه' },
+    { key: 'type', label: 'نوع' },
+    { key: 'amount', label: 'مبلغ (ریال)' },
+  ];
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);

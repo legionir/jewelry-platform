@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { KeifiApiService } from '../../core/keifi-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import type { PosTransaction } from '../../core/keifi-api.service';
 
 const POS_TYPE_LABEL: Record<string, string> = {
@@ -17,7 +18,7 @@ const POS_TYPE_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-pos',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="صندوق کیفی (POS)" subtitle="ثبت فروش، مرجوعی و تبدیل با مبلغ کل و نرخ لحظه‌ای."></jip-page-header>
@@ -49,18 +50,11 @@ const POS_TYPE_LABEL: Record<string, string> = {
       } @else if (items().length === 0) {
         <jip-empty-state title="تراکنشی ثبت نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>شناسه</th><th>نوع</th><th>مبلغ (ریال)</th></tr></thead>
-          <tbody>
-            @for (t of items(); track t.id) {
-              <tr>
-                <td class="mono">{{ shortId(t.id) }}</td>
-                <td>{{ posTypeFa(t.type) }}</td>
-                <td>{{ t.totalAmount ?? '—' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="id" let-t><span class="mono">{{ shortId(t.id) }}</span></ng-template>
+          <ng-template jipCell="type" let-t>{{ posTypeFa(t.type) }}</ng-template>
+          <ng-template jipCell="amount" let-t>{{ t.totalAmount ?? '—' }}</ng-template>
+        </jip-table>
       }
     </jip-card>
   </section>
@@ -71,6 +65,11 @@ export class PosComponent implements OnInit {
   private readonly api = inject(KeifiApiService);
   private readonly toast = inject(ToastService);
 
+  readonly columns: TableColumn[] = [
+    { key: 'id', label: 'شناسه' },
+    { key: 'type', label: 'نوع' },
+    { key: 'amount', label: 'مبلغ (ریال)' },
+  ];
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
   readonly creating = signal(false);

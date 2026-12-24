@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { formatDateJalali } from '@jip/formatting';
 import { PlatformApiService } from '../../core/platform-api.service';
@@ -9,16 +10,28 @@ import type { AdminAuditView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-audit',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page"><jip-page-header title="حسابرسی مدیریتی"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><div class="form-row"><label>کنشگر<input placeholder='org-...' [value]='actor()' (input)='actor.set($any($event.target).value)' /></label><label>کنش<input placeholder='action' [value]='action()' (input)='action.set($any($event.target).value)' /></label><jip-button variant="secondary" (clicked)='refresh()'>نمایش</jip-button></div></jip-card><jip-card>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (entries().length === 0) {
-        <jip-empty-state title="رکوردی یافت نشد."></jip-empty-state>} @else {<table class="tbl"><thead><tr><th>زمان</th><th>کنشگر</th><th>کنش</th><th>هدف</th><th>جزئیات</th></tr></thead><tbody>@for (e of entries(); track e.id) {<tr><td>{{ formatAt(e.at) }}</td><td class="mono">{{ e.actorOrg }}</td><td>{{ e.action }}</td><td>{{ e.target ?? '—' }}</td><td>{{ e.detail ?? '—' }}</td></tr>}</tbody></table>}</jip-card></section>
+        <jip-empty-state title="رکوردی یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="entries()">
+  <ng-template jipCell="at" let-e>{{ formatAt(e.at) }}</ng-template>
+  <ng-template jipCell="actor" let-e><span class="mono">{{ e.actorOrg }}</span></ng-template>
+  <ng-template jipCell="target" let-e>{{ e.target ?? '—' }}</ng-template>
+  <ng-template jipCell="detail" let-e>{{ e.detail ?? '—' }}</ng-template>
+</jip-table>}</jip-card></section>
   `,
   host: { dir: 'rtl' },
 })
 export class AuditComponent implements OnInit {
   private readonly api = inject(PlatformApiService);
 
+  readonly columns: TableColumn[] = [
+    { key: 'at', label: 'زمان' },
+    { key: 'actor', label: 'کنشگر' },
+    { key: 'action', label: 'کنش' },
+    { key: 'target', label: 'هدف' },
+    { key: 'detail', label: 'جزئیات' },
+  ];
   readonly entries = signal<AdminAuditView[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);

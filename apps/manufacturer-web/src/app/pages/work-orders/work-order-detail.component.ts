@@ -2,7 +2,8 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { BadgeComponent, ButtonComponent, AlertComponent, InputComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { BadgeComponent, ButtonComponent, AlertComponent, InputComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { WorkOrder, WorkOrderOperation, KarigarProfile } from '../../core/production-api.service';
 import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant, OPERATION_STATUS_LABEL, OPERATION_TYPE_LABEL } from '../status-labels';
@@ -10,7 +11,7 @@ import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant, OPERATION_STATUS_LABEL
 @Component({
   selector: 'app-work-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, InputComponent],
+  imports: [CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, InputComponent, TableComponent, TableCellDirective],
   templateUrl: './work-order-detail.component.html',
   styleUrl: './work-order-detail.component.scss',
 })
@@ -20,6 +21,16 @@ export class WorkOrderDetailComponent {
   private readonly router = inject(Router);
 
   readonly order = signal<WorkOrder | null>(null);
+  readonly columns: TableColumn[] = [
+    { key: 'sequence', label: 'ترتیب' },
+    { key: 'operation', label: 'عملیات' },
+    { key: 'workCenter', label: 'مرکز کار' },
+    { key: 'time', label: 'زمان استاندارد' },
+    { key: 'status', label: 'وضعیت' },
+    { key: 'karigar', label: 'تخصیص استادکار' },
+    { key: 'actions', label: 'اقدامات' },
+  ];
+  readonly operationRows = computed(() => this.order()?.operations ?? []);
   readonly karigars = signal<KarigarProfile[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);

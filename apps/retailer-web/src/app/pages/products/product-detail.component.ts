@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatKarat, formatWeight } from '@jip/formatting';
-import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent } from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type {
   PrivateCatalogVariant,
@@ -20,7 +21,7 @@ import type {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [RouterLink, ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
   host: { dir: 'rtl' },
@@ -44,6 +45,38 @@ export class ProductDetailComponent implements OnInit {
   readonly publishConsent = signal('');
   readonly isPublicUpload = signal(false);
   readonly error = signal<string | null>(null);
+  readonly specColumns: TableColumn[] = [
+    { key: 'label', label: 'ویژگی' },
+    { key: 'value', label: 'مقدار' },
+  ];
+  readonly complianceColumns: TableColumn[] = [
+    { key: 'label', label: 'مورد' },
+    { key: 'value', label: 'مقدار' },
+  ];
+  readonly specRows = computed(() => {
+    const it = this.item();
+    if (it === null) return [];
+    return [
+      { label: 'خانواده', value: it.family.name + ' (' + it.family.code + ')' },
+      { label: 'طرح', value: it.design.name + ' (' + it.design.code + ')' },
+      { label: 'برند', value: it.brand.name + ' (' + it.brand.code + ')' },
+      { label: 'دسته‌بندی', value: it.category.name + ' (' + it.category.code + ')' },
+      { label: 'وزن پیش‌فرض', value: this.weightLabel() },
+      { label: 'عیار', value: this.finenessLabel() },
+      { label: 'بارکد', value: it.sku.barcode ?? '—' },
+      { label: 'توضیح', value: this.skuDescription() },
+    ];
+  });
+  readonly complianceRows = computed(() => {
+    const c = this.compliance();
+    if (c === null) return [];
+    return [
+      { label: 'کد سازنده', value: c.manufacturerCode },
+      { label: 'نشان استاندارد', value: c.standardMark ?? '—' },
+      { label: 'مرجع عیارسنجی', value: c.assayReference ?? '—' },
+      { label: 'وضعیت', value: c.status },
+    ];
+  });
 
   skuId(): string {
     return this.route.snapshot.paramMap.get('skuId') ?? '';

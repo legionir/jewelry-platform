@@ -18,10 +18,11 @@ function fixture(tables) {
   return dir;
 }
 
-test('current repository matches the pinned DS adoption baseline', () => {
+test('current repository matches the pinned DS adoption baseline (zero raw tables)', () => {
   const baseline = readBaseline(REPO).rawTables;
+  assert.deepEqual(baseline, {}, 'all pages migrated: baseline must stay empty');
+  assert.deepEqual(scanRawTables(REPO), {}, 'no page may reintroduce a raw <table>');
   assert.deepEqual(checkAgainstBaseline(scanRawTables(REPO), baseline), []);
-  assert.ok(Object.keys(baseline).length > 0, 'baseline should list the remaining raw tables');
 });
 
 test('a new raw <table> in an unlisted page is rejected', () => {

@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import { formatRial } from '@jip/formatting';
 import { BillingApiService } from '../../core/billing-api.service';
 import type { Invoice } from '../../core/billing-api.service';
@@ -8,10 +9,14 @@ import type { Invoice } from '../../core/billing-api.service';
 @Component({
   selector: 'app-invoices-list',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page"><jip-page-header title="فاکتورها"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><div class="form-row"><label>شناسه سازمان<input placeholder='org-...' [value]='orgId()' (input)='orgId.set($any($event.target).value)' /></label><jip-button variant="secondary" (clicked)='refresh()'>نمایش</jip-button></div></jip-card><jip-card><h3>صدور فاکتور</h3><div class="form-row"><label>شناسه اشتراک<input [value]='subId()' (input)='subId.set($any($event.target).value)' /></label><label>مبلغ (ریال)<input inputmode='decimal' [value]='amount()' (input)='amount.set($any($event.target).value)' /></label><jip-button variant="primary" [disabled]='saving()' (clicked)='issue()'>صدور</jip-button></div></jip-card><jip-card>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (invoices().length === 0) {
-        <jip-empty-state title="فاکتوری یافت نشد."></jip-empty-state>} @else {<table class="tbl"><thead><tr><th>شماره</th><th>مبلغ</th><th>وضعیت</th><th></th></tr></thead><tbody>@for (inv of invoices(); track inv.id) {<tr><td class="mono">{{ inv.number }}</td><td>{{ formatAmount(inv.amountRial) }}</td><td>{{ inv.status }}</td><td><div class="form-row"><jip-button variant="secondary" (clicked)='pay(inv.id)'>پرداخت</jip-button><jip-button variant="secondary" (clicked)='void(inv.id)'>ابطال</jip-button></div></td></tr>}</tbody></table>}</jip-card></section>
+        <jip-empty-state title="فاکتوری یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="invoices()">
+  <ng-template jipCell="number" let-inv><span class="mono">{{ inv.number }}</span></ng-template>
+  <ng-template jipCell="amount" let-inv>{{ formatAmount(inv.amountRial) }}</ng-template>
+  <ng-template jipCell="actions" let-inv><div class="form-row"><jip-button variant="secondary" (clicked)="pay(inv.id)">پرداخت</jip-button><jip-button variant="secondary" (clicked)="void(inv.id)">ابطال</jip-button></div></ng-template>
+</jip-table>}</jip-card></section>
   `,
   host: { dir: 'rtl' },
 })
@@ -21,6 +26,12 @@ export class InvoicesListComponent {
   readonly orgId = signal('');
   readonly subId = signal('');
   readonly amount = signal('');
+  readonly columns: TableColumn[] = [
+    { key: 'number', label: 'شماره' },
+    { key: 'amount', label: 'مبلغ' },
+    { key: 'status', label: 'وضعیت' },
+    { key: 'actions', label: '' },
+  ];
   readonly invoices = signal<Invoice[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);

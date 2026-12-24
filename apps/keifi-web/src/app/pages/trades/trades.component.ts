@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { formatFineness, formatWeight } from '@jip/formatting';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import { KeifiApiService } from '../../core/keifi-api.service';
 import type { StoredFileMeta, Trade, TradeTemplate } from '../../core/keifi-api.service';
 
@@ -24,7 +25,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-trades',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, FileUploadComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="معاملات کیفی" subtitle="ثبت معامله، تأیید طرف مقابل و تحویل وزن‌شده با عیار مشخص."></jip-page-header>
@@ -57,55 +58,44 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
       } @else if (items().length === 0) {
         <jip-empty-state title="معامله‌ای ثبت نشده است."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>عنوان</th><th>وزن (گرم)</th><th>عیار</th><th>وضعیت</th><th>اقدام</th></tr></thead>
-          <tbody>
-            @for (t of items(); track t.id) {
-              <tr>
-                <td>{{ t.title }}</td>
-                <td>{{ formatWeightGram(t.declaredWeightG) }}</td>
-                <td>{{ formatFinenessValue(t.declaredFineness) }}</td>
-                <td>{{ tradeStatusFa(t.status) }}</td>
-                <td class="actions">
-                  <jip-button variant="secondary" (clicked)="pendingConfirm.set(t.id)">تأیید معامله</jip-button>
-                  <jip-button variant="ghost" size="sm" (clicked)="selectForDelivery(t.id)">تحویل…</jip-button>
-                  <jip-button variant="secondary" (clicked)="togglePhotos(t.id)">{{ expandedId() === t.id ? 'بستن تصاویر' : 'تصاویر' }}</jip-button>
-                </td>
-              </tr>
-              @if (expandedId() === t.id) {
-                <tr class="photos-row">
-                  <td colspan="5">
-                    @if (photosLoading()) {
-                      <div class="state-loading" aria-busy="true"><jip-spinner size="sm" label="در حال بارگذاری تصاویر…"></jip-spinner></div>
-                    } @else if (photos().length === 0) {
-                      <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
+        <jip-table [columns]="columns" [rows]="items()">
+          <ng-template jipCell="actions" let-t>
+            <div class="actions">
+              <jip-button variant="secondary" (clicked)="pendingConfirm.set(t.id)">تأیید معامله</jip-button>
+              <jip-button variant="ghost" size="sm" (clicked)="selectForDelivery(t.id)">تحویل…</jip-button>
+              <jip-button variant="secondary" (clicked)="togglePhotos(t.id)">{{ expandedId() === t.id ? 'بستن تصاویر' : 'تصاویر' }}</jip-button>
+            </div>
+          </ng-template>
+        </jip-table>
+        @if (expandedId(); as openId) {
+          <div class="photos-panel">
+            @if (photosLoading()) {
+              <div class="state-loading" aria-busy="true"><jip-spinner size="sm" label="در حال بارگذاری تصاویر…"></jip-spinner></div>
+            } @else if (photos().length === 0) {
+              <jip-empty-state title="هنوز تصویری ثبت نشده است."></jip-empty-state>
+            } @else {
+              <div class="gallery">
+                @for (ph of photos(); track ph.id) {
+                  <figure>
+                    @if (photoUrls()[ph.id] !== undefined) {
+                      <img [src]="photoUrls()[ph.id]" [alt]="ph.fileName" loading="lazy" />
                     } @else {
-                      <div class="gallery">
-                        @for (ph of photos(); track ph.id) {
-                          <figure>
-                            @if (photoUrls()[ph.id] !== undefined) {
-                              <img [src]="photoUrls()[ph.id]" [alt]="ph.fileName" loading="lazy" />
-                            } @else {
-                              <span class="muted">…</span>
-                            }
-                            <figcaption>{{ ph.fileName }}</figcaption>
-                          </figure>
-                        }
-                      </div>
+                      <span class="muted">…</span>
                     }
-                    <jip-file-upload
-                      label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
-                      accept="image/png,image/jpeg"
-                      [maxSizeBytes]="10 * 1024 * 1024"
-                      [uploading]="uploading()"
-                      (fileSelected)="onPhotoSelected(t.id, $event)"
-                    />
-                  </td>
-                </tr>
-              }
+                    <figcaption>{{ ph.fileName }}</figcaption>
+                  </figure>
+                }
+              </div>
             }
-          </tbody>
-        </table>
+            <jip-file-upload
+              label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
+              accept="image/png,image/jpeg"
+              [maxSizeBytes]="10 * 1024 * 1024"
+              [uploading]="uploading()"
+              (fileSelected)="onPhotoSelected(openId, $event)"
+            />
+          </div>
+        }
       }
     </jip-card>
     @if (deliveryFor() !== null) {
@@ -156,7 +146,7 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
   </section>
   `,
   styles: `
-    .photos-row td { background: var(--color-surface-sunken); }
+    .photos-panel { padding: var(--space-3); background: var(--color-surface-sunken); border-radius: var(--radius-md); display: grid; gap: var(--space-3); margin-block-start: var(--space-2); }
     .gallery figure { margin: 0; display: grid; gap: var(--space-1); }
     .gallery img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-border); }
     .gallery figcaption { font-size: var(--font-size-xs); color: var(--color-on-surface-muted); word-break: break-all; }
@@ -167,6 +157,13 @@ export class TradesComponent implements OnInit {
   private readonly api = inject(KeifiApiService);
   private readonly toast = inject(ToastService);
 
+  readonly columns: TableColumn[] = [
+    { key: 'title', label: 'عنوان' },
+    { key: 'weight', label: 'وزن (گرم)' },
+    { key: 'fineness', label: 'عیار' },
+    { key: 'status', label: 'وضعیت' },
+    { key: 'actions', label: 'اقدام' },
+  ];
   readonly items = signal<Trade[]>([]);
   readonly templates = signal<TradeTemplate[]>([]);
   readonly deliveryFor = signal<string | null>(null);

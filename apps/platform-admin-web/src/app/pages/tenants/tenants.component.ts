@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, ToastService, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { TenantRecordView } from '../../core/platform-api.service';
 
@@ -8,7 +9,7 @@ import type { TenantRecordView } from '../../core/platform-api.service';
 @Component({
   selector: 'app-tenants',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page">
     <jip-page-header title="مستاجران"></jip-page-header>
@@ -39,24 +40,16 @@ import type { TenantRecordView } from '../../core/platform-api.service';
       } @else if (tenants().length === 0) {
         <jip-empty-state title="مستاجری یافت نشد."></jip-empty-state>
       } @else {
-        <table class="tbl">
-          <thead><tr><th>نام</th><th>پلن</th><th>وضعیت</th><th></th></tr></thead>
-          <tbody>
-            @for (t of tenants(); track t.organizationId) {
-              <tr>
-                <td>{{ t.name }}</td>
-                <td class="mono">{{ t.planCode }}</td>
-                <td>{{ tenantStatusFa(t.status) }}</td>
-                <td>
-                  <div class="form-row">
-                    <jip-button variant="secondary" (clicked)="askSuspend(t.organizationId)">تعلیق</jip-button>
-                    <jip-button variant="secondary" (clicked)="askReactivate(t.organizationId)">فعال‌سازی</jip-button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="tenants()">
+          <ng-template jipCell="plan" let-t><span class="mono">{{ t.planCode }}</span></ng-template>
+          <ng-template jipCell="status" let-t>{{ tenantStatusFa(t.status) }}</ng-template>
+          <ng-template jipCell="actions" let-t>
+            <div class="form-row">
+              <jip-button variant="secondary" (clicked)="askSuspend(t.organizationId)">تعلیق</jip-button>
+              <jip-button variant="secondary" (clicked)="askReactivate(t.organizationId)">فعال‌سازی</jip-button>
+            </div>
+          </ng-template>
+        </jip-table>
       }
     </jip-card>
     <jip-confirm-dialog
@@ -81,6 +74,12 @@ export class TenantsComponent implements OnInit {
   private readonly api = inject(PlatformApiService);
   private readonly toast = inject(ToastService);
 
+  readonly columns: TableColumn[] = [
+    { key: 'name', label: 'نام' },
+    { key: 'plan', label: 'پلن' },
+    { key: 'status', label: 'وضعیت' },
+    { key: 'actions', label: '' },
+  ];
   readonly tenants = signal<TenantRecordView[]>([]);
   readonly total = signal(0);
   readonly loading = signal(false);

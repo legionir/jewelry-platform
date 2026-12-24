@@ -20,40 +20,39 @@
     </dl>
 
     <h3 class="section-title">عملیات‌ها</h3>
-    <table class="ops-table">
-      <thead>
-        <tr>
-          <th>ترتیب</th><th>عملیات</th><th>مرکز کار</th><th>زمان استاندارد</th><th>وضعیت</th><th>تخصیص استادکار</th><th>اقدامات</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let op of order()!.operations">
-          <td>{{ op.sequence }}</td>
-          <td>{{ operationLabel(op) }}</td>
-          <td>{{ op.workCenterId }}</td>
-          <td>{{ op.standardMinutes }} / {{ op.setupMinutes }} دقیقه</td>
-          <td><jip-badge [label]="operationStatusLabel(op.status)"></jip-badge></td>
-          <td>
-            <select
-              *ngIf="op.status === 'pending'"
-              class="assign-select"
-              [value]="assignKarigarId()"
-              (change)="assignKarigarId.set($any($event.target).value)"
-              aria-label="انتخاب استادکار"
-            >
-              <option value="">انتخاب استادکار...</option>
-              <option *ngFor="let k of karigars()" [value]="k.id">{{ k.code }} — {{ k.name }}</option>
-            </select>
-            <span *ngIf="op.status !== 'pending'">{{ op.assignedKarigarId ?? '—' }}</span>
-          </td>
-          <td class="op-actions">
-            <jip-button *ngIf="op.status === 'pending'" variant="secondary" size="sm" [disabled]="working()" (clicked)="assign(op.sequence)">تخصیص</jip-button>
-            <jip-button *ngIf="op.status === 'pending'" variant="ghost" size="sm" [disabled]="working()" (clicked)="start(op.sequence)">شروع</jip-button>
-            <jip-button *ngIf="op.status === 'in_progress'" variant="primary" size="sm" [disabled]="working()" (clicked)="complete(op.sequence)">تکمیل</jip-button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <jip-table [columns]="columns" [rows]="operationRows()">
+      <ng-template jipCell="operation" let-op>{{ operationLabel(op) }}</ng-template>
+      <ng-template jipCell="time" let-op>{{ op.standardMinutes }} / {{ op.setupMinutes }} دقیقه</ng-template>
+      <ng-template jipCell="status" let-op><jip-badge [label]="operationStatusLabel(op.status)"></jip-badge></ng-template>
+      <ng-template jipCell="karigar" let-op>
+        @if (op.status === 'pending') {
+          <select
+            class="assign-select"
+            [value]="assignKarigarId()"
+            (change)="assignKarigarId.set($any($event.target).value)"
+            aria-label="انتخاب استادکار"
+          >
+            <option value="">انتخاب استادکار...</option>
+            @for (k of karigars(); track k.id) {
+              <option [value]="k.id">{{ k.code }} — {{ k.name }}</option>
+            }
+          </select>
+        } @else {
+          <span>{{ op.assignedKarigarId ?? '—' }}</span>
+        }
+      </ng-template>
+      <ng-template jipCell="actions" let-op>
+        <div class="op-actions">
+          @if (op.status === 'pending') {
+            <jip-button variant="secondary" size="sm" [disabled]="working()" (clicked)="assign(op.sequence)">تخصیص</jip-button>
+            <jip-button variant="ghost" size="sm" [disabled]="working()" (clicked)="start(op.sequence)">شروع</jip-button>
+          }
+          @if (op.status === 'in_progress') {
+            <jip-button variant="primary" size="sm" [disabled]="working()" (clicked)="complete(op.sequence)">تکمیل</jip-button>
+          }
+        </div>
+      </ng-template>
+    </jip-table>
 
     <div class="ticket-form" *ngIf="order()!.status === 'released' || order()!.status === 'in_progress'">
       <h3 class="section-title">ایجاد Job Ticket</h3>

@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import { Component, computed, inject, signal } from '@angular/core';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SpinnerComponent, TableComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { PosTransaction } from '../../core/retailer-api.service';
@@ -11,7 +12,7 @@ import type { PosTransaction } from '../../core/retailer-api.service';
 @Component({
   selector: 'app-finance',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SpinnerComponent, TableComponent],
   template: `
   <section class="page">
     <jip-page-header title="مالی و گزارش صندوق" subtitle="جمع‌بندی فروش، مرجوعی/تبدیل و خالص صندوق از تراکنش‌های واقعی."></jip-page-header>
@@ -23,14 +24,7 @@ import type { PosTransaction } from '../../core/retailer-api.service';
       @if (loading()) {
         <div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>
       } @else {
-        <table class="tbl">
-          <tbody>
-            <tr><td>جمع فروش (ریال)</td><td class="total">{{ totalSales() }}</td></tr>
-            <tr><td>جمع مرجوعی / تبدیل (ریال)</td><td class="total">{{ totalRefunds() }}</td></tr>
-            <tr><td>خالص صندوق (ریال)</td><td class="total">{{ net() }}</td></tr>
-            <tr><td>تعداد تراکنش‌ها</td><td>{{ items().length }}</td></tr>
-          </tbody>
-        </table>
+        <jip-table [columns]="columns" [rows]="summary()"></jip-table>
       }
     </jip-card>
   </section>
@@ -39,6 +33,10 @@ import type { PosTransaction } from '../../core/retailer-api.service';
 })
 export class FinanceComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
+  readonly columns: TableColumn[] = [
+    { key: 'label', label: 'شاخص' },
+    { key: 'value', label: 'مقدار' },
+  ];
   readonly items = signal<PosTransaction[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -54,6 +52,13 @@ export class FinanceComponent implements OnInit {
     }
     return total;
   }
+  readonly summary = computed(() => [
+    { label: 'جمع فروش (ریال)', value: this.totalSales() },
+    { label: 'جمع مرجوعی / تبدیل (ریال)', value: this.totalRefunds() },
+    { label: 'خالص صندوق (ریال)', value: this.net() },
+    { label: 'تعداد تراکنش‌ها', value: this.items().length },
+  ]);
+
   totalSales(): number {
     const total = this.sumOf('sale');
     return total;

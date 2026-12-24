@@ -486,3 +486,10 @@
 - **گیت:** `pnpm check:ds` (`tools/check-ds-adoption.mjs`) + `tools/ds-adoption-baseline.json` + ۵ تست fixture (`test:tools` ۱۳/۱۳)؛ جدول خام جدید/افزایش شمارش/baseline کهنه رد می‌شود.
 - **راستی‌آزمایی:** `ng build` هر شش اپ سبز، typecheck، lint ۰ خطا، check:theme/colors/lines/a11y/locale/context، کل `pnpm test` (API ۷۰۹ + وب/پکیج‌ها) سبز.
 - **وضعیت ۳.۴:** 🟡 باز؛ ۲۷ جدول خام در ۲۶ فایل و بلوک‌های استایل صفحه‌ای باقی است.
+
+## ۲۱) به‌روزرسانی ۳.۴ گام ۲ — پایان جدول‌های خام در همهٔ صفحات شش اپ (۲۰۲۶-۱۲-۲۴، D-65)
+
+- **مهاجرت:** ۲۶ فایل/۲۷ جدول باقی‌مانده به `jip-table` منتقل شد: `retailer-web` (۱۰)، `keifi-web` (۴)، `platform-admin-web` (۶)، `consumer-web` (۴)، `manufacturer-web` (۲). پنل‌های تصاویر/آپلود به `.photos-panel` زیر جدول، جدول‌های مشخصات به ردیف‌های `computed`، و cssهای `.tbl`/`.specs`/`.lines-table`/`.ops-table` حذف شدند.
+- **گیت ratchet:** `tools/ds-adoption-baseline.json` به `{}` رسید؛ تست `tools/check-ds-adoption.test.mjs` صفر بودن جدول خام در صفحات را assert می‌کند. `pnpm check:ds` = «0 raw table(s) remain in 0 page file(s)»؛ `test:tools` ۱۳/۱۳.
+- **راستی‌آزمایی:** `pnpm typecheck`، `pnpm lint` (۰ خطا/۴۲ هشدار موجود)، `pnpm check:colors/theme/lines/a11y/locale/context`، `ng build` هر شش اپ و کل `pnpm test` سبز.
+- **وضعیت ۳.۴:** 🟡 باز؛ بخش جدول‌ها بسته شد، باقی‌مانده مهاجرت کنترل‌های فرم (`<input>` ۱۵۳/۳۷ فایل، `<select>` ۲۳/۱۹، `<button>` ۷/۶، `form-row` ۶۸/۳۲، `state-loading` ۳۶/۳۱، `btn-primary` ۲) و ۳۰ صفحه با بلوک استایل صفحه‌ای است.

@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent } from '@jip/design-system-angular';
+import type { TableColumn } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscoveryApiService } from '../../core/discovery-api.service';
@@ -9,10 +10,13 @@ import type { SellerProfileView } from '../../core/discovery-api.service';
 @Component({
   selector: 'app-sellers',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, SpinnerComponent, TableComponent, TableCellDirective],
   template: `
   <section class="page"><jip-page-header title="فروشندگان" subtitle="جست‌وجوی فروشندگان بر اساس نام، شهر و قابلیت. فقط اطلاعات عمومی نمایش داده می‌شود."></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><div class="form-row"><label>جست‌وجو<input placeholder="نام فروشنده" [value]="q()" (input)="onQ($any($event.target).value)" /></label><label>شهر<input placeholder="تهران" [value]="city()" (input)="onCity($any($event.target).value)" /></label><label>قابلیت<input placeholder="ساخت" [value]="capability()" (input)="onCapability($any($event.target).value)" /></label><jip-button variant="primary" (clicked)="search()">جست‌وجو</jip-button></div></jip-card><jip-card><h3>نتایج ({{ total() }})</h3>@if (loading()) {<div class="state-loading" aria-busy="true"><jip-spinner label="در حال بارگذاری…"></jip-spinner></div>} @else if (items().length === 0) {
-        <jip-empty-state title="فروشنده‌ای یافت نشد."></jip-empty-state>} @else {<table class="tbl"><thead><tr><th>نام</th><th>شهر</th><th>تأیید</th><th></th></tr></thead><tbody>@for (s of items(); track s.organizationId) {<tr><td>{{ s.displayName }}</td><td>{{ s.city }}</td><td>{{ s.verified ? 'تأییدشده' : '—' }}</td><td><jip-button variant="secondary" (clicked)="open(s.organizationId)">مشاهده</jip-button></td></tr>}</tbody></table>}</jip-card></section>
+        <jip-empty-state title="فروشنده‌ای یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="items()">
+  <ng-template jipCell="verified" let-s>{{ s.verified ? 'تأییدشده' : '—' }}</ng-template>
+  <ng-template jipCell="actions" let-s><jip-button variant="secondary" (clicked)="open(s.organizationId)">مشاهده</jip-button></ng-template>
+</jip-table>}</jip-card></section>
   `,
   host: { dir: 'rtl' },
 })
@@ -23,6 +27,12 @@ export class SellersComponent implements OnInit {
   readonly q = signal('');
   readonly city = signal('');
   readonly capability = signal('');
+  readonly columns: TableColumn[] = [
+    { key: 'name', label: 'نام' },
+    { key: 'city', label: 'شهر' },
+    { key: 'verified', label: 'تأیید' },
+    { key: 'actions', label: '' },
+  ];
   readonly items = signal<SellerProfileView[]>([]);
   readonly total = signal(0);
   readonly loading = signal(false);
