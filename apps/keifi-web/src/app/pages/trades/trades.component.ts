@@ -139,12 +139,6 @@ const TRADE_STATUS_LABEL: Record<string, string> = {
     ></jip-confirm-dialog>
   </section>
   `,
-  styles: `
-    .photos-panel { padding: var(--space-3); background: var(--color-surface-sunken); border-radius: var(--radius-md); display: grid; gap: var(--space-3); margin-block-start: var(--space-2); }
-    .gallery figure { margin: 0; display: grid; gap: var(--space-1); }
-    .gallery img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-border); }
-    .gallery figcaption { font-size: var(--font-size-xs); color: var(--color-on-surface-muted); word-break: break-all; }
-  `,
   host: { dir: 'rtl' },
 })
 export class TradesComponent implements OnInit {

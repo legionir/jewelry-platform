@@ -75,9 +75,6 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
     </jip-card>
   </section>
   `,
-  styles: `
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); align-items: start; }
-  `,
   host: { dir: 'rtl' },
 })
 export class BrandsCategoriesComponent implements OnInit {

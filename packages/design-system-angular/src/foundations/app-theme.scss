@@ -465,3 +465,50 @@ body.jip-app .preview {
 body.jip-app .link {
   color: var(--color-primary-strong);
 }
+
+/* ---------- Auth shell ---------- */
+body.jip-app .login-wrap {
+  min-block-size: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--color-surface-sunken);
+}
+body.jip-app .login-card { display: block; inline-size: min(420px, 100%); }
+body.jip-app .login-wrap form { display: grid; gap: var(--space-3); }
+body.jip-app .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+body.jip-app .chip {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-xs);
+}
+body.jip-app .photos-panel {
+  padding: var(--space-3);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+body.jip-app .gallery figure { margin: 0; display: grid; gap: var(--space-1); }
+body.jip-app .gallery img {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+body.jip-app .gallery figcaption {
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+  word-break: break-all;
+}
+body.jip-app .modal-field { display: grid; gap: var(--space-1); margin: 0; }
+body.jip-app .modal-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  margin-block-start: var(--space-4);
+}
+body.jip-app .modal-grid { display: grid; gap: var(--space-3); }

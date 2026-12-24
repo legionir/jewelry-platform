@@ -65,9 +65,6 @@ import type { TenantRecordView } from '../../core/platform-api.service';
     ></jip-confirm-dialog>
   </section>
   `,
-  styles: `
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
-  `,
   host: { dir: 'rtl' },
 })
 export class TenantsComponent implements OnInit {

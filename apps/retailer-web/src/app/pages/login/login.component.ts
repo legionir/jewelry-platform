@@ -56,17 +56,6 @@ import { AuthService } from '../../core/auth.service';
       </jip-card>
     </main>
   `,
-  styles: `
-    .login-wrap {
-      min-block-size: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: var(--space-4);
-      background: var(--color-surface-sunken);
-    }
-    .login-card { display: block; inline-size: min(420px, 100%); }
-    form { display: grid; gap: var(--space-3); }
-  `,
 })
 export class LoginComponent {
   private readonly auth = inject(AuthService);

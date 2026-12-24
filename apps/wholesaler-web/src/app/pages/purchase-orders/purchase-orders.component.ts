@@ -139,8 +139,6 @@ interface PendingOp {
     ></jip-confirm-dialog>
   </section>
   `,
-  styles: `    h4 { margin: var(--space-3) 0 0; }
-  `,
   host: { dir: 'rtl' },
 })
 export class PurchaseOrdersComponent implements OnInit {

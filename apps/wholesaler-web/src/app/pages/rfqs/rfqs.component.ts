@@ -88,10 +88,6 @@ import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent,
     </jip-dialog>
   </section>
   `,
-  styles: `    .modal-field { display: grid; gap: var(--space-1); margin: 0; }
-    .modal-actions { display: flex; gap: var(--space-2); justify-content: flex-end; margin-block-start: var(--space-4); }
-    .modal-grid { display: grid; gap: var(--space-3); }
-  `,
   host: { dir: 'rtl' },
 })
 export class RfqsComponent implements OnInit {

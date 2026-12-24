@@ -204,3 +204,33 @@ test('consumer-web and manufacturer-web pages use DS controls with signal drafts
   const wo = read('apps/manufacturer-web/src/app/pages/work-orders/work-order-detail.component.html');
   assert.match(wo, /\[options\]="karigarOptions\(\)"\s*\n?\s*\[value\]="assignKarigarId\(\)"/, 'work-order karigar assignment must be a bound DS select');
 });
+
+test('migrated pages rely on shared DS utilities: login shell, chips, photo panel and modal helpers', () => {
+  const theme = readFileSync(join(REPO, 'packages/design-system-angular/src/foundations/app-theme.scss'), 'utf8');
+  for (const sel of ['.login-wrap', '.login-card', '.login-wrap form', '.chips', '.chip', '.photos-panel', '.gallery figure', '.gallery img', '.modal-field', '.modal-actions', '.modal-grid']) {
+    assert.ok(theme.includes(`body.jip-app ${sel}`), `shared utility ${sel} must live in app-theme.scss`);
+  }
+  const styles = scanPageStyleBlocks(REPO);
+  const baseline = readBaseline(REPO);
+  for (const file of [
+    'apps/consumer-web/src/app/pages/login/login.component.ts',
+    'apps/keifi-web/src/app/pages/login/login.component.ts',
+    'apps/manufacturer-web/src/app/pages/login/login.component.ts',
+    'apps/platform-admin-web/src/app/pages/login/login.component.ts',
+    'apps/retailer-web/src/app/pages/login/login.component.ts',
+    'apps/wholesaler-web/src/app/pages/login/login.component.ts',
+    'apps/consumer-web/src/app/pages/sellers/seller-detail.component.ts',
+    'apps/platform-admin-web/src/app/pages/tenants/tenants.component.ts',
+    'apps/retailer-web/src/app/pages/products/brands-categories.component.ts',
+    'apps/retailer-web/src/app/pages/products/products-list.component.ts',
+    'apps/wholesaler-web/src/app/pages/purchase-orders/purchase-orders.component.ts',
+    'apps/keifi-web/src/app/pages/repairs/repairs.component.ts',
+    'apps/keifi-web/src/app/pages/trades/trades.component.ts',
+    'apps/wholesaler-web/src/app/pages/shipments/shipments.component.ts',
+    'apps/wholesaler-web/src/app/pages/rfqs/rfqs.component.ts',
+  ]) {
+    assert.equal(styles[file], undefined, `${file} must have no page-level style block`);
+    assert.equal(baseline.pageStyleBlocks[file], undefined, `${file} must be removed from the pinned baseline`);
+  }
+  assert.deepEqual(checkAgainstBaseline(styles, baseline.pageStyleBlocks), []);
+});
