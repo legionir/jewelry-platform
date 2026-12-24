@@ -35,7 +35,7 @@ export const migration: Migration = {
           RAISE EXCEPTION 'INSUFFICIENT_METAL_BALANCE' USING ERRCODE = '23514';
         END IF;
         RETURN NEW;
-      END $$`.execute(db);
+      END; $$`.execute(db);
     await sql`DROP TRIGGER IF EXISTS metal_movements_balance_guard ON metal_movements`.execute(db);
     await sql`CREATE TRIGGER metal_movements_balance_guard
       BEFORE INSERT ON metal_movements
