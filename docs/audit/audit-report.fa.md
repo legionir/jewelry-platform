@@ -533,3 +533,10 @@
 - تست: ۲ تست جدید در `tools/check-ds-adoption.test.mjs` (`test:tools` ۲۵/۲۵). راستی‌آزمایی محلی: `ng build` شش اپ، typecheck، lint (۰ خطا/۴۲ هشدار)، `pnpm test` (۷۰۹/۱۰۵)، `check:*` سبز.
 - تأیید زندهٔ CI روی `937784a`: CI `51606865594`، Redis `51606865830`، Migrations `51606865614`، RLS `51606865730`، Security `51606865917` همگی success.
 - **وضعیت ۳.۴:** 🟡 باز؛ تنها باقی‌ماندهٔ شناخته‌شده `form-row` ۶۸/۳۲ است.
+
+## ۲۷) به‌روزرسانی ۳.۴ گام ۱۰ (پایانی) — `jip-form-row` و بستن ۳.۴ (۲۰۲۶-۱۲-۲۴، D-73)
+- DS: پریمیتیو `jip-form-row` با `<ng-content>` و شبکهٔ auto-fit (minmax ۱۸۰px)، پوستهٔ `--color-surface-sunken` و حاشیهٔ خط‌چین؛ در موبایل پدینگ `--space-3`؛ صادرشده از `index.ts`.
+- ۶۹ گروه `<div class="form-row">` در ۳۵ فایل شش اپ به `<jip-form-row>` تبدیل شد و قاعدهٔ bridge از `app-theme.scss` حذف شد.
+- تست: ۱ تست جدید در `tools/check-ds-adoption.test.mjs` (`test:tools` ۲۶/۲۶). راستی‌آزمایی محلی: `ng build` شش اپ، typecheck، lint (۰ خطا/۴۲ هشدار)، `pnpm test` (۷۰۹/۱۰۵ + ۳۴ بسته‌ها)، `check:*` سبز.
+- تأیید زندهٔ CI روی `035d379`: CI `51607780626`، Redis `51607780625`، Migrations `51607780662`، RLS `51607780627`، Security `51607780653` همگی success. (اسناد D-72 روی `f8f4b1b` نیز با هر ۵ ورک‌فلو سبز شد.)
+- **وضعیت ۳.۴:** ✅ کامل شد (کد/تست/CI)؛ `rawTables` ۰/۰، `rawFormControls` ۰/۰، `pageStyleBlocks` ۰/۰، `state-loading` ۰، `form-row` ۰، دکمه‌های legacy ۰؛ بازدید بصری دستی ⛔ عملیاتی.
