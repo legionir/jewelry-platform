@@ -49,6 +49,7 @@ const postMovementSchema = z.object({
   referenceType: z.string().min(1).max(64),
   referenceId: z.string().max(255).nullable().optional(),
   postedBy: z.string().min(1).max(255).optional(),
+  idempotencyKey: z.string().min(1).max(128).optional(),
 });
 
 /** ورودی معکوس کردن یک حرکت. */
@@ -129,6 +130,22 @@ export function registerGoldLedgerRoutes(app: FastifyInstance, deps: GoldLedgerR
       reply.code(400);
       return { error: { code: 'VALIDATION_ERROR', message: 'درخواست نامعتبر است.' } };
     }
+    const rawHeaderKey = request.headers['idempotency-key'];
+    const headerKey = typeof rawHeaderKey === 'string' ? rawHeaderKey : undefined;
+    const bodyKey = parsed.data.idempotencyKey;
+    if (rawHeaderKey !== undefined && headerKey === undefined) {
+      reply.code(400);
+      return { error: { code: 'VALIDATION_ERROR', message: 'هدر Idempotency-Key نامعتبر است.' } };
+    }
+    if (headerKey !== undefined && bodyKey !== undefined && headerKey !== bodyKey) {
+      reply.code(400);
+      return { error: { code: 'IDEMPOTENCY_KEY_MISMATCH', message: 'کلید بدنه و هدر یکسان نیست.' } };
+    }
+    const idempotencyKey = bodyKey ?? headerKey;
+    if (idempotencyKey === undefined || idempotencyKey.length === 0 || idempotencyKey.length > 128) {
+      reply.code(400);
+      return { error: { code: 'IDEMPOTENCY_KEY_REQUIRED', message: 'هدر یا فیلد Idempotency-Key الزامی است.' } };
+    }
     try {
       const movement = await postMovement(
         {
@@ -145,6 +162,7 @@ export function registerGoldLedgerRoutes(app: FastifyInstance, deps: GoldLedgerR
           reason: parsed.data.reason,
           referenceType: parsed.data.referenceType,
           referenceId: parsed.data.referenceId ?? null,
+          idempotencyKey,
           ...(parsed.data.postedBy !== undefined ? { postedBy: parsed.data.postedBy } : {}),
         },
       );
