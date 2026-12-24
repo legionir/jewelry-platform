@@ -265,3 +265,8 @@
 - تعدیل تطبیق فقط برای شمارش مغایر، حداکثر یک بار (`RECONCILIATION_ALREADY_ADJUSTED` ۴۰۹ با ایندکس یکتای migration `050`)، و فقط با ارجاع به دفتر `posted` همان سازمان.
 - `financial-accounting-matrix.routes.test.ts` سناریوهای تراز (draft/reversal/net صفر)، دوره (بستن با projection، بازگشایی مالک/۴۰۳ حسابدار، رد ثبت در بسته) و تطبیق (matched/مازاد/کسری/تکرار/tenant) را از HTTP اثبات می‌کند.
 - **وضعیت ۲.۳:** کد/تست/CI ✅؛ بازبینی مستقل حسابداری (انسانی) باز 🟡 است.
+
+## D-60 — ۲.۴: قرارداد صفحه‌بندی همهٔ endpointهای فهرست (فایل تفصیلی: `decisions/D-60.fa.md`)
+- قرارداد `total/limit/offset/hasMore` و سازگاری بدون `limit/offset` (کل فهرست، `limit=null`، `offset=0`، `hasMore=false`) روی ۱۸ endpoint فهرست از مسیر HTTP واقعی تست شد؛ `limit>500` در اعتبارسنجی route → ۴۰۰ و clamp در `sliceList` جداگانه تست شد.
+- `pagination.contract.routes.test.ts` (۱۹ تست) + assertهای واحد `sliceList`؛ بدون تغییر رفتار تولیدی.
+- **وضعیت ۲.۴:** کد/تست ✅ (CI روی همان SHA).
