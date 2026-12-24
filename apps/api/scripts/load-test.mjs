@@ -2,12 +2,14 @@
  * Load test ساده بدون وابستگی جدید — Node.js خالص.
  *
  * N درخواست همزمان به endpointهای هدف می‌فرستد و p50/p95/p99 latency و
- * error rate را گزارش می‌کند.
+ * error rate را گزارش می‌کند. معیار قبولی به بودجهٔ SLO گره خورده است:
+ * p95 در بودجهٔ خواندن/نوشتن (docs/implementation/slo.md) و نرخ خطا زیر ۵٪.
  *
  * استفاده:
  *   node scripts/load-test.mjs --url http://localhost:3000/catalog/public \
- *     --requests 200 --concurrency 20
+ *     --requests 200 --concurrency 20 --p95-budget 300 --max-error-rate 0.05
  */
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 
@@ -21,6 +23,8 @@ const url = argValue('--url', 'http://localhost:3000/ops/health');
 const totalRequests = Number(argValue('--requests', '200'));
 const concurrency = Number(argValue('--concurrency', '20'));
 const timeoutMs = Number(argValue('--timeout', '10000'));
+const p95BudgetMs = Number(argValue('--p95-budget', '300'));
+const maxErrorRate = Number(argValue('--max-error-rate', '0.05'));
 
 if (!Number.isFinite(totalRequests) || totalRequests < 1) {
   console.error('--requests باید عددی بزرگ‌تر از صفر باشد.');
@@ -28,6 +32,14 @@ if (!Number.isFinite(totalRequests) || totalRequests < 1) {
 }
 if (!Number.isFinite(concurrency) || concurrency < 1) {
   console.error('--concurrency باید عددی بزرگ‌تر از صفر باشد.');
+  process.exit(2);
+}
+if (!Number.isFinite(p95BudgetMs) || p95BudgetMs <= 0) {
+  console.error('--p95-budget باید عددی بزرگ‌تر از صفر باشد.');
+  process.exit(2);
+}
+if (!Number.isFinite(maxErrorRate) || maxErrorRate <= 0 || maxErrorRate >= 1) {
+  console.error('--max-error-rate باید بین صفر و یک باشد.');
   process.exit(2);
 }
 
@@ -67,7 +79,7 @@ function requestOnce(target) {
 }
 
 /** محاسبه صدک از آرایه مرتب‌شده (interpolation ساده). */
-function percentile(sorted, p) {
+export function percentile(sorted, p) {
   if (sorted.length === 0) return 0;
   const index = (p / 100) * (sorted.length - 1);
   const lower = Math.floor(index);
@@ -75,6 +87,18 @@ function percentile(sorted, p) {
   if (lower === upper) return sorted[lower];
   const weight = index - lower;
   return sorted[lower] * (1 - weight) + sorted[upper] * weight;
+}
+
+/** ارزیابی عبور از بودجهٔ SLO؛ خالص و تست‌پذیر. */
+export function evaluateLoad(report, budget) {
+  const reasons = [];
+  if (report.error_rate >= budget.maxErrorRate) {
+    reasons.push(`error_rate ${report.error_rate} >= ${budget.maxErrorRate}`);
+  }
+  if (report.latency_ms.p95 > budget.p95BudgetMs) {
+    reasons.push(`p95 ${report.latency_ms.p95}ms > ${budget.p95BudgetMs}ms`);
+  }
+  return { passed: reasons.length === 0, reasons };
 }
 
 async function main() {
@@ -119,7 +143,6 @@ async function main() {
   const errorCount = [...statusCounts.entries()]
     .filter(([key]) => key.startsWith('error:') || key === '429' || key.startsWith('5'))
     .reduce((sum, [, count]) => sum + count, 0);
-  const successCount = latencies.length - errorCount;
 
   const report = {
     url,
@@ -142,13 +165,21 @@ async function main() {
 
   console.log(JSON.stringify(report, null, 2));
 
-  // معیار قبولی: error rate زیر 5٪ و p99 زیر 2 ثانیه
-  const passed = report.error_rate < 0.05 && report.latency_ms.p99 < 2000;
-  console.log(passed ? 'RESULT: PASS' : 'RESULT: FAIL');
-  process.exit(passed ? 0 : 1);
+  // معیار قبولی: p95 در بودجهٔ SLO و error rate زیر سقف
+  const budget = { p95BudgetMs, maxErrorRate };
+  report.budget = budget;
+  const verdict = evaluateLoad(report, budget);
+  report.passed = verdict.passed;
+  report.failure_reasons = verdict.reasons;
+  console.log(JSON.stringify({ verdict }, null, 2));
+  console.log(verdict.passed ? 'RESULT: PASS' : `RESULT: FAIL (${verdict.reasons.join('; ')})`);
+  process.exit(verdict.passed ? 0 : 1);
 }
 
-main().catch((error) => {
-  console.error('load test failed:', error);
-  process.exit(1);
-});
+const isMain = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  main().catch((error) => {
+    console.error('load test failed:', error);
+    process.exit(1);
+  });
+}
