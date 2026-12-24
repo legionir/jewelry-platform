@@ -377,3 +377,9 @@
 - **تأیید زندهٔ CI:** کد `119c95b` (CI `51609858582`، Security `51609858723`، Redis `51609858631`، RLS `51609858655`، Migrations `51609858576`) و اسناد همین commit — همگی success.
 - **وضعیت ۴.۲:** ✅ بخش کدمحور/قرارداد کامل شد؛ اتصال به Grafana/Alertmanager و ذخیره‌سازی بلندمدت متریک ⛔ عملیاتی (خارج از مخزن).
 
+## D-76 — ۴.۵: معیار قبولی آزمون بار بر پایهٔ p95 SLO + قرارداد بودجه‌های باندل (فایل تفصیلی: `decisions/D-76.fa.md`)
+- `apps/api/scripts/load-test.mjs`: پرچم‌های `--p95-budget` (پیش‌فرض ۳۰۰ms = بودجهٔ خواندن SLO) و `--max-error-rate` (۰٫۰۵)؛ تابع خالص `evaluateLoad`؛ گزارش `budget`/`passed`/`failure_reasons`؛ حذف `successCount` بی‌استفاده.
+- تست جدید `tools/load-budget-contract.test.mjs` (۵ تست): تراز پیش‌فرض‌ها با `docs/implementation/slo.md` (۳۰۰/۶۰۰ms)، رفتار `evaluateLoad` در مرزها، `percentile`، بودجه‌های `initial` 500kb/1mb و `anyComponentStyle` 4kb/6kb با سقف خطا در هر شش اپ، و وجود `slo.smoke.test.ts` و مسیرهای استیجینگ. `test:tools` ۴۲/۴۲.
+- راستی‌آزمایی محلی: lint ۰ خطا/۴۲ هشدار، typecheck صفر، `check:lines` سبز، اجرای اسکریپت روی endpoint بسته → FAIL مطابق انتظار.
+- **وضعیت ۴.۵:** ✅ بخش قابل‌اثبات در مخزن؛ اجرای بار واقعی روی staging ⛔ عملیاتی. **تأیید CI:** `52c0ff8` (هر پنج ورک‌فلو).
+
