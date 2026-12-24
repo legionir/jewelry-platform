@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RedisConnection } from './infrastructure/redis-client.js';
 import { RedisRateLimiter } from './contexts/ops/application/rate-limit.js';
+import { RedisIdempotencyStore } from './contexts/ops/application/redis-idempotency-store.js';
 
 const redisUrl = process.env.REDIS_URL;
 
@@ -29,6 +30,30 @@ describe.skipIf(!redisUrl)('RedisRateLimiter روی Redis واقعی — سهم�
       expect((await other.check(otherIp)).allowed).toBe(true);
       expect((await other.check(otherIp)).allowed).toBe(false);
       await connectionA.command('DEL', `${key}-other`);
+    } finally {
+      await connectionA.command('DEL', key).catch(() => undefined);
+      connectionA.close();
+      connectionB.close();
+    }
+  }, 15_000);
+});
+
+describe.skipIf(!redisUrl)('RedisIdempotencyStore روی Redis واقعی — replay مشترک بین دو نمونه (1.3)', () => {
+  it('رکورد نوشته‌شده توسط نمونهٔ A با TTL در Redis، توسط نمونهٔ B خوانده می‌شود', async () => {
+    const connectionA = await RedisConnection.connect(redisUrl!);
+    const connectionB = await RedisConnection.connect(redisUrl!);
+    const scope = `org|u|POST|/x|test-${Math.random().toString(36).slice(2)}`;
+    const key = `idempotency:${scope}`;
+    const record = { statusCode: 201, body: '{"ok":true}', contentType: 'application/json', storedAt: 123 };
+    try {
+      const storeA = new RedisIdempotencyStore(connectionA, 300);
+      const storeB = new RedisIdempotencyStore(connectionB, 300);
+      expect(await storeB.get(scope)).toBeNull();
+      await storeA.set(scope, record);
+      expect(await storeB.get(scope)).toEqual(record);
+      const pttl = Number(await connectionB.command('PTTL', key));
+      expect(pttl).toBeGreaterThan(0);
+      expect(pttl).toBeLessThanOrEqual(300_000);
     } finally {
       await connectionA.command('DEL', key).catch(() => undefined);
       connectionA.close();

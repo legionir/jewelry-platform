@@ -25,6 +25,7 @@ import { registerRoutes } from './routes/index.js';
 import { registerObservability } from './contexts/ops/observability.js';
 import { InMemoryMetricsRegistry } from './contexts/ops/domain/metrics.js';
 import { RedisRateLimiter } from './contexts/ops/application/rate-limit.js';
+import { RedisIdempotencyStore } from './contexts/ops/application/redis-idempotency-store.js';
 import { RedisConnection } from './infrastructure/redis-client.js';
 
 export interface BuildAppOptions {
@@ -103,8 +104,20 @@ export async function buildApp(options: BuildAppOptions) {
       ? createKyselyMembershipRepository(options.db)
       : new InMemoryMembershipRepository());
   registerAccessControl(app, { membershipRepository });
+  // اتصال Redis مشترک برای storeهای چندنمونه‌ای (rate limit و/یا idempotency).
+  let sharedRedis: RedisConnection | undefined;
+  if (env.RATE_LIMIT_BACKEND === 'redis' || env.IDEMPOTENCY_BACKEND === 'redis') {
+    sharedRedis = await RedisConnection.connect(env.REDIS_URL);
+    const redisToClose = sharedRedis;
+    app.addHook('onClose', async () => redisToClose.close());
+  }
+
   // idempotency اختیاری روی هدر Idempotency-Key برای درخواست‌های نوشتن.
-  registerIdempotency(app);
+  registerIdempotency(app, {
+    ...(sharedRedis !== undefined && env.IDEMPOTENCY_BACKEND === 'redis'
+      ? { store: new RedisIdempotencyStore(sharedRedis, 600) }
+      : {}),
+  });
 
   // دروازه اشتراک: عملیات نوشتن سازمانی بدون اشتراک معتبر مسدود می‌شود.
   // پیش‌فرض در production روشن و در تست/توسعه خاموش است (با SUBSCRIPTION_GATE قابل تغییر).
@@ -119,12 +132,10 @@ export async function buildApp(options: BuildAppOptions) {
   });
 
   const rateLimitConfig = { max: env.RATE_LIMIT_MAX ?? 120, windowMs: 60_000 };
-  let rateLimiter: RedisRateLimiter | undefined;
-  if (env.RATE_LIMIT_BACKEND === 'redis') {
-    const redis = await RedisConnection.connect(env.REDIS_URL);
-    app.addHook('onClose', async () => redis.close());
-    rateLimiter = new RedisRateLimiter(redis, rateLimitConfig);
-  }
+  const rateLimiter =
+    sharedRedis !== undefined && env.RATE_LIMIT_BACKEND === 'redis'
+      ? new RedisRateLimiter(sharedRedis, rateLimitConfig)
+      : undefined;
 
   registerObservability(app, {
     metricsRegistry: new InMemoryMetricsRegistry(),

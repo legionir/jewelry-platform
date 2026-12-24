@@ -7,9 +7,9 @@
  * (هدر پاسخ: `Idempotency-Replayed: true`). درخواست بدون کلید یا با متد
  * غیرنوشتنی بدون تغییر عبور می‌کند.
  *
- * ذخیره‌ساز پیش‌فرض در حافظه با سقف اندازه و پاک‌سازی بر اساس TTL است؛
- * برای چند اینستنس در پروداکشن، interface `IdempotencyStore` را با Redis/DB
- * پیاده کنید و به `registerIdempotency` بدهید.
+ * ذخیره‌ساز پیش‌فرض در حافظه با سقف اندازه و پاک‌سازی بر اساس TTL است. برای
+ * چند اینستنس در پروداکشن، interface `IdempotencyStore` (ناهمگام) را با
+ * RedisIdempotencyStore پیاده کنید و با IDEMPOTENCY_BACKEND=redis به app بدهید.
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -23,8 +23,9 @@ export interface IdempotencyRecord {
 }
 
 export interface IdempotencyStore {
-  get(key: string): IdempotencyRecord | null;
-  set(key: string, record: IdempotencyRecord): void;
+  /** خواندن رکورد؛ برای storeهای شبکه‌ای (Redis) ناهمگام است. */
+  get(key: string): Promise<IdempotencyRecord | null>;
+  set(key: string, record: IdempotencyRecord): Promise<void>;
 }
 
 export interface IdempotencyOptions {
@@ -49,7 +50,7 @@ export class InMemoryIdempotencyStore implements IdempotencyStore {
     this.maxEntries = maxEntries;
   }
 
-  get(key: string): IdempotencyRecord | null {
+  async get(key: string): Promise<IdempotencyRecord | null> {
     const record = this.entries.get(key);
     if (record === undefined) {
       return null;
@@ -61,7 +62,7 @@ export class InMemoryIdempotencyStore implements IdempotencyStore {
     return record;
   }
 
-  set(key: string, record: IdempotencyRecord): void {
+  async set(key: string, record: IdempotencyRecord): Promise<void> {
     this.entries.delete(key);
     this.entries.set(key, record);
     while (this.entries.size > this.maxEntries) {
@@ -105,7 +106,7 @@ export function registerIdempotency(app: FastifyInstance, options: IdempotencyOp
       });
     }
     const scope = idempotencyScope(request, key);
-    const existing = store.get(scope);
+    const existing = await store.get(scope);
     if (existing !== null) {
       return reply
         .status(existing.statusCode)
@@ -136,7 +137,7 @@ export function registerIdempotency(app: FastifyInstance, options: IdempotencyOp
     } else {
       return payload;
     }
-    store.set(scope, {
+    await store.set(scope, {
       statusCode: reply.statusCode,
       body,
       contentType: reply.getHeader('content-type') as string | undefined,
