@@ -9,48 +9,9 @@
  */
 import { createDb, destroyDb } from '@jip/database';
 import { KyselyPlanRepository } from '../contexts/billing/infrastructure/kysely.repositories.js';
-import { createPlanUseCase } from '../contexts/billing/application/create-plan.js';
-import { systemClock, uuidGenerator } from '../contexts/billing/application/ports.js';
+import { DEFAULT_PLANS, seedDefaultPlans } from '../contexts/billing/application/seed-default-plans.js';
 
-interface SeedPlan {
-  code: string;
-  name: string;
-  priceRial: number;
-  billingCycle: 'monthly' | 'yearly';
-  trialDays: number;
-  features: string[];
-  limits: { maxUsers: number; maxLocations: number; maxSkus: number; maxMonthlyOrders: number };
-}
-
-export const DEFAULT_PLANS: readonly SeedPlan[] = [
-  {
-    code: 'starter',
-    name: 'پایه صنف',
-    priceRial: 2_900_000,
-    billingCycle: 'monthly',
-    trialDays: 14,
-    features: ['core', 'inventory', 'pos'],
-    limits: { maxUsers: 5, maxLocations: 1, maxSkus: 500, maxMonthlyOrders: 200 },
-  },
-  {
-    code: 'pro',
-    name: 'حرفه‌ای',
-    priceRial: 7_900_000,
-    billingCycle: 'monthly',
-    trialDays: 14,
-    features: ['core', 'inventory', 'pos', 'accounting', 'network', 'reports'],
-    limits: { maxUsers: 25, maxLocations: 3, maxSkus: 5000, maxMonthlyOrders: 2000 },
-  },
-  {
-    code: 'enterprise',
-    name: 'سازمانی سالانه',
-    priceRial: 79_000_000,
-    billingCycle: 'yearly',
-    trialDays: 14,
-    features: ['core', 'inventory', 'pos', 'accounting', 'network', 'reports', 'api'],
-    limits: { maxUsers: 200, maxLocations: 50, maxSkus: 100000, maxMonthlyOrders: 100000 },
-  },
-];
+export { DEFAULT_PLANS };
 
 async function main(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;
@@ -59,18 +20,12 @@ async function main(): Promise<void> {
   }
   const db = createDb({ databaseUrl });
   try {
-    const planRepository = new KyselyPlanRepository(db);
-    for (const plan of DEFAULT_PLANS) {
-      const existing = await planRepository.findByCode(plan.code);
-      if (existing !== null) {
-        console.log(`skip (exists): ${plan.code}`);
-        continue;
-      }
-      await createPlanUseCase(
-        { planRepository, idGenerator: uuidGenerator, clock: systemClock },
-        plan,
-      );
-      console.log(`created: ${plan.code}`);
+    const result = await seedDefaultPlans(new KyselyPlanRepository(db));
+    for (const code of result.created) {
+      console.log(`created: ${code}`);
+    }
+    for (const code of result.skipped) {
+      console.log(`skip (exists): ${code}`);
     }
   } finally {
     await destroyDb(db);
