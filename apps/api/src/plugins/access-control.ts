@@ -43,7 +43,7 @@ export interface AccessControlOptions {
 }
 
 /** مسیرهایی که بررسی سازمان/نقش ندارند (خودشان هویت را مدیریت می‌کنند). */
-const EXEMPT_PREFIXES: readonly string[] = ['/admin', '/auth', '/me', '/invitations', '/healthz', '/readyz'];
+const EXEMPT_PREFIXES: readonly string[] = ['/auth', '/me', '/invitations', '/healthz', '/readyz'];
 const EXEMPT_EXACT: readonly string[] = ['/'];
 
 function pathOf(url: string): string {
@@ -162,6 +162,10 @@ export function registerAccessControl(app: FastifyInstance, options: AccessContr
   app.addHook('preHandler', async (request: FastifyRequest, reply: FastifyReply) => {
     request.membership = null;
     if (request.method === 'OPTIONS') {
+      return;
+    }
+    // درخواست ادمین پلتفرم که auth-guard کلید معتبرش را تأیید کرده از عضویت سازمانی مستثناست.
+    if (request.platformAdmin === true) {
       return;
     }
     const path = pathOf(request.url);

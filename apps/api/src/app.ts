@@ -87,7 +87,11 @@ export async function buildApp(options: BuildAppOptions) {
   const userRepository = options.db !== undefined
     ? createKyselyUserRepository(options.db)
     : new InMemoryUserRepository();
-  registerAuthGuard(app, { jwtSecret: env.JWT_SECRET, userRepository });
+  registerAuthGuard(app, {
+    jwtSecret: env.JWT_SECRET,
+    userRepository,
+    ...(env.PLATFORM_ADMIN_KEY !== undefined ? { platformKey: env.PLATFORM_ADMIN_KEY } : {}),
+  });
 
   // کنترل دسترسی: عضویت فعال در سازمان + مجوز نقش (RBAC) برای هر مسیر سازمانی.
   const membershipRepository: MembershipRepository =

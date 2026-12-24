@@ -12,6 +12,7 @@
  * محافظت‌شده است تا فراموشی باعث باز شدن دسترسی نشود.
  */
 
+import { timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { verifyAccessToken } from '../contexts/identity/domain/jwt.js';
 import type { UserRepository } from '../contexts/identity/application/ports.js';
@@ -25,6 +26,8 @@ export interface AuthenticatedUser {
 declare module 'fastify' {
   interface FastifyRequest {
     user: AuthenticatedUser | null;
+    /** فقط وقتی true است که x-platform-key معتبر ارائه شده باشد (مسیرهای /admin). */
+    platformAdmin: boolean;
   }
 }
 
@@ -74,16 +77,35 @@ function unauthorized(message: string): { error: { code: string; message: string
 export interface AuthGuardOptions {
   jwtSecret: string;
   userRepository?: UserRepository;
+  /** کلید ادمین پلتفرم؛ فقط برای اعتبارسنجی مسیرهای /admin با x-platform-key. */
+  platformKey?: string;
 }
 
 /** ثبت hook احراز هویت روی نمونه Fastify. */
 export function registerAuthGuard(app: FastifyInstance, options: AuthGuardOptions): void {
   app.addHook('preHandler', async (request: FastifyRequest, reply) => {
     request.user = null;
+    request.platformAdmin = false;
 
     // preflight CORS و مسیرهای عمومی بدون توکن.
-    if (request.method === 'OPTIONS' || isPublicPath(request.url) || isPlatformKeyPath(request.url)) {
+    if (request.method === 'OPTIONS' || isPublicPath(request.url)) {
       return;
+    }
+    // مسیرهای /admin فقط با کلید معتبر پلتفرم از JWT مستثنا می‌شوند؛ در غیر این صورت
+    // جریان عادی JWT/عضویت ادامه می‌یابد (تیکت‌های پشتیبانی متعلق به سازمان با JWT).
+    if (isPlatformKeyPath(request.url)) {
+      const provided = request.headers['x-platform-key'];
+      const expected = options.platformKey;
+      if (
+        typeof provided === 'string' &&
+        expected !== undefined &&
+        expected.length > 0 &&
+        provided.length === expected.length &&
+        timingSafeEqual(Buffer.from(provided, 'utf8'), Buffer.from(expected, 'utf8'))
+      ) {
+        request.platformAdmin = true;
+        return;
+      }
     }
 
     const header = request.headers.authorization;
