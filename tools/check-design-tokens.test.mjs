@@ -12,6 +12,6 @@ test('accepts semantic CSS custom properties and token definitions with var()', 
 });
 
 test('exempts only the meta theme-color declaration in index.html', () => {
-  assert.deepEqual(findColorViolations('<meta name="theme-color" content="#b8860b">'), []);
-  assert.equal(findColorViolations('<div style="color:#b8860b"></div>').length, 1);
+  assert.deepEqual(findColorViolations('<meta name="theme-color" content="#735c00">'), []);
+  assert.equal(findColorViolations('<div style="color:#735c00"></div>').length, 1);
 });

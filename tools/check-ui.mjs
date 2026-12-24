@@ -382,7 +382,14 @@ async function main() {
   const routes = onlyApp ? ROUTES.filter((r) => r.app === onlyApp) : ROUTES;
   if (ROUTES.length !== 60) throw new Error(`expected 60 routes, got ${ROUTES.length}`);
 
-  const browser = await chromium.launch();
+  let browser;
+  try {
+    browser = await chromium.launch();
+  } catch (err) {
+    const fallback = process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : null);
+    if (!fallback) throw err;
+    browser = await chromium.launch({ executablePath: fallback, args: ['--no-sandbox'] });
+  }
   const servers = new Map();
   for (const app of new Set(routes.map((r) => r.app))) servers.set(app, await serve(app));
 

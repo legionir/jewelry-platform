@@ -15,40 +15,52 @@
    * -------------------------------------------------------------------- */
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
-  --color-surface-sunken: #f5f6f8;
-  --color-on-surface: #1a1d21;
-  --color-on-surface-muted: #5b6472;
+  --color-background: #fff8f0;
+  --color-surface-sunken: #fbf3e5;
+  --color-on-surface: #1a1a1a;
+  --color-on-surface-muted: #4d4635;
 
-  --color-primary: #b8860b;
-  --color-primary-strong: #9a6f08;
+  --color-primary: #735c00;
+  --color-primary-strong: #554300;
   --color-on-primary: #ffffff;
-  --color-primary-soft: #fdf3dc;
+  --color-primary-soft: #fbf6e8;
+  --color-primary-container: #d4af37;
+  --color-on-primary-container: #554300;
 
-  --color-secondary: #2f6f6a;
-  --color-secondary-strong: #245753;
+  --color-secondary: #5f5e5e;
+  --color-secondary-strong: #474746;
   --color-on-secondary: #ffffff;
-  --color-secondary-soft: #e2f0ee;
+  --color-secondary-soft: #e2dfde;
 
-  --color-info: #2563eb;
+  --color-tertiary: #415ba4;
+  --color-tertiary-soft: #dbe1ff;
+  --color-on-tertiary-soft: #254188;
+
+  --color-info: #1d4ed8;
   --color-on-info: #ffffff;
-  --color-info-soft: #eef2ff;
+  --color-info-soft: #e8eeff;
+  --color-on-info-soft: #1e3a8a;
 
-  --color-success: #1f7a3d;
+  --color-success: #166534;
   --color-on-success: #ffffff;
-  --color-success-soft: #e3f4e9;
+  --color-success-soft: #e8f5ec;
+  --color-on-success-soft: #14532d;
 
-  --color-warning: #b26a00;
+  --color-warning: #8a5300;
   --color-on-warning: #ffffff;
-  --color-warning-soft: #fdf0dc;
+  --color-warning-soft: #fdf1dd;
+  --color-on-warning-soft: #5c3b00;
 
-  --color-danger: #c0392b;
+  --color-danger: #ba1a1a;
   --color-on-danger: #ffffff;
-  --color-danger-soft: #fbe7e4;
+  --color-danger-soft: #ffdad6;
+  --color-on-danger-soft: #93000a;
 
-  --color-border: #dfe3e8;
-  --color-border-strong: #c3cad3;
-  --color-muted: #8a929e;
+  --color-border: #e7dfce;
+  --color-border-strong: #d0c5af;
+  --color-muted: #666666;
   --color-overlay: rgb(0 0 0 / 0.45);
+  --color-overlay-subtle: rgb(0 0 0 / 0.06);
 
   /* ----------------------------------------------------------------------
    * Typography — Persian first (Vazirmatn with graceful fallbacks)
@@ -64,8 +76,8 @@
   --font-size-lg: 1.125rem;  /* 18px */
   --font-size-xl: 1.25rem;   /* 20px */
   --font-size-2xl: 1.5rem;   /* 24px */
-  --font-size-3xl: 1.875rem; /* 30px */
-  --font-size-4xl: 2.25rem;  /* 36px */
+  --font-size-3xl: 2rem;     /* 32px — DESIGN.md headline-lg */
+  --font-size-4xl: 2.5rem;   /* 40px */
 
   --line-height-none: 1;
   --line-height-tight: 1.3;
@@ -106,20 +118,21 @@
    * Radius
    * -------------------------------------------------------------------- */
   --radius-none: 0;
-  --radius-sm: 0.25rem;  /* 4px  */
-  --radius-md: 0.5rem;   /* 8px  */
-  --radius-lg: 0.75rem;  /* 12px */
-  --radius-xl: 1rem;     /* 16px */
-  --radius-2xl: 1.5rem;  /* 24px */
+  --radius-sm: 0.25rem;  /* 4px  — DESIGN.md sm/DEFAULT */
+  --radius-md: 0.375rem; /* 6px  — DESIGN.md md */
+  --radius-lg: 0.5rem;   /* 8px  — DESIGN.md lg */
+  --radius-xl: 0.75rem;  /* 12px — DESIGN.md xl */
+  --radius-2xl: 1rem;    /* 16px — overlays only */
   --radius-full: 9999px;
 
   /* ----------------------------------------------------------------------
    * Shadow (elevation)
    * -------------------------------------------------------------------- */
   --shadow-none: none;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
-  --shadow-md: 0 4px 6px rgb(0 0 0 / 0.06), 0 10px 15px rgb(0 0 0 / 0.08);
-  --shadow-lg: 0 10px 15px rgb(0 0 0 / 0.08), 0 24px 40px rgb(0 0 0 / 0.12);
+  --shadow-sm: 0 1px 2px rgb(60 45 10 / 0.05), 0 1px 3px rgb(60 45 10 / 0.07);
+  --shadow-md: 0 4px 8px rgb(60 45 10 / 0.06), 0 12px 24px rgb(60 45 10 / 0.08);
+  --shadow-lg: 0 12px 20px rgb(60 45 10 / 0.08), 0 28px 48px rgb(60 45 10 / 0.14);
+  --shadow-inset: inset 0 1px 2px rgb(60 45 10 / 0.06);
 
   /* ----------------------------------------------------------------------
    * Z-index layers
@@ -156,6 +169,7 @@
   --layout-grid-columns: 12;
   --layout-sidebar-width: 260px;
   --layout-header-height: 64px;
+  --touch-target-min: 2.75rem; /* 44px — minimum mobile touch target (D-78) */
 
   /* ----------------------------------------------------------------------
    * Borders & focus
@@ -172,42 +186,57 @@
  * Only semantic values are re-mapped; every other token is inherited.
  * ---------------------------------------------------------------------- */
 [data-theme="dark"] {
-  --color-surface: #14171b;
-  --color-surface-raised: #1c2026;
-  --color-surface-sunken: #0f1215;
-  --color-on-surface: #e8eaed;
-  --color-on-surface-muted: #a2abb7;
+  --color-surface: #1a1814;
+  --color-surface-raised: #24211b;
+  --color-background: #100e0b;
+  --color-surface-sunken: #14120e;
+  --color-on-surface: #f2ede2;
+  --color-on-surface-muted: #cbbfa6;
 
-  --color-primary: #e0b23c;
-  --color-primary-strong: #f0c65a;
-  --color-on-primary: #1a1405;
-  --color-primary-soft: #2e2610;
+  --color-primary: #e9c349;
+  --color-primary-strong: #ffe088;
+  --color-on-primary: #241a00;
+  --color-primary-soft: #2c2512;
+  --color-primary-container: #d4af37;
+  --color-on-primary-container: #241a00;
 
-  --color-secondary: #5fb3ac;
-  --color-secondary-strong: #7fcbc4;
-  --color-on-secondary: #08201e;
-  --color-secondary-soft: #12302d;
+  --color-secondary: #c8c6c5;
+  --color-secondary-strong: #e5e2e1;
+  --color-on-secondary: #1c1b1b;
+  --color-secondary-soft: #333130;
 
-  --color-success: #4caf6e;
-  --color-on-success: #06210f;
-  --color-success-soft: #14301e;
+  --color-tertiary: #b4c5ff;
+  --color-tertiary-soft: #1c2748;
+  --color-on-tertiary-soft: #dbe1ff;
 
-  --color-warning: #e0a23c;
-  --color-on-warning: #241705;
-  --color-warning-soft: #2f2410;
+  --color-info: #97b0ff;
+  --color-on-info: #0b1c3d;
+  --color-info-soft: #1c2748;
+  --color-on-info-soft: #dbe6ff;
 
-  --color-danger: #ef6b5c;
-  --color-on-danger: #2a0a06;
-  --color-danger-soft: #33150f;
+  --color-success: #6fcf8e;
+  --color-on-success: #0f2b18;
+  --color-success-soft: #14261a;
+  --color-on-success-soft: #b7f0c8;
 
-  --color-border: #2c323a;
-  --color-border-strong: #3d454f;
-  --color-muted: #7d8794;
-  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-warning: #f2c14e;
+  --color-on-warning: #2b1f05;
+  --color-warning-soft: #3a2d10;
+  --color-on-warning-soft: #ffe0a3;
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.45);
-  --shadow-md: 0 4px 6px rgb(0 0 0 / 0.4), 0 10px 15px rgb(0 0 0 / 0.45);
-  --shadow-lg: 0 10px 15px rgb(0 0 0 / 0.45), 0 24px 40px rgb(0 0 0 / 0.6);
+  --color-danger: #ffb4ab;
+  --color-on-danger: #40100c;
+  --color-danger-soft: #3a1210;
+  --color-on-danger-soft: #ffdad6;
+
+  --color-border: #3a352b;
+  --color-border-strong: #564f40;
+  --color-muted: #a89e8a;
+  --color-overlay: rgb(6 4 1 / 0.65);
+
+  --shadow-sm: 0 1px 2px rgb(8 6 2 / 0.4), 0 1px 3px rgb(8 6 2 / 0.5);
+  --shadow-md: 0 4px 6px rgb(8 6 2 / 0.4), 0 10px 15px rgb(8 6 2 / 0.5);
+  --shadow-lg: 0 10px 15px rgb(8 6 2 / 0.5), 0 24px 40px rgb(6 4 1 / 0.65);
 
   --focus-ring-color: var(--color-primary);
 }
@@ -215,42 +244,59 @@
 /* Respect OS-level preference when no explicit theme is set. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
-    --color-surface: #14171b;
-    --color-surface-raised: #1c2026;
-    --color-surface-sunken: #0f1215;
-    --color-on-surface: #e8eaed;
-    --color-on-surface-muted: #a2abb7;
+      --color-surface: #1a1814;
+      --color-surface-raised: #24211b;
+      --color-background: #100e0b;
+      --color-surface-sunken: #14120e;
+      --color-on-surface: #f2ede2;
+      --color-on-surface-muted: #cbbfa6;
 
-    --color-primary: #e0b23c;
-    --color-primary-strong: #f0c65a;
-    --color-on-primary: #1a1405;
-    --color-primary-soft: #2e2610;
+      --color-primary: #e9c349;
+      --color-primary-strong: #ffe088;
+      --color-on-primary: #241a00;
+      --color-primary-soft: #2c2512;
+      --color-primary-container: #d4af37;
+      --color-on-primary-container: #241a00;
 
-    --color-secondary: #5fb3ac;
-    --color-secondary-strong: #7fcbc4;
-    --color-on-secondary: #08201e;
-    --color-secondary-soft: #12302d;
+      --color-secondary: #c8c6c5;
+      --color-secondary-strong: #e5e2e1;
+      --color-on-secondary: #1c1b1b;
+      --color-secondary-soft: #333130;
 
-    --color-success: #4caf6e;
-    --color-on-success: #06210f;
-    --color-success-soft: #14301e;
+      --color-tertiary: #b4c5ff;
+      --color-tertiary-soft: #1c2748;
+      --color-on-tertiary-soft: #dbe1ff;
 
-    --color-warning: #e0a23c;
-    --color-on-warning: #241705;
-    --color-warning-soft: #2f2410;
+      --color-info: #97b0ff;
+      --color-on-info: #0b1c3d;
+      --color-info-soft: #1c2748;
+      --color-on-info-soft: #dbe6ff;
 
-    --color-danger: #ef6b5c;
-    --color-on-danger: #2a0a06;
-    --color-danger-soft: #33150f;
+      --color-success: #6fcf8e;
+      --color-on-success: #0f2b18;
+      --color-success-soft: #14261a;
+      --color-on-success-soft: #b7f0c8;
 
-    --color-border: #2c323a;
-    --color-border-strong: #3d454f;
-    --color-muted: #7d8794;
-    --color-overlay: rgb(0 0 0 / 0.6);
+      --color-warning: #f2c14e;
+      --color-on-warning: #2b1f05;
+      --color-warning-soft: #3a2d10;
+      --color-on-warning-soft: #ffe0a3;
 
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.45);
-    --shadow-md: 0 4px 6px rgb(0 0 0 / 0.4), 0 10px 15px rgb(0 0 0 / 0.45);
-    --shadow-lg: 0 10px 15px rgb(0 0 0 / 0.45), 0 24px 40px rgb(0 0 0 / 0.6);
+      --color-danger: #ffb4ab;
+      --color-on-danger: #40100c;
+      --color-danger-soft: #3a1210;
+      --color-on-danger-soft: #ffdad6;
+
+      --color-border: #3a352b;
+      --color-border-strong: #564f40;
+      --color-muted: #a89e8a;
+      --color-overlay: rgb(6 4 1 / 0.65);
+
+      --shadow-sm: 0 1px 2px rgb(8 6 2 / 0.4), 0 1px 3px rgb(8 6 2 / 0.5);
+      --shadow-md: 0 4px 6px rgb(8 6 2 / 0.4), 0 10px 15px rgb(8 6 2 / 0.5);
+      --shadow-lg: 0 10px 15px rgb(8 6 2 / 0.5), 0 24px 40px rgb(6 4 1 / 0.65);
+
+      --focus-ring-color: var(--color-primary);
   }
 }
 
