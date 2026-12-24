@@ -566,8 +566,8 @@
 - **D-78 (موبایل + گیت):** توکن `--touch-target-min: 2.75rem` (۴۴px)؛ قواعد `@media` در `app-theme.scss` و شش `app-shell` برای `min-block-size/min-inline-size` دکمه‌ها، فیلدها، لینک‌های سایدبار و دکمهٔ منو؛ wrap شدن سرصفحه/اکشن‌ها و `minmax(min(100%,240px),1fr)` در گریدها و `min-inline-size:0` برای مهار سرریز افقی (بدون clip سراسری). `tools/check-ui.mjs` + `pnpm check:ui`: ۶۰ مسیر × ۳ ویوپورت = **۱۸۰/۱۸۰** با فیکسچرهای واقعی `{items,total}` / `{data:[…],total}` / `{data:{items,total}}` / `{data}`، بررسی aria-label برای `jip-select`، هدف لمسی ≥۴۴px در ۳۹۰px، عدم سرریز افقی، یک `<h1>` و شکست روی هر API بی‌فیکسچر/خطای کنسول.
 - **مصنوعات:** ۱۲۰ اسکرین‌شات PNG در `docs/audit/ui-screenshots/<app>/<desktop|mobile>/<page>.png` (۶۰×۱۴۴۰×۹۰۰ + ۶۰×۳۹۰×۸۴۴، ۶ اپ) + `docs/audit/ui-screenshots/README.md` + `docs/audit/ui-audit-report.json` (۱۸۰ بررسی، ۱۲۰ اسکرین‌شات).
 - **CI:** `ui-smoke` به «UI/UX audit gate» تبدیل شد: Chromium، بیلد هر شش اپ، `pnpm check:responsive`، `pnpm check:ui`؛ `tools/check-ui.test.mjs` (۵ تست) و `tools/ci-contract.test.mjs` قرارداد را assert می‌کنند.
-- **راستی‌آزمایی محلی:** `check:ui` ۱۸۰/۱۸۰؛ `test:tools` ۴۷/۴۷؛ `pnpm test` ۷۴۳ تست در ۱۱۱ فایل؛ lint ۰ خطا/۴۳ هشدار؛ typecheck و همهٔ `check:*` سبز؛ `ng build` هر شش اپ موفق. تأیید زندهٔ CI روی commit نهایی `master` در خلاصهٔ نهایی/commit اسناد ثبت می‌شود.
-- **وضعیت UI/UX:** ✅ کد + تست + CI (پس از تأیید زندهٔ workflowها)؛ بازدید بصری/کیبورد انسانی ⛔ عملیاتی.
+- **راستی‌آزمایی محلی:** `check:ui` ۱۸۰/۱۸۰؛ `test:tools` ۴۷/۴۷؛ `pnpm test` ۷۴۳ تست در ۱۱۱ فایل؛ lint ۰ خطا/۴۳ هشدار؛ typecheck و همهٔ `check:*` سبز؛ `ng build` هر شش اپ موفق. تأیید زندهٔ CI روی `ef8e96b` (روی `master`): هر پنج ورک‌فلو success — CI `51673549403`، Redis `51673549272`، Migrations `51673549252`، RLS `51673549239`، Security `51673549209`؛ در job `ui-smoke` لاگ CI «check:ui 180/180 passed» ثبت شد و بیلد هر شش اپ سبز بود.
+- **وضعیت UI/UX:** ✅ کد + تست + CI سبز روی همان SHA (`ef8e96b`)؛ بازدید بصری/کیبورد انسانی ⛔ عملیاتی.
 
 ## جمع‌بندی پایانی ممیزی — ۲۰۲۶-۱۲-۲۵
 - **۴۲ ✅ / ۱ 🟡 (۲.۱: جریان سفارش مصرف‌کننده، نیازمند تصمیم/بازبینی انسانی) / ۰ ⬜ و ۰ در حال انجام.**
