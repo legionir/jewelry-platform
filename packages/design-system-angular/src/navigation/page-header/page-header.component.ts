@@ -18,5 +18,6 @@ export class PageHeaderComponent {
   readonly dir = input<'ltr' | 'rtl'>('rtl');
   readonly title = input<string>('');
   readonly subtitle = input<string>('');
-  readonly level = input<1 | 2>(2);
+  /** سطح پیش‌فرض ۱ است تا هر صفحه دقیقاً یک <h1> داشته باشد (D-77). */
+  readonly level = input<1 | 2>(1);
 }

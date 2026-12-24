@@ -117,9 +117,9 @@ jobs:
         run: pnpm --filter @jip/design-system-showcase build
 
   ui-smoke:
-    name: Responsive UI smoke (Playwright, built retailer + platform-admin)
+    name: UI/UX audit gate (Playwright, 60 routes x 3 viewports, all six apps)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -141,17 +141,21 @@ jobs:
       - name: Install Chromium for Playwright
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Build smoke-tested apps
+      - name: Build all six apps
         run: |
           set -euo pipefail
-          for app in retailer-web platform-admin-web; do
+          for app in consumer-web keifi-web manufacturer-web platform-admin-web retailer-web wholesaler-web; do
             echo "::group::ng build $app"
             (cd "apps/$app" && ../../node_modules/.bin/ng build)
+            test -f "apps/$app/dist/$app/browser/index.html"
             echo "::endgroup::"
           done
 
       - name: Responsive overflow + mobile drawer check
         run: pnpm check:responsive
+
+      - name: UI/UX audit gate (60 routes x 3 viewports = 180 checks)
+        run: pnpm check:ui
 
   pg-rls:
     name: PostgreSQL integration tests as non-superuser (RLS enforced)

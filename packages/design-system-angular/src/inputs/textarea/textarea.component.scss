@@ -77,3 +77,6 @@
 [dir="rtl"] .jip-textarea-wrapper {
   text-align: start;
 }
+@media (max-width: 900px) {
+  .jip-textarea-field { min-block-size: var(--touch-target-min); }
+}

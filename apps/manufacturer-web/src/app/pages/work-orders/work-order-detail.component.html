@@ -2,17 +2,13 @@
   <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
   <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
 
+  <jip-page-header [level]="1" [title]="order()?.code ?? 'جزئیات دستور کار'">
+    <jip-badge *ngIf="order()" [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
+    <a routerLink="/work-orders" class="btn-link">بازگشت</a>
+    <jip-button *ngIf="order()?.status === 'draft'" variant="primary" [disabled]="working()" (clicked)="release()">انتشار دستور کار</jip-button>
+  </jip-page-header>
+
   <ng-container *ngIf="!loading() && order()">
-    <div class="page-header">
-      <div>
-        <h2>{{ order()!.code }}</h2>
-        <jip-badge [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
-      </div>
-      <div class="header-actions">
-        <a routerLink="/work-orders" class="btn-link">بازگشت</a>
-        <jip-button *ngIf="order()!.status === 'draft'" variant="primary" [disabled]="working()" (clicked)="release()">انتشار دستور کار</jip-button>
-      </div>
-    </div>
 
     <dl class="details">
       <div class="row"><dt>دستور تولید</dt><dd>{{ order()!.productionOrderId }}</dd></div>

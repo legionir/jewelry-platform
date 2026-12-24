@@ -32,7 +32,9 @@ jip-sidebar {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-6);
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: clip;
+  min-inline-size: 0;
   inline-size: 100%;
   max-inline-size: var(--layout-max-width);
   margin-inline: auto;
@@ -48,12 +50,16 @@ jip-sidebar {
   font-family: inherit;
   font-size: var(--font-size-sm);
   cursor: pointer;
+  min-block-size: var(--touch-target-min);
+  min-inline-size: var(--touch-target-min);
 }
 
 .shell-outlet {
   display: block;
   flex-shrink: 0;
   min-height: 40vh;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .shell-footer {
@@ -68,5 +74,11 @@ jip-sidebar {
 @media (max-width: 720px) {
   .shell-main {
     padding: var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .shell-main {
+    padding: var(--space-2) var(--space-3);
   }
 }

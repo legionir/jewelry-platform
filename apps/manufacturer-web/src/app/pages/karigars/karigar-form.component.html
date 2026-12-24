@@ -1,10 +1,9 @@
 <div class="page">
   <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
 
-  <div class="page-header">
-    <h2>ایجاد پروفایل استادکار</h2>
+  <jip-page-header [level]="1" title="ایجاد پروفایل استادکار">
     <a routerLink="/karigars" class="btn-link">بازگشت به لیست</a>
-  </div>
+  </jip-page-header>
 
   <form class="form" (submit)="onSubmit($event)">
     <jip-input label="کد" name="code" [value]="code()" (valueChange)="code.set($event)" required></jip-input>

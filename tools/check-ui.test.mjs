@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { APPS, ROUTES, SCREENSHOT_VIEWPORTS, STORAGE, TOUCH_TARGET_MIN_PX, VIEWPORTS, resolveFixture } from './check-ui.mjs';
+
+test('check:ui covers 60 routes across six apps x 3 viewports = 180 checks', () => {
+  assert.equal(ROUTES.length, 60);
+  assert.deepEqual(VIEWPORTS.map((v) => v.name), ['desktop', 'tablet', 'mobile']);
+  assert.equal(ROUTES.length * VIEWPORTS.length, 180);
+  assert.equal(ROUTES.length * SCREENSHOT_VIEWPORTS.length, 120);
+  const perApp = Object.fromEntries(APPS.map((a) => [a, ROUTES.filter((r) => r.app === a).length]));
+  assert.deepEqual(perApp, { 'consumer-web': 9, 'keifi-web': 6, 'manufacturer-web': 12, 'platform-admin-web': 13, 'retailer-web': 13, 'wholesaler-web': 7 });
+  for (const app of APPS) {
+    const pages = ROUTES.filter((r) => r.app === app).map((r) => r.page);
+    assert.equal(new Set(pages).size, pages.length, `${app} page names must be unique (used as screenshot filenames)`);
+    assert.ok(pages.every((p) => /^[a-z0-9-]+$/.test(p)), `${app} page names must be filename-safe`);
+    assert.ok(pages.includes('login'), `${app} login route is part of the audit`);
+  }
+  assert.equal(new Set(ROUTES.map((r) => `${r.app}:${r.path}`)).size, 60);
+});
+
+test('mobile touch targets use the 44px minimum token', () => {
+  assert.equal(TOUCH_TARGET_MIN_PX, 44);
+  const tokens = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  assert.match(tokens, /--touch-target-min:\s*2\.75rem/);
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.scripts['check:ui'], 'node tools/check-ui.mjs');
+});
+
+test('check:ui authenticates the fixture session through localStorage keys', () => {
+  for (const key of ['jip.accessToken', 'jip.refreshToken', 'jip.orgId', 'jip.role', 'jip.platformKey', 'jip.consumerKey']) {
+    assert.ok((STORAGE[key] ?? '').length >= 4, `missing ${key}`);
+  }
+  assert.equal(STORAGE['jip.role'], 'owner');
+});
+
+test('fixtures use the real API envelopes, not flat stubs', () => {
+  // {items,total}
+  const catalog = resolveFixture('GET', '/catalog/public');
+  assert.ok(Array.isArray(catalog.body.items) && catalog.body.items.length >= 2 && catalog.body.total === catalog.body.items.length);
+  assert.equal(catalog.body.data, undefined);
+  // keifi namespace uses {items,total}
+  const repairs = resolveFixture('GET', '/api/v1/keifi/repair-orders');
+  assert.ok(Array.isArray(repairs.body.items) && repairs.body.total === repairs.body.items.length);
+  // manufacturer list pages use {data:{items,total}} (karigars/work-orders/job-tickets)
+  for (const path of ['/karigars', '/work-orders', '/job-tickets']) {
+    const page = resolveFixture('GET', path);
+    assert.ok(Array.isArray(page.body.data.items) && page.body.data.total === page.body.data.items.length, path);
+  }
+  // manufacturer production orders use {data:[...],total}
+  const po = resolveFixture('GET', '/production-orders');
+  assert.ok(Array.isArray(po.body.data) && po.body.total === po.body.data.length);
+  const poDetail = resolveFixture('GET', '/production-orders/po-1');
+  assert.equal(poDetail.body.data.id, 'po-1');
+  // platform-admin uses {data:[...],total}, plans array, invoice data envelope
+  const tenants = resolveFixture('GET', '/admin/tenants');
+  assert.ok(Array.isArray(tenants.body.data) && tenants.body.total === tenants.body.data.length);
+  const audit = resolveFixture('GET', '/admin/audit');
+  assert.ok(audit.body.data.some((row) => row.action === 'tenant.suspended'));
+  assert.ok(Array.isArray(resolveFixture('GET', '/plans').body));
+  assert.equal(resolveFixture('GET', '/plans/plan-gold').body.code, 'GOLD');
+  assert.ok(Array.isArray(resolveFixture('GET', '/invoices').body));
+  // retailer POS + procurement envelopes
+  const pos = resolveFixture('GET', '/api/v1/keifi/pos/transactions');
+  assert.ok(Array.isArray(pos.body.items) && pos.body.total === pos.body.items.length);
+  const purchases = resolveFixture('GET', '/purchase-orders');
+  assert.ok(Array.isArray(purchases.body.data) && purchases.body.total === purchases.body.data.length);
+  const privateCatalog = resolveFixture('GET', '/catalog/private');
+  assert.ok(privateCatalog.body.items.some((entry) => entry.sku.id === 'sku-1'));
+  // wholesaler {data:[...]} + {data, total} list views
+  for (const path of ['/rfqs', '/quotations', '/purchase-orders', '/sales/shipments', '/change-requests']) {
+    const res = resolveFixture('GET', path);
+    assert.ok(Array.isArray(res.body.data) && res.body.data.length > 0, path);
+  }
+  // subscription snapshot consumed by the subscription banner in every app
+  const sub = resolveFixture('GET', '/organizations/org-demo/subscription');
+  assert.equal(sub.body.status, 'active');
+  // mutations and unknown endpoints are never silently faked
+  assert.equal(resolveFixture('POST', '/catalog/public'), null);
+  assert.equal(resolveFixture('GET', '/not-a-real-endpoint'), null);
+});
+
+test('ui-smoke CI job builds all six apps, runs the responsive gate and check:ui', () => {
+  const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const ui = ci.slice(ci.indexOf('  ui-smoke:'), ci.indexOf('  pg-rls:'));
+  assert.ok(ui.includes('for app in consumer-web keifi-web manufacturer-web platform-admin-web retailer-web wholesaler-web; do'));
+  assert.ok(ui.includes('pnpm check:responsive'));
+  assert.ok(ui.includes('pnpm check:ui'));
+  assert.ok(ui.includes('playwright install'));
+});

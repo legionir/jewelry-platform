@@ -3,6 +3,7 @@ import type { OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
+  PageHeaderComponent,
   ButtonComponent,
   InputComponent,
   SelectComponent,
@@ -20,7 +21,7 @@ import type { PublicCatalogView } from '../../core/catalog-public-api.service';
 @Component({
   selector: 'app-catalog-page',
   standalone: true,
-  imports: [ CommonModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent, FormRowComponent ],
+  imports: [ PageHeaderComponent, CommonModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent, FormRowComponent ],
   templateUrl: './catalog-page.component.html',
   host: { dir: 'rtl' },
 })

@@ -397,6 +397,52 @@ body.jip-app .photos-row { display: flex; flex-wrap: wrap; gap: var(--space-2); 
   body.jip-app .tbl tr:first-child th:first-child { border-start-start-radius: var(--radius-md); }
 }
 
+/* ---------- Mobile touch targets & overflow hardening (D-78) ---------- */
+@media (max-width: 900px) {
+  body.jip-app button,
+  body.jip-app [role="button"],
+  body.jip-app input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  body.jip-app select,
+  body.jip-app textarea,
+  body.jip-app .btn-primary,
+  body.jip-app .btn-outline,
+  body.jip-app .btn-cancel,
+  body.jip-app .btn-danger,
+  body.jip-app .btn-link,
+  body.jip-app .shell-menu-btn,
+  body.jip-app .jip-sidebar-link,
+  body.jip-app .jip-sidebar-group-btn,
+  body.jip-app .jip-sidebar-sub-link,
+  body.jip-app .jip-sidebar-toggle {
+    min-block-size: var(--touch-target-min);
+  }
+  body.jip-app button,
+  body.jip-app [role="button"],
+  body.jip-app .shell-menu-btn {
+    min-inline-size: var(--touch-target-min);
+  }
+  body.jip-app .page-header,
+  body.jip-app .header-actions,
+  body.jip-app .dash-actions,
+  body.jip-app .actions {
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+  body.jip-app .page,
+  body.jip-app .dash,
+  body.jip-app .reports {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  body.jip-app .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body.jip-app *,
   body.jip-app *::before,

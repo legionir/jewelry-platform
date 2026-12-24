@@ -158,6 +158,7 @@
   --layout-grid-columns: 12;
   --layout-sidebar-width: 260px;
   --layout-header-height: 64px;
+  --touch-target-min: 2.75rem; /* 44px — minimum mobile touch target (D-78) */
 
   /* ----------------------------------------------------------------------
    * Borders & focus

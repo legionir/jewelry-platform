@@ -1,8 +1,7 @@
 <div class="page">
-  <div class="page-header">
-    <h2>استادکاران و پیمانکاران</h2>
+  <jip-page-header [level]="1" title="استادکاران و پیمانکاران">
     <a *ngIf="perms.can(ProductionPermissions.karigarsManage)" routerLink="new" class="btn-link">استادکار جدید</a>
-  </div>
+  </jip-page-header>
 
   <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
   <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>

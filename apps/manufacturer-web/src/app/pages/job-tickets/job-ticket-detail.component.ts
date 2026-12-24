@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatDateJalali, formatNumber } from '@jip/formatting';
 import type { TableColumn } from '@jip/design-system-angular';
-import { BadgeComponent, ButtonComponent, AlertComponent, InputComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import { PageHeaderComponent, BadgeComponent, ButtonComponent, AlertComponent, InputComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { JobTicket } from '../../core/production-api.service';
 import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-labels';
@@ -11,7 +11,7 @@ import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-label
 @Component({
   selector: 'app-job-ticket-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, InputComponent, TableComponent, TableCellDirective],
+  imports: [PageHeaderComponent, CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, InputComponent, TableComponent, TableCellDirective],
   templateUrl: './job-ticket-detail.component.html',
 })
 export class JobTicketDetailComponent {

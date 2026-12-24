@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { BadgeComponent, ButtonComponent, AlertComponent, SelectComponent, InputComponent, TableComponent } from '@jip/design-system-angular';
+import { PageHeaderComponent, BadgeComponent, ButtonComponent, AlertComponent, SelectComponent, InputComponent, TableComponent } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { KarigarProfile, OperationType, RateUnit } from '../../core/production-api.service';
 import { KARIGAR_TYPE_LABEL, OPERATION_TYPE_OPTIONS, RATE_UNIT_OPTIONS, OPERATION_TYPE_LABEL } from '../status-labels';
@@ -10,7 +10,7 @@ import { KARIGAR_TYPE_LABEL, OPERATION_TYPE_OPTIONS, RATE_UNIT_OPTIONS, OPERATIO
 @Component({
   selector: 'app-karigar-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, SelectComponent, InputComponent, TableComponent],
+  imports: [PageHeaderComponent, CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, SelectComponent, InputComponent, TableComponent],
   templateUrl: './karigar-detail.component.html',
 })
 export class KarigarDetailComponent {

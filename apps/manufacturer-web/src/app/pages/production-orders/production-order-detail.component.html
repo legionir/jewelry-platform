@@ -6,23 +6,19 @@
     <div class="loading">در حال بارگذاری...</div>
   }
 
+  <jip-page-header [level]="1" [title]="order()?.code ?? 'جزئیات دستور تولید'">
+    <jip-badge *ngIf="order()" [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
+    <a routerLink="/production-orders" class="btn-link">بازگشت</a>
+    @if (order()?.status === 'draft') {
+      <jip-button
+        variant="primary"
+        [disabled]="releasing()"
+        (clicked)="release()"
+      >{{ releasing() ? 'در حال انتشار...' : 'انتشار دستور' }}</jip-button>
+    }
+  </jip-page-header>
+
   @if (!loading() && order()) {
-    <div class="page-header">
-      <div>
-        <h2>{{ order()!.code }}</h2>
-        <jip-badge [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
-      </div>
-      <div class="header-actions">
-        <a routerLink="/production-orders" class="btn-link">بازگشت</a>
-        @if (order()!.status === 'draft') {
-          <jip-button
-            variant="primary"
-            [disabled]="releasing()"
-            (clicked)="release()"
-          >{{ releasing() ? 'در حال انتشار...' : 'انتشار دستور' }}</jip-button>
-        }
-      </div>
-    </div>
 
     <dl class="details">
       <div class="row"><dt>محصول</dt><dd>{{ order()!.productId }}</dd></div>

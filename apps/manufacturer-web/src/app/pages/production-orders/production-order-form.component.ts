@@ -1,14 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { InputComponent, SelectComponent, ButtonComponent, AlertComponent, TextareaComponent, ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import { PageHeaderComponent, InputComponent, SelectComponent, ButtonComponent, AlertComponent, TextareaComponent, ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import { PRODUCTION_PRIORITY_LABEL } from '../status-labels';
 
 @Component({
   selector: 'app-production-order-form',
   standalone: true,
-  imports: [CommonModule, RouterLink, InputComponent, SelectComponent, ButtonComponent, AlertComponent, TextareaComponent, ConfirmDialogComponent],
+  imports: [PageHeaderComponent, CommonModule, RouterLink, InputComponent, SelectComponent, ButtonComponent, AlertComponent, TextareaComponent, ConfirmDialogComponent],
   templateUrl: './production-order-form.component.html',
 })
 export class ProductionOrderFormComponent {

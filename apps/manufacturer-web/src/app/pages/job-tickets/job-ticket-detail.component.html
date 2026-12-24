@@ -2,16 +2,12 @@
   <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
   <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
 
+  <jip-page-header [level]="1" [title]="ticket()?.code ?? 'جزئیات Job Ticket'">
+    <jip-badge *ngIf="ticket()" [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
+    <a routerLink="/job-tickets" class="btn-link">بازگشت</a>
+  </jip-page-header>
+
   <ng-container *ngIf="!loading() && ticket()">
-    <div class="page-header">
-      <div>
-        <h2>{{ ticket()!.code }}</h2>
-        <jip-badge [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
-      </div>
-      <div class="header-actions">
-        <a routerLink="/job-tickets" class="btn-link">بازگشت</a>
-      </div>
-    </div>
 
     <dl class="details">
       <div class="row"><dt>دستور کار</dt><dd>{{ ticket()!.workOrderId }}</dd></div>

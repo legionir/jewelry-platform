@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, inject, signal, computed } from '@angular/core';
 import { RouterModule, ActivatedRoute, RouterLink } from '@angular/router';
 import { formatDateJalali, formatNumber } from '@jip/formatting';
-import { BadgeComponent, ButtonComponent, AlertComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
+import { PageHeaderComponent, BadgeComponent, ButtonComponent, AlertComponent, FileUploadComponent, ToastService } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { ProductionOrder, StoredFileMeta } from '../../core/production-api.service';
 import { PRODUCTION_ORDER_STATUS_LABEL, productionOrderStatusVariant, PRODUCTION_PRIORITY_LABEL } from '../status-labels';
@@ -9,7 +9,7 @@ import { PRODUCTION_ORDER_STATUS_LABEL, productionOrderStatusVariant, PRODUCTION
 @Component({
   selector: 'app-production-order-detail',
   standalone: true,
-  imports: [RouterModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, FileUploadComponent],
+  imports: [PageHeaderComponent, RouterModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, FileUploadComponent],
   templateUrl: './production-order-detail.component.html',
   host: { dir: 'rtl' },
 })

@@ -1,7 +1,5 @@
 <div class="page">
-  <div class="page-header">
-    <h2>Job Ticketها</h2>
-  </div>
+  <jip-page-header [level]="1" title="Job Ticketها"></jip-page-header>
 
   <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
   <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>

@@ -5,6 +5,7 @@ import {
   ButtonComponent,
   CardComponent,
   GridComponent,
+  PageHeaderComponent,
   SkeletonComponent,
   SpinnerComponent,
   TableComponent,
@@ -24,7 +25,7 @@ type TenantRow = {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, GridComponent, SkeletonComponent, SpinnerComponent, TableComponent, TextComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, GridComponent, PageHeaderComponent, SkeletonComponent, SpinnerComponent, TableComponent, TextComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   host: { dir: 'rtl' },

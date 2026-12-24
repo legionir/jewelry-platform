@@ -85,3 +85,6 @@
     align-items: center;
   }
 }
+@media (max-width: 900px) {
+  button.jip-icon-button { min-inline-size: var(--touch-target-min); min-block-size: var(--touch-target-min); }
+}

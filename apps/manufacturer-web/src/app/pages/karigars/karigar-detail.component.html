@@ -2,15 +2,12 @@
   <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
   <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
 
+  <jip-page-header [level]="1" [title]="karigar()?.name ?? 'جزئیات استادکار'" [subtitle]="karigar() ? karigar()!.code + ' — ' + typeLabel() : ''">
+    <jip-badge *ngIf="karigar() && !karigar()!.active" variant="danger" label="غیرفعال"></jip-badge>
+    <a routerLink="/karigars" class="btn-link">بازگشت</a>
+  </jip-page-header>
+
   <ng-container *ngIf="!loading() && karigar()">
-    <div class="page-header">
-      <div>
-        <h2>{{ karigar()!.name }}</h2>
-        <span class="subtitle">{{ karigar()!.code }} — {{ typeLabel() }}</span>
-        <jip-badge *ngIf="!karigar()!.active" variant="danger" label="غیرفعال"></jip-badge>
-      </div>
-      <a routerLink="/karigars" class="btn-link">بازگشت</a>
-    </div>
 
     <dl class="details">
       <div class="row"><dt>تلفن</dt><dd>{{ karigar()!.phone ?? '—' }}</dd></div>

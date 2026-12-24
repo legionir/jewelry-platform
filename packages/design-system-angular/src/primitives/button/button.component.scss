@@ -88,3 +88,6 @@
     border-radius: var(--radius-lg);
   }
 }
+@media (max-width: 900px) {
+  button.jip-button { min-block-size: var(--touch-target-min); }
+}

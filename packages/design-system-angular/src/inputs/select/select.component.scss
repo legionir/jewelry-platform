@@ -78,3 +78,6 @@
   inset-inline-end: auto;
   inset-inline-start: var(--space-3);
 }
+@media (max-width: 900px) {
+  .jip-select-field { min-block-size: var(--touch-target-min); }
+}

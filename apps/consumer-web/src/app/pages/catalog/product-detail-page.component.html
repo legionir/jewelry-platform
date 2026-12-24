@@ -2,6 +2,7 @@
   <jip-surface>
     <jip-stack direction="column" gap="4">
       <a routerLink="/catalog">← بازگشت به کاتالوگ</a>
+      <jip-page-header [level]="1" [title]="item()?.name ?? 'جزئیات محصول'"></jip-page-header>
 
       @if (error()) {
         <jip-alert variant="danger">{{ error() }}</jip-alert>
@@ -12,7 +13,6 @@
       }
 
       @if (item(); as it) {
-        <jip-text variant="heading">{{ it.name }}</jip-text>
         <jip-text variant="body">SKU: {{ it.sku }}</jip-text>
         @if (images().length > 0) {
           <div class="gallery">

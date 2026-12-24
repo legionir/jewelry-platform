@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { TableComponent, AlertComponent, SelectComponent } from '@jip/design-system-angular';
+import { PageHeaderComponent, TableComponent, AlertComponent, SelectComponent } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { JobTicket } from '../../core/production-api.service';
 import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-labels';
@@ -10,7 +10,7 @@ import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-label
 @Component({
   selector: 'app-job-tickets-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, TableComponent, AlertComponent, SelectComponent],
+  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, AlertComponent, SelectComponent],
   templateUrl: './job-tickets-list.component.html',
 })
 export class JobTicketsListComponent {

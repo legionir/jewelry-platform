@@ -157,3 +157,10 @@
 .jip-sidebar--drawer.jip-sidebar--drawer-open {
   transform: none;
 }
+
+@media (max-width: 900px) {
+  .jip-sidebar-toggle { width: var(--touch-target-min); height: var(--touch-target-min); }
+  .jip-sidebar-link,
+  .jip-sidebar-group-btn,
+  .jip-sidebar-sub-link { min-block-size: var(--touch-target-min); }
+}

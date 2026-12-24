@@ -105,3 +105,6 @@
   margin-inline-end: 0;
   margin-inline-start: var(--space-1);
 }
+@media (max-width: 900px) {
+  .jip-input-field { min-block-size: var(--touch-target-min); }
+}

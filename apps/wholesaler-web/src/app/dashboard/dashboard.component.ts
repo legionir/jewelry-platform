@@ -6,6 +6,7 @@ import {
   ButtonComponent,
   CardComponent,
   GridComponent,
+  PageHeaderComponent,
   SkeletonComponent,
   SpinnerComponent,
   TableComponent,
@@ -18,7 +19,7 @@ const RFQ_STATUS_FA: Record<string, string> = { draft: 'پیش‌نویس', subm
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, GridComponent, SkeletonComponent, SpinnerComponent, TableComponent, TextComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, GridComponent, PageHeaderComponent, SkeletonComponent, SpinnerComponent, TableComponent, TextComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   host: { dir: 'rtl' },

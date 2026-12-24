@@ -207,3 +207,11 @@
     flex-shrink: 0;
   }
 }
+
+@media (max-width: 900px) {
+  .jip-navbar-icon-btn,
+  .jip-navbar-logout {
+    min-inline-size: var(--touch-target-min);
+    min-block-size: var(--touch-target-min);
+  }
+}

@@ -1,8 +1,5 @@
 <section class="reports" dir="rtl">
-  <header class="reports-head">
-    <jip-text variant="heading">گزارش درآمد پلتفرم</jip-text>
-    <jip-text variant="body" [muted]="true">MRR، ARR، دریافتی، طلب باز و تفکیک وضعیت اشتراک‌ها</jip-text>
-  </header>
+  <jip-page-header [level]="1" title="گزارش درآمد پلتفرم" subtitle="MRR، ARR، دریافتی، طلب باز و تفکیک وضعیت اشتراک‌ها"></jip-page-header>
 
   <form class="reports-filter" (submit)="$event.preventDefault(); load()">
     <jip-input label="از تاریخ" type="date" name="from" [value]="from()" (valueChange)="setFrom($event)"></jip-input>

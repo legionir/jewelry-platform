@@ -74,10 +74,11 @@ test('ui-smoke and security-gates jobs exercise the browser and security tooling
   const ci = read('ci.yml');
   const ui = ci.slice(ci.indexOf('  ui-smoke:'), ci.indexOf('  pg-rls:'));
   assert.ok(ui.includes('pnpm check:responsive'));
+  assert.ok(ui.includes('pnpm check:ui'));
   assert.ok(ui.includes('playwright install'));
   const smoke = ui.match(/for app in ([^;]+); do/);
   assert.ok(smoke, 'ui-smoke must build its smoke-tested apps');
-  assert.deepEqual(smoke[1].trim().split(/\s+/).sort(), ['platform-admin-web', 'retailer-web']);
+  assert.deepEqual(smoke[1].trim().split(/\s+/).sort(), ['consumer-web', 'keifi-web', 'manufacturer-web', 'platform-admin-web', 'retailer-web', 'wholesaler-web']);
   assert.ok(ui.includes('(cd "apps/$app" && ../../node_modules/.bin/ng build)'));
   const sec = read('security-gates.yml');
   for (const cmd of ['node tools/secret-scan.mjs --self-test', 'pnpm check:secrets', 'node tools/audit-gate.mjs --self-test', 'pnpm check:audit']) {

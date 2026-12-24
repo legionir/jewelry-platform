@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import type { OnInit } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { PageHeaderComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import { ConsumerOrdersApiService } from '../../core/consumer-orders-api.service';
 import type { ConsumerOrder } from '../../core/consumer-orders-api.service';
 
@@ -15,10 +15,10 @@ const STATUS_LABELS: Record<ConsumerOrder['status'], string> = {
 @Component({
   selector: 'app-orders-page',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, DatePipe, EmptyStateComponent, LoadingStateComponent ],
+  imports: [ AlertComponent, ButtonComponent, CardComponent, DatePipe, EmptyStateComponent, LoadingStateComponent, PageHeaderComponent ],
   template: `
     <section class="page" dir="rtl">
-      <header class="page-header"><div><h2>سفارش‌های من</h2><p class="muted">وضعیت سفارش‌ها و پرداخت‌های شما</p></div><jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">به‌روزرسانی</jip-button></header>
+      <jip-page-header [level]="1" title="سفارش‌های من" subtitle="وضعیت سفارش‌ها و پرداخت‌های شما"><jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">به‌روزرسانی</jip-button></jip-page-header>
       @if (error() !== null) { <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert> }
       @if (loading()) { <jip-loading-state label="در حال بارگذاری سفارش‌ها…"></jip-loading-state> }
       @else if (orders().length === 0) { <jip-empty-state title="هنوز سفارشی ثبت نشده است." description="پس از ثبت سفارش، وضعیت و مبلغ آن را در این صفحه می‌بینید."></jip-empty-state> }

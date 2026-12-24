@@ -4,7 +4,7 @@
 
 .jip-grid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--space-4);
   width: 100%;
 
@@ -21,6 +21,7 @@
 
 .jip-grid > * {
   grid-column: span 12;
+  min-inline-size: 0;
 }
 
 @media (min-width: 640px) {
