@@ -30,12 +30,12 @@ export const migration: Migration = {
         FROM metal_movements
         WHERE organization_id = NEW.organization_id AND account_id = NEW.account_id;
 
-        IF current_balance + CASE WHEN NEW.direction = 'debit'
-          THEN NEW.weight_g ELSE -NEW.weight_g END < 0 THEN
+        IF current_balance + (CASE WHEN NEW.direction = 'debit'
+          THEN NEW.weight_g ELSE -NEW.weight_g END) < 0 THEN
           RAISE EXCEPTION 'INSUFFICIENT_METAL_BALANCE' USING ERRCODE = '23514';
         END IF;
         RETURN NEW;
-      END; $$`.execute(db);
+      END; $$;`.execute(db);
     await sql`DROP TRIGGER IF EXISTS metal_movements_balance_guard ON metal_movements`.execute(db);
     await sql`CREATE TRIGGER metal_movements_balance_guard
       BEFORE INSERT ON metal_movements
