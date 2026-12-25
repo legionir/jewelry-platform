@@ -395,3 +395,9 @@
 - محلی: `check:ui` ۱۸۰/۱۸۰؛ پس‌زمینه `#fff8f0` در ۱۸۰/۱۸۰؛ `h1` ۳۲px دسکتاپ/تبلت و ۲۴px موبایل؛ ۵۴۸۸ سنجش کنتراست با ۰ شکست؛ ۱۲۰ PNG بازتولید شد؛ `test:tools` ۴۸/۴۸؛ lint ۰ خطا/۴۳ هشدار؛ typecheck و بقیهٔ گیت‌ها سبز.
 - **Stitch/۳.۶:** پروژهٔ `6314091901069253069`، دیزاین‌سیستم `assets/887ead6b68cc454198336255f2086fd2`؛ تنها screen موجود `10070269455474474315` (سند `DESIGN.md`) است. تلاش‌های `generate_screen_from_text` با پرامپت کوتاه (دور قبل و دو تلاش این دور) همگی `mcp.outcome_unknown` دادند و `list_screens` همچنان فقط سند را نشان می‌دهد؛ screenی ساخته نشد. **۳.۶ از ✅ به 🟡 باز برگشت؛** هیچ صفحهٔ Stitch تولید نشده است.
 - **بازیابی و CI:** در `2ab741f` (هم‌زمان با اجرای محلی `check:ui`) `README.md` و ۴ PNG موبایل wholesaler از ایندکس جا افتادند؛ `28cd624` آن‌ها را بازگرداند (۱۲۰ PNG + README کامل). روی `28cd624` هر پنج workflow سبز: CI `51689870016`، Security gates `51689870005`، Redis `51689869988`، RLS `51689870015`، Migrations `51689870063`؛ CI روی `2ab741f` (`51689400150`) با push جدیدتر cancelled شد (چهار workflow دیگرش success).
+
+## D-80 — بازطراحی داشبوردهای هر شش اپ با کارت‌های KPI مرجع Stitch و رفع باگ `jip-grid` (فایل تفصیلی: `decisions/D-80.fa.md`)
+- باگ: `jip-grid` میزبان inline بود و کارت‌های KPI در هر شش داشبورد جمع‌شده رندر می‌شدند؛ با `:host { display: block }` رفع شد.
+- هر شش داشبورد به `jip-stat-card` داخل `.kpi-grid` مشترک (auto-fit `minmax(200px, 1fr)`) و اقدام‌ها به اسلات `jip-page-header` منتقل شدند تا با مرجع Stitch (`docs/design/reference/retailer.html`) هم‌خوان شوند؛ تست هفتم `check-ui.test.mjs` اضافه شد.
+- `check:ui.mjs`/`check-responsive.mjs` fallback مرورگر سیستمی (Chrome/Edge/`CHROMIUM_PATH`) گرفتند تا اجرای محلی بدون Playwright Chromium ممکن باشد. محلی: `check:ui` ۱۸۰/۱۸۰، ۱۲۰ PNG بازتولید شد، `check:responsive` سبز، سایر گیت‌ها و بیلد شش اپ سبز.
+- **Stitch/۳.۶:** سرور MCP `stitch2` در این نشست در دسترس نبود؛ مسیر کدنما بر پایهٔ مرجع Stitch ادامه یافت. وضعیت ۳.۶ همچنان 🟡 باز است.

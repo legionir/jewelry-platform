@@ -330,6 +330,22 @@ function serve(app) {
 // ---------------------------------------------------------------------------
 // Runner
 // ---------------------------------------------------------------------------
+// CI installs Playwright's own Chromium; local Windows machines may only have
+// Chrome/Edge, so fall back to CHROMIUM_PATH or a system browser binary.
+function findChromiumFallback() {
+  if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
+  const candidates = [
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  ];
+  return candidates.find((p) => existsSync(p)) ?? null;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const wantScreenshots = args.includes('--screenshots');
@@ -342,7 +358,7 @@ async function main() {
   try {
     browser = await chromium.launch();
   } catch (err) {
-    const fallback = process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : null);
+    const fallback = findChromiumFallback();
     if (!fallback) throw err;
     browser = await chromium.launch({ executablePath: fallback, args: ['--no-sandbox'] });
   }

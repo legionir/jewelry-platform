@@ -2,6 +2,11 @@
 // All spacing comes from design tokens (CSS custom properties).
 // No raw colors.
 
+// The custom element is inline by default, which shrink-wraps the inner grid.
+:host {
+  display: block;
+}
+
 .jip-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

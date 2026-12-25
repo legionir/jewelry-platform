@@ -11,6 +11,16 @@ body.jip-app .grid2 {
   gap: var(--space-4);
   align-items: start;
 }
+/* KPI grid: matches the Stitch reference (auto-fit min 200px) for dashboard stat cards. */
+body.jip-app .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-3);
+}
+body.jip-app .kpi-grid > * {
+  min-inline-size: 0;
+  block-size: 100%;
+}
 body.jip-app .total {
   font-weight: var(--font-weight-bold);
   color: var(--color-on-surface);

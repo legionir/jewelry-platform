@@ -114,7 +114,20 @@ test('check:ui asserts real visual quality (WCAG AA contrast, palette, type scal
   // both light and dark mobile headings keep the 32/24 type scale
   const headerScss = readFileSync(new URL('../packages/design-system-angular/src/navigation/page-header/page-header.component.scss', import.meta.url), 'utf8');
   assert.match(headerScss, /__title\s*\{[^}]*font-size:\s*var\(--font-size-3xl\)/s);
-  const mobileTitle = headerScss.indexOf('__title {\n    font-size: var(--font-size-2xl);');
+  const mobileTitle = headerScss.search(/__title\s*\{\r?\n\s*font-size:\s*var\(--font-size-2xl\);/);
   assert.ok(mobileTitle > 0, 'mobile header title must use the 24px (2xl) size');
   assert.ok(headerScss.lastIndexOf('@media', mobileTitle) > headerScss.indexOf('__title'), '24px title must live under a mobile media query');
+});
+
+test('all six app dashboards use the Stitch KPI grid and stat cards, and jip-grid is block-level', () => {
+  for (const app of APPS) {
+    const html = readFileSync(new URL(`../apps/${app}/src/app/dashboard/dashboard.component.html`, import.meta.url), 'utf8');
+    assert.match(html, /class="kpi-grid"/, `${app} dashboard must use the kpi-grid layout`);
+    assert.match(html, /<jip-stat-card\b/, `${app} dashboard must use jip-stat-card for KPIs`);
+    assert.ok(!/<jip-grid\b/.test(html), `${app} dashboard must not shrink-wrap KPIs in inline jip-grid`);
+  }
+  const gridScss = readFileSync(new URL('../packages/design-system-angular/src/primitives/grid/grid.component.scss', import.meta.url), 'utf8');
+  assert.match(gridScss, /:host\s*\{\s*display:\s*block;/, 'jip-grid host must be block so its grid spans the container');
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.kpi-grid\s*\{[^}]*repeat\(auto-fit, minmax\(min\(100%, 200px\), 1fr\)\)/s);
 });

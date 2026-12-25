@@ -1,6 +1,9 @@
 <div class="dash" dir="rtl">
-  <jip-page-header [level]="1" title="داشبورد طلافروش"></jip-page-header>
-  <jip-text variant="body" [muted]="true">نمای زنده صندوق، تعمیرات، خریدها و ویترین</jip-text>
+  <jip-page-header [level]="1" title="داشبورد طلافروش" subtitle="نمای زنده صندوق، تعمیرات، خریدها و ویترین">
+    <jip-button variant="primary" (clicked)="go('/pos')">فروش جدید (صندوق)</jip-button>
+    <jip-button variant="secondary" (clicked)="go('/catalog')">مشاهده ویترین</jip-button>
+    <jip-button variant="ghost" (clicked)="go('/purchases')">سفارش خرید جدید</jip-button>
+  </jip-page-header>
 
   @if (error()) {
     <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
@@ -8,37 +11,19 @@
   }
 
   @if (loading()) {
-    <jip-grid gap="4">
+    <div class="kpi-grid">
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
-    </jip-grid>
+    </div>
     <jip-spinner label="در حال بارگذاری داشبورد…"></jip-spinner>
   } @else {
-    <jip-grid gap="4">
-      <jip-card padding="lg">
-        <div class="stat-value">{{ posTotal() }}</div>
-        <jip-text variant="body" [muted]="true">تراکنش صندوق</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ repairTotal() }}</div>
-        <jip-text variant="body" [muted]="true">سفارش تعمیر</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ purchaseTotal() }}</div>
-        <jip-text variant="body" [muted]="true">سفارش خرید</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ catalogTotal() }}</div>
-        <jip-text variant="body" [muted]="true">کالای ویترین</jip-text>
-      </jip-card>
-    </jip-grid>
-
-    <div class="dash-actions">
-      <jip-button variant="primary" (clicked)="go('/pos')">فروش جدید (صندوق)</jip-button>
-      <jip-button variant="secondary" (clicked)="go('/catalog')">مشاهده ویترین</jip-button>
-      <jip-button variant="ghost" (clicked)="go('/purchases')">سفارش خرید جدید</jip-button>
+    <div class="kpi-grid">
+      <jip-stat-card label="تراکنش صندوق" value="{{ posTotal() }}" tone="primary"></jip-stat-card>
+      <jip-stat-card label="سفارش تعمیر" value="{{ repairTotal() }}"></jip-stat-card>
+      <jip-stat-card label="سفارش خرید" value="{{ purchaseTotal() }}"></jip-stat-card>
+      <jip-stat-card label="کالای ویترین" value="{{ catalogTotal() }}"></jip-stat-card>
     </div>
 
     <jip-card padding="lg">

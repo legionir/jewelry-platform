@@ -1,6 +1,9 @@
 <div class="dash" dir="rtl">
-  <jip-page-header [level]="1" title="داشبورد پخش عمده"></jip-page-header>
-  <jip-text variant="body" [muted]="true">جریان دوطرفه: استعلام ← پیش‌فاکتور ← سفارش خرید/فروش ← محموله</jip-text>
+  <jip-page-header [level]="1" title="داشبورد پخش عمده" subtitle="جریان دوطرفه: استعلام ← پیش‌فاکتور ← سفارش خرید/فروش ← محموله">
+    <jip-button variant="primary" (clicked)="go('/rfqs')">استعلام‌ها</jip-button>
+    <jip-button variant="secondary" (clicked)="go('/purchase-orders')">سفارش‌های خرید</jip-button>
+    <jip-button variant="ghost" (clicked)="go('/sales-orders')">سفارش‌های فروش</jip-button>
+  </jip-page-header>
 
   @if (error()) {
     <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
@@ -8,32 +11,20 @@
   }
 
   @if (loading()) {
-    <jip-grid gap="4">
+    <div class="kpi-grid">
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
-    </jip-grid>
+    </div>
     <jip-spinner label="در حال بارگذاری آمار…"></jip-spinner>
   } @else {
-    <jip-grid gap="4">
-      <jip-card padding="lg">
-        <div class="stat-value">{{ rfqs() }}</div>
-        <jip-text variant="body" [muted]="true">درخواست خرید</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ purchaseOrders() }}</div>
-        <jip-text variant="body" [muted]="true">سفارش خرید</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ salesOrders() }}</div>
-        <jip-text variant="body" [muted]="true">سفارش فروش (آینه)</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ shipments() }}</div>
-        <jip-text variant="body" [muted]="true">محموله</jip-text>
-      </jip-card>
-    </jip-grid>
+    <div class="kpi-grid">
+      <jip-stat-card label="درخواست خرید" value="{{ rfqs() }}" tone="primary"></jip-stat-card>
+      <jip-stat-card label="سفارش خرید" value="{{ purchaseOrders() }}"></jip-stat-card>
+      <jip-stat-card label="سفارش فروش (آینه)" value="{{ salesOrders() }}"></jip-stat-card>
+      <jip-stat-card label="محموله" value="{{ shipments() }}"></jip-stat-card>
+    </div>
 
     <jip-card padding="lg">
       <jip-text variant="heading">آخرین استعلام‌ها</jip-text>
@@ -43,11 +34,5 @@
         <jip-alert variant="info" message="هنوز استعلامی ثبت نشده است."></jip-alert>
       }
     </jip-card>
-
-    <div class="dash-actions">
-      <jip-button variant="primary" (clicked)="go('/rfqs')">استعلام‌ها</jip-button>
-      <jip-button variant="secondary" (clicked)="go('/purchase-orders')">سفارش‌های خرید</jip-button>
-      <jip-button variant="ghost" (clicked)="go('/sales-orders')">سفارش‌های فروش</jip-button>
-    </div>
   }
 </div>

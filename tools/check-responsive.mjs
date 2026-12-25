@@ -36,11 +36,24 @@ const targets = [
   { name: 'admin-billing-reports', app: 'platform-admin-web', path: '/billing-reports', click: 'نمایش گزارش' },
 ];
 const viewports = [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }];
+function findChromiumFallback() {
+  if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
+  const candidates = [
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  ];
+  return candidates.find((p) => existsSync(p)) ?? null;
+}
 let browser;
 try {
   browser = await chromium.launch();
 } catch (err) {
-  const fallback = process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : null);
+  const fallback = findChromiumFallback();
   if (!fallback) throw err;
   browser = await chromium.launch({ executablePath: fallback, args: ['--no-sandbox'] });
 }

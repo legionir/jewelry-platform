@@ -1,6 +1,9 @@
 <div class="dash" dir="rtl">
-  <jip-page-header [level]="1" title="داشبورد کیفی"></jip-page-header>
-  <jip-text variant="body" [muted]="true">توافق بدون تحویل تأییدشده، موجودی فیزیکی را تغییر نمی‌دهد</jip-text>
+  <jip-page-header [level]="1" title="داشبورد کیفی" subtitle="توافق بدون تحویل تأییدشده، موجودی فیزیکی را تغییر نمی‌دهد">
+    <jip-button variant="primary" (clicked)="go('/trades')">معامله جدید</jip-button>
+    <jip-button variant="secondary" (clicked)="go('/pos')">صندوق</jip-button>
+    <jip-button variant="ghost" (clicked)="go('/trade-templates')">قالب‌ها</jip-button>
+  </jip-page-header>
 
   @if (error()) {
     <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
@@ -8,32 +11,20 @@
   }
 
   @if (loading()) {
-    <jip-grid gap="4">
+    <div class="kpi-grid">
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
-    </jip-grid>
+    </div>
     <jip-spinner label="در حال بارگذاری آمار…"></jip-spinner>
   } @else {
-    <jip-grid gap="4">
-      <jip-card padding="lg">
-        <div class="stat-value">{{ templates() }}</div>
-        <jip-text variant="body" [muted]="true">قالب معامله</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ trades() }}</div>
-        <jip-text variant="body" [muted]="true">معامله</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ pos() }}</div>
-        <jip-text variant="body" [muted]="true">تراکنش صندوق</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ repairs() }}</div>
-        <jip-text variant="body" [muted]="true">تعمیر / سفارش</jip-text>
-      </jip-card>
-    </jip-grid>
+    <div class="kpi-grid">
+      <jip-stat-card label="قالب معامله" value="{{ templates() }}" tone="primary"></jip-stat-card>
+      <jip-stat-card label="معامله" value="{{ trades() }}"></jip-stat-card>
+      <jip-stat-card label="تراکنش صندوق" value="{{ pos() }}"></jip-stat-card>
+      <jip-stat-card label="تعمیر / سفارش" value="{{ repairs() }}"></jip-stat-card>
+    </div>
 
     <jip-card padding="lg">
       <jip-text variant="heading">آخرین معاملات</jip-text>
@@ -43,11 +34,5 @@
         <jip-alert variant="info" message="هنوز معامله‌ای ثبت نشده است."></jip-alert>
       }
     </jip-card>
-
-    <div class="dash-actions">
-      <jip-button variant="primary" (clicked)="go('/trades')">معامله جدید</jip-button>
-      <jip-button variant="secondary" (clicked)="go('/pos')">صندوق</jip-button>
-      <jip-button variant="ghost" (clicked)="go('/trade-templates')">قالب‌ها</jip-button>
-    </div>
   }
 </div>

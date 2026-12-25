@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+﻿import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   AlertComponent,
   ButtonComponent,
   CardComponent,
-  GridComponent,
+  StatCardComponent,
   PageHeaderComponent,
   SkeletonComponent,
   SpinnerComponent,
@@ -23,7 +23,7 @@ type ProductRow = {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, GridComponent, PageHeaderComponent, SkeletonComponent, SpinnerComponent, TableComponent, TextComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, StatCardComponent, PageHeaderComponent, SkeletonComponent, SpinnerComponent, TableComponent, TextComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   host: { dir: 'rtl' },

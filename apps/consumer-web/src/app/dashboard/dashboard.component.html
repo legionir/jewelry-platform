@@ -1,6 +1,9 @@
 <div class="dash" dir="rtl">
-  <jip-page-header [level]="1" title="داشبورد مصرف‌کننده"></jip-page-header>
-  <jip-text variant="body" [muted]="true">ویترین عمومی جواهرات — بدون نمایش اطلاعات خصوصی</jip-text>
+  <jip-page-header [level]="1" title="داشبورد مصرف‌کننده" subtitle="ویترین عمومی جواهرات — بدون نمایش اطلاعات خصوصی">
+    <jip-button variant="primary" (clicked)="go('/catalog')">مشاهده کاتالوگ</jip-button>
+    <jip-button variant="secondary" (clicked)="go('/sellers')">فروشندگان</jip-button>
+    <jip-button variant="ghost" (clicked)="go('/favorites')">علاقه‌مندی‌ها</jip-button>
+  </jip-page-header>
 
   @if (error()) {
     <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
@@ -8,32 +11,17 @@
   }
 
   @if (loading()) {
-    <jip-grid gap="4">
+    <div class="kpi-grid">
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
       <jip-skeleton shape="rect" width="100%" height="96px"></jip-skeleton>
-    </jip-grid>
+    </div>
     <jip-spinner label="در حال بارگذاری داشبورد…"></jip-spinner>
   } @else {
-    <jip-grid gap="4">
-      <jip-card padding="lg">
-        <div class="stat-value">{{ productTotal() }}</div>
-        <jip-text variant="body" [muted]="true">کالای ویترین</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ sellerTotal() }}</div>
-        <jip-text variant="body" [muted]="true">فروشنده</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="stat-value">{{ favoriteTotal() }}</div>
-        <jip-text variant="body" [muted]="true">علاقه‌مندی من</jip-text>
-      </jip-card>
-    </jip-grid>
-
-    <div class="dash-actions">
-      <jip-button variant="primary" (clicked)="go('/catalog')">مشاهده کاتالوگ</jip-button>
-      <jip-button variant="secondary" (clicked)="go('/sellers')">فروشندگان</jip-button>
-      <jip-button variant="ghost" (clicked)="go('/favorites')">علاقه‌مندی‌ها</jip-button>
+    <div class="kpi-grid">
+      <jip-stat-card label="کالای ویترین" value="{{ productTotal() }}" tone="primary"></jip-stat-card>
+      <jip-stat-card label="فروشنده" value="{{ sellerTotal() }}"></jip-stat-card>
+      <jip-stat-card label="علاقه‌مندی من" value="{{ favoriteTotal() }}"></jip-stat-card>
     </div>
 
     <jip-card padding="lg">
