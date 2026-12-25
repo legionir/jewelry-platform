@@ -1,5 +1,5 @@
 <section class="page">
-  <a routerLink="/products">← بازگشت به محصولات</a>
+  <a class="link back-link" routerLink="/products">← بازگشت به محصولات</a>
   @if (error() !== null) {
     <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
   }

@@ -388,13 +388,16 @@ async function main() {
       await page.route('**/*', (route) => {
         const req = route.request();
         const rt = req.resourceType();
-        if (['document', 'script', 'stylesheet', 'font', 'image', 'manifest', 'media'].includes(rt)) return route.continue();
         const url = new URL(req.url());
-        if (url.origin !== `http://127.0.0.1:${port}`) return route.continue();
-        // Static assets (favicon, fonts, images) are never API calls, even when Chromium reports them as resourceType "other".
-        if (url.pathname.startsWith('/assets/') || /\.(svg|ico|png|jpe?g|webp|woff2?)$/i.test(url.pathname)) return route.continue();
+        const sameOrigin = url.origin === `http://127.0.0.1:${port}`;
+        // Static assets (favicon, fonts, images with an extension) are served from dist and never fixture-backed.
+        const isAssetPath = url.pathname.startsWith('/assets/') || /\.(svg|ico|png|jpe?g|webp|woff2?)$/i.test(url.pathname);
+        const isStatic = ['document', 'script', 'stylesheet', 'font', 'manifest', 'media'].includes(rt) || !sameOrigin || isAssetPath;
+        if (isStatic) return route.continue();
+        // Images can be API-backed (e.g. /documents/files/:id/content with no extension): try fixtures first.
         const fixture = resolveFixture(req.method(), url.pathname);
         if (fixture === null) {
+          if (rt === 'image') return route.continue();
           misses.add(`${req.method()} ${url.pathname}`);
           return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ message: 'no fixture' }) });
         }

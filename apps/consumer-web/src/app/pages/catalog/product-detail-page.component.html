@@ -1,7 +1,7 @@
 <div class="detail-page" dir="rtl">
   <jip-surface>
     <jip-stack direction="column" gap="4">
-      <a routerLink="/catalog">← بازگشت به کاتالوگ</a>
+      <a class="link back-link" routerLink="/catalog">← بازگشت به کاتالوگ</a>
       <jip-page-header [level]="1" [title]="item()?.name ?? 'جزئیات محصول'"></jip-page-header>
 
       @if (error()) {

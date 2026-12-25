@@ -401,3 +401,9 @@
 - هر شش داشبورد به `jip-stat-card` داخل `.kpi-grid` مشترک (auto-fit `minmax(200px, 1fr)`) و اقدام‌ها به اسلات `jip-page-header` منتقل شدند تا با مرجع Stitch (`docs/design/reference/retailer.html`) هم‌خوان شوند؛ تست هفتم `check-ui.test.mjs` اضافه شد.
 - `check:ui.mjs`/`check-responsive.mjs` fallback مرورگر سیستمی (Chrome/Edge/`CHROMIUM_PATH`) گرفتند تا اجرای محلی بدون Playwright Chromium ممکن باشد. محلی: `check:ui` ۱۸۰/۱۸۰، ۱۲۰ PNG بازتولید شد، `check:responsive` سبز، سایر گیت‌ها و بیلد شش اپ سبز.
 - **Stitch/۳.۶:** سرور MCP `stitch2` در این نشست در دسترس نبود؛ مسیر کدنما بر پایهٔ مرجع Stitch ادامه یافت. وضعیت ۳.۶ همچنان 🟡 باز است.
+
+## D-81 — پولیش صفحات باقی‌مانده پس از داشبوردها (ادامهٔ D-80؛ فایل تفصیلی: `decisions/D-80.fa.md`)
+- `check:ui.mjs`: تصاویر هم‌مبدأ بدون پسوند (فیکسچر `/documents/files/:id/content`) ابتدا با فیکسچر حل می‌شوند؛ تصویر بدون فیکسچر با `continue` رد می‌شود.
+- `page-utilities.scss`: `.product-card` (کارت محصول کاتالوگ با `aspect-ratio: 4/3` و `.thumb-empty`)، `.pager` space-between، `.link`/`.back-link`؛ `form-row.component.scss`: سبک مسطح مرجع Stitch (حذف پنل sunken/خط‌چین، دکمه‌ها start-aligned و موبایل تمام‌عرض).
+- کاتالوگ و جزئیات محصول مصرف‌کننده، چهار لینک خام retailer، و چهار فهرست تولیدکننده (`production-orders`/`work-orders`/`job-tickets`/`karigars`) به الگوی `jip-card` + ستون `details` داخل جدول و `jip-loading-state` مهاجرت کردند.
+- محلی: بیلد شش اپ، `check:ui` ۱۸۰/۱۸۰ با ۱۲۰ PNG بازتولیدشده، `check:colors/theme/ds/a11y/lines` و تست `check-ui.test.mjs` سبز. `stitch2` MCP در دسترس نبود؛ ۳.۶ همچنان 🟡 باز است.

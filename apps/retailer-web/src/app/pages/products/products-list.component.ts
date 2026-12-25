@@ -85,7 +85,7 @@ import { ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStat
               <jip-table [columns]="columns" [rows]="skus()">
                 <ng-template jipCell="name" let-s>{{ designName(selectedDesignId()) }}</ng-template>
                 <ng-template jipCell="category" let-s>{{ categoryName(s.categoryId) }} ({{ brandOfCategory(s.categoryId) }})</ng-template>
-                <ng-template jipCell="details" let-s><a [routerLink]="['/products', s.id]">مشاهده</a></ng-template>
+                <ng-template jipCell="details" let-s><a class="link" [routerLink]="['/products', s.id]">مشاهده</a></ng-template>
               </jip-table>
             }
             @if (selectedDesignId() !== null) {

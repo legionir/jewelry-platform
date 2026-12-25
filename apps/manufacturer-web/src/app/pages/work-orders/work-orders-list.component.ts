@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { PageHeaderComponent, TableComponent, AlertComponent, SelectComponent } from '@jip/design-system-angular';
+import { PageHeaderComponent, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { WorkOrder } from '../../core/production-api.service';
 import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant } from '../status-labels';
@@ -10,7 +10,7 @@ import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant } from '../status-label
 @Component({
   selector: 'app-work-orders-list',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, AlertComponent, SelectComponent],
+  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent],
   templateUrl: './work-orders-list.component.html',
 })
 export class WorkOrdersListComponent {
@@ -32,12 +32,14 @@ export class WorkOrdersListComponent {
     { key: 'status', label: 'وضعیت' },
     { key: 'progress', label: 'پیشرفت' },
     { key: 'createdAt', label: 'تاریخ ایجاد' },
+    { key: 'details', label: 'جزئیات' },
   ];
 
   readonly rows = computed(() =>
     this.orders().map((w) => {
       const done = w.operations.filter((o) => o.status === 'completed').length;
       return {
+        id: w.id,
         code: w.code,
         productionOrderId: w.productionOrderId,
         status: WORK_ORDER_STATUS_LABEL[w.status],

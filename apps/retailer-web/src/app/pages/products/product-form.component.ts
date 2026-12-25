@@ -50,7 +50,7 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
         @if (selectedBrandId().length > 0) {
           <jip-select label="دسته‌بندی" name="categoryId" placeholder="— انتخاب —" [options]="categoryOptions()" [value]="categoryId()" (valueChange)="categoryId.set($event)"></jip-select>
         }
-        <a routerLink="/products/brands">مدیریت برندها و دسته‌بندی‌ها</a>
+        <a class="link" routerLink="/products/brands">مدیریت برندها و دسته‌بندی‌ها</a>
       </jip-form-row>
     </jip-card>
     <jip-card>
@@ -80,7 +80,7 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
         {{ saving() ? 'در حال ثبت…' : 'ثبت محصول' }}
       </jip-button>
       <jip-button variant="secondary" (clicked)="onCancel()">انصراف</jip-button>
-      <a routerLink="/products">بازگشت به فهرست</a>
+      <a class="link" routerLink="/products">بازگشت به فهرست</a>
     </jip-form-row>
     <jip-confirm-dialog
       [open]="cancelOpen()"

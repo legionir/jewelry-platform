@@ -55,6 +55,14 @@ body.jip-app .preview {
 }
 body.jip-app .link {
   color: var(--color-primary-strong);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+}
+body.jip-app .link:hover { text-decoration: underline; }
+body.jip-app .back-link {
+  justify-self: start;
+  font-size: var(--font-size-sm);
+  padding-block: var(--space-1);
 }
 
 /* ---------- Auth shell ---------- */
@@ -119,7 +127,70 @@ body.jip-app .thumb {
   border-radius: var(--radius-md);
   display: block;
 }
-body.jip-app .pager { display: flex; gap: var(--space-3); align-items: center; }
+/* Product cards for the public catalog: surface, media frame and start-aligned meta. */
+body.jip-app .product-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-on-surface);
+  text-decoration: none;
+  text-align: start;
+  block-size: 100%;
+  transition: border-color var(--motion-duration-fast, 120ms) ease,
+    box-shadow var(--motion-duration-fast, 120ms) ease;
+}
+body.jip-app .product-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+body.jip-app .product-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+body.jip-app .product-card .thumb,
+body.jip-app .product-card .thumb-empty {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  margin-block-end: var(--space-2);
+}
+body.jip-app .product-card .thumb-empty {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-sunken);
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-on-surface-muted);
+}
+body.jip-app .product-card .title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  color: var(--color-on-surface);
+}
+body.jip-app .product-card .meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+}
+body.jip-app .product-card .sku {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+}
+body.jip-app .pager {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+body.jip-app .pager .jip-text { color: var(--color-on-surface-muted); font-size: var(--font-size-sm); }
 body.jip-app .detail-page .gallery {
   display: grid;
   grid-template-columns: 1fr;

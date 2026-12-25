@@ -1,23 +1,30 @@
-<div class="page">
+<section class="page">
   <jip-page-header [level]="1" title="Job Ticketها"></jip-page-header>
 
-  <jip-alert *ngIf="error()" variant="danger" [message]="error() ?? ''"></jip-alert>
-  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+  @if (error()) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  }
 
-  <div class="filters" *ngIf="!loading()">
-    <jip-select label="وضعیت" name="statusFilter" [options]="statusOptions" (valueChange)="onStatusChange($event)"></jip-select>
-  </div>
+  <jip-card>
+    <h3>فیلتر و فهرست</h3>
+    @if (loading()) {
+      <jip-loading-state></jip-loading-state>
+    } @else {
+      <jip-form-row>
+        <jip-select label="وضعیت" name="statusFilter" [options]="statusOptions" (valueChange)="onStatusChange($event)"></jip-select>
+      </jip-form-row>
 
-  <jip-table
-    *ngIf="!loading()"
-    caption="Job Ticketها"
-    [columns]="columns"
-    [rows]="rows()"
-    [striped]="true"
-    emptyMessage="Job Ticketی یافت نشد"
-  ></jip-table>
-
-  <div class="row-links" *ngIf="!loading() && tickets().length > 0">
-    <a *ngFor="let t of tickets()" [routerLink]="[t.id]" class="link">{{ t.code }} — تحویل/برگشت مواد</a>
-  </div>
-</div>
+      <jip-table
+        caption="Job Ticketها"
+        [columns]="columns"
+        [rows]="rows()"
+        [striped]="true"
+        emptyMessage="Job Ticketی یافت نشد"
+      >
+        <ng-template jipCell="details" let-r>
+          <a class="link" [routerLink]="[r.id]">مشاهده</a>
+        </ng-template>
+      </jip-table>
+    }
+  </jip-card>
+</section>

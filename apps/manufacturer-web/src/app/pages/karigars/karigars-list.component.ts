@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { PageHeaderComponent, TableComponent, AlertComponent } from '@jip/design-system-angular';
+import { PageHeaderComponent, TableComponent, TableCellDirective, AlertComponent, CardComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { KarigarProfile } from '../../core/production-api.service';
 import { KARIGAR_TYPE_LABEL } from '../status-labels';
@@ -11,7 +11,7 @@ import { PermissionService, ProductionPermissions } from '../../core/permission.
 @Component({
   selector: 'app-karigars-list',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, AlertComponent],
+  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, TableCellDirective, AlertComponent, CardComponent, LoadingStateComponent],
   templateUrl: './karigars-list.component.html',
 })
 export class KarigarsListComponent {
@@ -30,10 +30,12 @@ export class KarigarsListComponent {
     { key: 'phone', label: 'تلفن' },
     { key: 'active', label: 'فعال' },
     { key: 'createdAt', label: 'تاریخ ایجاد' },
+    { key: 'details', label: 'جزئیات' },
   ];
 
   readonly rows = computed(() =>
     this.karigars().map((k) => ({
+      id: k.id,
       code: k.code,
       name: k.name,
       type: KARIGAR_TYPE_LABEL[k.type],

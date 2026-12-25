@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { PageHeaderComponent, TableComponent, AlertComponent, SelectComponent } from '@jip/design-system-angular';
+import { PageHeaderComponent, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { JobTicket } from '../../core/production-api.service';
 import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-labels';
@@ -10,7 +10,7 @@ import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-label
 @Component({
   selector: 'app-job-tickets-list',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, AlertComponent, SelectComponent],
+  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent],
   templateUrl: './job-tickets-list.component.html',
 })
 export class JobTicketsListComponent {
@@ -33,10 +33,12 @@ export class JobTicketsListComponent {
     { key: 'status', label: 'وضعیت' },
     { key: 'lines', label: 'خطوط مواد' },
     { key: 'createdAt', label: 'تاریخ ایجاد' },
+    { key: 'details', label: 'جزئیات' },
   ];
 
   readonly rows = computed(() =>
     this.tickets().map((t) => ({
+      id: t.id,
       code: t.code,
       workOrderId: t.workOrderId,
       karigarId: t.karigarId,

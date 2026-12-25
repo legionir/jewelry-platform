@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { PageHeaderComponent, TableComponent, AlertComponent, SelectComponent } from '@jip/design-system-angular';
+import { PageHeaderComponent, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent } from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { ProductionOrder } from '../../core/production-api.service';
 import { PRODUCTION_ORDER_STATUS_LABEL, productionOrderStatusVariant, PRODUCTION_PRIORITY_LABEL } from '../status-labels';
@@ -11,7 +11,7 @@ import { PermissionService, ProductionPermissions } from '../../core/permission.
 @Component({
   selector: 'app-production-orders-list',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, AlertComponent, SelectComponent],
+  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent],
   templateUrl: './production-orders-list.component.html',
 })
 export class ProductionOrdersListComponent {
@@ -36,10 +36,12 @@ export class ProductionOrdersListComponent {
     { key: 'status', label: 'وضعیت' },
     { key: 'priority', label: 'اولویت' },
     { key: 'requestedDate', label: 'تاریخ درخواست' },
+    { key: 'details', label: 'جزئیات' },
   ];
 
   readonly rows = computed(() =>
     this.orders().map((o) => ({
+      id: o.id,
       code: o.code,
       productId: o.productId,
       quantity: o.quantity,
