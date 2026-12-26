@@ -1,0 +1,105 @@
+{
+  "app": "manufacturer-web",
+  "projectId": "15487870864316202677",
+  "designSystem": "projects/15487870864316202677/designSystems/15039334011766806749",
+  "master": {
+    "slug": "dashboard",
+    "title": "داشبورد طلافروش",
+    "screen": "ba6de7df12a2473284c554b30e445ea5",
+    "file": "cbb40080ec2e4bfd90f0233ea95732cb",
+    "screenshot": "a9fbe16236394b679ef2a5db0d3b0eea"
+  },
+  "screens": {
+    "login": {
+      "title": "ورود | ثبت‌نام",
+      "screen": "91f83869d5474a0ea3f0c5d6d4993dd5",
+      "file": "49b18601c8d143b694823a8ce13fcd44",
+      "screenshot": "9275a49221064661a3ff4599dfc8a3a2"
+    },
+    "dashboard": {
+      "title": "داشبورد",
+      "screen": "3d377a6d126f48eb9e042b53f8058487",
+      "file": "57ad878c04314ea6ad56a645718e390e",
+      "screenshot": "26b8181ab1ec4b9bb3f585b7dac58feb",
+      "screenshotFile": "dashboard.png",
+      "rules": "A+B"
+    },
+    "production-orders": {
+      "title": "دستورهای تولید",
+      "screen": "b65c778466c8462681e04a3502679c1e",
+      "file": "d2fb426f135844789a9ab62224ffa840",
+      "screenshot": "a843a5677e6b46ad9e4cd1bf419cbeb8",
+      "rules": "A+B",
+      "note": "پیل‌های وضعیت/اولویت بدون data-field-variant هستند و STATEها تک‌کامنتی (<!-- STATE: x ... /STATE -->)؛ دکمهٔ هدر py-2. در داینامیک‌سازی به بایندینگ واقعی و @if تبدیل شوند."
+    },
+    "production-order-new": {
+      "title": "ایجاد دستور تولید",
+      "screen": "ee2f215a4f804db4a05957b214e6d5f6",
+      "file": "c11f99cd4d9e41b8b410936a542c6c7a",
+      "screenshot": "8becb8c5801648eabcc8e52c0b7afa8a",
+      "rules": "A+B"
+    },
+    "production-order-detail": {
+      "title": "جزئیات دستور تولید",
+      "screen": "65a66fed32fe46558c14a6ea2b016a74",
+      "file": "61ae28f8cf834020adb981ae99b18c58",
+      "screenshot": "7af81cec27b248f89b4224a8ac2d76a7",
+      "screenshotFile": "production-order-detail.png",
+      "rules": "A+B"
+    },
+    "work-orders": {
+      "title": "دستورهای کار",
+      "screen": "3d2c00341b864e3981e7d30526fc00dc",
+      "file": "2d7f2f09aa4e4eb684c1602f0a69debe",
+      "screenshot": "3d49eea286f04cf7ac411c52f676ca4d",
+      "rules": "A+B"
+    },
+    "work-order-detail": {
+      "title": "جزئیات دستور کار",
+      "screen": "24a2d15d2e8e45cbbffd5b5d0fe47848",
+      "file": "f31ce812172c44998b6e94cca411bb5e",
+      "screenshot": "831ddcc3a4fe4989926927bd5c115a7b",
+      "screenshotFile": "work-order-detail.png",
+      "rules": "A+B",
+      "note": "دکمهٔ هدر «انتشار دستور کار» کلاس py-2 دارد (drift جزئی)."
+    },
+    "job-tickets": {
+      "title": "Job Ticketها",
+      "screen": "b7cd665c53fa439886a0f6222b55c857",
+      "file": "30e55435b87b4b2c8c41150e752e4b79",
+      "screenshot": "61808bddd4f14b0ca16e087992bde4d2",
+      "rules": "A+B",
+      "note": "دکمهٔ هدر «به‌روزرسانی» کلاس px-3.5 py-2 دارد (drift جزئی)."
+    },
+    "job-ticket-detail": {
+      "title": "جزئیات Job Ticket",
+      "screen": "24ddb1ea25204a9db1f24423ec25bad1",
+      "file": "5ee6158348954cf3accd0a4fff5f6624",
+      "screenshot": "35eb058a8a454fcfa5d81b4308c08ac6",
+      "screenshotFile": "job-ticket-detail.png",
+      "rules": "A+B"
+    },
+    "karigars": {
+      "title": "استادکاران و پیمانکاران",
+      "screen": "5b166be5fa2c4b8485e8e5df6f78dd6f",
+      "file": "df38b0e4af224b0b844a89b1cc50f042",
+      "screenshot": "19e30c60509b4254b64a9695517b0ad1",
+      "rules": "A+B",
+      "note": "دکمهٔ هدر «استادکار جدید» کلاس px-4 py-2 دارد (drift جزئی)."
+    },
+    "karigar-new": {
+      "title": "ایجاد پروفایل استادکار",
+      "screen": "53734851a1604867ad4b859d33638ade",
+      "file": "4548f86b438c43c7b9d97f70fe1daff9",
+      "screenshot": "645e4e91b2e44cb5a429d150d4e72905",
+      "rules": "A+B"
+    },
+    "karigar-detail": {
+      "title": "جزئیات استادکار",
+      "screen": "513eb923842149bf869dc3a8d31c81d1",
+      "file": "4095a5a149ca4e0ca77374442010273f",
+      "screenshot": "d5ac4d0d7ce241df8250b0c86b71b87c",
+      "rules": "A+B"
+    }
+  }
+}

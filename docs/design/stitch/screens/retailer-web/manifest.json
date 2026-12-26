@@ -1,0 +1,104 @@
+{
+  "app": "retailer-web",
+  "projectId": "15487870864316202677",
+  "designSystem": "projects/15487870864316202677/designSystems/15039334011766806749",
+  "master": {
+    "slug": "dashboard",
+    "title": "داشبورد طلافروش",
+    "screen": "ba6de7df12a2473284c554b30e445ea5",
+    "file": "cbb40080ec2e4bfd90f0233ea95732cb",
+    "screenshot": "a9fbe16236394b679ef2a5db0d3b0eea"
+  },
+  "screens": {
+    "dashboard": {
+      "title": "داشبورد طلافروش",
+      "screen": "ba6de7df12a2473284c554b30e445ea5",
+      "file": "cbb40080ec2e4bfd90f0233ea95732cb",
+      "screenshot": "a9fbe16236394b679ef2a5db0d3b0eea"
+    },
+    "login": {
+      "title": "ورود",
+      "screen": "f9548c93b4c546999e043e16aa1c1e7c",
+      "file": "3f48c276c3a34194a9202470c9b92fc9",
+      "screenshot": "c616292788624b6b88e805768f826b18"
+    },
+    "pos": {
+      "title": "صندوق فروش",
+      "screen": "6fb9119c9b7a46fd88fc60375663b8f1",
+      "file": "103ab0a8d4364fb1add971fdf43e8414",
+      "screenshot": "0cd9990e19c04be8919801a9e756cdf4",
+      "screenshotFile": "pos.png",
+      "rules": "A+B"
+    },
+    "refunds": {
+      "title": "مرجوعی‌ها",
+      "screen": "57b06241f37e46bcb5f8a06b1253c3fc",
+      "file": "0c76e35a882a433cb7e58d0eeea76740",
+      "screenshot": "b4f12ca5446c4ccca20d85c65a5bf629",
+      "rules": "A+B"
+    },
+    "repairs": {
+      "title": "تعمیرات",
+      "screen": "89054e1dcf2c4995a5657d1922e355e2",
+      "file": "c21556bafce542518aa7fdaaf36ae04d",
+      "screenshot": "6bdffb84ac774f05b3646a1f3ef58000",
+      "screenshotFile": "repairs.png",
+      "rules": "A+B"
+    },
+    "custom-orders": {
+      "title": "سفارش ساخت",
+      "screen": "c0d9c8de8a6e4dceac38e9a35b66bf6f",
+      "file": "c8dac768eceb47dc8ecf23bd3f2bcde5",
+      "screenshot": "1e0c537f34584c409bcbd067f871102b",
+      "rules": "B"
+    },
+    "purchases": {
+      "title": "خریدها",
+      "screen": "a682a5b7d47f442c893c4c8cf71c8904",
+      "file": "0a5cfdea9db642cd8635a118cd34f529",
+      "screenshot": "d639b42e62ca491da2e817ee5c42f7f9",
+      "rules": "B"
+    },
+    "catalog": {
+      "title": "ویترین محصولات",
+      "screen": "552e7ea89b7c4ec0bd2d17ae5634d144",
+      "file": "1d10d5f5fe434e228983c2f11f4e15f4",
+      "screenshot": "846f0c69a6d64dc794f2ff9873b8338e",
+      "rules": "A+B"
+    },
+    "products": {
+      "title": "محصولات",
+      "screen": "12a8ddb9739343749fcb9bec914e715e",
+      "file": "8189a7c6de5a4f2c8dc649761a2999c8",
+      "screenshot": "79b800d51839454e837f429e7398c3f2",
+      "rules": "A+B"
+    },
+    "product-new": {
+      "title": "محصول جدید",
+      "screen": "064b2d560356408283119d6f2009d214",
+      "file": "9ffe236c5d094e5fb8348554c5417e26",
+      "screenshot": "38443641111042848958013fa7d94232",
+      "screenshotFile": "product-new.png",
+      "rules": "A"
+    },
+    "brands": {
+      "title": "برندها و دسته‌بندی‌ها",
+      "screen": "0f3aab581d0b404a839d3952eec6325d",
+      "file": "0f2f277b37114b308a2b249e332dd252",
+      "screenshot": "67e614de76f142a0bf06e1b70f864a7c",
+      "rules": "A+B"
+    },
+    "product-detail": {
+      "title": "جزئیات محصول",
+      "screen": "af24ca293caa4b69a29a77a42f3b1d07",
+      "file": "51f78c2485984f508ddf10be23328169",
+      "screenshot": "1a6def79514941ed9a4e2011ae44a818"
+    },
+    "finance": {
+      "title": "مالی",
+      "screen": "3854d542e85b4a0b9f8ac43e4a48d841",
+      "file": "6de8b0ec3bdd457b8a2ee1bbef3a80dd",
+      "screenshot": "b0fa656915434b14b44c8499c753a58c"
+    }
+  }
+}

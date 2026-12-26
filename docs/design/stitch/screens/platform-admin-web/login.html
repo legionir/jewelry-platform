@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>جواهریار | مدیریت پلتفرم — ورود</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#b58a2a",
+            "background-light": "#f8f7f6",
+            "background-dark": "#1f1b13",
+          },
+          fontFamily: {
+            "display": ["Vazirmatn", "Public Sans", "sans-serif"],
+            "sans": ["Vazirmatn", "Public Sans", "sans-serif"],
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background-light text-stone-900 min-h-screen antialiased selection:bg-primary/20 selection:text-primary font-sans">
+<main class="min-h-screen flex items-center justify-center p-6">
+<div class="w-full max-w-md bg-white rounded-xl p-6 shadow-sm border border-stone-100 space-y-5">
+<div class="space-y-2 text-center">
+<div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+<span class="material-symbols-outlined text-2xl">diamond</span>
+</div>
+<div class="space-y-0.5">
+<p class="text-base font-bold text-stone-900 text-center">جواهریار | مدیریت پلتفرم</p>
+<p class="text-xs text-stone-500 text-center">ستاد پلتفرم</p>
+</div>
+</div>
+<div class="space-y-1 text-center">
+<h1 class="text-lg font-bold text-stone-900 text-center">ورود | ثبت‌نام</h1>
+<p class="text-xs text-stone-500 text-center">شماره موبایل خود را وارد کنید تا کد تأیید برایتان ارسال شود.</p>
+</div>
+<!-- STEP: phone -->
+<form class="space-y-4">
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-600 mb-1.5" for="phone">شماره موبایل</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums text-left font-mono" data-field="phone" dir="ltr" id="phone" inputmode="numeric" name="phone" placeholder="۰۹۱۲۱۲۳۴۵۶۷" type="tel"/>
+</div>
+<button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary border border-primary text-white text-sm font-medium leading-5 hover:bg-primary/90 transition-all duration-200 active:scale-95" type="submit">
+<span class="material-symbols-outlined text-base">sms</span>
+<span>دریافت کد تأیید</span>
+</button>
+</form>
+<!-- STEP: otp -->
+<form class="space-y-4 pt-4 border-t border-stone-100">
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-600 mb-1.5" for="code">کد تأیید</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums text-left font-mono" data-field="code" dir="ltr" id="code" inputmode="numeric" name="code" placeholder="۱۲۳۴۵۶" type="text"/>
+</div>
+<button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary border border-primary text-white text-sm font-medium leading-5 hover:bg-primary/90 transition-all duration-200 active:scale-95" type="submit">
+<span class="material-symbols-outlined text-base">login</span>
+<span>تأیید و ورود</span>
+</button>
+<div class="text-center">
+<button class="text-xs font-medium text-primary hover:underline" type="button">ویرایش شماره</button>
+</div>
+</form>
+<!-- STATE: error -->
+<!--
+      <div class="rounded-xl p-3 flex items-start gap-2 border text-xs bg-red-50 border-red-200 text-red-800" role="alert"><span class="material-symbols-outlined text-base shrink-0">error</span><span data-field="errorMessage">کد تأیید نامعتبر است. دوباره تلاش کنید.</span></div>
+      -->
+<!-- /STATE -->
+<!-- STATE: submitting -->
+<!--
+      <button type="button" disabled class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary/70 border border-primary/70 text-white text-sm font-medium leading-5 cursor-not-allowed"><span class="material-symbols-outlined text-base animate-spin">progress_activity</span><span>در حال ارسال…</span></button>
+      -->
+<!-- /STATE -->
+</div>
+</main>
+</body></html>

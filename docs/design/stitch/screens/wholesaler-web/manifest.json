@@ -1,0 +1,67 @@
+{
+  "app": "wholesaler-web",
+  "projectId": "15487870864316202677",
+  "designSystem": "projects/15487870864316202677/designSystems/15039334011766806749",
+  "master": {
+    "slug": "dashboard",
+    "title": "داشبورد طلافروش",
+    "screen": "ba6de7df12a2473284c554b30e445ea5",
+    "file": "cbb40080ec2e4bfd90f0233ea95732cb",
+    "screenshot": "a9fbe16236394b679ef2a5db0d3b0eea"
+  },
+  "screens": {
+    "login": {
+      "title": "ورود | ثبت‌نام",
+      "screen": "4fd7b63cca254928a65a155ac1cfa9b9",
+      "file": "3adad17eecee4918886c7d852cdef9c1",
+      "screenshot": "bc6013f27bf34a2a84c3fa483495554e"
+    },
+    "dashboard": {
+      "title": "داشبورد",
+      "screen": "4c9fd6c7d58d4a609061e3056e2d4b8a",
+      "file": "ab5557338ce741289d6e6299776b94d5",
+      "screenshot": "e2dbdeea1adf4fd5aed56ab0166ac2e0",
+      "rules": "A+B",
+      "note": "STATEهای کامنت‌شده به‌صورت تک‌کامنت inline هستند؛ در داینامیک‌سازی به @if تبدیل شوند."
+    },
+    "rfqs": {
+      "title": "درخواست‌های خرید (RFQ)",
+      "screen": "ae51f5e8445147a9a278b0c184dd8038",
+      "file": "7ecdbb19ed6f40c7a6120f177a06805a",
+      "screenshot": "7e1ce2d122d447fba47894c69e228243",
+      "rules": "A+B",
+      "note": "دکمهٔ submit فرم از Stitch با type=\"button\" بیرون آمد؛ در Angular به submit تبدیل شود. ستون عملیات اصلاح شد."
+    },
+    "quotations": {
+      "title": "پیش‌فاکتورها",
+      "screen": "6ced8d91c16a4b7dbb694887c59d9300",
+      "file": "b70f334ffc7e4bb599d4613e2f9eb500",
+      "screenshot": "6fd7d05e7fd3438087b2497073e147ba",
+      "rules": "A+B",
+      "note": "ستون عملیات و فرم صدور اصلاح شدند."
+    },
+    "purchase-orders": {
+      "title": "سفارش‌های خرید",
+      "screen": "4ad88b93bfb84c728bae7483a55167d3",
+      "file": "2642b366473a4823b78fa995fe0ee4c3",
+      "screenshot": "d34b2daed5184cf8a9ac56e64e868c9a",
+      "rules": "A+B",
+      "note": "دکمهٔ submit با کلاس px-3.5 py-2 (drift جزئی ارتفاع)؛ در Angular یکسان‌سازی شود."
+    },
+    "sales-orders": {
+      "title": "سفارش‌های فروش",
+      "screen": "e0a6d9b1b9b14526a44096207c50e968",
+      "file": "3dd065cbb69c43f69e641d4eb9eb20dd",
+      "screenshot": "219aeceebd2644e9a74263b93cd56b99",
+      "rules": "A+B"
+    },
+    "shipments": {
+      "title": "محموله‌ها",
+      "screen": "2a806787b8c243d2a64aca24ac2098d8",
+      "file": "e9df0cc16daf44c2959900eabe553f4b",
+      "screenshot": "29ef4f8ef0994a7c9541d44e413c1572",
+      "rules": "A+B",
+      "screenshotFile": "shipments.png"
+    }
+  }
+}

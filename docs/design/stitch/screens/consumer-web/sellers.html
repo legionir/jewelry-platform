@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>فروشندگان | جواهریار</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#b58a2a",
+            "background-light": "#f8f7f6",
+            "background-dark": "#1f1b13",
+          },
+          fontFamily: {
+            "display": ["Vazirmatn", "sans-serif"],
+            "sans": ["Vazirmatn", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background-light text-stone-900 min-h-screen antialiased selection:bg-primary/20 selection:text-primary font-sans">
+<div class="flex min-h-screen">
+<!-- Right Sidebar -->
+<aside class="hidden md:flex flex-col justify-between w-64 shrink-0 bg-white p-4 shadow-sm">
+<div class="space-y-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 pt-1">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">diamond</span>
+</div>
+<div>
+<div class="text-lg font-bold text-stone-900 leading-tight">جواهریار</div>
+<div class="text-xs text-stone-500">خرید و استعلام جواهرات</div>
+</div>
+</div>
+<!-- Navigation -->
+<nav class="flex flex-col gap-1.5">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="text-sm font-medium">داشبورد</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">storefront</span>
+<span class="text-sm font-medium">کاتالوگ</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary font-bold transition-all duration-200 active:scale-95 relative" href="#">
+<span class="w-1 h-5 bg-primary rounded-full absolute right-0"></span>
+<span class="material-symbols-outlined text-xl">handshake</span>
+<span class="text-sm">فروشندگان</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">request_quote</span>
+<span class="text-sm font-medium">استعلام جدید</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">favorite</span>
+<span class="text-sm font-medium">علاقه‌مندی‌ها</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">receipt_long</span>
+<span class="text-sm font-medium">سفارش‌های من</span>
+</a>
+</nav>
+</div>
+<!-- Version Box -->
+<div class="rounded-xl bg-stone-50 border border-stone-100 p-3 text-xs text-stone-500 flex items-center justify-between">
+<span>نسخه پنل</span>
+<span class="font-medium text-stone-700 tabular-nums">v2.4.0</span>
+</div>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Sticky Top Header -->
+<header class="bg-white/80 backdrop-blur-md sticky top-0 z-20 shadow-sm">
+<div class="flex items-center justify-between gap-4 px-6 py-3.5 max-w-7xl w-full mx-auto">
+<div class="min-w-0">
+<h1 class="text-xl font-bold text-stone-900 tracking-tight">فروشندگان</h1>
+<p class="text-xs text-stone-500 hidden sm:block mt-0.5">جست‌وجوی فروشندگان بر اساس نام، شهر و قابلیت. فقط اطلاعات عمومی نمایش داده می‌شود.</p>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<a class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3.5 py-1.5 text-xs font-bold hover:bg-primary/20 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-base">workspace_premium</span>
+<span>تمدید اشتراک</span>
+</a>
+<button aria-label="اعلان‌ها" class="relative p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="w-2 h-2 rounded-full bg-primary absolute top-2 right-2"></span>
+</button>
+<button aria-label="حساب کاربری" class="p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+<!-- Amber Trial Banner -->
+<div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2.5 text-amber-900">
+<span class="material-symbols-outlined text-xl text-amber-600">warning</span>
+<span class="text-sm font-medium">دوره آزمایشی اشتراک شما رو به پایان است</span>
+</div>
+<a class="inline-flex items-center justify-center rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-amber-700 transition-all duration-200 active:scale-95" href="#">
+            تمدید اشتراک
+          </a>
+</div>
+<!-- Search Card -->
+<section class="bg-white rounded-xl p-5 shadow-sm border border-stone-100">
+<form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-600 mb-1.5" for="name">جست‌وجوی نام</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="name" id="name" placeholder="نام فروشگاه" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-600 mb-1.5" for="city">شهر</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="city" id="city" placeholder="تهران" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-600 mb-1.5" for="capability">قابلیت</label>
+<select class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="capability" id="capability">
+<option value="">همه</option>
+<option value="online">فروش آنلاین</option>
+<option value="custom">ساخت سفارشی</option>
+<option value="repair">تعمیرات</option>
+</select>
+</div>
+<div class="flex items-end">
+<button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary border border-primary text-white text-sm font-medium leading-5 hover:bg-primary/90 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-base">search</span>
+<span>جست‌وجو</span>
+</button>
+</div>
+</form>
+</section>
+<!-- Result Count -->
+<div class="text-xs text-stone-500">نتایج (۳)</div>
+<!-- Seller Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+<!-- Seller 1 -->
+<a class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col gap-3 hover:border-primary/40 transition-colors" data-repeat="sellers" href="#">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center text-base font-bold shrink-0" data-field="initial">ز</div>
+<div>
+<h3 class="text-base font-bold text-stone-900" data-field="displayName">زرین</h3>
+<p class="text-xs text-stone-500" data-field="city">تهران</p>
+</div>
+</div>
+<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-stone-100 text-stone-600 self-start" data-field="capabilitiesLabel">فروش آنلاین • ساخت سفارشی</span>
+<p class="text-xs text-stone-500 leading-relaxed" data-field="description">انگشتر و گردنبند طلا ۱۸ عیار با ضمانت اصالت.</p>
+<span class="text-xs font-medium text-primary hover:underline">مشاهده و ثبت استعلام</span>
+</a>
+<!-- Seller 2 -->
+<a class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col gap-3 hover:border-primary/40 transition-colors" data-repeat="sellers" href="#">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center text-base font-bold shrink-0" data-field="initial">گ</div>
+<div>
+<h3 class="text-base font-bold text-stone-900" data-field="displayName">گلستان</h3>
+<p class="text-xs text-stone-500" data-field="city">اصفهان</p>
+</div>
+</div>
+<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-stone-100 text-stone-600 self-start" data-field="capabilitiesLabel">فروش آنلاین • تعمیرات</span>
+<p class="text-xs text-stone-500 leading-relaxed" data-field="description">سرویس عروس و طرح‌های سنتی اصفهان.</p>
+<span class="text-xs font-medium text-primary hover:underline">مشاهده و ثبت استعلام</span>
+</a>
+<!-- Seller 3 -->
+<a class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col gap-3 hover:border-primary/40 transition-colors" data-repeat="sellers" href="#">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center text-base font-bold shrink-0" data-field="initial">م</div>
+<div>
+<h3 class="text-base font-bold text-stone-900" data-field="displayName">مروارید</h3>
+<p class="text-xs text-stone-500" data-field="city">شیراز</p>
+</div>
+</div>
+<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-stone-100 text-stone-600 self-start" data-field="capabilitiesLabel">ساخت سفارشی</span>
+<p class="text-xs text-stone-500 leading-relaxed" data-field="description">سفارش ساخت دستبند و زنجیر با انتخاب وزن و عیار.</p>
+<span class="text-xs font-medium text-primary hover:underline">مشاهده و ثبت استعلام</span>
+</a>
+</div>
+<!-- STATE: loading -->
+<!--
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col gap-3 animate-pulse">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-stone-200 shrink-0"></div>
+              <div class="space-y-2 flex-1">
+                <div class="h-4 w-28 bg-stone-200 rounded"></div>
+                <div class="h-3 w-16 bg-stone-100 rounded"></div>
+              </div>
+            </div>
+            <div class="h-6 w-36 bg-stone-100 rounded-full"></div>
+            <div class="h-3 w-full bg-stone-100 rounded"></div>
+            <div class="h-3 w-24 bg-stone-200 rounded"></div>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col gap-3 animate-pulse">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-stone-200 shrink-0"></div>
+              <div class="space-y-2 flex-1">
+                <div class="h-4 w-28 bg-stone-200 rounded"></div>
+                <div class="h-3 w-16 bg-stone-100 rounded"></div>
+              </div>
+            </div>
+            <div class="h-6 w-36 bg-stone-100 rounded-full"></div>
+            <div class="h-3 w-full bg-stone-100 rounded"></div>
+            <div class="h-3 w-24 bg-stone-200 rounded"></div>
+          </div>
+        </div>
+        -->
+<!-- /STATE -->
+<!-- STATE: empty -->
+<!--
+        <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-10 text-center flex flex-col items-center justify-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-stone-100 text-stone-500 flex items-center justify-center">
+            <span class="material-symbols-outlined text-2xl">storefront</span>
+          </div>
+          <h3 class="text-base font-bold text-stone-900">فروشنده‌ای یافت نشد</h3>
+          <p class="text-xs text-stone-500">عبارت جست‌وجو یا فیلترها را تغییر دهید.</p>
+        </div>
+        -->
+<!-- /STATE -->
+<!-- STATE: error -->
+<!--
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 text-red-800">
+            <span class="material-symbols-outlined text-xl text-red-600">error</span>
+            <span class="text-sm font-medium">خطا در دریافت فهرست فروشندگان.</span>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-red-700 transition-all duration-200 active:scale-95">
+            تلاش مجدد
+          </button>
+        </div>
+        -->
+<!-- /STATE -->
+</main>
+</div>
+</div>
+</body></html>

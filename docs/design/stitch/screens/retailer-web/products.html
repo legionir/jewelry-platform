@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>محصولات | داشبورد طلافروش</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#b58a2a",
+            "background-light": "#f8f7f6",
+            "background-dark": "#1f1b13",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style type="text/tailwindcss">
+    @layer base {
+      body {
+        font-family: 'Vazirmatn', sans-serif;
+      }
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-stone-900 min-h-screen antialiased selection:bg-primary/20 selection:text-primary">
+<div class="flex min-h-screen">
+<aside class="hidden md:flex flex-col justify-between w-64 shrink-0 bg-white p-4 shadow-sm">
+<div class="space-y-6">
+<div class="flex items-center gap-3 px-2 py-1">
+<div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">diamond</span>
+</div>
+<div>
+<div class="text-lg font-bold text-primary leading-tight">طلافروشی</div>
+<div class="text-xs text-stone-500">پنل مدیریت صنفی</div>
+</div>
+</div>
+<nav aria-label="منوی اصلی" class="flex flex-col gap-1.5">
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors" href="/dashboard">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>داشبورد</span>
+</a>
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors" href="/pos">
+<span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+<span>صندوق</span>
+</a>
+<a aria-current="page" class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm bg-primary/10 text-primary font-bold transition-colors" href="/products">
+<span class="absolute right-0 w-1 h-5 bg-primary rounded-full"></span>
+<span class="material-symbols-outlined text-[20px]">storefront</span>
+<span>ویترین</span>
+</a>
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors" href="/purchases">
+<span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+<span>خرید</span>
+</a>
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors" href="/repairs">
+<span class="material-symbols-outlined text-[20px]">build</span>
+<span>تعمیرات</span>
+</a>
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors" href="/finance">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+<span>مالی</span>
+</a>
+</nav>
+</div>
+<div class="rounded-lg bg-stone-50 p-3 border border-stone-100">
+<div class="text-xs text-stone-500">نسخه سامانه</div>
+<div class="text-sm font-semibold text-stone-800 tabular-nums mt-0.5">۲.۴.۰</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col min-w-0">
+<header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-4 px-6 py-3.5 max-w-7xl w-full mx-auto">
+<div>
+<h1 class="text-xl font-bold text-stone-900 tracking-tight">محصولات</h1>
+<p class="text-xs text-stone-500 mt-0.5">مدیریت خانواده‌ها، طرح‌ها و واحدهای فروش (نمای خصوصی سازمان).</p>
+</div>
+<div class="flex items-center gap-2.5 flex-wrap">
+<button class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary/90 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>محصول جدید</span>
+</button>
+<button class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">sell</span>
+<span>برندها و دسته‌بندی‌ها</span>
+</button>
+<button class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary hover:bg-primary/15 active:scale-95 transition-all" type="button">
+<span>تمدید اشتراک</span>
+</button>
+<button aria-label="اعلان‌ها" class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button aria-label="حساب کاربری" class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+<div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-amber-600 text-[20px]">warning</span>
+<p class="text-sm font-medium">دوره آزمایشی اشتراک شما رو به پایان است</p>
+</div>
+<button class="rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 active:scale-95 transition-all" type="button">
+            تمدید اشتراک
+          </button>
+</div>
+<section class="bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
+<div aria-label="بخش‌های محصول" class="flex items-center gap-1 px-3 border-b border-stone-100" role="tablist">
+<button aria-selected="true" class="px-4 py-3.5 text-sm font-bold text-primary border-b-2 border-primary" data-field="activeTab" role="tab" type="button">خانواده‌ها</button>
+<button aria-selected="false" class="px-4 py-3.5 text-sm font-medium text-stone-500 hover:text-stone-800" role="tab" type="button">طرح‌ها</button>
+<button aria-selected="false" class="px-4 py-3.5 text-sm font-medium text-stone-500 hover:text-stone-800" role="tab" type="button">واحدهای فروش</button>
+</div>
+<div class="p-5 border-b border-stone-100 flex items-center justify-between">
+<h2 class="text-base font-bold text-stone-900">خانواده‌ها</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-stone-50/70 border-b border-stone-100 text-xs font-semibold text-stone-500">
+<th class="px-5 py-3">کد</th>
+<th class="px-5 py-3">نام</th>
+<th class="px-5 py-3">توضیح</th>
+<th class="px-5 py-3">تعداد طرح‌ها</th>
+<th class="px-5 py-3">عملیات</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-stone-100 text-sm">
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="families">
+<td class="px-5 py-3.5 font-mono text-xs text-stone-600" data-field="code">FAM-01</td>
+<td class="px-5 py-3.5 font-medium text-stone-900" data-field="name">انگشتر</td>
+<td class="px-5 py-3.5 text-stone-500" data-field="description">انگشترهای تک‌نگین و رینگی</td>
+<td class="px-5 py-3.5 tabular-nums text-stone-700" data-field="designsCount">۱۲</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top"><div class="flex flex-col items-start gap-1.5"><button class="text-xs font-semibold text-primary hover:underline" type="button">مشاهده</button></div></td>
+</tr>
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="families">
+<td class="px-5 py-3.5 font-mono text-xs text-stone-600" data-field="code">FAM-02</td>
+<td class="px-5 py-3.5 font-medium text-stone-900" data-field="name">گردنبند</td>
+<td class="px-5 py-3.5 text-stone-500" data-field="description">گردنبندهای زنجیری و پلاکی</td>
+<td class="px-5 py-3.5 tabular-nums text-stone-700" data-field="designsCount">۸</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top"><div class="flex flex-col items-start gap-1.5"><button class="text-xs font-semibold text-primary hover:underline" type="button">مشاهده</button></div></td>
+</tr>
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="families">
+<td class="px-5 py-3.5 font-mono text-xs text-stone-600" data-field="code">FAM-03</td>
+<td class="px-5 py-3.5 font-medium text-stone-900" data-field="name">دستبند</td>
+<td class="px-5 py-3.5 text-stone-500" data-field="description">دستبندهای النگویی و زنجیری</td>
+<td class="px-5 py-3.5 tabular-nums text-stone-700" data-field="designsCount">۶</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top"><div class="flex flex-col items-start gap-1.5"><button class="text-xs font-semibold text-primary hover:underline" type="button">مشاهده</button></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 space-y-4">
+<h2 class="text-base font-bold text-stone-900">افزودن خانواده</h2>
+<form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-stone-700" for="familyCode">کد</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 font-mono focus:border-primary focus:ring-primary tabular-nums" data-field="familyCode" id="familyCode" placeholder="FAM-04" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-stone-700" for="familyName">نام</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="familyName" id="familyName" placeholder="سرویس" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-stone-700" for="familyDescription">توضیح</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="familyDescription" id="familyDescription" placeholder="توضیح کوتاه خانواده" type="text"/>
+</div>
+<div class="flex items-end">
+<button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary border border-primary text-white text-sm font-medium leading-5 hover:bg-primary/90 transition-all duration-200 active:scale-95" type="submit">
+<span class="material-symbols-outlined text-base">add</span>
+<span>افزودن</span>
+</button>
+</div>
+</form>
+</section>
+<!-- STATE: empty
+        <section class="bg-white rounded-xl shadow-sm border border-stone-100 p-10 text-center space-y-3">
+          <div class="mx-auto w-12 h-12 rounded-xl bg-stone-100 text-stone-500 flex items-center justify-center">
+            <span class="material-symbols-outlined">category</span>
+          </div>
+          <h3 class="text-sm font-bold text-stone-900">خانواده‌ای ثبت نشده است.</h3>
+          <p class="text-xs text-stone-500">اولین خانواده محصول را اضافه کنید.</p>
+        </section>
+        <!-- /STATE -->
+<!-- STATE: loading
+        <section class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 space-y-3 animate-pulse">
+          <div class="h-10 bg-stone-100 rounded-lg"></div>
+          <div class="h-10 bg-stone-100 rounded-lg"></div>
+          <div class="h-10 bg-stone-100 rounded-lg"></div>
+        </section>
+        <!-- /STATE -->
+<!-- STATE: error
+        <section class="rounded-xl border border-red-200 bg-red-50 p-4 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5 text-red-800">
+            <span class="material-symbols-outlined text-[20px]">error</span>
+            <p class="text-sm font-medium">خطا در دریافت اطلاعات محصولات.</p>
+          </div>
+          <button type="button" class="rounded-lg border border-red-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors">
+            تلاش مجدد
+          </button>
+        </section>
+        <!-- /STATE -->
+<!-- TAB: designs
+        <section class="bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
+          <div class="p-5 border-b border-stone-100">
+            <h2 class="text-base font-bold text-stone-900">طرح‌ها</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-stone-50/70 border-b border-stone-100 text-xs font-semibold text-stone-500">
+                  <th class="px-5 py-3">خانواده</th>
+                  <th class="px-5 py-3">طرح</th>
+                  <th class="px-5 py-3">وزن</th>
+                  <th class="px-5 py-3">عیار</th>
+                  <th class="px-5 py-3">عملیات</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100 text-sm">
+                <tr data-repeat="designs" class="hover:bg-stone-50/70 transition-colors">
+                  <td data-field="familyName" class="px-5 py-3.5 text-stone-600">انگشتر</td>
+                  <td data-field="name" class="px-5 py-3.5 font-medium text-stone-900">تک‌نگین</td>
+                  <td data-field="weightLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۵.۲ گرم</td>
+                  <td data-field="finenessLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۷۵۰</td>
+                  <td class="px-5 py-3.5">
+                    <button type="button" class="text-xs font-semibold text-primary hover:underline">مشاهده</button>
+                  </td>
+                </tr>
+                <tr data-repeat="designs" class="hover:bg-stone-50/70 transition-colors">
+                  <td data-field="familyName" class="px-5 py-3.5 text-stone-600">انگشتر</td>
+                  <td data-field="name" class="px-5 py-3.5 font-medium text-stone-900">رینگی</td>
+                  <td data-field="weightLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۴.۸ گرم</td>
+                  <td data-field="finenessLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۷۵۰</td>
+                  <td class="px-5 py-3.5">
+                    <button type="button" class="text-xs font-semibold text-primary hover:underline">مشاهده</button>
+                  </td>
+                </tr>
+                <tr data-repeat="designs" class="hover:bg-stone-50/70 transition-colors">
+                  <td data-field="familyName" class="px-5 py-3.5 text-stone-600">گردنبند</td>
+                  <td data-field="name" class="px-5 py-3.5 font-medium text-stone-900">زنجیری</td>
+                  <td data-field="weightLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۸.۴ گرم</td>
+                  <td data-field="finenessLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۷۵۰</td>
+                  <td class="px-5 py-3.5">
+                    <button type="button" class="text-xs font-semibold text-primary hover:underline">مشاهده</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <!-- /TAB -->
+<!-- TAB: skus
+        <section class="bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
+          <div class="p-5 border-b border-stone-100 flex flex-wrap items-center justify-between gap-4">
+            <h2 class="text-base font-bold text-stone-900">واحدهای فروش</h2>
+            <div class="flex items-center gap-2">
+              <label for="designId" class="text-xs font-semibold text-stone-600">طرح</label>
+              <select id="designId" data-field="designId" class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums">
+                <option value="all">همه طرح‌ها</option>
+                <option value="1">انگشتر تک‌نگین</option>
+                <option value="2">گردنبند زنجیری</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-stone-50/70 border-b border-stone-100 text-xs font-semibold text-stone-500">
+                  <th class="px-5 py-3">نام</th>
+                  <th class="px-5 py-3">SKU</th>
+                  <th class="px-5 py-3">وزن</th>
+                  <th class="px-5 py-3">عیار</th>
+                  <th class="px-5 py-3">عملیات</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100 text-sm">
+                <tr data-repeat="skus" class="hover:bg-stone-50/70 transition-colors">
+                  <td data-field="name" class="px-5 py-3.5 font-medium text-stone-900">انگشتر تک‌نگین</td>
+                  <td data-field="sku" class="px-5 py-3.5 font-mono text-xs text-stone-600">SKU-1001</td>
+                  <td data-field="weightLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۵.۲ گرم</td>
+                  <td data-field="finenessLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۷۵۰</td>
+                  <td class="px-5 py-3.5">
+                    <button type="button" class="text-xs font-semibold text-primary hover:underline">مشاهده</button>
+                  </td>
+                </tr>
+                <tr data-repeat="skus" class="hover:bg-stone-50/70 transition-colors">
+                  <td data-field="name" class="px-5 py-3.5 font-medium text-stone-900">انگشتر تک‌نگین</td>
+                  <td data-field="sku" class="px-5 py-3.5 font-mono text-xs text-stone-600">SKU-1002</td>
+                  <td data-field="weightLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۴.۸ گرم</td>
+                  <td data-field="finenessLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۷۵۰</td>
+                  <td class="px-5 py-3.5">
+                    <button type="button" class="text-xs font-semibold text-primary hover:underline">مشاهده</button>
+                  </td>
+                </tr>
+                <tr data-repeat="skus" class="hover:bg-stone-50/70 transition-colors">
+                  <td data-field="name" class="px-5 py-3.5 font-medium text-stone-900">گردنبند زنجیری</td>
+                  <td data-field="sku" class="px-5 py-3.5 font-mono text-xs text-stone-600">SKU-1003</td>
+                  <td data-field="weightLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۸.۴ گرم</td>
+                  <td data-field="finenessLabel" class="px-5 py-3.5 tabular-nums text-stone-700">۷۵۰</td>
+                  <td class="px-5 py-3.5">
+                    <button type="button" class="text-xs font-semibold text-primary hover:underline">مشاهده</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <!-- /TAB -->
+</main>
+</div>
+</div>
+</body></html>

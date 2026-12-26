@@ -1,0 +1,57 @@
+{
+  "app": "keifi-web",
+  "projectId": "15487870864316202677",
+  "designSystem": "projects/15487870864316202677/designSystems/15039334011766806749",
+  "master": {
+    "slug": "dashboard",
+    "title": "داشبورد طلافروش",
+    "screen": "ba6de7df12a2473284c554b30e445ea5",
+    "file": "cbb40080ec2e4bfd90f0233ea95732cb",
+    "screenshot": "a9fbe16236394b679ef2a5db0d3b0eea"
+  },
+  "screens": {
+    "login": {
+      "title": "ورود | ثبت‌نام",
+      "screen": "82a966cb281844638f3954461194acb4",
+      "file": "f172a4683d2848478b14b3865be3e17d",
+      "screenshot": "d706cc1fb5084e6cbe9040046ba6b1b8"
+    },
+    "dashboard": {
+      "title": "داشبورد",
+      "screen": "19cc4b3baa624519a6f58db01cb63216",
+      "file": "dd7e81e30dae45279a60744f68163733",
+      "screenshot": "e5bc1360eec4470ca98250febfd886aa",
+      "screenshotFile": "dashboard.png"
+    },
+    "trade-templates": {
+      "title": "قالب‌های معاملات",
+      "screen": "02092e3e61394c7a951ca595ddef99ce",
+      "file": "aea775270f954ecb957ab71d570c5419",
+      "screenshot": "4f5fa1c2458947c2812f2a0e9f602caf",
+      "rules": "A+B"
+    },
+    "trades": {
+      "title": "معاملات",
+      "screen": "98d44a2642b04bca8e95d3f8d376f4ff",
+      "file": "f0d72e9e021c469b9cdd70e2145ca37f",
+      "screenshot": "615184b38ff44d3598766bd9d7fcdf6d",
+      "screenshotFile": "trades.png",
+      "rules": "A+B"
+    },
+    "pos": {
+      "title": "صندوق صنفی",
+      "screen": "01ed7659c23e4e15b9024ea2c1b4f7a2",
+      "file": "6be8e07427da4db18a560f9a889c66d5",
+      "screenshot": "44feef99c60143238f5953b58c0ee998",
+      "screenshotFile": "pos.png",
+      "rules": "A+B"
+    },
+    "repairs": {
+      "title": "تعمیرات",
+      "screen": "79c5112aa6db44caab053f185743b9e6",
+      "file": "47f19151010443d2911465d6ce94dd20",
+      "screenshot": "5815c07268704cc9a3fa220ad426bab4",
+      "rules": "A+B"
+    }
+  }
+}

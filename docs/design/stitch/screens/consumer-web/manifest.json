@@ -1,0 +1,79 @@
+{
+  "app": "consumer-web",
+  "projectId": "15487870864316202677",
+  "designSystem": "projects/15487870864316202677/designSystems/15039334011766806749",
+  "master": {
+    "slug": "dashboard",
+    "title": "داشبورد طلافروش",
+    "screen": "ba6de7df12a2473284c554b30e445ea5",
+    "file": "cbb40080ec2e4bfd90f0233ea95732cb",
+    "screenshot": "a9fbe16236394b679ef2a5db0d3b0eea"
+  },
+  "screens": {
+    "login": {
+      "title": "ورود | ثبت‌نام",
+      "screen": "f7f000a98a034c9e9a46754749d11707",
+      "file": "828a95f350dc47ce88c4c2d96520fd53",
+      "screenshot": "2df420c4e7b045b0939d13219d05d102",
+      "screenshotFile": "login.png"
+    },
+    "dashboard": {
+      "title": "خانه",
+      "screen": "9ee2fb802cc7425c979cfd6cb33c452f",
+      "file": "4ea74015530845c88bc7fd7c1971b2bb",
+      "screenshot": "12029bc732844f1ba5593bf431a92e39",
+      "screenshotFile": "dashboard.png"
+    },
+    "orders": {
+      "title": "سفارش‌های من",
+      "screen": "466f9dd7388e45dda5ba28edbced01e0",
+      "file": "20b30bcea517438dbeb5961cdf8c1e23",
+      "screenshot": "602d7bebd16249a1a1cb114d92a56e39",
+      "screenshotFile": "orders.png",
+      "rules": "A+B"
+    },
+    "catalog": {
+      "title": "کاتالوگ عمومی",
+      "screen": "59e0e9f0f26c458a9bc4770d9a062a34",
+      "file": "7aa230f7c9ad41d692d6694913121470",
+      "screenshot": "50bb322e60a14e7c95d6ee8dd9c22c04",
+      "rules": "A"
+    },
+    "product-detail": {
+      "title": "جزئیات محصول",
+      "screen": "f339d2bc0a5f4e289caa529aaea68249",
+      "file": "0eb9558fd99941d38f78a354f0d777d7",
+      "screenshot": "fe24172cf77446fbbee177c8031c7ee5",
+      "screenshotFile": "product-detail.png",
+      "rules": "B"
+    },
+    "sellers": {
+      "title": "فروشندگان",
+      "screen": "648ba245415a438f889cdbab648b90eb",
+      "file": "11a08cd10e7b440893bfe3763ffd004f",
+      "screenshot": "7b6ff53e082146218476a3a198c8129c",
+      "rules": "A"
+    },
+    "seller-detail": {
+      "title": "پروفایل فروشنده",
+      "screen": "56bc40d015c6461c9aa3b1147786e394",
+      "file": "3a9ba527c5b54ba0a26a458bf3ba4825",
+      "screenshot": "5cb1ec5904b343beac1e63e458b5eda3"
+    },
+    "inquiry": {
+      "title": "استعلام‌ها",
+      "screen": "6721a6ecad1c4e018113b4ffa9e7e112",
+      "file": "f434cb8424ef4afbb676ba249cae3d10",
+      "screenshot": "397f5c2dd5ff481e9f6a522ae0b5641e",
+      "screenshotFile": "inquiry.png",
+      "rules": "A+B"
+    },
+    "favorites": {
+      "title": "علاقه‌مندی‌ها",
+      "screen": "09e4ab313e3843a1807543e817e5d024",
+      "file": "2e97b3c4cd074802a4ca943859a0b377",
+      "screenshot": "1bc9337016ca40b6914fb63f446d07c6",
+      "rules": "A"
+    }
+  }
+}

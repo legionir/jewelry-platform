@@ -1,0 +1,41 @@
+{
+  "app": "platform-admin-web",
+  "projectId": "15487870864316202677",
+  "designSystem": "projects/15487870864316202677/designSystems/15039334011766806749",
+  "master": {
+    "slug": "dashboard",
+    "title": "داشبورد طلافروش",
+    "screen": "ba6de7df12a2473284c554b30e445ea5",
+    "file": "cbb40080ec2e4bfd90f0233ea95732cb",
+    "screenshot": "a9fbe16236394b679ef2a5db0d3b0eea"
+  },
+  "screens": {
+    "login": {
+      "title": "ورود | ثبت‌نام",
+      "screen": "fc59f9d2134b46a9a6587b96326f7818",
+      "file": "0f2f9e1ec3084c5f85be14d4ac8d276b",
+      "screenshot": "611ba3eaec2a4bdfbbeac6fb43259d7d"
+    },
+    "dashboard": {
+      "title": "داشبورد",
+      "screen": "81a1da79954e43a2b2ac92d28915f020",
+      "file": "29d87789fbfb4feeb082f2a3883d8531",
+      "screenshot": "b5b6bab6d7a94572b7520d4a45b5ef0e",
+      "rules": "A+B"
+    }
+  },
+  "pending": [
+    "plans",
+    "plan-new",
+    "plan-edit",
+    "subscriptions",
+    "subscription-detail",
+    "invoices",
+    "billing-reports",
+    "tenants",
+    "support",
+    "providers",
+    "audit"
+  ],
+  "note": "ساخت ۱۱ صفحهٔ باقی‌مانده به دلیل خطای مکرر ECONNRESET در generate_screen_from_text متوقف شد؛ پس از پایدارشدن سرویس Stitch با همان MASTER + PAGE BRIEF (docs/design/stitch/prompts/platform-admin-web.md) ادامه یابد."
+}

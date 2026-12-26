@@ -1,0 +1,243 @@
+<!-- Source: Stitch project projects/15487870864316202677, screen ba6de7df12a2473284c554b30e445ea5 ("داشبورد طلافروش") — approved master screen for all pages. -->
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>داشبورد طلافروش | پنل مدیریت صنفی</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#b58a2a",
+            "background-light": "#f8f7f6",
+            "background-dark": "#1f1b13",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style type="text/tailwindcss">
+    @layer base {
+      body {
+        font-family: 'Vazirmatn', sans-serif;
+      }
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-stone-900 min-h-screen antialiased selection:bg-primary/20 selection:text-primary">
+<div class="flex min-h-screen">
+<!-- SideNavBar (Right side in RTL) -->
+<aside class="hidden md:flex flex-col justify-between w-64 shrink-0 bg-white p-4 shadow-sm">
+<div class="flex flex-col gap-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 py-2">
+<div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">diamond</span>
+</div>
+<div class="flex flex-col">
+<span class="text-lg font-bold text-primary leading-tight">طلافروشی</span>
+<span class="text-xs text-stone-500">پنل مدیریت صنفی</span>
+</div>
+</div>
+<!-- Navigation Items -->
+<nav aria-label="منوی اصلی" class="flex flex-col gap-1.5">
+<!-- Active Item: داشبورد -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary font-bold transition-all duration-200 active:scale-95 relative" href="#">
+<span class="w-1 h-5 bg-primary rounded-full absolute right-0"></span>
+<span class="material-symbols-outlined text-xl" data-icon="dashboard">dashboard</span>
+<span class="text-sm">داشبورد</span>
+</a>
+<!-- Inactive Items -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="point_of_sale">point_of_sale</span>
+<span class="text-sm font-medium">صندوق</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="storefront">storefront</span>
+<span class="text-sm font-medium">ویترین</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="shopping_bag">shopping_bag</span>
+<span class="text-sm font-medium">خرید</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="build">build</span>
+<span class="text-sm font-medium">تعمیرات</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="text-sm font-medium">مالی</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Info -->
+<div class="px-3 py-3 rounded-xl bg-background-light">
+<div class="flex items-center justify-between text-xs text-stone-500">
+<span>نسخه سامانه</span>
+<span class="tabular-nums font-medium text-stone-700">۲.۴.۰</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="bg-white/80 backdrop-blur-md sticky top-0 z-20 shadow-sm">
+<div class="flex justify-between items-center w-full px-6 py-3.5">
+<div class="flex items-center gap-3">
+<!-- Mobile Menu Button -->
+<button aria-label="باز کردن منو" class="md:hidden p-2 rounded-lg text-stone-600 hover:bg-stone-100 transition-colors" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="flex flex-col">
+<h1 class="text-xl font-bold text-stone-900 tracking-tight">داشبورد طلافروش</h1>
+<p class="text-xs text-stone-500 hidden sm:block">خلاصه وضعیت فروش، سفارش‌ها و موجودی ویترین</p>
+</div>
+</div>
+<div class="flex items-center gap-2.5">
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-white text-xs sm:text-sm font-medium hover:bg-primary/90 transition-all duration-200 active:scale-95 shadow-sm" href="#">
+<span class="material-symbols-outlined text-base">workspace_premium</span>
+<span>تمدید اشتراک</span>
+</a>
+<button aria-label="اعلان‌ها" class="p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95 relative" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+<span class="w-2 h-2 rounded-full bg-primary absolute top-2 left-2"></span>
+</button>
+<button aria-label="حساب کاربری" class="p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Page Content -->
+<main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+<!-- Subscription Warning Banner -->
+<section aria-label="وضعیت اشتراک" class="rounded-xl bg-amber-50 border border-amber-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-start sm:items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl">warning</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<h2 class="text-sm font-bold text-amber-950">دوره آزمایشی اشتراک شما رو به پایان است</h2>
+<p class="text-xs text-amber-800 leading-relaxed">تنها ۳ روز تا پایان اشتراک فعلی باقی مانده است. برای جلوگیری از محدودیت در ثبت فاکتور و تراکنش‌های جدید، اشتراک خود را تمدید کنید.</p>
+</div>
+</div>
+<a class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-amber-600 text-white text-xs sm:text-sm font-medium hover:bg-amber-700 transition-all duration-200 active:scale-95 shrink-0" href="#">
+<span>تمدید اشتراک</span>
+<span class="material-symbols-outlined text-base">arrow_back</span>
+</a>
+</section>
+<!-- 4 Stat Cards -->
+<section aria-label="آمار کلی" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<!-- Card 1: تراکنش صندوق -->
+<div class="bg-white rounded-xl p-5 shadow-sm border border-stone-100 flex flex-col justify-between gap-4 hover:border-primary/30 transition-colors">
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-stone-500">تراکنش صندوق</span>
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">point_of_sale</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="text-3xl font-bold text-stone-900 tabular-nums">۰</span>
+<span class="text-xs text-stone-400">امروز</span>
+</div>
+</div>
+<!-- Card 2: سفارش تعمیر -->
+<div class="bg-white rounded-xl p-5 shadow-sm border border-stone-100 flex flex-col justify-between gap-4 hover:border-primary/30 transition-colors">
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-stone-500">سفارش تعمیر</span>
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">build</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="text-3xl font-bold text-stone-900 tabular-nums">۴</span>
+<span class="text-xs text-stone-400">در حال انجام</span>
+</div>
+</div>
+<!-- Card 3: سفارش خرید -->
+<div class="bg-white rounded-xl p-5 shadow-sm border border-stone-100 flex flex-col justify-between gap-4 hover:border-primary/30 transition-colors">
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-stone-500">سفارش خرید</span>
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">shopping_bag</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="text-3xl font-bold text-stone-900 tabular-nums">۱۲</span>
+<span class="text-xs text-stone-400">این هفته</span>
+</div>
+</div>
+<!-- Card 4: کالای ویترین -->
+<div class="bg-white rounded-xl p-5 shadow-sm border border-stone-100 flex flex-col justify-between gap-4 hover:border-primary/30 transition-colors">
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-stone-500">کالای ویترین</span>
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">storefront</span>
+</div>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="text-3xl font-bold text-stone-900 tabular-nums">۱۴۸</span>
+<span class="text-xs text-stone-400">قطعه موجود</span>
+</div>
+</div>
+</section>
+<!-- Recent Cash Register Transactions Table with Empty State -->
+<section aria-label="آخرین تراکنش‌های صندوق" class="bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
+<div class="px-6 py-4 flex items-center justify-between border-b border-stone-100">
+<div class="flex items-center gap-2">
+<h2 class="text-base font-bold text-stone-900">آخرین تراکنش‌های صندوق</h2>
+</div>
+<a class="text-xs font-medium text-primary hover:underline" href="#">مشاهده همه</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-background-light text-stone-500 text-xs font-medium border-b border-stone-100">
+<th class="px-6 py-3.5" scope="col">شماره</th>
+<th class="px-6 py-3.5" scope="col">مشتری</th>
+<th class="px-6 py-3.5" scope="col">مبلغ (ریال)</th>
+<th class="px-6 py-3.5" scope="col">وضعیت</th>
+</tr>
+</thead>
+<tbody>
+<!-- Empty State Row -->
+<tr>
+<td class="px-6 py-14 text-center" colspan="4">
+<div class="flex flex-col items-center justify-center max-w-sm mx-auto gap-3">
+<div class="w-14 h-14 rounded-xl bg-background-light text-stone-400 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl">receipt_long</span>
+</div>
+<div class="space-y-1">
+<p class="text-sm font-bold text-stone-800">هنوز تراکنشی ثبت نشده است</p>
+<p class="text-xs text-stone-500 leading-relaxed">تراکنش‌های صندوق امروز در این بخش نمایش داده می‌شوند. برای شروع، اولین فاکتور فروش یا دریافت را ثبت کنید.</p>
+</div>
+<a class="mt-2 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-white text-xs font-medium hover:bg-primary/90 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-base">add</span>
+<span>ثبت تراکنش جدید</span>
+</a>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+</body></html>

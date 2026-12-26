@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>صندوق صنفی | جواهریار</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#b58a2a",
+            "background-light": "#f8f7f6",
+            "background-dark": "#1f1b13",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-stone-900 antialiased min-h-screen flex">
+<!-- Sidebar -->
+<aside class="hidden md:flex flex-col justify-between w-64 bg-white shrink-0 shadow-sm">
+<div class="p-4 space-y-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 py-2">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl">diamond</span>
+</div>
+<div class="min-w-0">
+<div class="text-sm font-bold text-stone-900 truncate">جواهریار | اتحادیه</div>
+<div class="text-xs text-stone-500 truncate">پنل اتحادیهٔ کیفی</div>
+</div>
+</div>
+<!-- Navigation -->
+<nav class="space-y-1">
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span>داشبورد</span>
+</a>
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">request_page</span>
+<span>قالب‌های معامله</span>
+</a>
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">handshake</span>
+<span>معاملات</span>
+</a>
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm bg-primary/10 text-primary font-bold transition-all duration-200 active:scale-95" href="#">
+<span class="absolute right-0 top-1.5 bottom-1.5 w-1 rounded-l-full bg-primary"></span>
+<span class="material-symbols-outlined text-xl">point_of_sale</span>
+<span>صندوق</span>
+</a>
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">build</span>
+<span>تعمیرات</span>
+</a>
+</nav>
+</div>
+<div class="p-4">
+<div class="rounded-xl bg-stone-50 p-3 text-xs text-stone-500">
+<div class="font-medium text-stone-700 mb-1">نسخه صنفی ۲.۴</div>
+<div>اتصال پایدار به شبکه اتحادیه</div>
+</div>
+</div>
+</aside>
+<!-- Main Shell -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopAppBar -->
+<header class="bg-white/80 backdrop-blur-sm sticky top-0 z-20 px-6 py-4 shadow-sm">
+<div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+<div>
+<h1 class="text-xl font-extrabold text-stone-900 tracking-tight">صندوق صنفی</h1>
+<p class="text-xs text-stone-500 mt-0.5">ثبت فروش، مرجوعی و تبدیل با مبلغ کل و نرخ لحظه‌ای.</p>
+</div>
+<div class="flex items-center gap-2.5">
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-stone-100 text-stone-700 text-sm font-medium hover:bg-stone-200 transition-all duration-200 active:scale-95" href="#transactions-list">
+<span class="material-symbols-outlined text-lg">list</span>
+<span>فهرست تراکنش‌ها</span>
+</a>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold hover:bg-primary/20 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-lg">workspace_premium</span>
+<span>تمدید اشتراک</span>
+</button>
+<button aria-label="اعلان‌ها" class="relative p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary"></span>
+</button>
+<button aria-label="حساب کاربری" class="p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+<!-- Trial-Ending Amber Banner -->
+<div class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2.5 text-amber-800 text-sm font-medium">
+<span class="material-symbols-outlined text-xl text-amber-600">warning</span>
+<span>دوره آزمایشی اشتراک شما رو به پایان است</span>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-all duration-200 active:scale-95" type="button">
+<span>تمدید اشتراک</span>
+</button>
+</div>
+<!-- 1) New Transaction Card -->
+<section class="bg-white rounded-xl border border-stone-200/80 shadow-sm p-6 space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="text-base font-bold text-stone-900">تراکنش جدید</h2>
+</div>
+<form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+<div>
+<label class="block text-xs font-medium text-stone-700 mb-1.5" for="type">نوع تراکنش</label>
+<select class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="type" id="type">
+<option value="فروش">فروش</option>
+<option value="مرجوعی">مرجوعی</option>
+<option value="تبدیل">تبدیل</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-medium text-stone-700 mb-1.5" for="amount">مبلغ کل (ریال)</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="amount" id="amount" inputmode="numeric" placeholder="۴۸٬۵۰۰٬۰۰۰" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-medium text-stone-700 mb-1.5" for="rate">نرخ لحظه‌ای (ریال)</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="rate" id="rate" inputmode="numeric" placeholder="۲۵٬۰۰۰٬۰۰۰" type="text"/>
+</div>
+<div class="flex items-end">
+<button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary border border-primary text-white text-sm font-medium leading-5 hover:bg-primary/90 transition-all duration-200 active:scale-95" type="submit">
+<span class="material-symbols-outlined text-base">point_of_sale</span>
+<span>ثبت تراکنش</span>
+</button>
+</div>
+</form>
+</section>
+<!-- 2) Summary Line -->
+<div class="px-1 text-xs text-stone-500">
+        مانده صندوق: <span class="font-bold text-stone-800 tabular-nums" data-field="balanceLabel">۱۲۰٬۰۰۰٬۰۰۰ ریال</span>
+</div>
+<!-- 3) Transactions Table Card -->
+<section class="bg-white rounded-xl border border-stone-200/80 shadow-sm overflow-hidden" id="transactions-list">
+<div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+<h2 class="text-base font-bold text-stone-900">فهرست تراکنش‌ها</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-stone-50/80 text-xs font-semibold text-stone-500 border-b border-stone-100">
+<th class="px-6 py-3.5">شماره</th>
+<th class="px-6 py-3.5">نوع</th>
+<th class="px-6 py-3.5">مبلغ</th>
+<th class="px-6 py-3.5">نرخ</th>
+<th class="px-6 py-3.5">وضعیت</th>
+<th class="px-6 py-3.5">زمان</th>
+<th class="px-6 py-3.5">عملیات</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-stone-100">
+<tr class="hover:bg-stone-50/60 transition-colors" data-repeat="transactions">
+<td class="px-6 py-4 text-sm text-stone-900 font-mono align-top" data-field="number">TRX-5012</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top" data-field="typeLabel">فروش</td>
+<td class="px-6 py-4 text-sm text-stone-900 font-medium tabular-nums align-top" data-field="amountLabel">۴۸٬۵۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums align-top" data-field="rateLabel">۲۵٬۰۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700" data-field="statusLabel" data-field-variant="statusVariant">ثبت‌شده</span>
+</td>
+<td class="px-6 py-4 text-xs text-stone-500 tabular-nums align-top" data-field="timeLabel">۱۴۰۵/۰۹/۰۴ ۱۰:۴۲</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top">
+<div class="flex flex-col items-start gap-1.5">
+<a class="text-xs font-medium text-primary hover:underline" href="#">جزئیات</a>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-stone-50/60 transition-colors" data-repeat="transactions">
+<td class="px-6 py-4 text-sm text-stone-900 font-mono align-top" data-field="number">TRX-5011</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top" data-field="typeLabel">مرجوعی</td>
+<td class="px-6 py-4 text-sm text-stone-900 font-medium tabular-nums align-top" data-field="amountLabel">۱۲٬۸۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums align-top" data-field="rateLabel">۲۵٬۱۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700" data-field="statusLabel" data-field-variant="statusVariant">ثبت‌شده</span>
+</td>
+<td class="px-6 py-4 text-xs text-stone-500 tabular-nums align-top" data-field="timeLabel">۱۴۰۵/۰۹/۰۳ ۱۶:۱۵</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top">
+<div class="flex flex-col items-start gap-1.5">
+<a class="text-xs font-medium text-primary hover:underline" href="#">جزئیات</a>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-stone-50/60 transition-colors" data-repeat="transactions">
+<td class="px-6 py-4 text-sm text-stone-900 font-mono align-top" data-field="number">TRX-5010</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top" data-field="typeLabel">تبدیل</td>
+<td class="px-6 py-4 text-sm text-stone-900 font-medium tabular-nums align-top" data-field="amountLabel">۳۲٬۴۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums align-top" data-field="rateLabel">۲۴٬۸۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700" data-field="statusLabel" data-field-variant="statusVariant">در انتظار تأیید</span>
+</td>
+<td class="px-6 py-4 text-xs text-stone-500 tabular-nums align-top" data-field="timeLabel">۱۴۰۵/۰۹/۰۲ ۱۱:۰۸</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top">
+<div class="flex flex-col items-start gap-1.5">
+<a class="text-xs font-medium text-primary hover:underline" href="#">جزئیات</a>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-stone-50/60 transition-colors" data-repeat="transactions">
+<td class="px-6 py-4 text-sm text-stone-900 font-mono align-top" data-field="number">TRX-5009</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top" data-field="typeLabel">فروش</td>
+<td class="px-6 py-4 text-sm text-stone-900 font-medium tabular-nums align-top" data-field="amountLabel">۲۱٬۹۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums align-top" data-field="rateLabel">۲۵٬۰۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700" data-field="statusLabel" data-field-variant="statusVariant">لغوشده</span>
+</td>
+<td class="px-6 py-4 text-xs text-stone-500 tabular-nums align-top" data-field="timeLabel">۱۴۰۵/۰۹/۰۱ ۰۹:۳۰</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top">
+<div class="flex flex-col items-start gap-1.5">
+<a class="text-xs font-medium text-primary hover:underline" href="#">جزئیات</a>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- STATE: empty -->
+<!--
+      <tr>
+        <td colspan="7" class="px-6 py-12 text-center">
+          <div class="flex flex-col items-center justify-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-stone-100 text-stone-400 flex items-center justify-center">
+              <span class="material-symbols-outlined text-2xl">point_of_sale</span>
+            </div>
+            <div class="text-sm font-bold text-stone-800">تراکنشی ثبت نشده است.</div>
+            <div class="text-xs text-stone-500">از فرم بالا اولین تراکنش صندوق را ثبت کنید.</div>
+          </div>
+        </td>
+      </tr>
+      -->
+<!-- /STATE -->
+<!-- STATE: loading -->
+<!--
+      <tr class="animate-pulse">
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-20"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-14"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-28"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-24"></div></td>
+        <td class="px-6 py-4"><div class="h-5 bg-stone-200 rounded-full w-16"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-24"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-12"></div></td>
+      </tr>
+      <tr class="animate-pulse">
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-20"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-14"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-28"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-24"></div></td>
+        <td class="px-6 py-4"><div class="h-5 bg-stone-200 rounded-full w-16"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-24"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-12"></div></td>
+      </tr>
+      <tr class="animate-pulse">
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-20"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-14"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-28"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-24"></div></td>
+        <td class="px-6 py-4"><div class="h-5 bg-stone-200 rounded-full w-16"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-24"></div></td>
+        <td class="px-6 py-4"><div class="h-4 bg-stone-200 rounded w-12"></div></td>
+      </tr>
+      -->
+<!-- /STATE -->
+<!-- STATE: error -->
+<!--
+      <div class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-red-800 text-sm font-medium">
+          <span class="material-symbols-outlined text-xl text-red-600">error</span>
+          <span>خطا در دریافت تراکنش‌ها.</span>
+        </div>
+        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition-all duration-200 active:scale-95">
+          <span>تلاش مجدد</span>
+        </button>
+      </div>
+      -->
+<!-- /STATE -->
+<!-- STATE: submitting -->
+<!--
+      <button type="submit" disabled class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary/70 border border-primary/70 text-white text-sm font-medium leading-5 cursor-not-allowed">
+        <span class="material-symbols-outlined text-base animate-spin">progress_activity</span>
+        <span>در حال ثبت…</span>
+      </button>
+      -->
+<!-- /STATE -->
+</main>
+</div>
+</body></html>

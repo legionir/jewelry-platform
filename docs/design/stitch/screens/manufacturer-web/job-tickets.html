@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Job Ticketها | جواهریار</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#b58a2a",
+            "background-light": "#f8f7f6",
+            "background-dark": "#1f1b13",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background-light text-stone-900 min-h-screen antialiased selection:bg-primary/20 selection:text-primary font-['Vazirmatn',sans-serif]">
+<div class="flex min-h-screen">
+<!-- Right Sidebar -->
+<aside class="hidden md:flex flex-col justify-between w-64 shrink-0 bg-white p-4 shadow-sm">
+<div class="space-y-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 py-1">
+<div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">diamond</span>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-bold text-stone-900 truncate">جواهریار | تولیدکننده</p>
+<p class="text-xs text-stone-500 truncate">تولیدخانه مرکزی</p>
+</div>
+</div>
+<!-- Navigation -->
+<nav aria-label="منوی اصلی" class="flex flex-col gap-1.5">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span>داشبورد</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">factory</span>
+<span>دستورهای تولید</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">assignment</span>
+<span>دستورهای کار</span>
+</a>
+<a aria-current="page" class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm bg-primary/10 text-primary font-bold transition-all duration-200 active:scale-95" href="/job-tickets">
+<span class="absolute right-0 top-1.5 bottom-1.5 w-1 rounded-l-full bg-primary"></span>
+<span class="material-symbols-outlined text-xl">confirmation_number</span>
+<span>تیکت‌های کار</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">engineering</span>
+<span>استادکاران</span>
+</a>
+</nav>
+</div>
+<!-- Version Box -->
+<div class="rounded-xl bg-stone-50 border border-stone-200/80 p-3 text-xs text-stone-500">
+<div class="flex items-center justify-between">
+<span>نسخه سامانه</span>
+<span class="font-mono tabular-nums font-medium text-stone-700">v2.4.0</span>
+</div>
+</div>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Sticky Header -->
+<header class="sticky top-0 z-20 bg-white/95 backdrop-blur shadow-sm">
+<div class="max-w-7xl mx-auto px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+<div class="min-w-0">
+<h1 class="text-xl font-bold text-stone-900 tracking-tight">Job Ticketها</h1>
+<p class="text-xs text-stone-500 mt-0.5">تیکت‌های کار صادرشده برای استادکاران و وضعیت باز/بستهٔ آن‌ها.</p>
+</div>
+<div class="flex items-center gap-2.5">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-stone-200 text-stone-700 text-sm font-medium hover:bg-stone-50 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-base">refresh</span>
+<span>به‌روزرسانی</span>
+</button>
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-base">workspace_premium</span>
+<span>تمدید اشتراک</span>
+</a>
+<button aria-label="اعلان‌ها" class="relative p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"></span>
+</button>
+<button aria-label="حساب کاربری" class="p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+<!-- Amber Trial Banner -->
+<div class="rounded-xl p-4 bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-3 text-amber-900 text-sm">
+<span class="material-symbols-outlined text-amber-600 text-xl shrink-0">warning</span>
+<p class="font-medium">دوره آزمایشی اشتراک شما رو به پایان است</p>
+</div>
+<a class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-all duration-200 active:scale-95" href="#">
+            تمدید اشتراک
+          </a>
+</div>
+<!-- 1) Filter Surface Card -->
+<section class="bg-white rounded-xl border border-stone-200/80 shadow-sm p-5">
+<h2 class="text-sm font-bold text-stone-900 mb-4">فیلتر</h2>
+<form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+<div>
+<label class="block text-xs font-medium text-stone-700 mb-1.5" for="status">وضعیت</label>
+<select class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="status" id="status">
+<option value="">همه</option>
+<option value="open">باز</option>
+<option value="closed">بسته</option>
+</select>
+</div>
+<div class="flex items-end">
+<button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-white border border-stone-200 text-stone-700 text-sm font-medium leading-5 hover:bg-stone-50 transition-all duration-200 active:scale-95" type="submit">
+<span class="material-symbols-outlined text-base">filter_list</span>
+<span>اعمال فیلتر</span>
+</button>
+</div>
+</form>
+</section>
+<!-- 2) Danger Alert -->
+<div class="rounded-xl p-4 flex items-start gap-3 border text-sm bg-red-50 border-red-200 text-red-800" role="alert">
+<span class="material-symbols-outlined text-xl shrink-0">error</span>
+<p class="font-medium">خطا در دریافت Job Ticketها. لطفاً دوباره تلاش کنید.</p>
+</div>
+<!-- 3) Table Card -->
+<section class="bg-white rounded-xl border border-stone-200/80 shadow-sm overflow-hidden">
+<div class="px-6 py-4 border-b border-stone-200/80 flex items-center justify-between">
+<h2 class="text-sm font-bold text-stone-900">فهرست Job Ticketها</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-stone-50 border-b border-stone-200/80 text-xs font-semibold text-stone-600">
+<th class="px-6 py-3.5">کد</th>
+<th class="px-6 py-3.5">دستور کار</th>
+<th class="px-6 py-3.5">استادکار</th>
+<th class="px-6 py-3.5">وضعیت</th>
+<th class="px-6 py-3.5">تاریخ ایجاد</th>
+<th class="px-6 py-3.5">عملیات</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-stone-200/70">
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="tickets">
+<td class="px-6 py-4 text-sm text-stone-900 align-top">
+<span class="font-mono tabular-nums font-medium" data-field="code">JT-1002</span>
+</td>
+<td class="px-6 py-4 align-top">
+<span class="font-mono text-xs text-stone-600 tabular-nums" data-field="workOrderCode">WO-3011</span>
+</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="font-medium text-stone-900" data-field="karigarName">مهدی کریمی</span>
+</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700" data-field-variant="statusVariant">
+<span data-field="statusLabel">باز</span>
+</span>
+</td>
+<td class="px-6 py-4 text-sm text-stone-600 align-top tabular-nums">
+<span data-field="createdAtLabel">۱۴۰۵/۰۹/۰۴</span>
+</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top">
+<div class="flex flex-col items-start gap-1.5">
+<a class="text-xs font-medium text-primary hover:underline" href="#">مشاهده</a>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="tickets">
+<td class="px-6 py-4 text-sm text-stone-900 align-top">
+<span class="font-mono tabular-nums font-medium" data-field="code">JT-1001</span>
+</td>
+<td class="px-6 py-4 align-top">
+<span class="font-mono text-xs text-stone-600 tabular-nums" data-field="workOrderCode">WO-3010</span>
+</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="font-medium text-stone-900" data-field="karigarName">رضا محمدی</span>
+</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700" data-field-variant="statusVariant">
+<span data-field="statusLabel">باز</span>
+</span>
+</td>
+<td class="px-6 py-4 text-sm text-stone-600 align-top tabular-nums">
+<span data-field="createdAtLabel">۱۴۰۵/۰۹/۰۳</span>
+</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top">
+<div class="flex flex-col items-start gap-1.5">
+<a class="text-xs font-medium text-primary hover:underline" href="#">مشاهده</a>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="tickets">
+<td class="px-6 py-4 text-sm text-stone-900 align-top">
+<span class="font-mono tabular-nums font-medium" data-field="code">JT-0999</span>
+</td>
+<td class="px-6 py-4 align-top">
+<span class="font-mono text-xs text-stone-600 tabular-nums" data-field="workOrderCode">WO-3009</span>
+</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="font-medium text-stone-900" data-field="karigarName">حسن رضایی</span>
+</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-600" data-field-variant="statusVariant">
+<span data-field="statusLabel">بسته</span>
+</span>
+</td>
+<td class="px-6 py-4 text-sm text-stone-600 align-top tabular-nums">
+<span data-field="createdAtLabel">۱۴۰۵/۰۸/۲۹</span>
+</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top">
+<div class="flex flex-col items-start gap-1.5">
+<a class="text-xs font-medium text-primary hover:underline" href="#">مشاهده</a>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="tickets">
+<td class="px-6 py-4 text-sm text-stone-900 align-top">
+<span class="font-mono tabular-nums font-medium" data-field="code">JT-0998</span>
+</td>
+<td class="px-6 py-4 align-top">
+<span class="font-mono text-xs text-stone-600 tabular-nums" data-field="workOrderCode">WO-3008</span>
+</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="font-medium text-stone-900" data-field="karigarName">مهدی کریمی</span>
+</td>
+<td class="px-6 py-4 text-sm align-top">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-600" data-field-variant="statusVariant">
+<span data-field="statusLabel">بسته</span>
+</span>
+</td>
+<td class="px-6 py-4 text-sm text-stone-600 align-top tabular-nums">
+<span data-field="createdAtLabel">۱۴۰۵/۰۸/۲۷</span>
+</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top">
+<div class="flex flex-col items-start gap-1.5">
+<a class="text-xs font-medium text-primary hover:underline" href="#">مشاهده</a>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- STATE: empty -->
+<!--
+        <tr>
+          <td colspan="6" class="px-6 py-12 text-center">
+            <div class="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
+              <div class="w-12 h-12 rounded-xl bg-stone-100 text-stone-500 flex items-center justify-center">
+                <span class="material-symbols-outlined text-2xl">confirmation_number</span>
+              </div>
+              <div class="space-y-1">
+                <p class="text-sm font-bold text-stone-900">Job Ticketی یافت نشد.</p>
+                <p class="text-xs text-stone-500">از صفحهٔ جزئیات دستور کار، Job Ticket جدید صادر کنید.</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+        -->
+<!-- /STATE -->
+<!-- STATE: loading -->
+<!--
+        <tr class="animate-pulse">
+          <td class="px-6 py-4"><div class="h-4 w-20 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-20 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-28 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-5 w-14 bg-stone-200 rounded-full"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-24 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-12 bg-stone-200 rounded"></div></td>
+        </tr>
+        <tr class="animate-pulse">
+          <td class="px-6 py-4"><div class="h-4 w-20 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-20 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-28 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-5 w-14 bg-stone-200 rounded-full"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-24 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-12 bg-stone-200 rounded"></div></td>
+        </tr>
+        <tr class="animate-pulse">
+          <td class="px-6 py-4"><div class="h-4 w-20 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-20 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-28 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-5 w-14 bg-stone-200 rounded-full"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-24 bg-stone-200 rounded"></div></td>
+          <td class="px-6 py-4"><div class="h-4 w-12 bg-stone-200 rounded"></div></td>
+        </tr>
+        -->
+<!-- /STATE -->
+<!-- STATE: error -->
+<!--
+        <div class="rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border text-sm bg-red-50 border-red-200 text-red-800" role="alert">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-xl shrink-0">error</span>
+            <p class="font-medium">خطا در دریافت Job Ticketها. لطفاً دوباره تلاش کنید.</p>
+          </div>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-red-200 text-red-700 text-xs font-medium hover:bg-red-50 transition-all duration-200 active:scale-95">
+            <span class="material-symbols-outlined text-base">refresh</span>
+            <span>تلاش مجدد</span>
+          </button>
+        </div>
+        -->
+<!-- /STATE -->
+</main>
+</div>
+</div>
+</body></html>

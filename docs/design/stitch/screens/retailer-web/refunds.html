@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>مرجوعی‌ها | داشبورد طلافروش</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#b58a2a",
+            "background-light": "#f8f7f6",
+            "background-dark": "#1f1b13",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Vazirmatn', 'Public Sans', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-stone-900 antialiased min-h-screen flex">
+<!-- SideNavBar (Right-side, w-64, bg-white) -->
+<aside class="hidden md:flex flex-col justify-between w-64 h-screen sticky top-0 bg-white p-4 shrink-0">
+<div class="space-y-6">
+<!-- Brand -->
+<div class="flex items-center gap-3 px-2 py-2">
+<div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="diamond">diamond</span>
+</div>
+<div class="flex flex-col">
+<span class="text-lg font-bold text-primary leading-tight">طلافروشی</span>
+<span class="text-xs text-stone-500">پنل مدیریت صنفی</span>
+</div>
+</div>
+<!-- Navigation -->
+<nav class="space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="dashboard">dashboard</span>
+<span class="text-sm font-medium">داشبورد</span>
+</a>
+<a class="relative flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary font-bold transition-all duration-200 active:scale-95" href="#">
+<span class="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-l-full"></span>
+<span class="material-symbols-outlined text-xl" data-icon="point_of_sale">point_of_sale</span>
+<span class="text-sm">صندوق</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="storefront">storefront</span>
+<span class="text-sm font-medium">ویترین</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="shopping_bag">shopping_bag</span>
+<span class="text-sm font-medium">خرید</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="build">build</span>
+<span class="text-sm font-medium">تعمیرات</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="text-sm font-medium">مالی</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Version Box -->
+<div class="bg-background-light rounded-lg px-3 py-2.5 text-center">
+<span class="text-xs text-stone-500 tabular-nums">نسخه سامانه ۲.۴.۰</span>
+</div>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md flex justify-between items-center w-full px-6 py-3">
+<div class="flex flex-col">
+<h1 class="text-xl font-bold text-stone-900 tracking-tight">مرجوعی‌ها</h1>
+<p class="text-xs text-stone-500">ثبت و پیگیری مرجوعی و تبدیل فروش‌ها</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-primary/10 text-primary text-sm font-semibold hover:bg-primary/20 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="workspace_premium">workspace_premium</span>
+<span>تمدید اشتراک</span>
+</button>
+<button aria-label="اعلان‌ها" class="relative p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+<span class="absolute top-2 left-2 w-2 h-2 rounded-full bg-primary"></span>
+</button>
+<button aria-label="حساب کاربری" class="p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-2xl" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+<!-- 1. Amber Trial Banner -->
+<div class="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-amber-50 border border-amber-200 px-5 py-3.5">
+<div class="flex items-center gap-3 text-amber-900">
+<span class="material-symbols-outlined text-xl text-amber-600" data-icon="info">info</span>
+<span class="text-sm font-medium">دوره آزمایشی اشتراک شما رو به پایان است</span>
+</div>
+<button class="px-4 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-all duration-200 active:scale-95" type="button">
+          تمدید اشتراک
+        </button>
+</div>
+<!-- 2. Card: ثبت مرجوعی -->
+<section class="rounded-xl bg-white p-6 shadow-sm">
+<div class="mb-5">
+<h2 class="text-base font-bold text-stone-900">ثبت مرجوعی</h2>
+<p class="text-xs text-stone-500 mt-1">شماره فاکتور فروش، مبلغ و دلیل مرجوعی را وارد کنید.</p>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-700" for="saleId">شماره فاکتور فروش</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums font-mono" data-field="saleId" id="saleId" placeholder="POS-1042" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-700" for="amount">مبلغ مرجوعی (ریال)</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="amount" id="amount" inputmode="decimal" placeholder="۳٬۲۰۰٬۰۰۰" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-700" for="reason">دلیل مرجوعی</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="reason" id="reason" placeholder="تغییر سلیقه" type="text"/>
+</div>
+<div class="flex items-end"><button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary border border-primary text-white text-sm font-medium leading-5 hover:bg-primary/90 transition-all duration-200 active:scale-95" type="submit"><span class="material-symbols-outlined text-base">undo</span><span>ثبت مرجوعی</span></button></div>
+</form>
+</section>
+<!-- 3. Table Card: فهرست مرجوعی‌ها -->
+<section class="rounded-xl bg-white shadow-sm overflow-hidden">
+<div class="flex items-center justify-between px-6 py-4 border-b border-stone-100">
+<h2 class="text-base font-bold text-stone-900">فهرست مرجوعی‌ها</h2>
+<button class="text-xs font-semibold text-primary hover:text-primary/80 transition-colors" type="button">
+            به‌روزرسانی
+          </button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-background-light text-stone-500 text-xs font-semibold">
+<th class="px-6 py-3">شماره</th>
+<th class="px-6 py-3">فاکتور</th>
+<th class="px-6 py-3">مبلغ (ریال)</th>
+<th class="px-6 py-3">دلیل</th>
+<th class="px-6 py-3">وضعیت</th>
+<th class="px-6 py-3">تاریخ</th>
+<th class="px-6 py-3">عملیات</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-stone-100 text-sm">
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="refunds">
+<td class="px-6 py-4 font-mono text-xs text-stone-800" data-field="number">RET-101</td>
+<td class="px-6 py-4 font-mono text-xs text-stone-600" data-field="saleNumber">POS-1040</td>
+<td class="px-6 py-4 tabular-nums font-medium text-stone-900" data-field="amountLabel">۳٬۲۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-stone-700" data-field="reason">تغییر سلیقه</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700" data-field="statusLabel" data-field-variant="statusVariant">
+                    در انتظار
+                  </span>
+</td>
+<td class="px-6 py-4 tabular-nums text-xs text-stone-500" data-field="dateLabel">۱۴۰۵/۰۹/۰۳</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top"><div class="flex flex-col items-start gap-1.5"><a class="text-xs font-medium text-primary hover:underline" href="#">مشاهده</a></div></td>
+</tr>
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="refunds">
+<td class="px-6 py-4 font-mono text-xs text-stone-800" data-field="number">RET-100</td>
+<td class="px-6 py-4 font-mono text-xs text-stone-600" data-field="saleNumber">POS-1036</td>
+<td class="px-6 py-4 tabular-nums font-medium text-stone-900" data-field="amountLabel">۱٬۸۵۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-stone-700" data-field="reason">ایراد فنی</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700" data-field="statusLabel" data-field-variant="statusVariant">
+                    تأییدشده
+                  </span>
+</td>
+<td class="px-6 py-4 tabular-nums text-xs text-stone-500" data-field="dateLabel">۱۴۰۵/۰۹/۰۲</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top"><div class="flex flex-col items-start gap-1.5"><a class="text-xs font-medium text-primary hover:underline" href="#">مشاهده</a></div></td>
+</tr>
+<tr class="hover:bg-stone-50/70 transition-colors" data-repeat="refunds">
+<td class="px-6 py-4 font-mono text-xs text-stone-800" data-field="number">RET-099</td>
+<td class="px-6 py-4 font-mono text-xs text-stone-600" data-field="saleNumber">POS-1031</td>
+<td class="px-6 py-4 tabular-nums font-medium text-stone-900" data-field="amountLabel">۵٬۴۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-stone-700" data-field="reason">انصراف مشتری</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700" data-field="statusLabel" data-field-variant="statusVariant">
+                    ردشده
+                  </span>
+</td>
+<td class="px-6 py-4 tabular-nums text-xs text-stone-500" data-field="dateLabel">۱۴۰۵/۰۹/۰۱</td>
+<td class="px-6 py-4 text-sm text-stone-700 align-top"><div class="flex flex-col items-start gap-1.5"><a class="text-xs font-medium text-primary hover:underline" href="#">مشاهده</a></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- STATE: empty -->
+<!--
+      <tr>
+        <td colspan="7" class="px-6 py-14 text-center">
+          <div class="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
+            <div class="w-12 h-12 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center">
+              <span class="material-symbols-outlined text-2xl" data-icon="assignment_return">assignment_return</span>
+            </div>
+            <h3 class="text-sm font-bold text-stone-900">مرجوعی ثبت نشده است.</h3>
+            <p class="text-xs text-stone-500">هنوز مرجوعی یا تبدیلی ثبت نشده است.</p>
+            <button type="button" class="mt-1 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary/90">
+              ثبت اولین مرجوعی
+            </button>
+          </div>
+        </td>
+      </tr>
+      -->
+<!-- STATE: loading -->
+<!--
+      <tr class="animate-pulse">
+        <td class="px-6 py-4"><div class="h-3.5 w-16 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-16 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-24 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-20 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-6 w-16 bg-stone-200 rounded-full"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-20 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-12 bg-stone-200 rounded"></div></td>
+      </tr>
+      <tr class="animate-pulse">
+        <td class="px-6 py-4"><div class="h-3.5 w-16 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-16 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-24 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-20 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-6 w-16 bg-stone-200 rounded-full"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-20 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-12 bg-stone-200 rounded"></div></td>
+      </tr>
+      <tr class="animate-pulse">
+        <td class="px-6 py-4"><div class="h-3.5 w-16 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-16 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-24 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-20 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-6 w-16 bg-stone-200 rounded-full"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-20 bg-stone-200 rounded"></div></td>
+        <td class="px-6 py-4"><div class="h-3.5 w-12 bg-stone-200 rounded"></div></td>
+      </tr>
+      -->
+<!-- STATE: error -->
+<!--
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-red-50 border border-red-200 px-5 py-3.5">
+        <div class="flex items-center gap-3 text-red-800">
+          <span class="material-symbols-outlined text-xl text-red-600" data-icon="error">error</span>
+          <span class="text-sm font-medium">خطا در دریافت فهرست مرجوعی‌ها. دوباره تلاش کنید.</span>
+        </div>
+        <button type="button" class="px-4 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
+          تلاش مجدد
+        </button>
+      </div>
+      -->
+<!-- STATE: submitting -->
+<!--
+      <button type="submit" disabled class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary/70 px-4 py-2.5 text-sm font-semibold text-white cursor-not-allowed">
+        <span class="material-symbols-outlined text-lg animate-spin" data-icon="progress_activity">progress_activity</span>
+        <span>در حال ثبت…</span>
+      </button>
+      -->
+</main>
+</div>
+</body></html>

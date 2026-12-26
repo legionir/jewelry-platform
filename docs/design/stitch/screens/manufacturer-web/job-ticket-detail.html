@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>جزئیات Job Ticket | جواهریار</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#b58a2a",
+            "background-light": "#f8f7f6",
+            "background-dark": "#1f1b13",
+          },
+          fontFamily: {
+            "display": ["Public Sans"],
+            "sans": ["Vazirmatn", "sans-serif"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background-light text-stone-900 min-h-screen antialiased selection:bg-primary/20 selection:text-primary">
+<div class="flex min-h-screen">
+<!-- Right Sidebar -->
+<aside class="hidden md:flex flex-col justify-between w-64 shrink-0 bg-white p-4 shadow-sm">
+<div class="space-y-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 py-1">
+<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+<span class="material-symbols-outlined text-2xl">diamond</span>
+</div>
+<div>
+<div class="text-sm font-bold text-stone-900">جواهریار | تولیدکننده</div>
+<div class="text-xs text-stone-500">تولیدخانه مرکزی</div>
+</div>
+</div>
+<!-- Navigation -->
+<nav class="flex flex-col gap-1.5">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="text-sm font-medium">داشبورد</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">factory</span>
+<span class="text-sm font-medium">دستورهای تولید</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">assignment</span>
+<span class="text-sm font-medium">دستورهای کار</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary font-bold transition-all duration-200 active:scale-95 relative" href="#">
+<span class="w-1 h-5 bg-primary rounded-full absolute right-0"></span>
+<span class="material-symbols-outlined text-xl">confirmation_number</span>
+<span class="text-sm">تیکت‌های کار</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">engineering</span>
+<span class="text-sm font-medium">استادکاران</span>
+</a>
+</nav>
+</div>
+<!-- Version Box -->
+<div class="rounded-lg bg-stone-50 px-3 py-2.5 border border-stone-100 flex items-center justify-between text-xs text-stone-500">
+<span>نسخه سیستم</span>
+<span class="font-mono tabular-nums font-medium text-stone-700">v2.4.0</span>
+</div>
+</aside>
+<!-- Main Wrapper -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Sticky Header -->
+<header class="bg-white/80 backdrop-blur-md sticky top-0 z-20 shadow-sm">
+<div class="flex items-center justify-between px-6 py-3 max-w-7xl w-full mx-auto gap-4">
+<!-- Title Block -->
+<div class="flex items-center gap-3 min-w-0">
+<div>
+<div class="flex items-center gap-2.5">
+<h1 class="font-mono text-xl font-bold text-stone-900 tracking-tight">JT-1002</h1>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700" data-field="statusLabel" data-field-variant="statusVariant">باز</span>
+</div>
+<p class="text-xs text-stone-500 hidden sm:block mt-0.5">خطوط مواد، تحویل ماده و بستن تیکت</p>
+</div>
+</div>
+<!-- Header Actions -->
+<div class="flex items-center gap-2.5 shrink-0">
+<a class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-stone-200 bg-white text-stone-700 text-xs font-medium hover:bg-stone-50 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+<span>بازگشت</span>
+</a>
+<button class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-primary text-white text-xs font-medium hover:bg-primary/90 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-base">workspace_premium</span>
+<span>تمدید اشتراک</span>
+</button>
+<button aria-label="اعلان‌ها" class="relative p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="w-2 h-2 rounded-full bg-primary absolute top-2 right-2"></span>
+</button>
+<button aria-label="حساب کاربری" class="p-2 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+<!-- Amber Trial Banner -->
+<div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-2.5 text-amber-900">
+<span class="material-symbols-outlined text-amber-600 text-xl shrink-0">warning</span>
+<span class="text-sm font-medium">دوره آزمایشی اشتراک شما رو به پایان است</span>
+</div>
+<button class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-medium hover:bg-amber-700 transition-all duration-200 active:scale-95 shrink-0" type="button">
+            تمدید اشتراک
+          </button>
+</div>
+<!-- 1) Surface Card: مشخصات -->
+<section class="bg-white rounded-xl p-5 shadow-sm border border-stone-100">
+<h2 class="text-base font-bold text-stone-900 mb-4">مشخصات</h2>
+<dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-stone-50/70">
+<dt class="text-xs text-stone-500">دستور کار</dt>
+<dd class="text-sm font-semibold text-stone-900 font-mono" data-field="workOrderCode">WO-3011</dd>
+</div>
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-stone-50/70">
+<dt class="text-xs text-stone-500">دستور تولید</dt>
+<dd class="text-sm font-semibold text-stone-900 font-mono" data-field="productionOrderCode">PO-2011</dd>
+</div>
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-stone-50/70">
+<dt class="text-xs text-stone-500">استادکار</dt>
+<dd class="text-sm font-semibold text-stone-900" data-field="karigarName">مهدی کریمی</dd>
+</div>
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-stone-50/70">
+<dt class="text-xs text-stone-500">تاریخ ایجاد</dt>
+<dd class="text-sm font-semibold text-stone-900 tabular-nums" data-field="createdAtLabel">۱۴۰۵/۰۹/۰۴</dd>
+</div>
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-stone-50/70">
+<dt class="text-xs text-stone-500">تاریخ بستن</dt>
+<dd class="text-sm font-semibold text-stone-900" data-field="closedAtLabel">—</dd>
+</div>
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-stone-50/70">
+<dt class="text-xs text-stone-500">دلیل بستن</dt>
+<dd class="text-sm font-semibold text-stone-900" data-field="closeReason">—</dd>
+</div>
+</dl>
+</section>
+<!-- 2) Table Card: خطوط مواد -->
+<section class="bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
+<div class="px-5 py-4 border-b border-stone-100">
+<h2 class="text-base font-bold text-stone-900">خطوط مواد</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-stone-50/80 border-b border-stone-100 text-xs font-semibold text-stone-500">
+<th class="px-5 py-3.5">شرح</th>
+<th class="px-5 py-3.5">تحویل‌شده</th>
+<th class="px-5 py-3.5">برگشتی</th>
+<th class="px-5 py-3.5">باقی‌مانده</th>
+<th class="px-5 py-3.5">برگشت</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-stone-100 text-sm">
+<tr class="hover:bg-stone-50/60 transition-colors" data-repeat="lines">
+<td class="px-5 py-4 font-medium text-stone-900" data-field="description">طلای ۱۸ عیار (گرم)</td>
+<td class="px-5 py-4 text-stone-700 tabular-nums" data-field="issuedLabel">۱۲٫۵</td>
+<td class="px-5 py-4 text-stone-700 tabular-nums" data-field="returnedLabel">۰</td>
+<td class="px-5 py-4 font-semibold text-stone-900 tabular-nums" data-field="outstandingLabel">۷٫۵</td>
+<td class="px-5 py-4">
+<div class="flex flex-col items-start gap-1.5">
+<input class="w-28 rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="returnQuantity" id="return-1" inputmode="decimal" placeholder="مقدار برگشت"/>
+<button class="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition-colors" type="button">ثبت برگشت</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-stone-50/60 transition-colors" data-repeat="lines">
+<td class="px-5 py-4 font-medium text-stone-900" data-field="description">سنگ نگین</td>
+<td class="px-5 py-4 text-stone-700 tabular-nums" data-field="issuedLabel">۴</td>
+<td class="px-5 py-4 text-stone-700 tabular-nums" data-field="returnedLabel">۰</td>
+<td class="px-5 py-4 font-semibold text-stone-900 tabular-nums" data-field="outstandingLabel">۴</td>
+<td class="px-5 py-4">
+<div class="flex flex-col items-start gap-1.5">
+<input class="w-28 rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="returnQuantity" id="return-2" inputmode="decimal" placeholder="مقدار برگشت"/>
+<button class="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition-colors" type="button">ثبت برگشت</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-stone-50/60 transition-colors" data-repeat="lines">
+<td class="px-5 py-4 font-medium text-stone-900" data-field="description">مفتول نقره</td>
+<td class="px-5 py-4 text-stone-700 tabular-nums" data-field="issuedLabel">۲۰</td>
+<td class="px-5 py-4 text-stone-700 tabular-nums" data-field="returnedLabel">۵</td>
+<td class="px-5 py-4 font-semibold text-stone-900 tabular-nums" data-field="outstandingLabel">۱۵</td>
+<td class="px-5 py-4">
+<div class="flex flex-col items-start gap-1.5">
+<input class="w-28 rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="returnQuantity" id="return-3" inputmode="decimal" placeholder="مقدار برگشت"/>
+<button class="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition-colors" type="button">ثبت برگشت</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 3) Surface Card: تحویل ماده -->
+<section class="bg-white rounded-xl p-5 shadow-sm border border-stone-100">
+<h2 class="text-base font-bold text-stone-900 mb-4">تحویل ماده</h2>
+<form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-700" for="materialId">شناسه ماده</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums font-mono text-left" data-field="materialId" dir="ltr" id="materialId" placeholder="MAT-1001" type="text"/>
+</div>
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-stone-700" for="issueQuantity">مقدار</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="issueQuantity" id="issueQuantity" inputmode="decimal" placeholder="۲.۵" type="text"/>
+</div>
+<div class="flex items-end">
+<button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary border border-primary text-white text-sm font-medium leading-5 hover:bg-primary/90 transition-all duration-200 active:scale-95" type="submit">
+<span class="material-symbols-outlined text-base">add</span>
+<span>ثبت تحویل</span>
+</button>
+</div>
+</form>
+</section>
+<!-- 4) Surface Card: بستن Job Ticket -->
+<section class="bg-white rounded-xl p-5 shadow-sm border border-stone-100">
+<h2 class="text-base font-bold text-stone-900 mb-4">بستن Job Ticket</h2>
+<form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+<div class="space-y-1.5 sm:col-span-2">
+<label class="block text-xs font-medium text-stone-700" for="closeReason">دلیل بستن (اختیاری)</label>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="closeReason" id="closeReason" placeholder="مثلاً اتمام عملیات نگین‌کاری" type="text"/>
+</div>
+<div class="flex items-end">
+<button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-red-600 border border-red-600 text-white text-sm font-medium leading-5 hover:bg-red-700 transition-all duration-200 active:scale-95" type="submit">
+<span class="material-symbols-outlined text-base">lock</span>
+<span>بستن</span>
+</button>
+</div>
+</form>
+</section>
+<!-- STATE: loading -->
+<!--
+        <section class="bg-white rounded-xl p-5 shadow-sm border border-stone-100 space-y-4 animate-pulse">
+          <div class="h-5 w-32 bg-stone-200 rounded"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="h-14 bg-stone-100 rounded-lg"></div>
+            <div class="h-14 bg-stone-100 rounded-lg"></div>
+            <div class="h-14 bg-stone-100 rounded-lg"></div>
+          </div>
+          <div class="space-y-3 pt-2">
+            <div class="h-12 bg-stone-100 rounded-lg"></div>
+            <div class="h-12 bg-stone-100 rounded-lg"></div>
+            <div class="h-12 bg-stone-100 rounded-lg"></div>
+          </div>
+        </section>
+        -->
+<!-- /STATE -->
+<!-- STATE: error -->
+<!--
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 text-red-800">
+            <span class="material-symbols-outlined text-red-600 text-xl shrink-0">error</span>
+            <span class="text-sm font-medium">خطا در دریافت Job Ticket. لطفاً دوباره تلاش کنید.</span>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-medium hover:bg-red-700 transition-all duration-200 active:scale-95 shrink-0">
+            <span class="material-symbols-outlined text-base">refresh</span>
+            <span>تلاش مجدد</span>
+          </button>
+        </div>
+        -->
+<!-- /STATE -->
+<!-- STATE: submitting -->
+<!--
+        <button type="submit" disabled class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary/70 border border-primary/70 text-white text-sm font-medium leading-5 cursor-not-allowed">
+          <span class="material-symbols-outlined text-base animate-spin">progress_activity</span>
+          <span>در حال ثبت…</span>
+        </button>
+        -->
+<!-- /STATE -->
+</main>
+</div>
+</div>
+</body></html>
