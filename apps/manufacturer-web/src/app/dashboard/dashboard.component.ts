@@ -1,88 +1,114 @@
 ﻿import { Component, computed, inject, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import type { TableColumn } from '@jip/design-system-angular';
 import {
   AlertComponent,
+  BadgeComponent,
   ButtonComponent,
   CardComponent,
-  StatCardComponent,
   PageHeaderComponent,
   SkeletonComponent,
-  SpinnerComponent,
+  StatCardComponent,
+  TableCellDirective,
   TableComponent,
-  TextComponent,
 } from '@jip/design-system-angular';
+import { toPersianDigits } from '@jip/formatting';
 import { ProductionApiService } from '../core/production-api.service';
-import { PRODUCTION_ORDER_STATUS_LABEL } from '../pages/status-labels';
+import type { JobTicket, KarigarProfile, ProductionOrder, WorkOrder } from '../core/production-api.service';
+import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant } from '../pages/status-labels';
 
-type RecentRow = {
-  code: string;
-  productId: string;
-  quantity: string;
-  status: string;
-};
+type StatusVariant = 'success' | 'warning' | 'danger' | 'info';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, StatCardComponent, PageHeaderComponent, SkeletonComponent, SpinnerComponent, TableComponent, TextComponent],
+  imports: [
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    PageHeaderComponent,
+    SkeletonComponent,
+    StatCardComponent,
+    TableCellDirective,
+    TableComponent,
+  ],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss',
   host: { dir: 'rtl' },
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   private readonly api = inject(ProductionApiService);
   private readonly router = inject(Router);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly skeletons = [1, 2, 3, 4];
 
-  readonly orderTotal = signal(0);
-  readonly karigarTotal = signal(0);
-  readonly workOrderTotal = signal(0);
-  readonly openTicketTotal = signal(0);
-  readonly recent = signal<RecentRow[]>([]);
+  readonly orders = signal<ProductionOrder[]>([]);
+  readonly karigars = signal<KarigarProfile[]>([]);
+  readonly workOrders = signal<WorkOrder[]>([]);
+  readonly tickets = signal<JobTicket[]>([]);
 
-  readonly columns = [
+  readonly openOrders = computed(
+    () => this.orders().filter((o) => o.status !== 'completed' && o.status !== 'closed' && o.status !== 'cancelled').length,
+  );
+  readonly activeWorkOrders = computed(
+    () => this.workOrders().filter((w) => w.status === 'released' || w.status === 'in_progress').length,
+  );
+  readonly openTickets = computed(() => this.tickets().filter((t) => t.status === 'open').length);
+  readonly activeKarigars = computed(() => this.karigars().length);
+
+  readonly recentColumns: TableColumn[] = [
     { key: 'code', label: 'کد' },
-    { key: 'productId', label: 'محصول' },
-    { key: 'quantity', label: 'تعداد' },
+    { key: 'productionOrderId', label: 'دستور تولید' },
+    { key: 'progress', label: 'پیشرفت' },
     { key: 'status', label: 'وضعیت' },
   ];
 
-  readonly hasRecent = computed(() => this.recent().length > 0);
+  readonly recentWorkOrders = computed(() =>
+    this.workOrders()
+      .slice(0, 3)
+      .map((w) => {
+        const done = w.operations.filter((o) => o.status === 'completed').length;
+        return {
+          id: w.id,
+          code: w.code,
+          productionOrderId: w.productionOrderId,
+          progress: `${this.digits(done)} از ${this.digits(w.operations.length)}`,
+          statusLabel: WORK_ORDER_STATUS_LABEL[w.status],
+          statusVariant: workOrderStatusVariant(w.status) as StatusVariant,
+        };
+      }),
+  );
 
-  async ngOnInit(): Promise<void> {
-    await this.load();
+  ngOnInit(): void {
+    void this.load();
   }
 
   async load(): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const [orders, karigars, workOrders, tickets, recent] = await Promise.all([
-        this.api.listProductionOrders({ limit: 1 }),
-        this.api.listKarigars({ active: true, limit: 1 }),
-        this.api.listWorkOrders({ limit: 1 }),
-        this.api.listJobTickets({ status: 'open', limit: 1 }),
-        this.api.listProductionOrders({ limit: 5 }),
+      const [orders, karigars, workOrders, tickets] = await Promise.all([
+        this.api.listProductionOrders(),
+        this.api.listKarigars({ active: true }),
+        this.api.listWorkOrders(),
+        this.api.listJobTickets({ status: 'open' }),
       ]);
-      this.orderTotal.set(orders.total);
-      this.karigarTotal.set(karigars.total);
-      this.workOrderTotal.set(workOrders.total);
-      this.openTicketTotal.set(tickets.total);
-      this.recent.set(
-        recent.items.map((o) => ({
-          code: o.code,
-          productId: o.productId,
-          quantity: String(o.quantity),
-          status: PRODUCTION_ORDER_STATUS_LABEL[o.status],
-        })),
-      );
+      this.orders.set(orders.items);
+      this.karigars.set(karigars.items);
+      this.workOrders.set(workOrders.items);
+      this.tickets.set(tickets.items);
     } catch {
       this.error.set('خطا در بارگذاری داشبورد؛ اتصال را بررسی کنید.');
     } finally {
       this.loading.set(false);
     }
+  }
+
+  digits(value: number): string {
+    return toPersianDigits(String(value));
   }
 
   go(path: string): void {

@@ -1,14 +1,35 @@
 import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { PageHeaderComponent, InputComponent, SelectComponent, ButtonComponent, AlertComponent, TextareaComponent, ConfirmDialogComponent, ToastService } from '@jip/design-system-angular';
+import {
+  PageHeaderComponent,
+  InputComponent,
+  SelectComponent,
+  ButtonComponent,
+  AlertComponent,
+  TextareaComponent,
+  ConfirmDialogComponent,
+  CardComponent,
+  FormRowComponent,
+  ToastService,
+} from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import { PRODUCTION_PRIORITY_LABEL } from '../status-labels';
 
 @Component({
   selector: 'app-production-order-form',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, InputComponent, SelectComponent, ButtonComponent, AlertComponent, TextareaComponent, ConfirmDialogComponent],
+  imports: [
+    PageHeaderComponent,
+    RouterLink,
+    InputComponent,
+    SelectComponent,
+    ButtonComponent,
+    AlertComponent,
+    TextareaComponent,
+    ConfirmDialogComponent,
+    CardComponent,
+    FormRowComponent,
+  ],
   templateUrl: './production-order-form.component.html',
 })
 export class ProductionOrderFormComponent {
@@ -28,7 +49,9 @@ export class ProductionOrderFormComponent {
   readonly notes = signal('');
 
   readonly priorities = [
-    ...Object.entries(PRODUCTION_PRIORITY_LABEL).map(([value, label]) => ({ value, label })),
+    ...Object.entries(PRODUCTION_PRIORITY_LABEL)
+      .filter(([value]) => value !== 'low')
+      .map(([value, label]) => ({ value, label })),
   ];
 
   async onSubmit(event: Event): Promise<void> {
@@ -36,10 +59,14 @@ export class ProductionOrderFormComponent {
     this.error.set(null);
 
     if (!this.code().trim() || !this.productId().trim() || !this.quantity().trim()) {
-      this.error.set('کد، محصول و تعداد الزامی هستند.');
+      this.error.set('کد، شناسه محصول و تعداد الزامی هستند.');
       return;
     }
-    const requested = new Date(this.requestedDate()).toISOString();
+    const parsed = new Date(this.requestedDate());
+    if (Number.isNaN(parsed.getTime())) {
+      this.error.set('تاریخ درخواست معتبر نیست.');
+      return;
+    }
 
     this.saving.set(true);
     try {
@@ -47,7 +74,7 @@ export class ProductionOrderFormComponent {
         code: this.code().trim(),
         productId: this.productId().trim(),
         quantity: this.quantity().trim(),
-        requestedDate: requested,
+        requestedDate: parsed.toISOString(),
         priority: this.priority() as 'low' | 'normal' | 'high' | 'urgent',
         notes: this.notes().trim() || null,
       });

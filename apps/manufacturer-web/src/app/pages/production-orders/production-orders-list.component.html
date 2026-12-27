@@ -1,26 +1,32 @@
 <section class="page">
   <jip-page-header [level]="1" title="دستورهای تولید">
-    <a *ngIf="perms.can(ProductionPermissions.ordersCreate)" routerLink="new" class="btn-link">دستور تولید جدید</a>
+    @if (perms.can(ProductionPermissions.ordersCreate)) {
+      <jip-button variant="ghost" size="sm" routerLink="/production-orders/new">دستور تولید جدید</jip-button>
+    }
   </jip-page-header>
 
-  @if (error()) {
-    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''" actionLabel="تلاش مجدد" (action)="load()"></jip-alert>
   }
 
-  <jip-card>
-    <h3>فیلتر و فهرست</h3>
-    @if (loading()) {
-      <jip-loading-state></jip-loading-state>
-    } @else {
-      <jip-form-row>
-        <jip-select
-          label="وضعیت"
-          name="statusFilter"
-          [options]="statusOptions"
-          (valueChange)="onStatusChange($event)"
-        ></jip-select>
-      </jip-form-row>
+  <jip-card padding="lg">
+    <div class="section-head">
+      <h2 class="section-title">فیلتر و فهرست</h2>
+    </div>
 
+    <jip-form-row>
+      <jip-select
+        label="وضعیت"
+        name="statusFilter"
+        [options]="statusOptions"
+        [value]="statusFilter()"
+        (valueChange)="onStatusChange($event)"
+      ></jip-select>
+    </jip-form-row>
+
+    @if (loading()) {
+      <jip-loading-state label="در حال بارگذاری دستورهای تولید…"></jip-loading-state>
+    } @else {
       <jip-table
         caption="دستورهای تولید"
         [columns]="columns"
@@ -28,6 +34,13 @@
         [striped]="true"
         emptyMessage="دستور تولیدی یافت نشد"
       >
+        <ng-template jipCell="code" let-r><span class="mono">{{ r.code }}</span></ng-template>
+        <ng-template jipCell="status" let-r>
+          <jip-badge [variant]="r.statusVariant" [label]="r.statusLabel"></jip-badge>
+        </ng-template>
+        <ng-template jipCell="priority" let-r>
+          <jip-badge [variant]="r.priorityVariant" [label]="r.priorityLabel"></jip-badge>
+        </ng-template>
         <ng-template jipCell="details" let-r>
           <a class="link" [routerLink]="[r.id]">مشاهده</a>
         </ng-template>

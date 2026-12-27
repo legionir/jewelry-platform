@@ -1,17 +1,44 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { PageHeaderComponent, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import {
+  PageHeaderComponent,
+  TableComponent,
+  TableCellDirective,
+  AlertComponent,
+  SelectComponent,
+  CardComponent,
+  FormRowComponent,
+  LoadingStateComponent,
+  ButtonComponent,
+  BadgeComponent,
+} from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { ProductionOrder } from '../../core/production-api.service';
-import { PRODUCTION_ORDER_STATUS_LABEL, productionOrderStatusVariant, PRODUCTION_PRIORITY_LABEL } from '../status-labels';
+import {
+  PRODUCTION_ORDER_STATUS_LABEL,
+  productionOrderStatusVariant,
+  PRODUCTION_PRIORITY_LABEL,
+  productionPriorityVariant,
+} from '../status-labels';
 import { PermissionService, ProductionPermissions } from '../../core/permission.guard';
 
 @Component({
   selector: 'app-production-orders-list',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent],
+  imports: [
+    PageHeaderComponent,
+    RouterLink,
+    TableComponent,
+    TableCellDirective,
+    AlertComponent,
+    SelectComponent,
+    CardComponent,
+    FormRowComponent,
+    LoadingStateComponent,
+    ButtonComponent,
+    BadgeComponent,
+  ],
   templateUrl: './production-orders-list.component.html',
 })
 export class ProductionOrdersListComponent {
@@ -25,13 +52,13 @@ export class ProductionOrdersListComponent {
 
   readonly statusFilter = signal('');
   readonly statusOptions = [
-    { value: '', label: 'همه وضعیت‌ها' },
+    { value: '', label: 'همه' },
     ...Object.entries(PRODUCTION_ORDER_STATUS_LABEL).map(([value, label]) => ({ value, label })),
   ];
 
   readonly columns = [
     { key: 'code', label: 'کد' },
-    { key: 'productId', label: 'محصول' },
+    { key: 'productId', label: 'شناسه محصول' },
     { key: 'quantity', label: 'تعداد' },
     { key: 'status', label: 'وضعیت' },
     { key: 'priority', label: 'اولویت' },
@@ -45,15 +72,13 @@ export class ProductionOrdersListComponent {
       code: o.code,
       productId: o.productId,
       quantity: o.quantity,
-      status: PRODUCTION_ORDER_STATUS_LABEL[o.status],
-      priority: PRODUCTION_PRIORITY_LABEL[o.priority],
+      statusLabel: PRODUCTION_ORDER_STATUS_LABEL[o.status],
+      statusVariant: productionOrderStatusVariant(o.status),
+      priorityLabel: PRODUCTION_PRIORITY_LABEL[o.priority],
+      priorityVariant: productionPriorityVariant(o.priority),
       requestedDate: formatDateJalali(o.requestedDate),
     })),
   );
-
-  statusVariant(status: ProductionOrder['status']): string {
-    return productionOrderStatusVariant(status);
-  }
 
   async ngOnInit(): Promise<void> {
     await this.load();
@@ -67,7 +92,7 @@ export class ProductionOrdersListComponent {
       const page = await this.api.listProductionOrders(status === undefined ? {} : { status });
       this.orders.set(page.items);
     } catch {
-      this.error.set('خطا در بارگذاری دستورهای تولید');
+      this.error.set('خطا در بارگذاری دستورهای تولید. لطفاً دوباره تلاش کنید.');
     } finally {
       this.loading.set(false);
     }

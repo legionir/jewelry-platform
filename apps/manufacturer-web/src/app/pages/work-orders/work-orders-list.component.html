@@ -1,19 +1,28 @@
 <section class="page">
   <jip-page-header [level]="1" title="دستورهای کار"></jip-page-header>
 
-  @if (error()) {
-    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''" actionLabel="تلاش مجدد" (action)="load()"></jip-alert>
   }
 
-  <jip-card>
-    <h3>فیلتر و فهرست</h3>
-    @if (loading()) {
-      <jip-loading-state></jip-loading-state>
-    } @else {
-      <jip-form-row>
-        <jip-select label="وضعیت" name="statusFilter" [options]="statusOptions" (valueChange)="onStatusChange($event)"></jip-select>
-      </jip-form-row>
+  <jip-card padding="lg">
+    <div class="section-head">
+      <h2 class="section-title">فیلتر و فهرست</h2>
+    </div>
 
+    <jip-form-row>
+      <jip-select
+        label="وضعیت"
+        name="statusFilter"
+        [options]="statusOptions"
+        [value]="statusFilter()"
+        (valueChange)="onStatusChange($event)"
+      ></jip-select>
+    </jip-form-row>
+
+    @if (loading()) {
+      <jip-loading-state label="در حال بارگذاری دستورهای کار…"></jip-loading-state>
+    } @else {
       <jip-table
         caption="دستورهای کار"
         [columns]="columns"
@@ -21,6 +30,10 @@
         [striped]="true"
         emptyMessage="دستور کاری یافت نشد"
       >
+        <ng-template jipCell="code" let-r><span class="mono">{{ r.code }}</span></ng-template>
+        <ng-template jipCell="status" let-r>
+          <jip-badge [variant]="r.statusVariant" [label]="r.statusLabel"></jip-badge>
+        </ng-template>
         <ng-template jipCell="details" let-r>
           <a class="link" [routerLink]="[r.id]">مشاهده</a>
         </ng-template>

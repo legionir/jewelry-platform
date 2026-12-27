@@ -1,8 +1,17 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { PageHeaderComponent, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import {
+  PageHeaderComponent,
+  TableComponent,
+  TableCellDirective,
+  AlertComponent,
+  SelectComponent,
+  CardComponent,
+  FormRowComponent,
+  LoadingStateComponent,
+  BadgeComponent,
+} from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { JobTicket } from '../../core/production-api.service';
 import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-labels';
@@ -10,7 +19,18 @@ import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-label
 @Component({
   selector: 'app-job-tickets-list',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent],
+  imports: [
+    PageHeaderComponent,
+    RouterLink,
+    TableComponent,
+    TableCellDirective,
+    AlertComponent,
+    SelectComponent,
+    CardComponent,
+    FormRowComponent,
+    LoadingStateComponent,
+    BadgeComponent,
+  ],
   templateUrl: './job-tickets-list.component.html',
 })
 export class JobTicketsListComponent {
@@ -22,7 +42,7 @@ export class JobTicketsListComponent {
 
   readonly statusFilter = signal('');
   readonly statusOptions = [
-    { value: '', label: 'همه وضعیت‌ها' },
+    { value: '', label: 'همه' },
     ...Object.entries(JOB_TICKET_STATUS_LABEL).map(([value, label]) => ({ value, label })),
   ];
 
@@ -31,7 +51,6 @@ export class JobTicketsListComponent {
     { key: 'workOrderId', label: 'دستور کار' },
     { key: 'karigarId', label: 'استادکار' },
     { key: 'status', label: 'وضعیت' },
-    { key: 'lines', label: 'خطوط مواد' },
     { key: 'createdAt', label: 'تاریخ ایجاد' },
     { key: 'details', label: 'جزئیات' },
   ];
@@ -42,19 +61,11 @@ export class JobTicketsListComponent {
       code: t.code,
       workOrderId: t.workOrderId,
       karigarId: t.karigarId,
-      status: JOB_TICKET_STATUS_LABEL[t.status],
-      lines: String(t.lines.length),
+      statusLabel: JOB_TICKET_STATUS_LABEL[t.status],
+      statusVariant: jobTicketStatusVariant(t.status),
       createdAt: formatDateJalali(t.createdAt),
     })),
   );
-
-  statusLabel(status: string): string {
-    return JOB_TICKET_STATUS_LABEL[status as keyof typeof JOB_TICKET_STATUS_LABEL] ?? status;
-  }
-
-  statusVariant(status: string): string {
-    return jobTicketStatusVariant(status as JobTicket['status']);
-  }
 
   async ngOnInit(): Promise<void> {
     await this.load();
@@ -68,7 +79,7 @@ export class JobTicketsListComponent {
       const page = await this.api.listJobTickets(status === undefined ? {} : { status });
       this.tickets.set(page.items);
     } catch {
-      this.error.set('خطا در بارگذاری Job Ticketها');
+      this.error.set('خطا در بارگذاری Job Ticketها. لطفاً دوباره تلاش کنید.');
     } finally {
       this.loading.set(false);
     }

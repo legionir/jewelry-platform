@@ -1,17 +1,47 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
 import type { TableColumn } from '@jip/design-system-angular';
-import { PageHeaderComponent, BadgeComponent, ButtonComponent, AlertComponent, InputComponent, SelectComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import {
+  PageHeaderComponent,
+  BadgeComponent,
+  ButtonComponent,
+  AlertComponent,
+  InputComponent,
+  SelectComponent,
+  TableComponent,
+  TableCellDirective,
+  CardComponent,
+  FormRowComponent,
+  LoadingStateComponent,
+} from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
-import type { WorkOrder, WorkOrderOperation, KarigarProfile } from '../../core/production-api.service';
-import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant, OPERATION_STATUS_LABEL, OPERATION_TYPE_LABEL } from '../status-labels';
+import type { WorkOrder, WorkOrderOperation, KarigarProfile, OperationStatus } from '../../core/production-api.service';
+import {
+  WORK_ORDER_STATUS_LABEL,
+  workOrderStatusVariant,
+  OPERATION_STATUS_LABEL,
+  operationStatusVariant as operationStatusBadgeVariant,
+  OPERATION_TYPE_LABEL,
+} from '../status-labels';
 
 @Component({
   selector: 'app-work-order-detail',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, InputComponent, SelectComponent, TableComponent, TableCellDirective],
+  imports: [
+    PageHeaderComponent,
+    RouterLink,
+    BadgeComponent,
+    ButtonComponent,
+    AlertComponent,
+    InputComponent,
+    SelectComponent,
+    TableComponent,
+    TableCellDirective,
+    CardComponent,
+    FormRowComponent,
+    LoadingStateComponent,
+  ],
   templateUrl: './work-order-detail.component.html',
 })
 export class WorkOrderDetailComponent {
@@ -21,13 +51,11 @@ export class WorkOrderDetailComponent {
 
   readonly order = signal<WorkOrder | null>(null);
   readonly columns: TableColumn[] = [
-    { key: 'sequence', label: 'ترتیب' },
     { key: 'operation', label: 'عملیات' },
-    { key: 'workCenter', label: 'مرکز کار' },
-    { key: 'time', label: 'زمان استاندارد' },
+    { key: 'time', label: 'زمان' },
     { key: 'status', label: 'وضعیت' },
-    { key: 'karigar', label: 'تخصیص استادکار' },
-    { key: 'actions', label: 'اقدامات' },
+    { key: 'karigar', label: 'استادکار' },
+    { key: 'actions', label: 'عملیات' },
   ];
   readonly operationRows = computed(() => this.order()?.operations ?? []);
   readonly karigars = signal<KarigarProfile[]>([]);
@@ -45,10 +73,15 @@ export class WorkOrderDetailComponent {
     this.karigars().map((k) => ({ value: k.id, label: `${k.code} — ${k.name}` })),
   );
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
+    void this.load(id);
+  }
+
+  async load(id: string): Promise<void> {
     this.loading.set(true);
+    this.error.set(null);
     try {
       const [workOrder, karigarsPage] = await Promise.all([
         this.api.getWorkOrder(id),
@@ -57,9 +90,16 @@ export class WorkOrderDetailComponent {
       this.order.set(workOrder);
       this.karigars.set(karigarsPage.items);
     } catch {
-      this.error.set('خطا در بارگذاری دستور کار.');
+      this.error.set('خطا در بارگذاری دستور کار. لطفاً دوباره تلاش کنید.');
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  retry(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      void this.load(id);
     }
   }
 
@@ -69,6 +109,16 @@ export class WorkOrderDetailComponent {
 
   operationStatusLabel(status: string): string {
     return OPERATION_STATUS_LABEL[status as keyof typeof OPERATION_STATUS_LABEL] ?? status;
+  }
+
+  operationStatusVariant(status: string): 'info' | 'success' | 'warning' {
+    return operationStatusBadgeVariant(status as OperationStatus);
+  }
+
+  karigarName(id: string | null): string {
+    if (!id) return '—';
+    const found = this.karigars().find((k) => k.id === id);
+    return found ? found.name : id;
   }
 
   async release(): Promise<void> {

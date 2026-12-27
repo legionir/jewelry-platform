@@ -1,16 +1,20 @@
 <section class="page">
   <jip-page-header [level]="1" title="استادکاران و پیمانکاران">
-    <a *ngIf="perms.can(ProductionPermissions.karigarsManage)" routerLink="new" class="btn-link">استادکار جدید</a>
+    @if (perms.can(ProductionPermissions.karigarsManage)) {
+      <jip-button variant="ghost" size="sm" routerLink="/karigars/new">استادکار جدید</jip-button>
+    }
   </jip-page-header>
 
-  @if (error()) {
-    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''" actionLabel="تلاش مجدد" (action)="load()"></jip-alert>
   }
 
-  <jip-card>
-    <h3>فهرست استادکاران</h3>
+  <jip-card padding="lg">
+    <div class="section-head">
+      <h2 class="section-title">فهرست استادکاران</h2>
+    </div>
     @if (loading()) {
-      <jip-loading-state></jip-loading-state>
+      <jip-loading-state label="در حال بارگذاری استادکاران…"></jip-loading-state>
     } @else {
       <jip-table
         caption="استادکاران"
@@ -19,6 +23,10 @@
         [striped]="true"
         emptyMessage="استادکاری یافت نشد"
       >
+        <ng-template jipCell="code" let-r><span class="mono">{{ r.code }}</span></ng-template>
+        <ng-template jipCell="status" let-r>
+          <jip-badge [variant]="r.statusVariant" [label]="r.statusLabel"></jip-badge>
+        </ng-template>
         <ng-template jipCell="details" let-r>
           <a class="link" [routerLink]="[r.id]">مشاهده</a>
         </ng-template>

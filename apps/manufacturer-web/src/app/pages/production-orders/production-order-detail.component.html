@@ -1,42 +1,45 @@
-<div class="page">
-  @if (error()) {
-    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
-  }
-  @if (loading()) {
-    <div class="loading">در حال بارگذاری...</div>
-  }
-
+<section class="page">
   <jip-page-header [level]="1" [title]="order()?.code ?? 'جزئیات دستور تولید'">
-    <jip-badge *ngIf="order()" [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
-    <a routerLink="/production-orders" class="btn-link">بازگشت</a>
-    @if (order()?.status === 'draft') {
-      <jip-button
-        variant="primary"
-        [disabled]="releasing()"
-        (clicked)="release()"
-      >{{ releasing() ? 'در حال انتشار...' : 'انتشار دستور' }}</jip-button>
+    @if (order()) {
+      <jip-badge [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
     }
+    <jip-button variant="ghost" size="sm" routerLink="/production-orders">بازگشت</jip-button>
   </jip-page-header>
 
-  @if (!loading() && order()) {
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''" actionLabel="تلاش مجدد" (action)="retry()"></jip-alert>
+  }
 
-    <dl class="details">
-      <div class="row"><dt>محصول</dt><dd>{{ order()!.productId }}</dd></div>
-      <div class="row"><dt>تعداد</dt><dd>{{ formatNumber(Number(order()!.quantity)) }}</dd></div>
-      <div class="row"><dt>اولویت</dt><dd>{{ priorityLabel() }}</dd></div>
-      <div class="row"><dt>تاریخ درخواست</dt><dd>{{ formatDateJalali(order()!.requestedDate!) }}</dd></div>
-      <div class="row"><dt>تاریخ موعد</dt><dd>{{ order()!.promisedDate ? formatDateJalali(order()!.promisedDate!) : '—' }}</dd></div>
-      <div class="row"><dt>نسخه BOM</dt><dd>{{ order()!.bomVersionId ?? '—' }}</dd></div>
-      <div class="row"><dt>نسخه Routing</dt><dd>{{ order()!.routingVersionId ?? '—' }}</dd></div>
-      @if (order()!.notes) {
-        <div class="row"><dt>یادداشت</dt><dd>{{ order()!.notes }}</dd></div>
-      }
-    </dl>
+  @if (loading()) {
+    <jip-loading-state label="در حال بارگذاری دستور تولید…"></jip-loading-state>
+  }
 
-    <section class="design-files" aria-label="پیوست طرح">
-      <h3>پیوست طرح</h3>
+  @if (!loading() && order(); as o) {
+    <jip-card padding="lg">
+      <div class="section-head">
+        <h2 class="section-title">مشخصات</h2>
+      </div>
+      <dl class="details">
+        <div class="row"><dt>شناسه محصول</dt><dd>{{ o.productId }}</dd></div>
+        <div class="row"><dt>تعداد</dt><dd>{{ formatNumber(Number(o.quantity)) }}</dd></div>
+        <div class="row"><dt>اولویت</dt><dd>{{ priorityLabel() }}</dd></div>
+        <div class="row"><dt>تاریخ درخواست</dt><dd>{{ formatDateJalali(o.requestedDate) }}</dd></div>
+        <div class="row"><dt>وضعیت</dt><dd>{{ statusLabel() }}</dd></div>
+        <div class="row"><dt>تاریخ موعد</dt><dd>{{ o.promisedDate ? formatDateJalali(o.promisedDate) : '—' }}</dd></div>
+        <div class="row"><dt>نسخه BOM</dt><dd>{{ o.bomVersionId ?? '—' }}</dd></div>
+        <div class="row"><dt>نسخه Routing</dt><dd>{{ o.routingVersionId ?? '—' }}</dd></div>
+        @if (o.notes) {
+          <div class="row"><dt>یادداشت</dt><dd>{{ o.notes }}</dd></div>
+        }
+      </dl>
+    </jip-card>
+
+    <jip-card padding="lg">
+      <div class="section-head">
+        <h2 class="section-title">پیوست طرح</h2>
+      </div>
       @if (photosLoading()) {
-        <p class="loading">در حال بارگذاری تصاویر...</p>
+        <jip-loading-state label="در حال بارگذاری تصاویر…" size="sm"></jip-loading-state>
       } @else if (photos().length === 0) {
         <p class="muted">هنوز طرحی پیوست نشده است.</p>
       } @else {
@@ -48,18 +51,72 @@
               } @else {
                 <span class="muted">…</span>
               }
-              <figcaption>{{ ph.fileName }}</figcaption>
+              <figcaption>
+                <span class="mono">{{ ph.fileName }}</span>
+                <span>{{ sizeLabel(ph.sizeBytes) }}</span>
+                @if (photoUrls()[ph.id] !== undefined) {
+                  <a class="link" [href]="photoUrls()[ph.id]" [download]="ph.fileName">دانلود</a>
+                }
+              </figcaption>
             </figure>
           }
         </div>
       }
       <jip-file-upload
-        label="پیوست طرح جدید (PNG/JPEG تا ۱۰ مگابایت)"
+        label="فایل طرح را انتخاب کنید (PNG/JPEG تا ۱۰ مگابایت)"
         accept="image/png,image/jpeg"
         [maxSizeBytes]="10 * 1024 * 1024"
         [uploading]="uploading()"
         (fileSelected)="onPhotoSelected($event)"
       />
-    </section>
+    </jip-card>
+
+    <jip-card padding="lg">
+      <div class="section-head">
+        <h2 class="section-title">دستورهای کار</h2>
+      </div>
+      <jip-table
+        caption="دستورهای کار"
+        [columns]="workOrderColumns"
+        [rows]="workOrderRows()"
+        emptyMessage="دستور کاری یافت نشد"
+      >
+        <ng-template jipCell="code" let-w><span class="mono">{{ w.code }}</span></ng-template>
+        <ng-template jipCell="status" let-w>
+          <jip-badge [variant]="w.statusVariant" [label]="w.statusLabel"></jip-badge>
+        </ng-template>
+        <ng-template jipCell="actions" let-w>
+          <a class="link" [routerLink]="['/work-orders', w.id]">مشاهده</a>
+        </ng-template>
+      </jip-table>
+    </jip-card>
+
+    <jip-card padding="lg">
+      <div class="section-head">
+        <h2 class="section-title">اقدامات</h2>
+      </div>
+      @if (o.status === 'draft') {
+        <div class="actions">
+          <jip-button variant="secondary" [disabled]="cancelling()" (clicked)="cancelOpen.set(true)">انصراف</jip-button>
+          <jip-button variant="primary" [disabled]="releasing()" (clicked)="release()">
+            {{ releasing() ? 'در حال انتشار…' : 'انتشار دستور تولید' }}
+          </jip-button>
+        </div>
+      } @else {
+        <p class="muted">این دستور تولید منتشر شده است و امکان ویرایش ندارد.</p>
+      }
+    </jip-card>
   }
-</div>
+
+  <jip-confirm-dialog
+    [open]="cancelOpen()"
+    title="لغو دستور تولید"
+    message="این دستور تولید لغو شود؟ این عمل قطعی است."
+    confirmText="تأیید لغو"
+    cancelText="انصراف"
+    [danger]="true"
+    [loading]="cancelling()"
+    (confirm)="cancelOrder()"
+    (cancel)="cancelOpen.set(false)"
+  ></jip-confirm-dialog>
+</section>

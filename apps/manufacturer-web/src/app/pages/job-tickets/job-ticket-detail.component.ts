@@ -1,9 +1,19 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatDateJalali, formatNumber } from '@jip/formatting';
 import type { TableColumn } from '@jip/design-system-angular';
-import { PageHeaderComponent, BadgeComponent, ButtonComponent, AlertComponent, InputComponent, TableComponent, TableCellDirective } from '@jip/design-system-angular';
+import {
+  PageHeaderComponent,
+  BadgeComponent,
+  ButtonComponent,
+  AlertComponent,
+  InputComponent,
+  TableComponent,
+  TableCellDirective,
+  CardComponent,
+  FormRowComponent,
+  LoadingStateComponent,
+} from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { JobTicket } from '../../core/production-api.service';
 import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-labels';
@@ -11,7 +21,19 @@ import { JOB_TICKET_STATUS_LABEL, jobTicketStatusVariant } from '../status-label
 @Component({
   selector: 'app-job-ticket-detail',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, BadgeComponent, ButtonComponent, AlertComponent, InputComponent, TableComponent, TableCellDirective],
+  imports: [
+    PageHeaderComponent,
+    RouterLink,
+    BadgeComponent,
+    ButtonComponent,
+    AlertComponent,
+    InputComponent,
+    TableComponent,
+    TableCellDirective,
+    CardComponent,
+    FormRowComponent,
+    LoadingStateComponent,
+  ],
   templateUrl: './job-ticket-detail.component.html',
 })
 export class JobTicketDetailComponent {
@@ -20,11 +42,10 @@ export class JobTicketDetailComponent {
 
   readonly ticket = signal<JobTicket | null>(null);
   readonly columns: TableColumn[] = [
-    { key: 'material', label: 'ماده' },
-    { key: 'description', label: 'توضیح' },
+    { key: 'description', label: 'شرح' },
     { key: 'issued', label: 'تحویل‌شده' },
-    { key: 'returned', label: 'برگشت‌شده' },
-    { key: 'outstanding', label: 'مانده' },
+    { key: 'returned', label: 'برگشتی' },
+    { key: 'outstanding', label: 'باقی‌مانده' },
     { key: 'return', label: 'برگشت' },
   ];
   readonly lineRows = computed(() => this.ticket()?.lines ?? []);
@@ -35,6 +56,35 @@ export class JobTicketDetailComponent {
   readonly materialId = signal('');
   readonly issueQuantity = signal('');
   readonly returnQuantities = signal<Record<string, string>>({});
+  readonly closeReason = signal('');
+
+  readonly statusLabel = computed(() => (this.ticket() ? JOB_TICKET_STATUS_LABEL[this.ticket()!.status] : ''));
+  readonly statusVariant = computed(() => (this.ticket() ? jobTicketStatusVariant(this.ticket()!.status) : 'info'));
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+    void this.load(id);
+  }
+
+  async load(id: string): Promise<void> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      this.ticket.set(await this.api.getJobTicket(id));
+    } catch {
+      this.error.set('خطا در بارگذاری Job Ticket. لطفاً دوباره تلاش کنید.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  retry(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      void this.load(id);
+    }
+  }
 
   returnQuantity(lineId: string): string {
     return this.returnQuantities()[lineId] ?? '';
@@ -42,23 +92,6 @@ export class JobTicketDetailComponent {
 
   setReturnQuantity(lineId: string, value: string): void {
     this.returnQuantities.update((prev) => ({ ...prev, [lineId]: value }));
-  }
-  readonly closeReason = signal('');
-
-  readonly statusLabel = computed(() => (this.ticket() ? JOB_TICKET_STATUS_LABEL[this.ticket()!.status] : ''));
-  readonly statusVariant = computed(() => (this.ticket() ? jobTicketStatusVariant(this.ticket()!.status) : 'info'));
-
-  async ngOnInit(): Promise<void> {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
-    this.loading.set(true);
-    try {
-      this.ticket.set(await this.api.getJobTicket(id));
-    } catch {
-      this.error.set('خطا در بارگذاری Job Ticket.');
-    } finally {
-      this.loading.set(false);
-    }
   }
 
   async issue(): Promise<void> {

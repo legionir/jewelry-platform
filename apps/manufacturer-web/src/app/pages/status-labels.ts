@@ -63,6 +63,17 @@ export const OPERATION_STATUS_LABEL: Record<OperationStatus, string> = {
   completed: 'تکمیل‌شده',
 };
 
+export function operationStatusVariant(status: OperationStatus): 'info' | 'success' | 'warning' {
+  switch (status) {
+    case 'pending':
+      return 'info';
+    case 'in_progress':
+      return 'warning';
+    case 'completed':
+      return 'success';
+  }
+}
+
 export const JOB_TICKET_STATUS_LABEL: Record<JobTicketStatus, string> = {
   open: 'باز',
   closed: 'بسته‌شده',
@@ -83,9 +94,22 @@ export function jobTicketStatusVariant(status: JobTicketStatus): 'info' | 'succe
 export const PRODUCTION_PRIORITY_LABEL: Record<ProductionPriority, string> = {
   low: 'کم',
   normal: 'عادی',
-  high: 'زیاد',
+  high: 'بالا',
   urgent: 'فوری',
 };
+
+export function productionPriorityVariant(priority: ProductionPriority): 'info' | 'warning' | 'danger' {
+  switch (priority) {
+    case 'low':
+      return 'info';
+    case 'normal':
+      return 'info';
+    case 'high':
+      return 'warning';
+    case 'urgent':
+      return 'danger';
+  }
+}
 
 export const KARIGAR_TYPE_LABEL: Record<KarigarType, string> = {
   karigar: 'استادکار',

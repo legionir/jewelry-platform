@@ -1,8 +1,17 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { formatDateJalali } from '@jip/formatting';
-import { PageHeaderComponent, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import { formatDateJalali, formatNumber } from '@jip/formatting';
+import {
+  PageHeaderComponent,
+  TableComponent,
+  TableCellDirective,
+  AlertComponent,
+  SelectComponent,
+  CardComponent,
+  FormRowComponent,
+  LoadingStateComponent,
+  BadgeComponent,
+} from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { WorkOrder } from '../../core/production-api.service';
 import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant } from '../status-labels';
@@ -10,7 +19,18 @@ import { WORK_ORDER_STATUS_LABEL, workOrderStatusVariant } from '../status-label
 @Component({
   selector: 'app-work-orders-list',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, TableCellDirective, AlertComponent, SelectComponent, CardComponent, FormRowComponent, LoadingStateComponent],
+  imports: [
+    PageHeaderComponent,
+    RouterLink,
+    TableComponent,
+    TableCellDirective,
+    AlertComponent,
+    SelectComponent,
+    CardComponent,
+    FormRowComponent,
+    LoadingStateComponent,
+    BadgeComponent,
+  ],
   templateUrl: './work-orders-list.component.html',
 })
 export class WorkOrdersListComponent {
@@ -22,7 +42,7 @@ export class WorkOrdersListComponent {
 
   readonly statusFilter = signal('');
   readonly statusOptions = [
-    { value: '', label: 'همه وضعیت‌ها' },
+    { value: '', label: 'همه' },
     ...Object.entries(WORK_ORDER_STATUS_LABEL).map(([value, label]) => ({ value, label })),
   ];
 
@@ -42,20 +62,13 @@ export class WorkOrdersListComponent {
         id: w.id,
         code: w.code,
         productionOrderId: w.productionOrderId,
-        status: WORK_ORDER_STATUS_LABEL[w.status],
-        progress: `${done} / ${w.operations.length}`,
+        statusLabel: WORK_ORDER_STATUS_LABEL[w.status],
+        statusVariant: workOrderStatusVariant(w.status),
+        progress: `${formatNumber(done)} از ${formatNumber(w.operations.length)}`,
         createdAt: formatDateJalali(w.createdAt),
       };
     }),
   );
-
-  statusLabel(status: string): string {
-    return WORK_ORDER_STATUS_LABEL[status as keyof typeof WORK_ORDER_STATUS_LABEL] ?? status;
-  }
-
-  statusVariant(status: string): string {
-    return workOrderStatusVariant(status as WorkOrder['status']);
-  }
 
   async ngOnInit(): Promise<void> {
     await this.load();
@@ -69,7 +82,7 @@ export class WorkOrdersListComponent {
       const page = await this.api.listWorkOrders(status === undefined ? {} : { status });
       this.orders.set(page.items);
     } catch {
-      this.error.set('خطا در بارگذاری دستورهای کار');
+      this.error.set('خطا در بارگذاری دستورهای کار. لطفاً دوباره تلاش کنید.');
     } finally {
       this.loading.set(false);
     }

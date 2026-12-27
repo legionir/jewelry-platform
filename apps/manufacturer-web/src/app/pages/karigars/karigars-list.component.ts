@@ -1,17 +1,35 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatDateJalali } from '@jip/formatting';
-import { PageHeaderComponent, TableComponent, TableCellDirective, AlertComponent, CardComponent, LoadingStateComponent } from '@jip/design-system-angular';
+import {
+  PageHeaderComponent,
+  TableComponent,
+  TableCellDirective,
+  AlertComponent,
+  CardComponent,
+  LoadingStateComponent,
+  ButtonComponent,
+  BadgeComponent,
+} from '@jip/design-system-angular';
 import { ProductionApiService } from '../../core/production-api.service';
 import type { KarigarProfile } from '../../core/production-api.service';
-import { KARIGAR_TYPE_LABEL } from '../status-labels';
+import { KARIGAR_TYPE_LABEL, OPERATION_TYPE_LABEL } from '../status-labels';
 import { PermissionService, ProductionPermissions } from '../../core/permission.guard';
 
 @Component({
   selector: 'app-karigars-list',
   standalone: true,
-  imports: [PageHeaderComponent, CommonModule, RouterLink, TableComponent, TableCellDirective, AlertComponent, CardComponent, LoadingStateComponent],
+  imports: [
+    PageHeaderComponent,
+    RouterLink,
+    TableComponent,
+    TableCellDirective,
+    AlertComponent,
+    CardComponent,
+    LoadingStateComponent,
+    ButtonComponent,
+    BadgeComponent,
+  ],
   templateUrl: './karigars-list.component.html',
 })
 export class KarigarsListComponent {
@@ -27,9 +45,9 @@ export class KarigarsListComponent {
     { key: 'code', label: 'کد' },
     { key: 'name', label: 'نام' },
     { key: 'type', label: 'نوع' },
+    { key: 'skills', label: 'مهارت‌ها' },
     { key: 'phone', label: 'تلفن' },
-    { key: 'active', label: 'فعال' },
-    { key: 'createdAt', label: 'تاریخ ایجاد' },
+    { key: 'status', label: 'وضعیت' },
     { key: 'details', label: 'جزئیات' },
   ];
 
@@ -39,8 +57,11 @@ export class KarigarsListComponent {
       code: k.code,
       name: k.name,
       type: KARIGAR_TYPE_LABEL[k.type],
+      skills: k.skills.length > 0 ? k.skills.map((s) => OPERATION_TYPE_LABEL[s] ?? s).join('، ') : '—',
       phone: k.phone ?? '—',
-      active: k.active ? 'بله' : 'خیر',
+      active: k.active,
+      statusLabel: k.active ? 'فعال' : 'غیرفعال',
+      statusVariant: k.active ? 'success' : 'danger',
       createdAt: formatDateJalali(k.createdAt),
     })),
   );
@@ -60,7 +81,7 @@ export class KarigarsListComponent {
       const page = await this.api.listKarigars();
       this.karigars.set(page.items);
     } catch {
-      this.error.set('خطا در بارگذاری استادکارها');
+      this.error.set('خطا در بارگذاری استادکارها. لطفاً دوباره تلاش کنید.');
     } finally {
       this.loading.set(false);
     }
