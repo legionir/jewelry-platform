@@ -21,12 +21,20 @@ export interface Rfq {
   status: string;
   sourceOrganizationId: string;
   lines: RfqLine[];
+  createdAt?: string;
+  submittedAt?: string | null;
+  closedAt?: string | null;
+  cancelReason?: string | null;
+  requestedDeliveryDate?: string | null;
+  notes?: string | null;
 }
 
 export interface QuotationLine {
+  lineId?: string;
   skuId: string;
   quantity: string;
   unitPriceRial: string;
+  totalRial?: string;
 }
 
 export interface Quotation {
@@ -35,6 +43,13 @@ export interface Quotation {
   status: string;
   rfqId: string;
   lines: QuotationLine[];
+  totalRial?: string;
+  validUntil?: string | null;
+  terms?: string | null;
+  createdAt?: string;
+  issuedAt?: string | null;
+  decidedAt?: string | null;
+  decisionNote?: string | null;
 }
 
 export interface PurchaseOrderLine {
@@ -43,6 +58,19 @@ export interface PurchaseOrderLine {
   skuId: string;
   quantity: string;
   unitPriceRial?: string;
+  totalRial?: string;
+}
+
+export interface PurchaseOrderReceipt {
+  receiptId: string;
+  lineId: string;
+  skuId?: string;
+  quantity: string;
+  unitPriceRial?: string;
+  totalRial?: string;
+  receivedAt?: string;
+  notes?: string | null;
+  sourceReceiptId?: string | null;
 }
 
 export interface PurchaseOrder {
@@ -51,7 +79,28 @@ export interface PurchaseOrder {
   status: string;
   supplierOrganizationId: string;
   sourceQuotationId?: string | null;
+  sourceRfqId?: string | null;
   lines: PurchaseOrderLine[];
+  totalRial?: string;
+  receivedQuantity?: string;
+  returnedQuantity?: string;
+  receipts?: PurchaseOrderReceipt[];
+  expectedDeliveryDate?: string | null;
+  notes?: string | null;
+  createdAt?: string;
+  submittedAt?: string | null;
+  acceptedAt?: string | null;
+  closedAt?: string | null;
+  rejectReason?: string | null;
+  cancelReason?: string | null;
+}
+
+export interface SalesOrderLine {
+  lineId?: string;
+  skuId: string;
+  quantity: string;
+  unitPriceRial?: string;
+  totalRial?: string;
 }
 
 export interface SalesOrder {
@@ -60,6 +109,27 @@ export interface SalesOrder {
   status: string;
   sourcePurchaseOrderId?: string | null;
   buyerOrganizationId?: string | null;
+  totalRial?: string;
+  lines?: SalesOrderLine[];
+  sourceQuotationId?: string | null;
+  sourceRfqId?: string | null;
+  expectedDeliveryDate?: string | null;
+  notes?: string | null;
+  createdAt?: string;
+  submittedAt?: string | null;
+  acceptedAt?: string | null;
+  closedAt?: string | null;
+  rejectReason?: string | null;
+  cancelReason?: string | null;
+}
+
+export interface ShipmentLine {
+  lineId: string;
+  skuId: string;
+  orderedQuantity: string;
+  shippedQuantity: string;
+  unitPriceRial: string;
+  totalRial?: string;
 }
 
 export interface Shipment {
@@ -67,6 +137,17 @@ export interface Shipment {
   code: string;
   status: string;
   salesOrderId: string;
+  buyerOrganizationId?: string;
+  sourcePurchaseOrderId?: string;
+  lines?: ShipmentLine[];
+  totalRial?: string;
+  shippedQuantity?: string;
+  returnedQuantity?: string;
+  createdAt?: string;
+  shippedAt?: string | null;
+  closedAt?: string | null;
+  disputeReason?: string | null;
+  cancelReason?: string | null;
 }
 
 export interface ChangeRequest {
@@ -74,6 +155,9 @@ export interface ChangeRequest {
   status: string;
   purchaseOrderId: string;
   reason: string;
+  createdAt?: string;
+  decidedAt?: string | null;
+  decisionNote?: string | null;
 }
 
 export interface StoredFileMeta {
@@ -161,7 +245,7 @@ export class WholesalerApiService {
 
   async issueQuotation(
     rfqId: string,
-    input: { code: string; lines: QuotationLine[] },
+    input: { code: string; validUntil?: string | null; terms?: string | null; lines: QuotationLine[] },
   ): Promise<Quotation> {
     const res = await this.request<DataEnvelope<Quotation>>(
       'POST',
@@ -219,11 +303,11 @@ export class WholesalerApiService {
     return res.data;
   }
 
-  async transitionPurchaseOrder(id: string, to: string): Promise<PurchaseOrder> {
+  async transitionPurchaseOrder(id: string, to: string, reason?: string | null): Promise<PurchaseOrder> {
     const res = await this.request<DataEnvelope<PurchaseOrder>>(
       'POST',
       '/purchase-orders/' + id + '/status',
-      { to },
+      { to, ...(reason !== undefined && reason !== null && reason.length > 0 ? { reason } : {}) },
     );
     return res.data;
   }
@@ -278,11 +362,11 @@ export class WholesalerApiService {
     return res.data;
   }
 
-  async transitionSalesOrder(id: string, to: string): Promise<SalesOrder> {
+  async transitionSalesOrder(id: string, to: string, reason?: string | null): Promise<SalesOrder> {
     const res = await this.request<DataEnvelope<SalesOrder>>(
       'POST',
       '/sales-orders/' + id + '/status',
-      { to },
+      { to, ...(reason !== undefined && reason !== null && reason.length > 0 ? { reason } : {}) },
     );
     return res.data;
   }
@@ -310,11 +394,11 @@ export class WholesalerApiService {
     return res.data;
   }
 
-  async transitionShipment(id: string, to: string): Promise<Shipment> {
+  async transitionShipment(id: string, to: string, reason?: string | null): Promise<Shipment> {
     const res = await this.request<DataEnvelope<Shipment>>(
       'POST',
       '/sales/shipments/' + id + '/transition',
-      { to },
+      { to, ...(reason !== undefined && reason !== null && reason.length > 0 ? { reason } : {}) },
     );
     return res.data;
   }

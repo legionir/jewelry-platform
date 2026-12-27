@@ -1,44 +1,74 @@
-﻿import { Component, inject, signal } from '@angular/core';
+﻿import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import type { TableColumn } from '@jip/design-system-angular';
 import {
   AlertComponent,
+  BadgeComponent,
   ButtonComponent,
   CardComponent,
-  StatCardComponent,
   PageHeaderComponent,
   SkeletonComponent,
-  SpinnerComponent,
+  StatCardComponent,
+  TableCellDirective,
   TableComponent,
-  TextComponent,
 } from '@jip/design-system-angular';
+import { formatRial, toPersianDigits } from '@jip/formatting';
 import { WholesalerApiService } from '../core/wholesaler-api.service';
-
-const RFQ_STATUS_FA: Record<string, string> = { draft: 'پیش‌نویس', submitted: 'ثبت‌شده', cancelled: 'لغوشده', closed: 'بسته‌شده' };
+import type { PurchaseOrder } from '../core/wholesaler-api.service';
+import {
+  PURCHASE_ORDER_STATUS_LABEL,
+  purchaseOrderStatusVariant,
+} from '../pages/status-labels';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, StatCardComponent, PageHeaderComponent, SkeletonComponent, SpinnerComponent, TableComponent, TextComponent],
+  imports: [
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    PageHeaderComponent,
+    SkeletonComponent,
+    StatCardComponent,
+    TableCellDirective,
+    TableComponent,
+  ],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss',
   host: { dir: 'rtl' },
 })
 export class DashboardComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
   private readonly router = inject(Router);
 
-  readonly rfqs = signal(0);
-  readonly purchaseOrders = signal(0);
-  readonly salesOrders = signal(0);
-  readonly shipments = signal(0);
-  readonly recentRfqs = signal<Array<{ code: string; status: string }>>([]);
-  readonly recentColumns = [
-    { key: 'code', label: 'کد' },
-    { key: 'status', label: 'وضعیت' },
-  ];
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly skeletons = [1, 2, 3, 4];
+
+  readonly openRfqs = signal(0);
+  readonly pendingQuotations = signal(0);
+  readonly openPurchaseOrders = signal(0);
+  readonly shipmentsInTransit = signal(0);
+  readonly recentOrders = signal<PurchaseOrder[]>([]);
+
+  readonly recentColumns: TableColumn[] = [
+    { key: 'code', label: 'کد' },
+    { key: 'supplier', label: 'تأمین‌کننده' },
+    { key: 'amountLabel', label: 'مبلغ' },
+    { key: 'status', label: 'وضعیت' },
+  ];
+
+  readonly recentRows = computed(() =>
+    this.recentOrders().map((o) => ({
+      id: o.id,
+      code: o.code,
+      supplier: o.supplierOrganizationId,
+      amountLabel: this.orderAmountLabel(o),
+      statusLabel: PURCHASE_ORDER_STATUS_LABEL[o.status] ?? o.status,
+      statusVariant: purchaseOrderStatusVariant(o.status),
+    })),
+  );
 
   ngOnInit(): void {
     void this.load();
@@ -48,24 +78,59 @@ export class DashboardComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const results = await Promise.all([
+      const [rfqs, quotations, purchaseOrders, shipments] = await Promise.all([
         this.api.listRfqs(),
+        this.api.listQuotations(),
         this.api.listPurchaseOrders(),
-        this.api.listSalesOrders(),
         this.api.listShipments(),
       ]);
-      this.rfqs.set(results[0].length);
-      this.recentRfqs.set(
-        results[0].slice(0, 5).map((r) => ({ code: r.code, status: RFQ_STATUS_FA[r.status] ?? r.status })),
+      this.openRfqs.set(
+        rfqs.filter((r) => r.status === 'draft' || r.status === 'submitted').length,
       );
-      this.purchaseOrders.set(results[1].length);
-      this.salesOrders.set(results[2].length);
-      this.shipments.set(results[3].length);
+      this.pendingQuotations.set(quotations.filter((q) => q.status === 'issued').length);
+      this.openPurchaseOrders.set(
+        purchaseOrders.filter((o) =>
+          ['draft', 'submitted', 'accepted', 'in_progress'].includes(o.status),
+        ).length,
+      );
+      this.shipmentsInTransit.set(
+        shipments.filter((s) => ['shipped', 'in_transit', 'partially_delivered'].includes(s.status)).length,
+      );
+      this.recentOrders.set(purchaseOrders.slice(0, 3));
     } catch {
-      this.error.set('خطا در بارگذاری داشبورد؛ اتصال را بررسی کنید.');
+      this.error.set('خطا در دریافت اطلاعات داشبورد. لطفاً دوباره تلاش کنید.');
     } finally {
       this.loading.set(false);
     }
+  }
+
+  orderAmountLabel(order: PurchaseOrder): string {
+    if (order.totalRial !== undefined && order.totalRial.length > 0) {
+      return this.money(order.totalRial);
+    }
+    if (order.lines.length === 0) return '—';
+    let total = 0;
+    for (const line of order.lines) {
+      const qty = Number(line.quantity);
+      const unit = Number(line.unitPriceRial ?? 0);
+      if (!Number.isFinite(qty) || !Number.isFinite(unit)) return '—';
+      total += qty * unit;
+    }
+    return this.money(total);
+  }
+
+  money(raw: string | number): string {
+    const n = typeof raw === 'number' ? raw : Number(raw);
+    if (!Number.isFinite(n)) return typeof raw === 'string' && raw.length > 0 ? raw : '—';
+    try {
+      return formatRial(n);
+    } catch {
+      return toPersianDigits(String(raw));
+    }
+  }
+
+  digits(value: number): string {
+    return toPersianDigits(String(value));
   }
 
   go(path: string): void {
