@@ -1,62 +1,85 @@
 ﻿import { Component, computed, inject, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import type { TableColumn } from '@jip/design-system-angular';
 import {
   AlertComponent,
+  BadgeComponent,
   ButtonComponent,
   CardComponent,
-  StatCardComponent,
   PageHeaderComponent,
   SkeletonComponent,
-  SpinnerComponent,
+  StatCardComponent,
+  TableCellDirective,
   TableComponent,
-  TextComponent,
 } from '@jip/design-system-angular';
+import { formatRial, toPersianDigits } from '@jip/formatting';
 import { RetailerApiService } from '../core/retailer-api.service';
-
-const POS_TYPE_LABEL: Record<string, string> = {
-  sale: 'فروش',
-  return: 'مرجوعی',
-  conversion: 'تبدیل',
-};
-
-type PosRow = {
-  id: string;
-  type: string;
-  amount: string;
-  status: string;
-};
+import type { PosTransaction } from '../core/retailer-api.service';
+import { POS_TYPE_LABEL, posTypeVariant } from '../pages/status-labels';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, StatCardComponent, PageHeaderComponent, SkeletonComponent, SpinnerComponent, TableComponent, TextComponent],
+  imports: [
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    PageHeaderComponent,
+    SkeletonComponent,
+    StatCardComponent,
+    TableCellDirective,
+    TableComponent,
+  ],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss',
   host: { dir: 'rtl' },
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
   private readonly router = inject(Router);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly skeletons = [1, 2, 3, 4];
 
-  readonly posTotal = signal(0);
-  readonly repairTotal = signal(0);
-  readonly purchaseTotal = signal(0);
-  readonly catalogTotal = signal(0);
-  readonly recent = signal<PosRow[]>([]);
+  readonly transactions = signal<PosTransaction[]>([]);
+  readonly repairs = signal(0);
+  readonly purchases = signal(0);
+  readonly catalog = signal(0);
 
-  readonly columns = [
-    { key: 'type', label: 'نوع' },
-    { key: 'amount', label: 'مبلغ (ریال)' },
+  readonly recentColumns: TableColumn[] = [
+    { key: 'number', label: 'شماره' },
+    { key: 'amountLabel', label: 'مبلغ' },
     { key: 'status', label: 'وضعیت' },
   ];
 
-  readonly hasRecent = computed(() => this.recent().length > 0);
+  readonly recentSales = computed(() =>
+    this.transactions()
+      .slice(0, 3)
+      .map((t) => ({
+        id: t.id,
+        number: '#' + t.id.slice(0, 8),
+        amountLabel: this.money(t.totalAmount),
+        typeLabel: POS_TYPE_LABEL[t.type] ?? t.type,
+        statusVariant: posTypeVariant(t.type),
+      })),
+  );
 
-  async ngOnInit(): Promise<void> {
-    await this.load();
+  readonly totalSales = computed(() =>
+    this.transactions()
+      .filter((t) => t.type === 'sale')
+      .reduce((sum, t) => sum + this.toNumber(t.totalAmount), 0),
+  );
+  readonly invoiceCount = computed(
+    () => this.transactions().filter((t) => t.type === 'sale').length,
+  );
+  readonly returnCount = computed(
+    () => this.transactions().filter((t) => t.type === 'return' || t.type === 'conversion').length,
+  );
+
+  ngOnInit(): void {
+    void this.load();
   }
 
   async load(): Promise<void> {
@@ -69,23 +92,33 @@ export class DashboardComponent {
         this.api.listPurchaseOrders(),
         this.api.searchCatalog(''),
       ]);
-      this.posTotal.set(pos.length);
-      this.repairTotal.set(repairs.length);
-      this.purchaseTotal.set(purchases.length);
-      this.catalogTotal.set(catalog.length);
-      this.recent.set(
-        pos.slice(0, 5).map((t) => ({
-          id: t.id,
-          type: POS_TYPE_LABEL[t.type] ?? t.type,
-          amount: t.totalAmount ?? '—',
-          status: t.status ?? '—',
-        })),
-      );
+      this.transactions.set(pos);
+      this.repairs.set(repairs.length);
+      this.purchases.set(purchases.length);
+      this.catalog.set(catalog.length);
     } catch {
       this.error.set('خطا در بارگذاری داشبورد؛ اتصال را بررسی کنید.');
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private toNumber(raw: string | undefined): number {
+    const n = Number(raw ?? 0);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  money(raw: string | undefined): string {
+    if (raw === undefined || raw.length === 0) return '—';
+    try {
+      return formatRial(this.toNumber(raw));
+    } catch {
+      return raw;
+    }
+  }
+
+  digits(value: number): string {
+    return toPersianDigits(String(value));
   }
 
   go(path: string): void {

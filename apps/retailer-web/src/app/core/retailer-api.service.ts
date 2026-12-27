@@ -17,6 +17,7 @@ export interface PosTransaction {
   totalAmount: string;
   rateSnapshot?: string;
   status?: string;
+  createdAt?: string;
 }
 
 export interface RepairOrder {
@@ -25,7 +26,14 @@ export interface RepairOrder {
   title: string;
   status: string;
   customer_id: string;
+  customerId?: string;
   weight_g?: string;
+  weightG?: string;
+  fineness?: number;
+  estimatedCost?: string;
+  description?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface PurchaseOrder {
@@ -33,7 +41,11 @@ export interface PurchaseOrder {
   code: string;
   status: string;
   supplierOrganizationId: string;
-  lines: Array<{ skuId: string; quantity: string; unitPriceRial?: string }>;
+  totalRial?: string;
+  createdAt?: string;
+  expectedDeliveryDate?: string | null;
+  receivedQuantity?: string;
+  lines: Array<{ lineId?: string; skuId: string; quantity: string; unitPriceRial?: string; totalRial?: string }>;
 }
 
 export interface PublicCatalogItem {
@@ -41,6 +53,9 @@ export interface PublicCatalogItem {
   name: string;
   familyId?: string;
   familyName?: string;
+  brandName?: string;
+  categoryName?: string;
+  weightG?: string;
 }
 
 /** موجودیت‌های مدیریتی کاتالوگ خصوصی (آینه پاسخ API). */
@@ -545,17 +560,31 @@ function toCatalogView(entry: unknown): PublicCatalogItem {
   if (entry !== null && typeof entry === 'object' && 'sku' in entry) {
     const e = entry as {
       sku?: { skuCode?: unknown };
-      design?: { name?: unknown };
+      design?: { name?: unknown; defaultWeightG?: unknown };
       family?: { code?: unknown; name?: unknown };
+      brand?: { name?: unknown };
+      category?: { name?: unknown };
     };
     const sku = typeof e.sku?.skuCode === 'string' ? e.sku.skuCode : '';
     const name =
       typeof e.design?.name === 'string' && e.design.name.length > 0 ? e.design.name : sku;
     const familyId = typeof e.family?.code === 'string' ? e.family.code : undefined;
     const familyName = typeof e.family?.name === 'string' ? e.family.name : undefined;
+    const brandName = typeof e.brand?.name === 'string' ? e.brand.name : undefined;
+    const categoryName = typeof e.category?.name === 'string' ? e.category.name : undefined;
+    const weightRaw = e.design?.defaultWeightG;
+    const weightG =
+      typeof weightRaw === 'string' && weightRaw.length > 0
+        ? weightRaw
+        : typeof weightRaw === 'number'
+          ? String(weightRaw)
+          : undefined;
     const item: PublicCatalogItem = { sku: sku, name: name };
     if (familyId !== undefined) item.familyId = familyId;
     if (familyName !== undefined) item.familyName = familyName;
+    if (brandName !== undefined) item.brandName = brandName;
+    if (categoryName !== undefined) item.categoryName = categoryName;
+    if (weightG !== undefined) item.weightG = weightG;
     return item;
   }
   return entry as PublicCatalogItem;

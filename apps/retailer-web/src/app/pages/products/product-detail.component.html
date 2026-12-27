@@ -1,121 +1,174 @@
-<section class="page">
+<section class="page" dir="rtl">
   <a class="link back-link" routerLink="/products">← بازگشت به محصولات</a>
+
   @if (error() !== null) {
     <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
   }
+
   @if (loading()) {
-    <jip-loading-state></jip-loading-state>
+    <jip-loading-state label="در حال بارگذاری محصول…"></jip-loading-state>
   }
+
   @if (item(); as it) {
-    <jip-page-header [title]="it.design.name" [subtitle]="'SKU: ' + it.sku.skuCode"></jip-page-header>
-    <jip-card>
-      <h3>مشخصات فنی</h3>
-      <jip-table [columns]="specColumns" [rows]="specRows()"></jip-table>
-    </jip-card>
-    <jip-card>
-      <h3>واریانت‌ها</h3>
-      @if (it.variants.length === 0) {
-        <jip-empty-state title="واریانتی ثبت نشده است."></jip-empty-state>
-      } @else {
-        <ul class="lines">
-          @for (v of it.variants; track v.attributeKey + '=' + v.attributeValue) {
-            <li>{{ v.attributeKey }}: {{ v.attributeValue }}</li>
-          }
-        </ul>
-      }
-      <jip-form-row>
-        <jip-input label="ویژگی" name="vkey" placeholder="size" [value]="variantKey()" (valueChange)="variantKey.set($event)"></jip-input>
-        <jip-input label="مقدار" name="vval" placeholder="54" [value]="variantValue()" (valueChange)="variantValue.set($event)"></jip-input>
-        <jip-button variant="secondary" [disabled]="saving()" (clicked)="addVariantDraft()">افزودن واریانت</jip-button>
-      </jip-form-row>
-    </jip-card>
-    <jip-card>
-      <h3>تصاویر محصول</h3>
-      @if (publicImages().length === 0) {
-        <jip-empty-state title="هنوز تصویر عمومی ثبت نشده است."></jip-empty-state>
-      } @else {
-        <div class="gallery">
-          @for (img of publicImages(); track img.id) {
-            <figure>
-              <img [src]="imageUrl(img)" [alt]="img.fileName" loading="lazy" />
-              <figcaption>{{ img.fileName }}</figcaption>
-            </figure>
-          }
-        </div>
-      }
-      <jip-form-row>
-        <jip-file-upload
-          label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
-          accept="image/png,image/jpeg"
-          [maxSizeBytes]="10 * 1024 * 1024"
-          [uploading]="uploading()"
-          (fileSelected)="onFileSelected($event)"
-        />
-        <jip-checkbox label="نمایش عمومی" name="publicUpload" [checked]="isPublicUpload()" (checkedChange)="isPublicUpload.set($event)"></jip-checkbox>
-      </jip-form-row>
-      @if (files().length > 0) {
-        <h4>همه فایل‌ها</h4>
-        <ul class="lines">
-          @for (f of files(); track f.id) {
-            <li>
-              {{ f.fileName }} ({{ f.mimeType }})
-              @if (f.isPrivate) {
-                <span class="badge">خصوصی</span>
-                @if (privatePreviews()[f.id] !== undefined) {
-                  <img class="preview" [src]="privatePreviews()[f.id]" [alt]="f.fileName" />
-                } @else {
-                  <jip-button variant="ghost" size="sm" (clicked)="previewPrivate(f)">نمایش</jip-button>
-                }
-              } @else {
-                <span class="badge-ok">عمومی</span>
+    <jip-page-header [level]="1" [title]="it.design.name" [subtitle]="'SKU: ' + it.sku.skuCode">
+      <jip-badge [variant]="statusVariant()" [label]="statusLabel()"></jip-badge>
+      <jip-button variant="primary" (clicked)="headerPublish()">انتشار در ویترین</jip-button>
+    </jip-page-header>
+
+    <div class="grid2">
+      <div class="dash">
+        <jip-card padding="lg">
+          <div class="section-head">
+            <h2 class="section-title">مشخصات فنی</h2>
+          </div>
+          <dl class="details">
+            @for (row of specRows(); track row.label) {
+              <div class="row"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+            }
+          </dl>
+        </jip-card>
+
+        <jip-card padding="lg">
+          <div class="section-head">
+            <h2 class="section-title">واریانت‌ها</h2>
+          </div>
+          @if (it.variants.length === 0) {
+            <jip-empty-state title="واریانتی ثبت نشده است."></jip-empty-state>
+          } @else {
+            <ul class="lines">
+              @for (v of it.variants; track v.attributeKey + '=' + v.attributeValue) {
+                <li>{{ v.attributeKey }}: {{ v.attributeValue }}</li>
               }
-            </li>
+            </ul>
           }
-        </ul>
-      }
-    </jip-card>
-    <jip-card>
-      <h3>شناسه انطباق</h3>
-      @if (compliance(); as c) {
-        <jip-table [columns]="complianceColumns" [rows]="complianceRows()"></jip-table>
-      } @else {
-        <jip-empty-state title="شناسه انطباق ثبت نشده است."></jip-empty-state>
-      }
-      <jip-form-row>
-        <jip-input label="کد سازنده" name="mcode" placeholder="MFR-1" [value]="manufacturerCode()" (valueChange)="manufacturerCode.set($event)"></jip-input>
-        <jip-input label="نشان استاندارد" name="smark" placeholder="اختیاری" [value]="standardMark()" (valueChange)="standardMark.set($event)"></jip-input>
-        <jip-input label="مرجع عیارسنجی" name="assay" placeholder="اختیاری" [value]="assayReference()" (valueChange)="assayReference.set($event)"></jip-input>
-        <jip-input label="سند گواهی" name="cert" placeholder="شناسه سند (اختیاری)" [value]="certificateId()" (valueChange)="certificateId.set($event)"></jip-input>
-        <jip-button variant="secondary" [disabled]="saving()" (clicked)="saveCompliance(manufacturerCode(), standardMark(), assayReference(), certificateId())">ثبت انطباق</jip-button>
-      </jip-form-row>
-    </jip-card>
-    <jip-card>
-      <h3>انتشار در ویترین</h3>
-      @if (listings().length === 0) {
-        <jip-empty-state title="آگهی ساخته نشده است."></jip-empty-state>
-      } @else {
-        <ul class="lines">
-          @for (l of listings(); track l.id) {
-            <li>
-              {{ l.visibility }} — {{ l.publicDescription ?? 'بدون توضیح' }}
-              @if (l.visibility === 'private') {
-                <jip-button variant="secondary" [disabled]="saving()" (clicked)="askPublish(l.id)">انتشار</jip-button>
-              } @else {
-                <jip-button variant="ghost" size="sm" [disabled]="saving()" (clicked)="unpublish(l.id)">لغو انتشار</jip-button>
+          <jip-form-row>
+            <jip-input label="ویژگی" name="vkey" placeholder="size" [value]="variantKey()" (valueChange)="variantKey.set($event)"></jip-input>
+            <jip-input label="مقدار" name="vval" placeholder="54" [value]="variantValue()" (valueChange)="variantValue.set($event)"></jip-input>
+            <jip-button variant="secondary" [disabled]="saving()" (clicked)="addVariantDraft()">افزودن واریانت</jip-button>
+          </jip-form-row>
+        </jip-card>
+
+        <jip-card padding="lg" id="images-card">
+          <div class="section-head">
+            <h2 class="section-title">تصاویر محصول</h2>
+          </div>
+          @if (publicImages().length === 0) {
+            <jip-empty-state title="هنوز تصویر عمومی ثبت نشده است."></jip-empty-state>
+          } @else {
+            <div class="gallery">
+              @for (img of publicImages(); track img.id) {
+                <figure>
+                  <img [src]="imageUrl(img)" [alt]="img.fileName" loading="lazy" />
+                  <figcaption>{{ img.fileName }}</figcaption>
+                </figure>
               }
-            </li>
+            </div>
           }
-        </ul>
-      }
-      <jip-form-row>
-        <jip-input label="توضیح عمومی" name="ldesc" placeholder="توضیح نمایشی" [value]="listingDescription()" (valueChange)="listingDescription.set($event)"></jip-input>
-        <jip-button variant="secondary" [disabled]="saving()" (clicked)="createListingDraft()">ساخت آگهی</jip-button>
-      </jip-form-row>
-      <jip-form-row>
-        <jip-select label="نحوه نمایش" name="publishVisibility" [options]="visibilityOptions" [value]="publishVisibility()" (valueChange)="publishVisibility.set($event)"></jip-select>
-        <jip-input label="تأییدکننده انتشار" name="publishConsent" placeholder="نام تأییدکننده" [value]="publishConsent()" (valueChange)="publishConsent.set($event)"></jip-input>
-      </jip-form-row>
-    </jip-card>
+          <jip-form-row>
+            <jip-file-upload
+              label="تصویر جدید (PNG/JPEG تا ۱۰ مگابایت)"
+              accept="image/png,image/jpeg"
+              [maxSizeBytes]="10 * 1024 * 1024"
+              [uploading]="uploading()"
+              (fileSelected)="onFileSelected($event)"
+            ></jip-file-upload>
+            <jip-checkbox label="نمایش عمومی" name="publicUpload" [checked]="isPublicUpload()" (checkedChange)="isPublicUpload.set($event)"></jip-checkbox>
+          </jip-form-row>
+          @if (files().length > 0) {
+            <h3>همه فایل‌ها</h3>
+            <ul class="lines">
+              @for (f of files(); track f.id) {
+                <li>
+                  {{ f.fileName }} ({{ f.mimeType }})
+                  @if (f.isPrivate) {
+                    <jip-badge variant="warning" label="خصوصی"></jip-badge>
+                    @if (privatePreviews()[f.id] !== undefined) {
+                      <img class="preview" [src]="privatePreviews()[f.id]" [alt]="f.fileName" />
+                    } @else {
+                      <jip-button variant="ghost" size="sm" (clicked)="previewPrivate(f)">نمایش</jip-button>
+                    }
+                  } @else {
+                    <jip-badge variant="success" label="عمومی"></jip-badge>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </jip-card>
+
+        <jip-card padding="lg" id="compliance-card">
+          <div class="section-head">
+            <h2 class="section-title">شناسه انطباق</h2>
+          </div>
+          @if (compliance(); as c) {
+            <dl class="details">
+              @for (row of complianceRows(); track row.label) {
+                <div class="row"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+              }
+            </dl>
+          } @else {
+            <jip-empty-state title="شناسه انطباق ثبت نشده است."></jip-empty-state>
+          }
+          <jip-form-row>
+            <jip-input label="کد سازنده" name="mcode" placeholder="MFR-1" [value]="manufacturerCode()" (valueChange)="manufacturerCode.set($event)"></jip-input>
+            <jip-input label="نشان استاندارد" name="smark" placeholder="اختیاری" [value]="standardMark()" (valueChange)="standardMark.set($event)"></jip-input>
+            <jip-input label="مرجع عیارسنجی" name="assay" placeholder="اختیاری" [value]="assayReference()" (valueChange)="assayReference.set($event)"></jip-input>
+            <jip-input label="سند گواهی" name="cert" placeholder="شناسه سند (اختیاری)" [value]="certificateId()" (valueChange)="certificateId.set($event)"></jip-input>
+            <jip-button variant="secondary" [disabled]="saving()" (clicked)="saveCompliance(manufacturerCode(), standardMark(), assayReference(), certificateId())">ثبت انطباق</jip-button>
+          </jip-form-row>
+        </jip-card>
+      </div>
+
+      <div class="dash">
+        <jip-card padding="lg" id="publish-card">
+          <div class="section-head">
+            <h2 class="section-title">انتشار در ویترین</h2>
+          </div>
+          <p class="muted">آگهی ابتدا به‌صورت خصوصی ساخته می‌شود و پس از تأیید شما در ویترین عمومی نمایش داده می‌شود.</p>
+          @if (listings().length === 0) {
+            <jip-empty-state title="آگهی ساخته نشده است."></jip-empty-state>
+          } @else {
+            <ul class="lines">
+              @for (l of listings(); track l.id) {
+                <li>
+                  <jip-badge [variant]="l.visibility === 'private' ? 'warning' : 'success'" [label]="visibilityLabel(l.visibility)"></jip-badge>
+                  {{ l.publicDescription ?? 'بدون توضیح' }}
+                  @if (l.visibility === 'private') {
+                    <jip-button variant="secondary" size="sm" [disabled]="saving()" (clicked)="askPublish(l.id)">انتشار</jip-button>
+                  } @else {
+                    <jip-button variant="ghost" size="sm" [disabled]="saving()" (clicked)="unpublish(l.id)">لغو انتشار</jip-button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          <jip-form-row>
+            <jip-input label="توضیح عمومی" name="ldesc" placeholder="توضیح نمایشی" [value]="listingDescription()" (valueChange)="listingDescription.set($event)"></jip-input>
+            <jip-button variant="secondary" [disabled]="saving()" (clicked)="createListingDraft()">ساخت آگهی</jip-button>
+          </jip-form-row>
+          <jip-form-row>
+            <jip-select label="نحوه نمایش" name="publishVisibility" [options]="visibilityOptions" [value]="publishVisibility()" (valueChange)="publishVisibility.set($event)"></jip-select>
+            <jip-input label="تأییدکننده انتشار" name="publishConsent" placeholder="نام تأییدکننده" [value]="publishConsent()" (valueChange)="publishConsent.set($event)"></jip-input>
+          </jip-form-row>
+        </jip-card>
+
+        <jip-card padding="lg">
+          <div class="section-head">
+            <h2 class="section-title">اقدامات</h2>
+          </div>
+          <div class="row-links">
+            <a class="link" routerLink="/products">بازگشت به فهرست محصولات</a>
+            <a class="link" routerLink="/products/brands">مدیریت برندها و دسته‌بندی‌ها</a>
+          </div>
+          <div class="row">
+            <jip-button variant="ghost" size="sm" (clicked)="scrollTo('images-card')">مدیریت تصاویر</jip-button>
+            <jip-button variant="ghost" size="sm" (clicked)="scrollTo('compliance-card')">شناسه انطباق</jip-button>
+            <jip-button variant="ghost" size="sm" (clicked)="scrollTo('publish-card')">انتشار در ویترین</jip-button>
+          </div>
+        </jip-card>
+      </div>
+    </div>
+
     <jip-confirm-dialog
       [open]="publishOpen()"
       title="انتشار آگهی؟"

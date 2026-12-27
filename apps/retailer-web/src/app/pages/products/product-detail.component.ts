@@ -2,8 +2,22 @@ import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { formatKarat, formatWeight } from '@jip/formatting';
-import type { TableColumn } from '@jip/design-system-angular';
-import { ConfirmDialogComponent, FileUploadComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, LoadingStateComponent, TableComponent, InputComponent, SelectComponent, CheckboxComponent, FormRowComponent } from '@jip/design-system-angular';
+import {
+  AlertComponent,
+  BadgeComponent,
+  ButtonComponent,
+  CardComponent,
+  CheckboxComponent,
+  ConfirmDialogComponent,
+  EmptyStateComponent,
+  FileUploadComponent,
+  FormRowComponent,
+  InputComponent,
+  LoadingStateComponent,
+  PageHeaderComponent,
+  SelectComponent,
+  ToastService,
+} from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type {
   PrivateCatalogVariant,
@@ -13,6 +27,7 @@ import type {
   PublicProductImage,
   StoredFileMeta,
 } from '../../core/retailer-api.service';
+import type { StatusVariant } from '../status-labels';
 
 /**
  * جزئیات محصول: مشخصات فنی، واریانت‌ها، تصاویر (آپلود/گالری)،
@@ -21,7 +36,22 @@ import type {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [ RouterLink, ConfirmDialogComponent, FileUploadComponent, AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, LoadingStateComponent, TableComponent, InputComponent, SelectComponent, CheckboxComponent, FormRowComponent ],
+  imports: [
+    RouterLink,
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    CheckboxComponent,
+    ConfirmDialogComponent,
+    EmptyStateComponent,
+    FileUploadComponent,
+    FormRowComponent,
+    InputComponent,
+    LoadingStateComponent,
+    PageHeaderComponent,
+    SelectComponent,
+  ],
   templateUrl: './product-detail.component.html',
   host: { dir: 'rtl' },
 })
@@ -55,14 +85,6 @@ export class ProductDetailComponent implements OnInit {
   readonly publishConsent = signal('');
   readonly isPublicUpload = signal(false);
   readonly error = signal<string | null>(null);
-  readonly specColumns: TableColumn[] = [
-    { key: 'label', label: 'ویژگی' },
-    { key: 'value', label: 'مقدار' },
-  ];
-  readonly complianceColumns: TableColumn[] = [
-    { key: 'label', label: 'مورد' },
-    { key: 'value', label: 'مقدار' },
-  ];
   readonly specRows = computed(() => {
     const it = this.item();
     if (it === null) return [];
@@ -88,8 +110,39 @@ export class ProductDetailComponent implements OnInit {
     ];
   });
 
+  readonly isPublished = computed(() =>
+    this.listings().some((l) => l.visibility !== 'private'),
+  );
+  readonly statusLabel = computed(() => (this.isPublished() ? 'منتشرشده' : 'پیش‌نویس'));
+  readonly statusVariant = computed<StatusVariant>(() => (this.isPublished() ? 'success' : 'warning'));
+
   skuId(): string {
     return this.route.snapshot.paramMap.get('skuId') ?? '';
+  }
+
+  visibilityLabel(visibility: string): string {
+    if (visibility === 'public') return 'عمومی';
+    if (visibility === 'unlisted') return 'بدون فهرست';
+    if (visibility === 'private') return 'خصوصی';
+    return visibility;
+  }
+
+  scrollTo(id: string): void {
+    if (typeof document !== 'undefined') {
+      const el = document.getElementById(id);
+      if (el !== null) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  headerPublish(): void {
+    const draft = this.listings().find((l) => l.visibility === 'private');
+    if (draft !== undefined) {
+      this.askPublish(draft.id);
+      return;
+    }
+    this.scrollTo('publish-card');
   }
 
   ngOnInit(): void {

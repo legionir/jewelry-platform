@@ -1,9 +1,19 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import {
+  AlertComponent,
+  ButtonComponent,
+  CardComponent,
+  ConfirmDialogComponent,
+  FormRowComponent,
+  InputComponent,
+  PageHeaderComponent,
+  SelectComponent,
+  ToastService,
+} from '@jip/design-system-angular';
 import { RetailerApiService } from '../../core/retailer-api.service';
 import type { CatalogBrand, CatalogCategory, CatalogFamily } from '../../core/retailer-api.service';
-import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, InputComponent, SelectComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /**
  * فرم ثبت محصول جدید: خانواده (موجود/جدید) ← طرح ← واحد فروش + واریانت‌ها.
@@ -12,86 +22,122 @@ import { ConfirmDialogComponent, ToastService, AlertComponent, ButtonComponent, 
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [ RouterLink, ConfirmDialogComponent, AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, InputComponent, SelectComponent, FormRowComponent ],
+  imports: [
+    RouterLink,
+    AlertComponent,
+    ButtonComponent,
+    CardComponent,
+    ConfirmDialogComponent,
+    FormRowComponent,
+    InputComponent,
+    PageHeaderComponent,
+    SelectComponent,
+  ],
   template: `
-  <section class="page">
-    <jip-page-header title="ثبت محصول جدید" subtitle="خانواده، طرح و واحد فروش را در یک گام ثبت کنید؛ سپس تصویر و جزئیات را در صفحه محصول تکمیل کنید."></jip-page-header>
-    @if (error() !== null) {
-      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
-    }
-    <jip-card>
-      <h3>خانواده</h3>
-      <jip-form-row>
-        <jip-select label="حالت" name="familyMode" [options]="familyModeOptions" [value]="familyMode()" (valueChange)="setFamilyMode($event)"></jip-select>
-        @if (familyMode() === 'existing') {
-          <jip-select label="خانواده" name="familyId" placeholder="— انتخاب —" [options]="familyOptions()" [value]="familyId()" (valueChange)="familyId.set($event)"></jip-select>
-        } @else {
-          <jip-input label="کد خانواده" name="newFamilyCode" placeholder="rings" [value]="newFamilyCode()" (valueChange)="newFamilyCode.set($event)"></jip-input>
-          <jip-input label="نام خانواده" name="newFamilyName" placeholder="انگشتر" [value]="newFamilyName()" (valueChange)="newFamilyName.set($event)"></jip-input>
-        }
-      </jip-form-row>
-    </jip-card>
-    <jip-card>
-      <h3>طرح</h3>
-      <jip-form-row>
-        <jip-input label="کد طرح" name="designCode" placeholder="ring-101" [value]="designCode()" (valueChange)="designCode.set($event)"></jip-input>
-        <jip-input label="نام طرح" name="designName" placeholder="انگشتر نگین‌دار" [value]="designName()" (valueChange)="designName.set($event)"></jip-input>
-      </jip-form-row>
-      <jip-form-row>
-        <jip-input label="وزن پیش‌فرض (گرم)" name="designWeight" placeholder="5.2" inputmode="decimal" [value]="designWeight()" (valueChange)="designWeight.set($event)"></jip-input>
-        <jip-input label="عیار (۱ تا ۱۰۰۰)" name="designFineness" placeholder="750" inputmode="numeric" [value]="designFineness()" (valueChange)="designFineness.set($event)"></jip-input>
-        <jip-input label="توضیح طرح" name="designDesc" placeholder="توضیح اختیاری" [value]="designDesc()" (valueChange)="designDesc.set($event)"></jip-input>
-      </jip-form-row>
-    </jip-card>
-    <jip-card>
-      <h3>برند و دسته‌بندی</h3>
-      <jip-form-row>
-        <jip-select label="برند" name="selectedBrandId" placeholder="— انتخاب —" [options]="brandOptions()" [value]="selectedBrandId()" (valueChange)="onBrandChange($event)"></jip-select>
-        @if (selectedBrandId().length > 0) {
-          <jip-select label="دسته‌بندی" name="categoryId" placeholder="— انتخاب —" [options]="categoryOptions()" [value]="categoryId()" (valueChange)="categoryId.set($event)"></jip-select>
-        }
+    <section class="page" dir="rtl">
+      <div class="row-links">
+        <a class="link back-link" routerLink="/products">← بازگشت به فهرست</a>
         <a class="link" routerLink="/products/brands">مدیریت برندها و دسته‌بندی‌ها</a>
-      </jip-form-row>
-    </jip-card>
-    <jip-card>
-      <h3>واحد فروش</h3>
-      <jip-form-row>
-        <jip-input label="کد SKU" name="skuCode" placeholder="RNG-101-A" [value]="skuCode()" (valueChange)="skuCode.set($event)"></jip-input>
-        <jip-input label="بارکد" name="barcode" placeholder="اختیاری" [value]="barcode()" (valueChange)="barcode.set($event)"></jip-input>
-        <jip-input label="توضیح" name="skuDesc" placeholder="اختیاری" [value]="skuDesc()" (valueChange)="skuDesc.set($event)"></jip-input>
-      </jip-form-row>
-      <jip-form-row>
-        <jip-input label="ویژگی واریانت" name="vkey" placeholder="size" [value]="variantKey()" (valueChange)="variantKey.set($event)"></jip-input>
-        <jip-input label="مقدار" name="vval" placeholder="54" [value]="variantValue()" (valueChange)="variantValue.set($event)"></jip-input>
-        <jip-button variant="secondary" (clicked)="addVariantDraft()">افزودن واریانت</jip-button>
-      </jip-form-row>
-      @if (variants().length > 0) {
-        <ul class="lines">
-          @for (v of variants(); track v.attributeKey + '=' + v.attributeValue) {
-            <li>{{ v.attributeKey }}: {{ v.attributeValue }}
-              <jip-button variant="ghost" size="sm" (clicked)="removeVariant(v.attributeKey, v.attributeValue)">حذف</jip-button>
-            </li>
-          }
-        </ul>
+      </div>
+
+      <jip-page-header
+        [level]="1"
+        title="محصول جدید"
+        subtitle="خانواده، طرح و واحد فروش را در یک گام ثبت کنید؛ سپس تصویر و جزئیات را در صفحه محصول تکمیل کنید."
+      ></jip-page-header>
+
+      @if (error() !== null) {
+        <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
       }
-    </jip-card>
-    <jip-form-row>
-      <jip-button variant="primary" [disabled]="saving()" (clicked)="submit()">
-        {{ saving() ? 'در حال ثبت…' : 'ثبت محصول' }}
-      </jip-button>
-      <jip-button variant="secondary" (clicked)="onCancel()">انصراف</jip-button>
-      <a class="link" routerLink="/products">بازگشت به فهرست</a>
-    </jip-form-row>
-    <jip-confirm-dialog
-      [open]="cancelOpen()"
-      title="انصراف از ثبت محصول؟"
-      message="تغییرات ذخیره‌نشده از بین می‌رود."
-      confirmText="بله، انصراف"
-      cancelText="ادامه ثبت"
-      (confirm)="confirmCancel()"
-      (cancel)="cancelOpen.set(false)"
-    ></jip-confirm-dialog>
-  </section>
+
+      <jip-card padding="lg">
+        <div class="section-head">
+          <h2 class="section-title">خانواده</h2>
+        </div>
+        <jip-form-row>
+          <jip-select label="حالت" name="familyMode" [options]="familyModeOptions" [value]="familyMode()" (valueChange)="setFamilyMode($event)"></jip-select>
+          @if (familyMode() === 'existing') {
+            <jip-select label="خانواده" name="familyId" [options]="familyOptions()" [value]="familyId()" (valueChange)="familyId.set($event)"></jip-select>
+          } @else {
+            <jip-input label="کد خانواده" name="newFamilyCode" placeholder="rings" [value]="newFamilyCode()" (valueChange)="newFamilyCode.set($event)"></jip-input>
+            <jip-input label="نام خانواده" name="newFamilyName" placeholder="انگشتر" [value]="newFamilyName()" (valueChange)="newFamilyName.set($event)"></jip-input>
+          }
+        </jip-form-row>
+      </jip-card>
+
+      <jip-card padding="lg">
+        <div class="section-head">
+          <h2 class="section-title">طرح</h2>
+        </div>
+        <jip-form-row>
+          <jip-input label="کد طرح" name="designCode" placeholder="ring-101" [value]="designCode()" (valueChange)="designCode.set($event)"></jip-input>
+          <jip-input label="نام طرح" name="designName" placeholder="انگشتر نگین‌دار" [value]="designName()" (valueChange)="designName.set($event)"></jip-input>
+        </jip-form-row>
+        <jip-form-row>
+          <jip-input label="وزن پیش‌فرض (گرم)" name="designWeight" placeholder="5.2" inputmode="decimal" [value]="designWeight()" (valueChange)="designWeight.set($event)"></jip-input>
+          <jip-input label="عیار (۱ تا ۱۰۰۰)" name="designFineness" placeholder="750" inputmode="numeric" [value]="designFineness()" (valueChange)="designFineness.set($event)"></jip-input>
+          <jip-input label="توضیح طرح" name="designDesc" placeholder="توضیح اختیاری" [value]="designDesc()" (valueChange)="designDesc.set($event)"></jip-input>
+        </jip-form-row>
+      </jip-card>
+
+      <jip-card padding="lg">
+        <div class="section-head">
+          <h2 class="section-title">برند و دسته‌بندی</h2>
+        </div>
+        <jip-form-row>
+          <jip-select label="برند" name="selectedBrandId" [options]="brandOptions()" [value]="selectedBrandId()" (valueChange)="onBrandChange($event)"></jip-select>
+          @if (selectedBrandId().length > 0) {
+            <jip-select label="دسته‌بندی" name="categoryId" [options]="categoryOptions()" [value]="categoryId()" (valueChange)="categoryId.set($event)"></jip-select>
+          }
+          <a class="link" routerLink="/products/brands">مدیریت برندها و دسته‌بندی‌ها</a>
+        </jip-form-row>
+      </jip-card>
+
+      <jip-card padding="lg">
+        <div class="section-head">
+          <h2 class="section-title">واحد فروش</h2>
+        </div>
+        <jip-form-row>
+          <jip-input label="کد SKU" name="skuCode" placeholder="RNG-101-A" [value]="skuCode()" (valueChange)="skuCode.set($event)"></jip-input>
+          <jip-input label="بارکد" name="barcode" placeholder="اختیاری" [value]="barcode()" (valueChange)="barcode.set($event)"></jip-input>
+          <jip-input label="توضیح" name="skuDesc" placeholder="اختیاری" [value]="skuDesc()" (valueChange)="skuDesc.set($event)"></jip-input>
+        </jip-form-row>
+        <jip-form-row>
+          <jip-input label="ویژگی واریانت" name="vkey" placeholder="size" [value]="variantKey()" (valueChange)="variantKey.set($event)"></jip-input>
+          <jip-input label="مقدار" name="vval" placeholder="54" [value]="variantValue()" (valueChange)="variantValue.set($event)"></jip-input>
+          <jip-button variant="secondary" (clicked)="addVariantDraft()">افزودن واریانت</jip-button>
+        </jip-form-row>
+        @if (variants().length > 0) {
+          <ul class="lines">
+            @for (v of variants(); track v.attributeKey + '=' + v.attributeValue) {
+              <li>
+                {{ v.attributeKey }}: {{ v.attributeValue }}
+                <jip-button variant="ghost" size="sm" (clicked)="removeVariant(v.attributeKey, v.attributeValue)">حذف</jip-button>
+              </li>
+            }
+          </ul>
+        }
+      </jip-card>
+
+      <jip-card padding="lg">
+        <jip-form-row>
+          <jip-button variant="primary" [disabled]="saving()" (clicked)="submit()">
+            {{ saving() ? 'در حال ثبت…' : 'ذخیره و ادامه' }}
+          </jip-button>
+          <jip-button variant="secondary" (clicked)="onCancel()">انصراف</jip-button>
+        </jip-form-row>
+      </jip-card>
+
+      <jip-confirm-dialog
+        [open]="cancelOpen()"
+        title="انصراف از ثبت محصول؟"
+        message="تغییرات ذخیره‌نشده از بین می‌رود."
+        confirmText="بله، انصراف"
+        cancelText="ادامه ثبت"
+        (confirm)="confirmCancel()"
+        (cancel)="cancelOpen.set(false)"
+      ></jip-confirm-dialog>
+    </section>
   `,
   host: { dir: 'rtl' },
 })
@@ -99,6 +145,7 @@ export class ProductFormComponent implements OnInit {
   private readonly api = inject(RetailerApiService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+
   readonly families = signal<CatalogFamily[]>([]);
   readonly brands = signal<CatalogBrand[]>([]);
   readonly categories = signal<CatalogCategory[]>([]);
@@ -119,19 +166,32 @@ export class ProductFormComponent implements OnInit {
   readonly variants = signal<Array<{ attributeKey: string; attributeValue: string }>>([]);
   readonly variantKey = signal('');
   readonly variantValue = signal('');
+
   readonly familyModeOptions = [
     { value: 'existing', label: 'انتخاب از موجود' },
     { value: 'new', label: 'خانواده جدید' },
   ];
-  readonly familyOptions = computed(() =>
-    this.families().map((f) => ({ value: f.id, label: `${f.name} (${f.code})` })),
-  );
-  readonly brandOptions = computed(() =>
-    this.brands().map((b) => ({ value: b.id, label: `${b.name} (${b.code})` })),
-  );
+  readonly familyOptions = computed(() => {
+    const options = [{ value: '', label: '— انتخاب —' }];
+    for (const f of this.families()) {
+      options.push({ value: f.id, label: f.name + ' (' + f.code + ')' });
+    }
+    return options;
+  });
+  readonly brandOptions = computed(() => {
+    const options = [{ value: '', label: '— انتخاب —' }];
+    for (const b of this.brands()) {
+      options.push({ value: b.id, label: b.name + ' (' + b.code + ')' });
+    }
+    return options;
+  });
   readonly categoryOptions = computed(() =>
-    this.brandCategories().map((c) => ({ value: c.id, label: `${c.name} (${c.code})` })),
+    this.brandCategories().map((c) => ({
+      value: c.id,
+      label: c.name + ' (' + c.code + ')',
+    })),
   );
+
   readonly saving = signal(false);
   readonly cancelOpen = signal(false);
   readonly error = signal<string | null>(null);
@@ -249,7 +309,10 @@ export class ProductFormComponent implements OnInit {
     this.saving.set(true);
     try {
       if (this.familyMode() === 'new') {
-        const created = await this.api.createFamily({ code: this.newFamilyCode().trim(), name: this.newFamilyName().trim() });
+        const created = await this.api.createFamily({
+          code: this.newFamilyCode().trim(),
+          name: this.newFamilyName().trim(),
+        });
         familyId = created.id;
       }
       const weightRaw = this.designWeight().trim();
