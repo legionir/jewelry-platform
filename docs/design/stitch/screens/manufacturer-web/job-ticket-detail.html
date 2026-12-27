@@ -157,7 +157,7 @@
 </div>
 <div class="flex flex-col gap-1 p-3 rounded-lg bg-stone-50/70">
 <dt class="text-xs text-stone-500">دلیل بستن</dt>
-<dd class="text-sm font-semibold text-stone-900" data-field="closeReason">—</dd>
+<dd class="text-sm font-semibold text-stone-900" aria-label="دلیل بستن (اختیاری)" data-field="closeReason">—</dd>
 </div>
 </dl>
 </section>
@@ -185,7 +185,7 @@
 <td class="px-5 py-4 font-semibold text-stone-900 tabular-nums" data-field="outstandingLabel">۷٫۵</td>
 <td class="px-5 py-4">
 <div class="flex flex-col items-start gap-1.5">
-<input class="w-28 rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="returnQuantity" id="return-1" inputmode="decimal" placeholder="مقدار برگشت"/>
+<input class="w-28 rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="returnQuantity" id="return-1" inputmode="decimal" aria-label="مقدار برگشت" placeholder="مقدار برگشت"/>
 <button class="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition-colors" type="button">ثبت برگشت</button>
 </div>
 </td>
@@ -197,7 +197,7 @@
 <td class="px-5 py-4 font-semibold text-stone-900 tabular-nums" data-field="outstandingLabel">۴</td>
 <td class="px-5 py-4">
 <div class="flex flex-col items-start gap-1.5">
-<input class="w-28 rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="returnQuantity" id="return-2" inputmode="decimal" placeholder="مقدار برگشت"/>
+<input class="w-28 rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="returnQuantity" id="return-2" inputmode="decimal" aria-label="مقدار برگشت" placeholder="مقدار برگشت"/>
 <button class="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition-colors" type="button">ثبت برگشت</button>
 </div>
 </td>
@@ -209,7 +209,7 @@
 <td class="px-5 py-4 font-semibold text-stone-900 tabular-nums" data-field="outstandingLabel">۱۵</td>
 <td class="px-5 py-4">
 <div class="flex flex-col items-start gap-1.5">
-<input class="w-28 rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="returnQuantity" id="return-3" inputmode="decimal" placeholder="مقدار برگشت"/>
+<input class="w-28 rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="returnQuantity" id="return-3" inputmode="decimal" aria-label="مقدار برگشت" placeholder="مقدار برگشت"/>
 <button class="px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition-colors" type="button">ثبت برگشت</button>
 </div>
 </td>
@@ -224,11 +224,11 @@
 <form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
 <div class="space-y-1.5">
 <label class="block text-xs font-medium text-stone-700" for="materialId">شناسه ماده</label>
-<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums font-mono text-left" data-field="materialId" dir="ltr" id="materialId" placeholder="MAT-1001" type="text"/>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums font-mono text-left" aria-label="شناسه ماده" data-field="materialId" dir="ltr" id="materialId" placeholder="MAT-1001" type="text"/>
 </div>
 <div class="space-y-1.5">
 <label class="block text-xs font-medium text-stone-700" for="issueQuantity">مقدار</label>
-<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="issueQuantity" id="issueQuantity" inputmode="decimal" placeholder="۲.۵" type="text"/>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" aria-label="مقدار" data-field="issueQuantity" id="issueQuantity" inputmode="decimal" placeholder="۲.۵" type="text"/>
 </div>
 <div class="flex items-end">
 <button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary border border-primary text-white text-sm font-medium leading-5 hover:bg-primary/90 transition-all duration-200 active:scale-95" type="submit">
@@ -244,7 +244,7 @@
 <form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
 <div class="space-y-1.5 sm:col-span-2">
 <label class="block text-xs font-medium text-stone-700" for="closeReason">دلیل بستن (اختیاری)</label>
-<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" data-field="closeReason" id="closeReason" placeholder="مثلاً اتمام عملیات نگین‌کاری" type="text"/>
+<input class="w-full rounded-lg border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 focus:border-primary focus:ring-primary tabular-nums" aria-label="دلیل بستن (اختیاری)" data-field="closeReason" id="closeReason" placeholder="مثلاً اتمام عملیات نگین‌کاری" type="text"/>
 </div>
 <div class="flex items-end">
 <button class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-red-600 border border-red-600 text-white text-sm font-medium leading-5 hover:bg-red-700 transition-all duration-200 active:scale-95" type="submit">

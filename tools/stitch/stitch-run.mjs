@@ -152,7 +152,7 @@ async function main() {
     if (!html) { console.error(`  ✗ no HTML in response (first 200 chars): ${(res.text || '').replace(/\s+/g, ' ').slice(0, 200)}`); continue; }
     mkdirSync(dirname(outFile), { recursive: true });
     writeFileSync(outFile, `${html}\n`, 'utf8');
-    console.log(`  ✓ saved ${relative(root, outFile)} (${html.length.toLocaleString('en')} B)`);
+    console.log(`  ✓ saved ${relative(root, outFile)} (${html.length} B)`);
     ok += 1;
   }
   await client.close();
