@@ -24,6 +24,7 @@ export interface Trade {
   status: string;
   declaredWeightG: string;
   declaredFineness: number;
+  createdAt?: string;
 }
 
 export interface Delivery {
@@ -40,6 +41,7 @@ export interface PosTransaction {
   totalAmount: string;
   rateSnapshot?: string;
   status?: string;
+  createdAt?: string;
 }
 
 export interface RepairOrder {
@@ -48,6 +50,7 @@ export interface RepairOrder {
   title: string;
   status: string;
   customer_id: string;
+  createdAt?: string;
 }
 
 export interface StoredFileMeta {
