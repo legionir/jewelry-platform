@@ -282,7 +282,7 @@ export class ProductsListComponent implements OnInit {
       .map((d) => ({
         id: d.id,
         name: d.name,
-        familyLabel: this.familyName(d.familyId),
+        familyLabel: this.familyNameById(d.familyId),
         weightLabel: this.weightLabel(d.defaultWeightG),
         finenessLabel: this.finenessLabel(d.defaultFineness),
       }));
@@ -306,7 +306,7 @@ export class ProductsListComponent implements OnInit {
     void this.refresh();
   }
 
-  familyName(id: string): string {
+  familyNameById(id: string): string {
     return this.families().find((f) => f.id === id)?.name ?? '—';
   }
 

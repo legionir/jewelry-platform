@@ -150,7 +150,7 @@ type RfqRow = {
           <dl class="details">
             <div class="row"><dt>کد</dt><dd class="mono">{{ rfq.code }}</dd></div>
             <div class="row"><dt>سازمان منبع</dt><dd>{{ rfq.sourceOrganizationId }}</dd></div>
-            <div class="row"><dt>وضعیت</dt><dd><jip-badge [variant]="rfqStatusVariant(rfq.status)" [label]="statusLabel(rfq.status)"></jip-badge></dd></div>
+            <div class="row"><dt>وضعیت</dt><dd><jip-badge [variant]="statusVariant(rfq.status)" [label]="statusLabel(rfq.status)"></jip-badge></dd></div>
             <div class="row"><dt>تعداد اقلام</dt><dd>{{ digits(rfq.lines.length) }}</dd></div>
             <div class="row"><dt>تاریخ ثبت</dt><dd>{{ dateLabel(rfq.createdAt) }}</dd></div>
             @if (rfq.cancelReason) {
@@ -196,6 +196,8 @@ type RfqRow = {
 export class RfqsComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
   private readonly toast = inject(ToastService);
+
+  readonly statusVariant = (status: string): StatusVariant => rfqStatusVariant(status);
 
   readonly columns: TableColumn[] = [
     { key: 'code', label: 'کد' },

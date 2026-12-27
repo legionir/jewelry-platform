@@ -36,8 +36,8 @@ export function dateLabel(raw: string | null | undefined): string {
 
 export interface PricedLine {
   quantity: string;
-  unitPriceRial?: string;
-  totalRial?: string;
+  unitPriceRial?: string | undefined;
+  totalRial?: string | undefined;
 }
 
 /** جمع ریالی یک قلم (ترجیح totalRial در صورت وجود). */

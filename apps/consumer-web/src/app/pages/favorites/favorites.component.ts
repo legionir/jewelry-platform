@@ -40,7 +40,6 @@ const KIND_META: Record<string, KindMeta> = {
     EmptyStateComponent,
     FormRowComponent,
     InputComponent,
-    LoadingStateComponent,
     PageHeaderComponent,
     RouterLink,
     SelectComponent,

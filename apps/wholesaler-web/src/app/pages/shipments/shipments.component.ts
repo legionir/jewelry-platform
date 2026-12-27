@@ -9,6 +9,7 @@ import {
 import { WholesalerApiService } from '../../core/wholesaler-api.service';
 import type { SalesOrder, Shipment, ShipmentLine, StoredFileMeta } from '../../core/wholesaler-api.service';
 import { dateLabel as faDateLabel, digits as faDigits, formatQty as faFormatQty, lineTotal, money as faMoney, sumLinesLabel } from '../format-helpers';
+import type { PricedLine } from '../format-helpers';
 import { SHIPMENT_ALLOWED_NEXT, SHIPMENT_STATUS_LABEL, nextOptionsFor, shipmentStatusVariant } from '../status-labels';
 import type { StatusVariant } from '../status-labels';
 
@@ -249,7 +250,7 @@ export class ShipmentsComponent implements OnInit {
     const id = this.selectedId();
     return id === null ? null : this.items().find((x) => x.id === id) ?? null;
   });
-  readonly draftTotal = computed(() => sumLinesLabel(this.lines()));
+  readonly draftTotal = computed(() => sumLinesLabel(this.pricedLines(this.lines())));
   readonly statusOptions = computed(() => {
     const s = this.selected();
     return s === null ? [] : nextOptionsFor(s.status, SHIPMENT_ALLOWED_NEXT, SHIPMENT_STATUS_LABEL);
@@ -292,13 +293,16 @@ export class ShipmentsComponent implements OnInit {
     const skus = lines.map((l) => l.skuId).filter((v) => v.length > 0);
     return this.digits(lines.length) + ' قلم' + (skus.length > 0 ? ' — ' + skus.join('، ') : '');
   }
+  private pricedLines(lines: readonly ShipmentLine[]): PricedLine[] {
+    return lines.map((l) => ({ quantity: l.shippedQuantity, unitPriceRial: l.unitPriceRial, totalRial: l.totalRial }));
+  }
   shipmentAmount(s: Shipment): string {
     if (typeof s.totalRial === 'string' && s.totalRial.length > 0) return this.money(s.totalRial);
-    return sumLinesLabel(s.lines ?? []);
+    return sumLinesLabel(this.pricedLines(s.lines ?? []));
   }
   lineRows(s: Shipment): ShipmentLineRow[] {
     return (s.lines ?? []).map((l) => {
-      const total = lineTotal(l);
+      const total = lineTotal({ quantity: l.shippedQuantity, unitPriceRial: l.unitPriceRial, totalRial: l.totalRial });
       return {
         sku: l.skuId, orderedLabel: this.formatQty(l.orderedQuantity),
         shippedLabel: this.formatQty(l.shippedQuantity), unitLabel: this.money(l.unitPriceRial),

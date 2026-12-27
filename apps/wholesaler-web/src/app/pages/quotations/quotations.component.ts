@@ -172,7 +172,7 @@ type QuotationLineRow = {
             <div class="row"><dt>شماره</dt><dd class="mono">{{ q.code }}</dd></div>
             <div class="row"><dt>درخواست</dt><dd class="mono">{{ rfqLabel(q.rfqId) }}</dd></div>
             <div class="row"><dt>مبلغ</dt><dd>{{ totalFor(q) }}</dd></div>
-            <div class="row"><dt>وضعیت</dt><dd><jip-badge [variant]="quotationStatusVariant(q.status)" [label]="statusLabel(q.status)"></jip-badge></dd></div>
+            <div class="row"><dt>وضعیت</dt><dd><jip-badge [variant]="statusVariant(q.status)" [label]="statusLabel(q.status)"></jip-badge></dd></div>
             <div class="row"><dt>اعتبار تا</dt><dd>{{ dateLabel(q.validUntil) }}</dd></div>
             <div class="row"><dt>تاریخ ثبت</dt><dd>{{ dateLabel(q.createdAt) }}</dd></div>
             @if (q.terms) {
@@ -204,6 +204,8 @@ type QuotationLineRow = {
 export class QuotationsComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
   private readonly toast = inject(ToastService);
+
+  readonly statusVariant = (status: string): StatusVariant => quotationStatusVariant(status);
 
   readonly columns: TableColumn[] = [
     { key: 'code', label: 'شماره' },

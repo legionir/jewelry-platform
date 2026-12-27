@@ -103,7 +103,7 @@ type PurchaseLineRow = { key: string; description: string; orderedLabel: string;
           <dl class="details">
             <div class="row"><dt>کد</dt><dd class="mono">{{ order.code }}</dd></div>
             <div class="row"><dt>تأمین‌کننده</dt><dd>{{ order.supplierOrganizationId }}</dd></div>
-            <div class="row"><dt>وضعیت</dt><dd><jip-badge [variant]="purchaseOrderStatusVariant(order.status)" [label]="statusLabel(order.status)"></jip-badge></dd></div>
+            <div class="row"><dt>وضعیت</dt><dd><jip-badge [variant]="statusVariant(order.status)" [label]="statusLabel(order.status)"></jip-badge></dd></div>
             <div class="row"><dt>باقی‌مانده</dt><dd>{{ remainingSummary() }}</dd></div>
             <div class="row"><dt>مبلغ کل</dt><dd>{{ orderAmountLabel(order) }}</dd></div>
             <div class="row"><dt>تاریخ ثبت</dt><dd>{{ dateLabel(order.createdAt) }}</dd></div>
@@ -179,6 +179,8 @@ type PurchaseLineRow = { key: string; description: string; orderedLabel: string;
 export class PurchaseOrdersComponent implements OnInit {
   private readonly api = inject(WholesalerApiService);
   private readonly toast = inject(ToastService);
+
+  readonly statusVariant = (status: string): StatusVariant => purchaseOrderStatusVariant(status);
 
   readonly columns: TableColumn[] = [
     { key: 'code', label: 'کد' }, { key: 'supplier', label: 'تأمین‌کننده' },
