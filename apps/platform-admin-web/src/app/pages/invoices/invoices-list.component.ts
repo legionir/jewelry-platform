@@ -1,44 +1,83 @@
 import { Component, inject, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
+import {
+  AlertComponent,
+  BadgeComponent,
+  ButtonComponent,
+  CardComponent,
+  EmptyStateComponent,
+  FormRowComponent,
+  InputComponent,
+  LoadingStateComponent,
+  PageHeaderComponent,
+  TableCellDirective,
+  TableComponent,
+} from '@jip/design-system-angular';
 import { formatRial } from '@jip/formatting';
+import { AuthService } from '../../core/auth.service';
 import { BillingApiService } from '../../core/billing-api.service';
 import type { Invoice } from '../../core/billing-api.service';
+import { invoiceStatus } from '../status-labels';
 
 /** فهرست فاکتورهای سازمان + صدور، پرداخت و ابطال. */
 @Component({
   selector: 'app-invoices-list',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent, FormRowComponent ],
-  template: `
-  <section class="page"><jip-page-header title="فاکتورها"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><jip-form-row><jip-input label="شناسه سازمان" name="orgId" placeholder="org-..." [value]="orgId()" (valueChange)="orgId.set($event)"></jip-input><jip-button variant="secondary" (clicked)='refresh()'>نمایش</jip-button></jip-form-row></jip-card><jip-card><h3>صدور فاکتور</h3><jip-form-row><jip-input label="شناسه اشتراک" name="subId" [value]="subId()" (valueChange)="subId.set($event)"></jip-input><jip-input label="مبلغ (ریال)" name="amount" inputmode="decimal" [value]="amount()" (valueChange)="amount.set($event)"></jip-input><jip-button variant="primary" [disabled]='saving()' (clicked)='issue()'>صدور</jip-button></jip-form-row></jip-card><jip-card>@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (invoices().length === 0) {
-        <jip-empty-state title="فاکتوری یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="invoices()">
-  <ng-template jipCell="number" let-inv><span class="mono">{{ inv.number }}</span></ng-template>
-  <ng-template jipCell="amount" let-inv>{{ formatAmount(inv.amountRial) }}</ng-template>
-  <ng-template jipCell="actions" let-inv><jip-form-row><jip-button variant="secondary" (clicked)="pay(inv.id)">پرداخت</jip-button><jip-button variant="secondary" (clicked)="void(inv.id)">ابطال</jip-button></jip-form-row></ng-template>
-</jip-table>}</jip-card></section>
-  `,
+  imports: [
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    EmptyStateComponent,
+    FormRowComponent,
+    InputComponent,
+    LoadingStateComponent,
+    PageHeaderComponent,
+    TableCellDirective,
+    TableComponent,
+  ],
+  templateUrl: './invoices-list.component.html',
   host: { dir: 'rtl' },
 })
-export class InvoicesListComponent {
+export class InvoicesListComponent implements OnInit {
   private readonly api = inject(BillingApiService);
+  private readonly auth = inject(AuthService);
 
-  readonly orgId = signal('');
+  readonly orgId = signal(this.auth.organizationId() ?? '');
   readonly subId = signal('');
   readonly amount = signal('');
   readonly columns: TableColumn[] = [
     { key: 'number', label: 'شماره' },
     { key: 'amount', label: 'مبلغ' },
     { key: 'status', label: 'وضعیت' },
-    { key: 'actions', label: '' },
+    { key: 'actions', label: 'عملیات' },
   ];
   readonly invoices = signal<Invoice[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
+  ngOnInit(): void {
+    if (this.orgId().trim().length > 0) {
+      void this.refresh();
+    }
+  }
+
   formatAmount(amountRial: number): string {
     return formatRial(amountRial);
+  }
+
+  status(status: string) {
+    return invoiceStatus(status);
+  }
+
+  canPay(inv: Invoice): boolean {
+    return inv.status === 'issued' || inv.status === 'overdue';
+  }
+
+  canVoid(inv: Invoice): boolean {
+    return inv.status === 'draft' || inv.status === 'issued' || inv.status === 'overdue';
   }
 
   async refresh(): Promise<void> {
@@ -97,7 +136,7 @@ export class InvoicesListComponent {
     }
   }
 
-  async void(id: string): Promise<void> {
+  async voidInvoice(id: string): Promise<void> {
     this.error.set(null);
     try {
       await this.api.voidInvoice(id);

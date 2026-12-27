@@ -2,14 +2,15 @@
   <jip-page-header [level]="1" title="گزارش درآمد پلتفرم" subtitle="MRR، ARR، دریافتی، طلب باز و تفکیک وضعیت اشتراک‌ها"></jip-page-header>
 
   <form class="reports-filter" (submit)="$event.preventDefault(); load()">
-    <jip-input label="از تاریخ" type="date" name="from" [value]="from()" (valueChange)="setFrom($event)"></jip-input>
-    <jip-input label="تا تاریخ" type="date" name="to" [value]="to()" (valueChange)="setTo($event)"></jip-input>
-    <jip-button variant="primary" [disabled]="loading()" (clicked)="load()">نمایش گزارش</jip-button>
+    <jip-form-row>
+      <jip-input label="از تاریخ" type="date" name="from" [value]="from()" (valueChange)="setFrom($event)"></jip-input>
+      <jip-input label="تا تاریخ" type="date" name="to" [value]="to()" (valueChange)="setTo($event)"></jip-input>
+      <jip-button variant="primary" type="submit" [disabled]="loading()">نمایش گزارش</jip-button>
+    </jip-form-row>
   </form>
 
-  @if (error()) {
-    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
-    <div class="retry"><jip-button variant="secondary" (clicked)="load()">تلاش مجدد</jip-button></div>
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''" actionLabel="تلاش مجدد" (action)="load()"></jip-alert>
   }
 
   @if (loading()) {
@@ -21,44 +22,30 @@
   } @else if (report(); as r) {
     <p class="period">بازه گزارش: {{ periodLabel() }}</p>
 
-    <div class="reports-grid">
-      <jip-card padding="lg">
-        <div class="kpi-value">{{ money(r.mrrRial) }}</div>
-        <jip-text variant="body" [muted]="true">MRR — درآمد ماهانه تکرارشونده</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="kpi-value">{{ money(r.arrRial) }}</div>
-        <jip-text variant="body" [muted]="true">ARR — درآمد سالانه</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="kpi-value">{{ money(r.collectedRial) }}</div>
-        <jip-text variant="body" [muted]="true">دریافتی بازه</jip-text>
-      </jip-card>
-      <jip-card padding="lg">
-        <div class="kpi-value">{{ money(r.outstandingRial) }}</div>
-        <jip-text variant="body" [muted]="true">طلب باز (معوق + صادرشده)</jip-text>
-      </jip-card>
+    <div class="kpi-grid">
+      <jip-stat-card label="MRR" [value]="money(r.mrrRial)" hint="درآمد ماهانه تکرارشونده" tone="primary"></jip-stat-card>
+      <jip-stat-card label="ARR" [value]="money(r.arrRial)" hint="درآمد سالانه"></jip-stat-card>
+      <jip-stat-card label="دریافتی" [value]="money(r.collectedRial)" hint="دریافتی بازه"></jip-stat-card>
+      <jip-stat-card label="طلب باز" [value]="money(r.outstandingRial)" hint="معوق + صادرشده" tone="warning"></jip-stat-card>
     </div>
 
-    <div class="reports-grid reports-grid--two">
-      <jip-card padding="md">
-        <div class="kpi-value">{{ digits(r.overdueCount) }}</div>
-        <jip-text variant="body" [muted]="true">فاکتور معوق</jip-text>
-      </jip-card>
-      <jip-card padding="md">
-        <div class="kpi-value">{{ digits(paidShare()) }}٪</div>
-        <jip-text variant="body" [muted]="true">سهم دریافتی از کل صورتحساب بازه</jip-text>
-      </jip-card>
+    <div class="grid2">
+      <jip-stat-card label="فاکتور معوق" [value]="digits(r.overdueCount)" tone="danger"></jip-stat-card>
+      <jip-stat-card label="سهم دریافتی" [value]="digits(paidShare()) + '٪'" hint="از کل صورتحساب بازه"></jip-stat-card>
     </div>
 
     <jip-card padding="md">
-      <jip-text variant="heading" size="sm">تفکیک وضعیت اشتراک‌ها</jip-text>
+      <h3 class="section-title">تفکیک وضعیت اشتراک‌ها</h3>
       <jip-table
         caption="تعداد سازمان‌ها به تفکیک وضعیت اشتراک"
         [columns]="statusColumns"
         [rows]="statusRows()"
         emptyMessage="داده‌ای برای این بازه یافت نشد."
-      ></jip-table>
+      >
+        <ng-template jipCell="status" let-row>
+          <jip-badge [variant]="row.tone" [label]="row.status"></jip-badge>
+        </ng-template>
+      </jip-table>
     </jip-card>
   } @else {
     <jip-alert variant="info" message="برای مشاهده گزارش، بازه تاریخ را انتخاب و «نمایش گزارش» را بزنید."></jip-alert>

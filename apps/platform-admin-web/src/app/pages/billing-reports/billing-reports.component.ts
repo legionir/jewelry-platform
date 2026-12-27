@@ -1,13 +1,30 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { PageHeaderComponent, AlertComponent, ButtonComponent, CardComponent, InputComponent, SkeletonComponent, TableComponent, TextComponent } from '@jip/design-system-angular';
+import type { OnInit } from '@angular/core';
+import {
+  AlertComponent,
+  BadgeComponent,
+  ButtonComponent,
+  CardComponent,
+  FormRowComponent,
+  InputComponent,
+  PageHeaderComponent,
+  SkeletonComponent,
+  StatCardComponent,
+  TableCellDirective,
+  TableComponent,
+} from '@jip/design-system-angular';
 import { formatDateJalali, formatRial, toPersianDigits } from '@jip/formatting';
 import { BillingApiService } from '../../core/billing-api.service';
 import type { RevenueReport } from '../../core/billing-api.service';
+import { subscriptionStatus } from '../status-labels';
 
 interface StatusRow {
   [key: string]: string | number;
+  key: string;
   status: string;
   count: string;
+  share: string;
+  tone: string;
 }
 
 /** تاریخ محلی به‌صورت YYYY-MM-DD برای input[type=date]. */
@@ -18,14 +35,24 @@ function localIsoDate(d: Date): string {
   return y + '-' + m + '-' + day;
 }
 
-const STATUS_LABELS: Record<keyof RevenueReport['counts'], string> = {
-  active: 'فعال',
-  trial: 'آزمایشی',
-  pastDue: 'سررسید گذشته',
-  grace: 'مهلت پرداخت',
-  suspended: 'معلق',
-  canceled: 'لغو شده',
-  expired: 'منقضی',
+const COUNT_KEYS: (keyof RevenueReport['counts'])[] = [
+  'active',
+  'trial',
+  'pastDue',
+  'grace',
+  'suspended',
+  'canceled',
+  'expired',
+];
+
+const COUNT_STATUS_KEY: Record<keyof RevenueReport['counts'], string> = {
+  active: 'active',
+  trial: 'trial',
+  pastDue: 'past_due',
+  grace: 'grace',
+  suspended: 'suspended',
+  canceled: 'canceled',
+  expired: 'expired',
 };
 
 /**
@@ -35,11 +62,23 @@ const STATUS_LABELS: Record<keyof RevenueReport['counts'], string> = {
 @Component({
   selector: 'app-billing-reports',
   standalone: true,
-  imports: [PageHeaderComponent, AlertComponent, ButtonComponent, CardComponent, InputComponent, SkeletonComponent, TableComponent, TextComponent],
+  imports: [
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    FormRowComponent,
+    InputComponent,
+    PageHeaderComponent,
+    SkeletonComponent,
+    StatCardComponent,
+    TableCellDirective,
+    TableComponent,
+  ],
   templateUrl: './billing-reports.component.html',
   host: { dir: 'rtl' },
 })
-export class BillingReportsComponent {
+export class BillingReportsComponent implements OnInit {
   private readonly api = inject(BillingApiService);
 
   readonly from = signal(localIsoDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1)));
@@ -57,16 +96,30 @@ export class BillingReportsComponent {
   readonly statusRows = computed<StatusRow[]>(() => {
     const r = this.report();
     if (r === null) return [];
-    return (Object.keys(STATUS_LABELS) as (keyof RevenueReport['counts'])[]).map((key) => ({
-      status: STATUS_LABELS[key],
-      count: toPersianDigits(String(r.counts[key])),
-    }));
+    const total = COUNT_KEYS.reduce((sum, key) => sum + r.counts[key], 0);
+    return COUNT_KEYS.map((key) => {
+      const meta = subscriptionStatus(COUNT_STATUS_KEY[key]);
+      const count = r.counts[key];
+      const share = total === 0 ? 0 : Math.round((count / total) * 100);
+      return {
+        key,
+        status: meta.label,
+        count: toPersianDigits(String(count)),
+        share: toPersianDigits(String(share)) + '٪',
+        tone: meta.tone,
+      };
+    });
   });
 
   readonly statusColumns = [
     { key: 'status', label: 'وضعیت اشتراک' },
     { key: 'count', label: 'تعداد', align: 'end' as const },
+    { key: 'share', label: 'سهم', align: 'end' as const },
   ];
+
+  ngOnInit(): void {
+    void this.load();
+  }
 
   readonly paidShare = computed(() => {
     const r = this.report();

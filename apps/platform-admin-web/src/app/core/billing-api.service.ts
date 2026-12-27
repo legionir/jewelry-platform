@@ -43,6 +43,11 @@ export interface Subscription {
   suspendedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  // فیلدهای اختیاری که API/اسنپ‌شات ممکن است برگرداند.
+  cancelAtPeriodEnd?: boolean;
+  priceRial?: number | null;
+  planName?: string;
+  billingCycle?: 'monthly' | 'yearly';
 }
 
 /** نمای فاکتور اشتراک. */

@@ -1,35 +1,63 @@
-<div class="page">
-  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+<section class="page">
+  <jip-page-header title="جزئیات اشتراک" [subtitle]="'سازمان: ' + orgId()">
+    <jip-button variant="secondary" (clicked)="goBack()">بازگشت به اشتراک‌ها</jip-button>
+  </jip-page-header>
 
-  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  }
 
-  <jip-card *ngIf="!loading() && subscription()" class="detail-card" padding="lg">
-    <div class="detail-header">
-      <h2>جزئیات اشتراک</h2>
-      <a routerLink="/subscriptions" class="btn-link">بازگشت به لیست</a>
+  @if (loading()) {
+    <jip-loading-state></jip-loading-state>
+  } @else if (sub(); as s) {
+    <div class="grid2">
+      <jip-card padding="lg">
+        <h3 class="section-title">مشخصات اشتراک</h3>
+        <dl class="details">
+          <div class="row"><dt>سازمان</dt><dd><span class="mono">{{ s.organizationId }}</span></dd></div>
+          <div class="row"><dt>پلن</dt><dd>{{ s.planName ?? s.planId }}</dd></div>
+          <div class="row">
+            <dt>وضعیت</dt>
+            <dd><jip-badge [variant]="status(s.status).tone" [label]="status(s.status).label"></jip-badge></dd>
+          </div>
+          <div class="row"><dt>تاریخ شروع</dt><dd>{{ dateLabel(s.startedAt) }}</dd></div>
+          <div class="row"><dt>پایان دوره</dt><dd>{{ dateLabel(s.currentPeriodEnd) }}</dd></div>
+          <div class="row"><dt>پایان دوره آزمایشی</dt><dd>{{ dateLabel(s.trialEndsAt) }}</dd></div>
+          <div class="row"><dt>مهلت پرداخت</dt><dd>{{ dateLabel(s.graceEndsAt) }}</dd></div>
+          <div class="row"><dt>لغو در پایان دوره</dt><dd>{{ s.cancelAtPeriodEnd ? 'بله' : 'خیر' }}</dd></div>
+          <div class="row"><dt>مبلغ دوره</dt><dd>{{ money(s.priceRial) }}</dd></div>
+        </dl>
+        <jip-form-row>
+          <jip-button variant="danger" [disabled]="saving()" (clicked)="cancel()">لغو اشتراک</jip-button>
+          <jip-button variant="secondary" [disabled]="saving()" (clicked)="reactivate()">فعال‌سازی مجدد</jip-button>
+        </jip-form-row>
+      </jip-card>
+
+      <jip-card padding="lg">
+        <h3 class="section-title">تایم‌لاین وضعیت</h3>
+        @if (timeline().length === 0) {
+          <p class="muted">رویداد تاریخی ثبت نشده است.</p>
+        } @else {
+          <ul class="lines">
+            @for (item of timeline(); track item.label) {
+              <li>
+                <strong>{{ item.label }}</strong>
+                <span class="muted"> — {{ item.at }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </jip-card>
     </div>
 
-    <dl class="detail-list">
-      <dt>سازمان</dt><dd>{{ subscription().organizationId }}</dd>
-      <dt>پلن</dt><dd>{{ subscription().planId }}</dd>
-      <dt>وضعیت</dt><dd><jip-badge [variant]="statusVariant(statusLabel())" [label]="statusLabel()"></jip-badge></dd>
-      <dt>شروع از</dt><dd>{{ subscription().startedAt | date:'short':'':'fa-IR' }}</dd>
-      <dt>انتها دوره فعلی</dt><dd>{{ periodEndLabel() }}</dd>
-      <dt>پایان دوره آزمایشی</dt><dd>{{ subscription().trialEndsAt | date:'short':'':'fa-IR' }}</dd>
-      <dt>تاریخ لغو</dt><dd>{{ subscription().canceledAt | date:'short':'':'fa-IR' }}</dd>
-    </dl>
-
-    <div class="timeline">
-      <h3>تایم‌لاین وضعیت</h3>
-      <div class="timeline-item">ایجاد: {{ subscription().createdAt | date:'short':'':'fa-IR' }}</div>
-      <div class="timeline-item">آخرین به‌روزرسانی: {{ subscription().updatedAt | date:'short':'':'fa-IR' }}</div>
-    </div>
-
-    <div class="actions">
-      <jip-button variant="danger" [disabled]="!canCancel() || saving()" (clicked)="onCancel()">لغو اشتراک</jip-button>
-      <jip-button variant="secondary" [disabled]="!canReactivate() || saving()" (clicked)="onReactivate()">فعال‌سازی مجدد</jip-button>
-      <jip-button variant="ghost" (clicked)="onApplyEvent('PAYMENT_SUCCEEDED')">پرداخت موفق</jip-button>
-      <jip-button variant="ghost" (clicked)="onApplyEvent('PAYMENT_FAILED')">پرداخت ناموفق</jip-button>
-    </div>
-  </jip-card>
-</div>
+    <jip-card padding="lg">
+      <h3 class="section-title">اعمال رویداد</h3>
+      <jip-form-row>
+        <jip-select label="رویداد" name="event" [options]="eventOptions" [value]="event()" (valueChange)="event.set($event)"></jip-select>
+        <jip-button variant="primary" [disabled]="saving()" (clicked)="applyEvent()">اعمال رویداد</jip-button>
+      </jip-form-row>
+    </jip-card>
+  } @else {
+    <jip-empty-state title="اشتراکی یافت نشد." description="برای این سازمان اشتراکی ثبت نشده است."></jip-empty-state>
+  }
+</section>

@@ -1,23 +1,43 @@
-<div class="page">
-  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+<section class="page">
+  <jip-page-header
+    [title]="isEdit() ? 'ویرایش پلن' : 'ایجاد پلن جدید'"
+    subtitle="مشخصات پلن اشتراک را وارد کنید."
+  >
+    <jip-button variant="secondary" (clicked)="goBack()">بازگشت به لیست</jip-button>
+  </jip-page-header>
 
-  <div class="page-header">
-    <h2>{{ isEdit() ? 'ویرایش پلن' : 'ایجاد پلن جدید' }}</h2>
-    <a routerLink="/plans" class="btn-link">بازگشت به لیست</a>
-  </div>
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  }
 
-  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
-
-  <form *ngIf="!loading()" class="form" (submit)="onSubmit($event)">
-    <jip-input label="کد پلن" name="code" [value]="form().code" (valueChange)="onCodeChange($event)" required></jip-input>
-    <jip-input label="نام پلن" name="name" [value]="form().name" (valueChange)="onNameChange($event)" required></jip-input>
-    <jip-input label="قیمت (ریال)" type="number" name="priceRial" [value]="String(form().priceRial)" (valueChange)="onPriceChange($event)" required></jip-input>
-    <jip-select label="دوره صورتحساب" name="billingCycle" [value]="form().billingCycle" (valueChange)="onCycleChange($event)" [options]="billingCycles"></jip-select>
-    <jip-input label="تعداد روز آزمایشی" type="number" name="trialDays" [value]="String(form().trialDays)" (valueChange)="onTrialDaysChange($event)"></jip-input>
-    <jip-input label="ویژگی‌ها (با کاما جدا شده)" name="features" [value]="form().features.join(', ')" (valueChange)="onFeaturesChange($event)" helperText="مثال: تخفیف،پشتیبانی ۲۴/۷"></jip-input>
-    <div class="actions">
-      <jip-button variant="primary" [disabled]="saving()">{{ saving() ? 'در حال ذخیره...' : 'ذخیره' }}</jip-button>
-      <jip-button variant="secondary" type="button" (clicked)="onCancel()">لغو</jip-button>
-    </div>
-  </form>
-</div>
+  <jip-card padding="lg">
+    @if (loading()) {
+      <jip-loading-state></jip-loading-state>
+    } @else {
+      <form class="form" (submit)="submit($event)">
+        <h3 class="section-title">مشخصات پلن</h3>
+        <jip-form-row>
+          <jip-input label="کد پلن" name="code" placeholder="GOLD" [value]="code()" (valueChange)="code.set($event)"></jip-input>
+          <jip-input label="نام" name="name" placeholder="پلن طلایی" [value]="name()" (valueChange)="name.set($event)"></jip-input>
+          <jip-input label="قیمت (ریال)" name="price" inputmode="numeric" placeholder="49000000" [value]="price()" (valueChange)="price.set($event)"></jip-input>
+          <jip-select label="دوره" name="cycle" [options]="cycleOptions" [value]="cycle()" (valueChange)="cycle.set($event)"></jip-select>
+          <jip-input label="روز آزمایشی" name="trial" inputmode="numeric" [value]="trial()" (valueChange)="trial.set($event)"></jip-input>
+        </jip-form-row>
+        <jip-input
+          label="قابلیت‌ها (با کاما جدا کنید)"
+          name="features"
+          placeholder="فروش نامحدود, پشتیبانی اختصاصی"
+          helperText="مثال: فروش نامحدود، پشتیبانی اختصاصی"
+          [value]="features()"
+          (valueChange)="features.set($event)"
+        ></jip-input>
+        <div class="actions">
+          <jip-button variant="secondary" (clicked)="goBack()">انصراف</jip-button>
+          <jip-button variant="primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'در حال ثبت…' : isEdit() ? 'ذخیره تغییرات' : 'ایجاد پلن' }}
+          </jip-button>
+        </div>
+      </form>
+    }
+  </jip-card>
+</section>

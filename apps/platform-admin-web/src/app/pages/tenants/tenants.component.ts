@@ -1,70 +1,45 @@
 import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, ToastService, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
+import {
+  AlertComponent,
+  BadgeComponent,
+  ButtonComponent,
+  CardComponent,
+  ConfirmDialogComponent,
+  EmptyStateComponent,
+  FormRowComponent,
+  InputComponent,
+  LoadingStateComponent,
+  PageHeaderComponent,
+  TableCellDirective,
+  TableComponent,
+  ToastService,
+} from '@jip/design-system-angular';
+import { toPersianDigits } from '@jip/formatting';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { TenantRecordView } from '../../core/platform-api.service';
+import { tenantStatus } from '../status-labels';
 
 /** مدیریت مستاجران: همگام‌سازی، تعلیق و فعال‌سازی مجدد. */
 @Component({
   selector: 'app-tenants',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, ConfirmDialogComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent ],
-  template: `
-  <section class="page">
-    <jip-page-header title="مستاجران"></jip-page-header>
-    @if (error() !== null) {
-      <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
-    }
-    <jip-card>
-      <h3>کلید پلتفرم و سازمان</h3>
-      <jip-form-row>
-        <jip-input label="کلید پلتفرم" name="platformKey" [value]="platformKey()" (valueChange)="onKey($event)"></jip-input>
-        <jip-input label="شناسه سازمان اپراتور" name="operatorOrg" [value]="operatorOrg()" (valueChange)="onOrg($event)"></jip-input>
-        <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
-      </jip-form-row>
-    </jip-card>
-    <jip-card>
-      <h3>ثبت/همگام‌سازی مستاجر</h3>
-      <jip-form-row>
-        <jip-input label="شناسه سازمان" name="syncOrg" [value]="syncOrg()" (valueChange)="syncOrg.set($event)"></jip-input>
-        <jip-input label="نام" name="syncName" [value]="syncName()" (valueChange)="syncName.set($event)"></jip-input>
-        <jip-input label="کد پلن" name="syncPlan" [value]="syncPlan()" (valueChange)="syncPlan.set($event)"></jip-input>
-        <jip-button variant="primary" [disabled]="saving()" (clicked)="sync()">ثبت</jip-button>
-      </jip-form-row>
-    </jip-card>
-    <jip-card>
-      <h3>فهرست ({{ total() }})</h3>
-      @if (loading()) {
-        <jip-loading-state></jip-loading-state>
-      } @else if (tenants().length === 0) {
-        <jip-empty-state title="مستاجری یافت نشد."></jip-empty-state>
-      } @else {
-        <jip-table [columns]="columns" [rows]="tenants()">
-          <ng-template jipCell="plan" let-t><span class="mono">{{ t.planCode }}</span></ng-template>
-          <ng-template jipCell="status" let-t>{{ tenantStatusFa(t.status) }}</ng-template>
-          <ng-template jipCell="actions" let-t>
-            <jip-form-row>
-              <jip-button variant="secondary" (clicked)="askSuspend(t.organizationId)">تعلیق</jip-button>
-              <jip-button variant="secondary" (clicked)="askReactivate(t.organizationId)">فعال‌سازی</jip-button>
-            </jip-form-row>
-          </ng-template>
-        </jip-table>
-      }
-    </jip-card>
-    <jip-confirm-dialog
-      [open]="pendingAction() !== null"
-      [title]="pendingAction()?.kind === 'suspend' ? 'تعلیق مستاجر' : 'فعال‌سازی مستاجر'"
-      [message]="pendingMessage()"
-      confirmText="تأیید"
-      cancelText="انصراف"
-      [danger]="pendingAction()?.kind === 'suspend'"
-      [loading]="confirmBusy()"
-      (confirm)="doPending()"
-      (cancel)="pendingAction.set(null)"
-    ></jip-confirm-dialog>
-  </section>
-  `,
+  imports: [
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    ConfirmDialogComponent,
+    EmptyStateComponent,
+    FormRowComponent,
+    InputComponent,
+    LoadingStateComponent,
+    PageHeaderComponent,
+    TableCellDirective,
+    TableComponent,
+  ],
+  templateUrl: './tenants.component.html',
   host: { dir: 'rtl' },
 })
 export class TenantsComponent implements OnInit {
@@ -72,10 +47,11 @@ export class TenantsComponent implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly columns: TableColumn[] = [
-    { key: 'name', label: 'نام' },
+    { key: 'name', label: 'نام سازمان' },
+    { key: 'orgId', label: 'شناسه سازمان' },
     { key: 'plan', label: 'پلن' },
     { key: 'status', label: 'وضعیت' },
-    { key: 'actions', label: '' },
+    { key: 'actions', label: 'عملیات' },
   ];
   readonly tenants = signal<TenantRecordView[]>([]);
   readonly total = signal(0);
@@ -88,9 +64,12 @@ export class TenantsComponent implements OnInit {
   readonly syncName = signal('');
   readonly syncPlan = signal('');
 
-  tenantStatusFa(status: string): string {
-    const label: Record<string, string> = { active: 'فعال', suspended: 'معلق' };
-    return label[status] ?? status;
+  status(status: string) {
+    return tenantStatus(status);
+  }
+
+  digits(value: number): string {
+    return toPersianDigits(String(value));
   }
 
   platformKey(): string {

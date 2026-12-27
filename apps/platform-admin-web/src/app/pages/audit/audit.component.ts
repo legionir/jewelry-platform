@@ -1,25 +1,40 @@
 import { Component, inject, signal } from '@angular/core';
-import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
+import type { TableColumn } from '@jip/design-system-angular';
+import {
+  AlertComponent,
+  ButtonComponent,
+  CardComponent,
+  EmptyStateComponent,
+  FormRowComponent,
+  InputComponent,
+  LoadingStateComponent,
+  PageHeaderComponent,
+  TableCellDirective,
+  TableComponent,
+} from '@jip/design-system-angular';
 import { formatDateJalali } from '@jip/formatting';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { AdminAuditView } from '../../core/platform-api.service';
+import { auditActionLabel } from '../status-labels';
 
 /** ردپای حسابرسی اقدام‌های مدیریتی با پالایش کنشگر/کنش. */
 @Component({
   selector: 'app-audit',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent, FormRowComponent ],
-  template: `
-  <section class="page"><jip-page-header title="حسابرسی مدیریتی"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><jip-form-row><jip-input label="کنشگر" name="actor" placeholder="org-..." [value]="actor()" (valueChange)="actor.set($event)"></jip-input><jip-input label="کنش" name="action" placeholder="action" [value]="action()" (valueChange)="action.set($event)"></jip-input><jip-button variant="secondary" (clicked)='refresh()'>نمایش</jip-button></jip-form-row></jip-card><jip-card>@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (entries().length === 0) {
-        <jip-empty-state title="رکوردی یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="entries()">
-  <ng-template jipCell="at" let-e>{{ formatAt(e.at) }}</ng-template>
-  <ng-template jipCell="actor" let-e><span class="mono">{{ e.actorOrg }}</span></ng-template>
-  <ng-template jipCell="target" let-e>{{ e.target ?? '—' }}</ng-template>
-  <ng-template jipCell="detail" let-e>{{ e.detail ?? '—' }}</ng-template>
-</jip-table>}</jip-card></section>
-  `,
+  imports: [
+    AlertComponent,
+    ButtonComponent,
+    CardComponent,
+    EmptyStateComponent,
+    FormRowComponent,
+    InputComponent,
+    LoadingStateComponent,
+    PageHeaderComponent,
+    TableCellDirective,
+    TableComponent,
+  ],
+  templateUrl: './audit.component.html',
   host: { dir: 'rtl' },
 })
 export class AuditComponent implements OnInit {
@@ -28,8 +43,8 @@ export class AuditComponent implements OnInit {
   readonly columns: TableColumn[] = [
     { key: 'at', label: 'زمان' },
     { key: 'actor', label: 'کنشگر' },
-    { key: 'action', label: 'کنش' },
-    { key: 'target', label: 'هدف' },
+    { key: 'action', label: 'اقدام' },
+    { key: 'target', label: 'موجودیت' },
     { key: 'detail', label: 'جزئیات' },
   ];
   readonly entries = signal<AdminAuditView[]>([]);
@@ -43,7 +58,11 @@ export class AuditComponent implements OnInit {
   }
 
   formatAt(at: string): string {
-    return formatDateJalali(at);
+    return formatDateJalali(at, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  actionLabel(action: string): string {
+    return auditActionLabel(action);
   }
 
   async refresh(): Promise<void> {

@@ -1,17 +1,34 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import {
+  AlertComponent,
+  ButtonComponent,
+  CardComponent,
+  FormRowComponent,
+  InputComponent,
+  LoadingStateComponent,
+  PageHeaderComponent,
+  SelectComponent,
+  ToastService,
+} from '@jip/design-system-angular';
 import { BillingApiService } from '../../core/billing-api.service';
-import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, ToastService, InputComponent, SelectComponent, FormRowComponent } from '@jip/design-system-angular';
 
 /** ساخت پلن جدید؛ در حالت ویرایش، مقادیر پلن موجود پیش‌پر می‌شود. */
 @Component({
   selector: 'app-plan-form',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, InputComponent, SelectComponent, FormRowComponent ],
-  template: `
-  <section class="page"><jip-page-header title="پلن"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}<jip-card><jip-form-row><jip-input label="کد" name="code" [value]="code()" (valueChange)="code.set($event)"></jip-input><jip-input label="نام" name="name" [value]="name()" (valueChange)="name.set($event)"></jip-input><jip-input label="قیمت (ریال)" name="price" inputmode="decimal" [value]="price()" (valueChange)="price.set($event)"></jip-input><jip-select label="دوره" name="cycle" [options]="cycleOptions" [value]="cycle()" (valueChange)="cycle.set($event)"></jip-select><jip-input label="روز آزمایشی" name="trial" inputmode="numeric" [value]="trial()" (valueChange)="trial.set($event)"></jip-input></jip-form-row><jip-input label="قابلیت‌ها (کاما جدا)" name="features" placeholder="feature1,feature2" [value]="features()" (valueChange)="features.set($event)"></jip-input><jip-button variant="primary" [disabled]='saving()' (clicked)='save()'>{{ saving() ? 'در حال ثبت…' : 'ثبت پلن' }}</jip-button></jip-card></section>
-  `,
+  imports: [
+    AlertComponent,
+    ButtonComponent,
+    CardComponent,
+    FormRowComponent,
+    InputComponent,
+    LoadingStateComponent,
+    PageHeaderComponent,
+    SelectComponent,
+  ],
+  templateUrl: './plan-form.component.html',
   host: { dir: 'rtl' },
 })
 export class PlanFormComponent implements OnInit {
@@ -20,6 +37,8 @@ export class PlanFormComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  readonly planId = signal<string | null>(null);
+  readonly isEdit = computed(() => this.planId() !== null);
   readonly code = signal('');
   readonly name = signal('');
   readonly price = signal('');
@@ -30,6 +49,7 @@ export class PlanFormComponent implements OnInit {
   ];
   readonly trial = signal('0');
   readonly features = signal('');
+  readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -38,6 +58,8 @@ export class PlanFormComponent implements OnInit {
     if (id === null) {
       return;
     }
+    this.planId.set(id);
+    this.loading.set(true);
     try {
       const plan = await this.api.getPlan(id);
       this.code.set(plan.code);
@@ -48,7 +70,18 @@ export class PlanFormComponent implements OnInit {
       this.features.set(plan.features.join(','));
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : 'خطای بارگذاری پلن');
+    } finally {
+      this.loading.set(false);
     }
+  }
+
+  submit(event: Event): void {
+    event.preventDefault();
+    void this.save();
+  }
+
+  goBack(): void {
+    void this.router.navigate(['/plans']);
   }
 
   async save(): Promise<void> {

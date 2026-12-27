@@ -1,22 +1,51 @@
-<div class="page">
-  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+<section class="page">
+  <jip-page-header title="فاکتورها" subtitle="جستجوی فاکتورهای سازمان، صدور، پرداخت و ابطال"></jip-page-header>
 
-  <div class="page-header">
-    <h2>مدیریت فاکتورها</h2>
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  }
+
+  <div class="grid2">
+    <jip-card padding="lg">
+      <h3 class="section-title">یافتن فاکتورها</h3>
+      <jip-form-row>
+        <jip-input label="شناسه سازمان" name="orgId" placeholder="org-..." [value]="orgId()" (valueChange)="orgId.set($event)"></jip-input>
+        <jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">نمایش</jip-button>
+      </jip-form-row>
+    </jip-card>
+
+    <jip-card padding="lg">
+      <h3 class="section-title">صدور فاکتور</h3>
+      <div class="issue-row">
+        <jip-input label="شناسه اشتراک" name="subId" placeholder="sub-..." [value]="subId()" (valueChange)="subId.set($event)"></jip-input>
+        <jip-input label="مبلغ (ریال)" name="amount" inputmode="numeric" placeholder="49000000" [value]="amount()" (valueChange)="amount.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="saving()" (clicked)="issue()">{{ saving() ? 'در حال صدور…' : 'صدور' }}</jip-button>
+      </div>
+    </jip-card>
   </div>
 
-  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
-
-  <jip-table
-    *ngIf="!loading()"
-    [columns]="columns"
-    [rows]="tableRows()"
-    caption="فهرست فاکتورها"
-    emptyMessage="فاکتوری یافت نشد"
-  ></jip-table>
-
-  <div class="actions" *ngIf="!loading() && invoices().length > 0">
-    <jip-button variant="primary" (clicked)="onPay(invoices()[0].id)">پرداخت</jip-button>
-    <jip-button variant="danger" (clicked)="onVoid(invoices()[0].id)">لغو فاکتور</jip-button>
-  </div>
-</div>
+  <jip-card padding="md">
+    @if (loading()) {
+      <jip-loading-state></jip-loading-state>
+    } @else if (invoices().length === 0) {
+      <jip-empty-state
+        title="فاکتوری یافت نشد."
+        description="شناسه سازمان را وارد کرده و «نمایش» را بزنید."
+      ></jip-empty-state>
+    } @else {
+      <jip-table caption="فهرست فاکتورها" [columns]="columns" [rows]="invoices()" emptyMessage="فاکتوری یافت نشد">
+        <ng-template jipCell="number" let-inv><span class="mono">{{ inv.number }}</span></ng-template>
+        <ng-template jipCell="amount" let-inv>{{ formatAmount(inv.amountRial) }}</ng-template>
+        <ng-template jipCell="status" let-inv>
+          <jip-badge [variant]="status(inv.status).tone" [label]="status(inv.status).label"></jip-badge>
+        </ng-template>
+        <ng-template jipCell="actions" let-inv>
+          <div class="actions">
+            <jip-button variant="secondary" size="sm" [disabled]="!canPay(inv)" (clicked)="pay(inv.id)">پرداخت</jip-button>
+            <jip-button variant="ghost" size="sm" [disabled]="!canVoid(inv)" (clicked)="voidInvoice(inv.id)">ابطال</jip-button>
+          </div>
+        </ng-template>
+      </jip-table>
+    }
+  </jip-card>
+</section>

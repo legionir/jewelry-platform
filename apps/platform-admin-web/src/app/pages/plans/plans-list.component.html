@@ -1,22 +1,44 @@
-<div class="page">
-  <jip-alert *ngIf="error()" variant="danger" [message]="error()"></jip-alert>
+<section class="page">
+  <jip-page-header title="فهرست پلن‌ها" subtitle="مدیریت پلن‌های اشتراک پلتفرم">
+    <div class="actions">
+      <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
+      <jip-button variant="primary" (clicked)="goNew()">پلن جدید</jip-button>
+    </div>
+  </jip-page-header>
 
-  <div class="page-header">
-    <h2>مدیریت پلن‌ها</h2>
-    <a routerLink="new" class="btn-link">افزودن پلن جدید</a>
-  </div>
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  }
 
-  <div *ngIf="loading()" class="loading">در حال بارگذاری...</div>
-
-  <jip-table
-    *ngIf="!loading()"
-    [columns]="columns"
-    [rows]="tableRows()"
-    caption="فهرست پلن‌های اشتراکی"
-    emptyMessage="پلن‌ای تعریف نشده است"
-  ></jip-table>
-
-  <div class="actions" *ngIf="!loading() && plans().length > 0">
-    <jip-button variant="primary" (clicked)="onCreate()">ایجاد پلن جدید</jip-button>
-  </div>
-</div>
+  <jip-card padding="md">
+    @if (loading()) {
+      <jip-loading-state></jip-loading-state>
+    } @else if (plans().length === 0) {
+      <jip-empty-state
+        title="پلنی ثبت نشده است."
+        description="برای شروع، اولین پلن اشتراک را بسازید."
+        actionLabel="پلن جدید"
+        (action)="goNew()"
+      ></jip-empty-state>
+    } @else {
+      <jip-table
+        caption="فهرست پلن‌های اشتراک"
+        [columns]="columns"
+        [rows]="plans()"
+        emptyMessage="پلنی یافت نشد"
+      >
+        <ng-template jipCell="code" let-p><span class="mono">{{ p.code }}</span></ng-template>
+        <ng-template jipCell="price" let-p>{{ price(p.priceRial) }}</ng-template>
+        <ng-template jipCell="cycle" let-p>{{ cycleLabel(p.billingCycle) }}</ng-template>
+        <ng-template jipCell="status" let-p>
+          <jip-badge [variant]="status(p.isActive).tone" [label]="status(p.isActive).label"></jip-badge>
+        </ng-template>
+        <ng-template jipCell="actions" let-p>
+          <div class="actions">
+            <jip-button variant="secondary" size="sm" (clicked)="goEdit(p.id)">مشاهده</jip-button>
+          </div>
+        </ng-template>
+      </jip-table>
+    }
+  </jip-card>
+</section>

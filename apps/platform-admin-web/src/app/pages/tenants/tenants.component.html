@@ -1,0 +1,65 @@
+<section class="page">
+  <jip-page-header [title]="'مستاجران (' + digits(total()) + ')'" subtitle="همگام‌سازی، تعلیق و فعال‌سازی مجدد مستاجران پلتفرم">
+    <jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">به‌روزرسانی</jip-button>
+  </jip-page-header>
+
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  }
+
+  <div class="grid2">
+    <jip-card padding="lg">
+      <h3 class="section-title">کلید پلتفرم و سازمان</h3>
+      <jip-form-row>
+        <jip-input label="کلید پلتفرم" name="platformKey" [value]="platformKey()" (valueChange)="onKey($event)"></jip-input>
+        <jip-input label="شناسه سازمان اپراتور" name="operatorOrg" placeholder="org-..." [value]="operatorOrg()" (valueChange)="onOrg($event)"></jip-input>
+        <jip-button variant="secondary" (clicked)="refresh()">به‌روزرسانی</jip-button>
+      </jip-form-row>
+    </jip-card>
+
+    <jip-card padding="lg">
+      <h3 class="section-title">ثبت/همگام‌سازی مستاجر</h3>
+      <jip-form-row>
+        <jip-input label="شناسه سازمان" name="syncOrg" placeholder="org-..." [value]="syncOrg()" (valueChange)="syncOrg.set($event)"></jip-input>
+        <jip-input label="نام" name="syncName" placeholder="نام سازمان" [value]="syncName()" (valueChange)="syncName.set($event)"></jip-input>
+        <jip-input label="کد پلن" name="syncPlan" placeholder="GOLD" [value]="syncPlan()" (valueChange)="syncPlan.set($event)"></jip-input>
+        <jip-button variant="primary" [disabled]="saving()" (clicked)="sync()">{{ saving() ? 'در حال ثبت…' : 'ثبت/همگام‌سازی' }}</jip-button>
+      </jip-form-row>
+    </jip-card>
+  </div>
+
+  <jip-card padding="md">
+    <h3 class="section-title">فهرست مستاجران</h3>
+    @if (loading()) {
+      <jip-loading-state></jip-loading-state>
+    } @else if (tenants().length === 0) {
+      <jip-empty-state title="مستاجری یافت نشد." description="اولین مستاجر را ثبت یا همگام‌سازی کنید."></jip-empty-state>
+    } @else {
+      <jip-table caption="فهرست مستاجران" [columns]="columns" [rows]="tenants()" emptyMessage="مستاجری یافت نشد">
+        <ng-template jipCell="orgId" let-t><span class="mono">{{ t.organizationId }}</span></ng-template>
+        <ng-template jipCell="plan" let-t><span class="mono">{{ t.planCode }}</span></ng-template>
+        <ng-template jipCell="status" let-t>
+          <jip-badge [variant]="status(t.status).tone" [label]="status(t.status).label"></jip-badge>
+        </ng-template>
+        <ng-template jipCell="actions" let-t>
+          <div class="actions">
+            <jip-button variant="secondary" size="sm" [disabled]="t.status === 'suspended'" (clicked)="askSuspend(t.organizationId)">تعلیق</jip-button>
+            <jip-button variant="ghost" size="sm" [disabled]="t.status !== 'suspended'" (clicked)="askReactivate(t.organizationId)">فعال‌سازی</jip-button>
+          </div>
+        </ng-template>
+      </jip-table>
+    }
+  </jip-card>
+
+  <jip-confirm-dialog
+    [open]="pendingAction() !== null"
+    [title]="pendingAction()?.kind === 'suspend' ? 'تعلیق مستاجر' : 'فعال‌سازی مستاجر'"
+    [message]="pendingMessage()"
+    confirmText="تأیید"
+    cancelText="انصراف"
+    [danger]="pendingAction()?.kind === 'suspend'"
+    [loading]="confirmBusy()"
+    (confirm)="doPending()"
+    (cancel)="pendingAction.set(null)"
+  ></jip-confirm-dialog>
+</section>

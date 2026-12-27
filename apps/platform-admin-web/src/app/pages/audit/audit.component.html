@@ -1,0 +1,32 @@
+<section class="page">
+  <jip-page-header title="حسابرسی مدیریتی" subtitle="ردپای اقدام‌های مدیریتی پلتفرم با امکان پالایش کنشگر و کنش"></jip-page-header>
+
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+  }
+
+  <jip-card padding="md">
+    <h3 class="section-title">فیلتر رویدادها</h3>
+    <jip-form-row>
+      <jip-input label="کنشگر" name="actor" placeholder="org-..." [value]="actor()" (valueChange)="actor.set($event)"></jip-input>
+      <jip-input label="کنش" name="action" placeholder="tenant.sync" [value]="action()" (valueChange)="action.set($event)"></jip-input>
+      <jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">اعمال فیلتر</jip-button>
+    </jip-form-row>
+  </jip-card>
+
+  <jip-card padding="md">
+    @if (loading()) {
+      <jip-loading-state></jip-loading-state>
+    } @else if (entries().length === 0) {
+      <jip-empty-state title="رکوردی یافت نشد." description="برای فیلتر انتخاب‌شده رویدادی ثبت نشده است."></jip-empty-state>
+    } @else {
+      <jip-table caption="رویدادهای حسابرسی" [columns]="columns" [rows]="entries()" emptyMessage="رکوردی یافت نشد">
+        <ng-template jipCell="at" let-e>{{ formatAt(e.at) }}</ng-template>
+        <ng-template jipCell="actor" let-e><span class="mono">{{ e.actorOrg }}</span></ng-template>
+        <ng-template jipCell="action" let-e>{{ actionLabel(e.action) }}</ng-template>
+        <ng-template jipCell="target" let-e><span class="mono">{{ e.target ?? '—' }}</span></ng-template>
+        <ng-template jipCell="detail" let-e>{{ e.detail ?? '—' }}</ng-template>
+      </jip-table>
+    }
+  </jip-card>
+</section>

@@ -1,18 +1,53 @@
-import { Component, inject, signal } from '@angular/core';
-import { AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SelectComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
+import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import {
+  AlertComponent,
+  BadgeComponent,
+  ButtonComponent,
+  CardComponent,
+  EmptyStateComponent,
+  FormRowComponent,
+  LoadingStateComponent,
+  PageHeaderComponent,
+  SelectComponent,
+} from '@jip/design-system-angular';
+import { formatDateJalali, formatRial } from '@jip/formatting';
 import { BillingApiService } from '../../core/billing-api.service';
 import type { Subscription } from '../../core/billing-api.service';
+import { subscriptionEventLabel, subscriptionStatus } from '../status-labels';
+
+interface TimelineItem {
+  label: string;
+  at: string;
+}
+
+const EVENT_VALUES = [
+  'PAYMENT_SUCCEEDED',
+  'PAYMENT_FAILED',
+  'TRIAL_ENDED',
+  'GRACE_ENDED',
+  'PERIOD_RENEWED',
+  'CANCEL_REQUESTED',
+  'REACTIVATE_REQUESTED',
+];
 
 /** جزئیات اشتراک سازمان: لغو، فعال‌سازی مجدد و اعمال رویداد چرخه. */
 @Component({
   selector: 'app-subscription-detail',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, PageHeaderComponent, SelectComponent, LoadingStateComponent, FormRowComponent ],
-  template: `
-  <section class="page"><jip-page-header title="جزئیات اشتراک"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (sub() === null) {<p class="muted">اشتراکی یافت نشد.</p>} @else {<jip-card><p>سازمان: <span class="mono">{{ sub()?.organizationId }}</span></p><p>وضعیت: <strong>{{ sub()?.status }}</strong></p><p>پایان دوره: {{ sub()?.currentPeriodEnd ?? '—' }}</p><jip-form-row><jip-button variant="secondary" [disabled]='saving()' (clicked)='cancel()'>لغو</jip-button><jip-button variant="secondary" [disabled]='saving()' (clicked)='reactivate()'>فعال‌سازی مجدد</jip-button></jip-form-row></jip-card><jip-card><h3>اعمال رویداد</h3><jip-form-row><jip-select label="رویداد" name="event" [options]="eventOptions" [value]="event()" (valueChange)="event.set($event)"></jip-select><jip-button variant="primary" [disabled]='saving()' (clicked)='applyEvent()'>اعمال</jip-button></jip-form-row></jip-card>}</section>
-  `,
+  imports: [
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    EmptyStateComponent,
+    FormRowComponent,
+    LoadingStateComponent,
+    PageHeaderComponent,
+    SelectComponent,
+  ],
+  templateUrl: './subscription-detail.component.html',
   host: { dir: 'rtl' },
 })
 export class SubscriptionDetailComponent implements OnInit {
@@ -25,14 +60,47 @@ export class SubscriptionDetailComponent implements OnInit {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly event = signal('PAYMENT_SUCCEEDED');
-  readonly eventOptions = [
-    'PAYMENT_SUCCEEDED', 'PAYMENT_FAILED', 'TRIAL_ENDED', 'GRACE_ENDED',
-    'PERIOD_RENEWED', 'CANCEL_REQUESTED', 'REACTIVATE_REQUESTED',
-  ].map((value) => ({ value, label: value }));
+  readonly eventOptions = EVENT_VALUES.map((value) => ({ value, label: subscriptionEventLabel(value) }));
+
+  readonly timeline = computed<TimelineItem[]>(() => {
+    const s = this.sub();
+    if (s === null) {
+      return [];
+    }
+    const items: TimelineItem[] = [];
+    if (s.startedAt !== null) {
+      items.push({ label: 'شروع اشتراک', at: formatDateJalali(s.startedAt) });
+    }
+    if (s.trialEndsAt !== null) {
+      items.push({ label: 'پایان دوره آزمایشی', at: formatDateJalali(s.trialEndsAt) });
+    }
+    if (s.currentPeriodEnd !== null) {
+      items.push({ label: 'پایان دوره جاری', at: formatDateJalali(s.currentPeriodEnd) });
+    }
+    if (s.suspendedAt !== null) {
+      items.push({ label: 'تعلیق اشتراک', at: formatDateJalali(s.suspendedAt) });
+    }
+    if (s.canceledAt !== null) {
+      items.push({ label: 'لغو اشتراک', at: formatDateJalali(s.canceledAt) });
+    }
+    return items;
+  });
 
   orgId(): string {
     const v = this.route.snapshot.paramMap.get('id');
     return v === null ? '' : v;
+  }
+
+  status(status: string) {
+    return subscriptionStatus(status);
+  }
+
+  dateLabel(value: string | null): string {
+    return value === null ? '—' : formatDateJalali(value);
+  }
+
+  money(value: number | null | undefined): string {
+    return value === null || value === undefined ? '—' : formatRial(value);
   }
 
   async ngOnInit(): Promise<void> {

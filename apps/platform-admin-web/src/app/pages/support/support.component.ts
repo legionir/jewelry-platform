@@ -1,25 +1,88 @@
 import { Component, inject, signal } from '@angular/core';
-import type { TableColumn } from '@jip/design-system-angular';
-import { AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, PageHeaderComponent, TableComponent, TableCellDirective, InputComponent, LoadingStateComponent, FormRowComponent } from '@jip/design-system-angular';
 import type { OnInit } from '@angular/core';
+import type { TableColumn } from '@jip/design-system-angular';
+import {
+  AlertComponent,
+  BadgeComponent,
+  ButtonComponent,
+  CardComponent,
+  EmptyStateComponent,
+  FormRowComponent,
+  InputComponent,
+  LoadingStateComponent,
+  PageHeaderComponent,
+  TableCellDirective,
+  TableComponent,
+} from '@jip/design-system-angular';
+import { formatDateJalali } from '@jip/formatting';
 import { PlatformApiService } from '../../core/platform-api.service';
 import type { SupportTicketView } from '../../core/platform-api.service';
+import { ticketPriority, ticketStatus } from '../status-labels';
 
 /** تیکت‌های پشتیبانی سازمان جاری: یادداشت و رفع. */
 @Component({
   selector: 'app-support',
   standalone: true,
-  imports: [ AlertComponent, ButtonComponent, CardComponent, EmptyStateComponent, InputComponent, PageHeaderComponent, TableComponent, TableCellDirective, LoadingStateComponent, FormRowComponent ],
+  imports: [
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    EmptyStateComponent,
+    FormRowComponent,
+    InputComponent,
+    LoadingStateComponent,
+    PageHeaderComponent,
+    TableCellDirective,
+    TableComponent,
+  ],
   template: `
-  <section class="page"><jip-page-header title="پشتیبانی"></jip-page-header>@if (error() !== null) {<jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>}@if (notice() !== null) {<jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>}<jip-card><h3>تیکت‌های سازمان جاری</h3><jip-button variant="secondary" (clicked)='refresh()'>به‌روزرسانی</jip-button>@if (loading()) {<jip-loading-state></jip-loading-state>} @else if (tickets().length === 0) {
-        <jip-empty-state title="تیکتی یافت نشد."></jip-empty-state>} @else {<jip-table [columns]="columns" [rows]="tickets()">
-  <ng-template jipCell="actions" let-t><jip-form-row>
-    <jip-input label="یادداشت" [name]="'note' + t.id" placeholder="یادداشت" [value]="noteDraft(t.id)" (valueChange)="setNoteDraft(t.id, $event)"></jip-input>
-    <jip-button variant="secondary" (clicked)="note(t.id, noteDraft(t.id))">یادداشت</jip-button>
-    <jip-input label="متن رفع" [name]="'res' + t.id" placeholder="متن رفع" [value]="resolveDraft(t.id)" (valueChange)="setResolveDraft(t.id, $event)"></jip-input>
-    <jip-button variant="secondary" (clicked)="resolve(t.id, resolveDraft(t.id))">رفع</jip-button>
-  </jip-form-row></ng-template>
-</jip-table>}</jip-card></section>
+    <section class="page">
+      <jip-page-header title="تیکت‌های پشتیبانی" subtitle="پیگیری تیکت‌های سازمان‌ها، ثبت یادداشت و بستن تیکت"></jip-page-header>
+
+      @if (error() !== null) {
+        <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+      }
+      @if (notice() !== null) {
+        <jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>
+      }
+
+      <jip-card padding="md">
+        <div class="actions">
+          <h3 class="section-title">تیکت‌های سازمان جاری</h3>
+          <jip-button variant="secondary" [disabled]="loading()" (clicked)="refresh()">به‌روزرسانی</jip-button>
+        </div>
+        @if (loading()) {
+          <jip-loading-state></jip-loading-state>
+        } @else if (tickets().length === 0) {
+          <jip-empty-state title="تیکتی یافت نشد." description="تیکتی برای سازمان جاری ثبت نشده است."></jip-empty-state>
+        } @else {
+          <jip-table caption="فهرست تیکت‌های پشتیبانی" [columns]="columns" [rows]="tickets()" emptyMessage="تیکتی یافت نشد">
+            <ng-template jipCell="subject" let-t>
+              <div>
+                <strong>{{ t.subject }}</strong>
+                <div class="muted">{{ t.message }}</div>
+              </div>
+            </ng-template>
+            <ng-template jipCell="priority" let-t>
+              <jip-badge [variant]="priority(t.priority).tone" [label]="priority(t.priority).label"></jip-badge>
+            </ng-template>
+            <ng-template jipCell="status" let-t>
+              <jip-badge [variant]="status(t.status).tone" [label]="status(t.status).label"></jip-badge>
+            </ng-template>
+            <ng-template jipCell="createdAt" let-t>{{ formatAt(t.createdAt) }}</ng-template>
+            <ng-template jipCell="actions" let-t>
+              <jip-form-row>
+                <jip-input label="یادداشت" [name]="'note' + t.id" placeholder="یادداشت" [value]="noteDraft(t.id)" (valueChange)="setNoteDraft(t.id, $event)"></jip-input>
+                <jip-button variant="secondary" (clicked)="note(t.id, noteDraft(t.id))">یادداشت</jip-button>
+                <jip-input label="متن رفع" [name]="'res' + t.id" placeholder="متن رفع" [value]="resolveDraft(t.id)" (valueChange)="setResolveDraft(t.id, $event)"></jip-input>
+                <jip-button variant="secondary" (clicked)="resolve(t.id, resolveDraft(t.id))">رفع</jip-button>
+              </jip-form-row>
+            </ng-template>
+          </jip-table>
+        }
+      </jip-card>
+    </section>
   `,
   host: { dir: 'rtl' },
 })
@@ -30,7 +93,8 @@ export class SupportComponent implements OnInit {
     { key: 'subject', label: 'موضوع' },
     { key: 'priority', label: 'اولویت' },
     { key: 'status', label: 'وضعیت' },
-    { key: 'actions', label: '' },
+    { key: 'createdAt', label: 'تاریخ' },
+    { key: 'actions', label: 'عملیات' },
   ];
   readonly tickets = signal<SupportTicketView[]>([]);
   readonly loading = signal(false);
@@ -41,6 +105,18 @@ export class SupportComponent implements OnInit {
 
   ngOnInit(): void {
     void this.refresh();
+  }
+
+  status(status: string) {
+    return ticketStatus(status);
+  }
+
+  priority(priority: string) {
+    return ticketPriority(priority);
+  }
+
+  formatAt(at: string): string {
+    return formatDateJalali(at);
   }
 
   noteDraft(id: string): string {
