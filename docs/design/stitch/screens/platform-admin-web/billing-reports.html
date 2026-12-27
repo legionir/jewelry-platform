@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>گزارش درآمد | جواهریار | مدیریت پلتفرم</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#b58a2a",
+            "background-light": "#f8f7f6",
+            "background-dark": "#1f1b13",
+          },
+          fontFamily: {
+            "display": ["Vazirmatn", "Public Sans", "sans-serif"],
+            "sans": ["Vazirmatn", "Public Sans", "sans-serif"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background-light text-stone-900 min-h-screen antialiased selection:bg-primary/20 selection:text-primary font-sans">
+<div class="flex min-h-screen">
+<!-- Right Sidebar -->
+<aside class="hidden md:flex flex-col justify-between w-64 shrink-0 bg-white p-4 shadow-sm">
+<div class="space-y-6">
+<div class="px-2 py-1">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="diamond">diamond</span>
+</div>
+<div>
+<p class="text-sm font-bold text-stone-900 leading-tight">جواهریار | مدیریت پلتفرم</p>
+<p class="text-xs text-stone-500 mt-0.5">ستاد پلتفرم</p>
+</div>
+</div>
+</div>
+<nav aria-label="منوی اصلی" class="flex flex-col gap-1.5">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="dashboard">dashboard</span>
+<span class="text-sm">داشبورد</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="package_2">package_2</span>
+<span class="text-sm">پلن‌ها</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="apartment">apartment</span>
+<span class="text-sm">مستأجران</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="card_membership">card_membership</span>
+<span class="text-sm">اشتراک‌ها</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="receipt_long">receipt_long</span>
+<span class="text-sm">فاکتورها</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary font-bold transition-all duration-200 active:scale-95 relative" href="#">
+<span class="w-1 h-5 bg-primary rounded-full absolute right-0"></span>
+<span class="material-symbols-outlined text-xl" data-icon="bar_chart">bar_chart</span>
+<span class="text-sm">گزارش‌های مالی</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="support_agent">support_agent</span>
+<span class="text-sm">پشتیبانی</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="hub">hub</span>
+<span class="text-sm">ارائه‌دهندگان</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-all duration-200 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="history">history</span>
+<span class="text-sm">حسابرسی</span>
+</a>
+</nav>
+</div>
+<div class="rounded-lg bg-background-light p-3 border border-stone-100">
+<div class="flex items-center justify-between text-xs text-stone-500">
+<span>نسخه پلتفرم</span>
+<span class="font-mono tabular-nums font-medium text-stone-700">v2.4.0</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Sticky Header -->
+<header class="bg-white/80 backdrop-blur-md sticky top-0 z-20 shadow-sm">
+<div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
+<div class="min-w-0">
+<h1 class="text-xl font-bold text-stone-900 tracking-tight">گزارش درآمد</h1>
+<p class="text-xs text-stone-500 hidden sm:block mt-0.5">MRR، ARR، دریافتی، طلب باز و تفکیک وضعیت اشتراک‌ها</p>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<button class="inline-flex items-center gap-1.5 rounded-lg bg-white border border-stone-200 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-base" data-icon="refresh">refresh</span>
+<span>به‌روزرسانی</span>
+</button>
+<button class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3.5 py-2 text-xs font-semibold hover:bg-primary/15 transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-base" data-icon="workspace_premium">workspace_premium</span>
+<span>تمدید اشتراک</span>
+</button>
+<button aria-label="اعلان‌ها" class="relative w-9 h-9 rounded-lg flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+<span class="w-2 h-2 rounded-full bg-primary absolute top-2 right-2"></span>
+</button>
+<button aria-label="حساب کاربری" class="w-9 h-9 rounded-lg flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition-colors" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+<!-- Amber Trial Banner -->
+<div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2.5 text-amber-900">
+<span class="material-symbols-outlined text-xl text-amber-600" data-icon="warning">warning</span>
+<p class="text-sm font-medium">دوره آزمایشی اشتراک شما رو به پایان است</p>
+</div>
+<button class="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 transition-colors active:scale-95" type="button">
+<span>تمدید اشتراک</span>
+</button>
+</div>
+<section aria-label="شاخص‌های درآمدی">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<article class="bg-white rounded-xl p-5 shadow-sm border border-stone-100 flex flex-col justify-between gap-4 hover:border-primary/30 transition-colors" data-repeat="kpis">
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-stone-500" data-field="label">MRR</span>
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="trending_up">trending_up</span>
+</div>
+</div>
+<div>
+<p class="text-3xl font-bold text-stone-900 tabular-nums" data-field="value">۱۲۰٬۰۰۰٬۰۰۰ ریال</p>
+<p class="text-xs text-stone-400 mt-1" data-field="note">درآمد ماهانه تکرارشونده</p>
+</div>
+</article>
+<article class="bg-white rounded-xl p-5 shadow-sm border border-stone-100 flex flex-col justify-between gap-4 hover:border-primary/30 transition-colors" data-repeat="kpis">
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-stone-500" data-field="label">ARR</span>
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="calendar_month">calendar_month</span>
+</div>
+</div>
+<div>
+<p class="text-3xl font-bold text-stone-900 tabular-nums" data-field="value">۱٬۴۴۰٬۰۰۰٬۰۰۰ ریال</p>
+<p class="text-xs text-stone-400 mt-1" data-field="note">درآمد سالانه تکرارشونده</p>
+</div>
+</article>
+<article class="bg-white rounded-xl p-5 shadow-sm border border-stone-100 flex flex-col justify-between gap-4 hover:border-primary/30 transition-colors" data-repeat="kpis">
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-stone-500" data-field="label">دریافتی</span>
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="payments">payments</span>
+</div>
+</div>
+<div>
+<p class="text-3xl font-bold text-stone-900 tabular-nums" data-field="value">۸۵۰٬۰۰۰٬۰۰۰ ریال</p>
+<p class="text-xs text-stone-400 mt-1" data-field="note">دریافتی بازهٔ جاری</p>
+</div>
+</article>
+<article class="bg-white rounded-xl p-5 shadow-sm border border-stone-100 flex flex-col justify-between gap-4 hover:border-primary/30 transition-colors" data-repeat="kpis">
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-stone-500" data-field="label">طلب باز</span>
+<div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="pending_actions">pending_actions</span>
+</div>
+</div>
+<div>
+<p class="text-3xl font-bold text-stone-900 tabular-nums" data-field="value">۳۵۰٬۰۰۰٬۰۰۰ ریال</p>
+<p class="text-xs text-stone-400 mt-1" data-field="note">در انتظار تسویه</p>
+</div>
+</article>
+</div>
+</section>
+<section class="bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
+<div class="px-6 py-4 flex items-center justify-between border-b border-stone-100">
+<h2 class="text-base font-bold text-stone-900">تفکیک وضعیت اشتراک‌ها</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-background-light text-stone-500 text-xs font-medium border-b border-stone-100">
+<th class="px-6 py-3.5" scope="col">وضعیت</th>
+<th class="px-6 py-3.5" scope="col">تعداد</th>
+<th class="px-6 py-3.5" scope="col">سهم</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-stone-100 text-sm">
+<tr class="border-b border-stone-100 last:border-0 hover:bg-background-light/60" data-repeat="statusBreakdown">
+<td class="px-6 py-4 text-sm text-stone-700"><span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-emerald-50 text-emerald-700" data-field-variant="statusVariant"><span data-field="statusLabel">فعال</span></span></td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="count">۴</td>
+<td class="px-6 py-4 text-sm text-stone-700">
+<div class="flex items-center gap-3">
+<span class="tabular-nums text-xs text-stone-600 w-10" data-field="share">۴۵٪</span>
+<div class="h-1.5 w-full max-w-40 rounded-full bg-background-light overflow-hidden">
+<div class="h-full rounded-full bg-primary w-[45%]"></div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="border-b border-stone-100 last:border-0 hover:bg-background-light/60" data-repeat="statusBreakdown">
+<td class="px-6 py-4 text-sm text-stone-700"><span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-primary/10 text-primary" data-field-variant="statusVariant"><span data-field="statusLabel">آزمایشی</span></span></td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="count">۳</td>
+<td class="px-6 py-4 text-sm text-stone-700">
+<div class="flex items-center gap-3">
+<span class="tabular-nums text-xs text-stone-600 w-10" data-field="share">۳۰٪</span>
+<div class="h-1.5 w-full max-w-40 rounded-full bg-background-light overflow-hidden">
+<div class="h-full rounded-full bg-primary w-[30%]"></div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="border-b border-stone-100 last:border-0 hover:bg-background-light/60" data-repeat="statusBreakdown">
+<td class="px-6 py-4 text-sm text-stone-700"><span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-amber-50 text-amber-700" data-field-variant="statusVariant"><span data-field="statusLabel">معلق</span></span></td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="count">۲</td>
+<td class="px-6 py-4 text-sm text-stone-700">
+<div class="flex items-center gap-3">
+<span class="tabular-nums text-xs text-stone-600 w-10" data-field="share">۱۵٪</span>
+<div class="h-1.5 w-full max-w-40 rounded-full bg-background-light overflow-hidden">
+<div class="h-full rounded-full bg-primary w-[15%]"></div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="border-b border-stone-100 last:border-0 hover:bg-background-light/60" data-repeat="statusBreakdown">
+<td class="px-6 py-4 text-sm text-stone-700"><span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-red-50 text-red-700" data-field-variant="statusVariant"><span data-field="statusLabel">لغوشده</span></span></td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="count">۱</td>
+<td class="px-6 py-4 text-sm text-stone-700">
+<div class="flex items-center gap-3">
+<span class="tabular-nums text-xs text-stone-600 w-10" data-field="share">۱۰٪</span>
+<div class="h-1.5 w-full max-w-40 rounded-full bg-background-light overflow-hidden">
+<div class="h-full rounded-full bg-primary w-[10%]"></div>
+</div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-6 py-4 border-t border-stone-100">
+<p class="text-xs text-stone-500">زمان گزارش: <span class="tabular-nums" data-field="reportTime">۱۴۰۵/۰۹/۲۷ ۱۰:۳۰</span></p>
+</div>
+</section>
+<section class="bg-white rounded-xl shadow-sm border border-stone-100 overflow-hidden">
+<div class="px-6 py-4 flex items-center justify-between border-b border-stone-100">
+<h2 class="text-base font-bold text-stone-900">روند ماهانه</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-background-light text-stone-500 text-xs font-medium border-b border-stone-100">
+<th class="px-6 py-3.5" scope="col">ماه</th>
+<th class="px-6 py-3.5" scope="col">MRR</th>
+<th class="px-6 py-3.5" scope="col">دریافتی</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-stone-100 text-sm">
+<tr class="border-b border-stone-100 last:border-0 hover:bg-background-light/60" data-repeat="monthly">
+<td class="px-6 py-4 text-sm text-stone-700" data-field="monthLabel">مهر ۱۴۰۵</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="mrrLabel">۱۱۰٬۰۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="collectedLabel">۹۰٬۰۰۰٬۰۰۰ ریال</td>
+</tr>
+<tr class="border-b border-stone-100 last:border-0 hover:bg-background-light/60" data-repeat="monthly">
+<td class="px-6 py-4 text-sm text-stone-700" data-field="monthLabel">آبان ۱۴۰۵</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="mrrLabel">۱۲۰٬۰۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="collectedLabel">۱۱۰٬۰۰۰٬۰۰۰ ریال</td>
+</tr>
+<tr class="border-b border-stone-100 last:border-0 hover:bg-background-light/60" data-repeat="monthly">
+<td class="px-6 py-4 text-sm text-stone-700" data-field="monthLabel">آذر ۱۴۰۵</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="mrrLabel">۱۲۰٬۰۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="collectedLabel">۸۰٬۰۰۰٬۰۰۰ ریال</td>
+</tr>
+<tr class="border-b border-stone-100 last:border-0 hover:bg-background-light/60" data-repeat="monthly">
+<td class="px-6 py-4 text-sm text-stone-700" data-field="monthLabel">دی ۱۴۰۵</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="mrrLabel">۱۲۰٬۰۰۰٬۰۰۰ ریال</td>
+<td class="px-6 py-4 text-sm text-stone-700 tabular-nums" data-field="collectedLabel">۰ ریال</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- STATE: empty -->
+<!--
+<div class="flex flex-col items-center justify-center max-w-sm mx-auto gap-3">
+<div class="w-14 h-14 rounded-xl bg-background-light text-stone-400 flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl" data-icon="bar_chart">bar_chart</span>
+</div>
+<div class="text-sm font-bold text-stone-800">داده‌ای برای این بازه یافت نشد.</div>
+<p class="text-xs text-stone-500 leading-relaxed text-center">بازهٔ گزارش را تغییر دهید یا پس از ثبت فاکتورها دوباره بررسی کنید.</p>
+
+</div>
+        -->
+<!-- /STATE -->
+<!-- STATE: loading -->
+<!--
+<div class="space-y-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<div class="h-28 animate-pulse bg-stone-100 rounded-xl"></div>
+<div class="h-28 animate-pulse bg-stone-100 rounded-xl"></div>
+<div class="h-28 animate-pulse bg-stone-100 rounded-xl"></div>
+<div class="h-28 animate-pulse bg-stone-100 rounded-xl"></div>
+</div>
+<div class="space-y-3">
+<div class="h-10 animate-pulse bg-stone-100 rounded-lg"></div>
+<div class="h-10 animate-pulse bg-stone-100 rounded-lg"></div>
+<div class="h-10 animate-pulse bg-stone-100 rounded-lg"></div>
+<div class="h-10 animate-pulse bg-stone-100 rounded-lg"></div>
+</div>
+</div>
+        -->
+<!-- /STATE -->
+<!-- STATE: error -->
+<!--
+<div class="rounded-xl border border-red-200 bg-red-50 p-4 flex flex-wrap items-center justify-between gap-3 text-red-800">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-xl" data-icon="error">error</span>
+<p class="text-sm font-medium">خطا در دریافت گزارش درآمد. لطفاً دوباره تلاش کنید.</p>
+</div>
+<button type="button" class="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors">تلاش مجدد</button>
+</div>
+        -->
+<!-- /STATE -->
+</main>
+</div>
+</div>
+</body></html>

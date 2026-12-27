@@ -22,20 +22,96 @@
       "file": "29d87789fbfb4feeb082f2a3883d8531",
       "screenshot": "b5b6bab6d7a94572b7520d4a45b5ef0e",
       "rules": "A+B"
+    },
+    "plans": {
+      "title": "پلن‌ها",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "plans.html"
+    },
+    "plan-new": {
+      "title": "ایجاد پلن جدید",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "plan-new.html"
+    },
+    "plan-edit": {
+      "title": "ویرایش پلن",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "plan-edit.html"
+    },
+    "subscriptions": {
+      "title": "اشتراک‌ها",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "subscriptions.html"
+    },
+    "subscription-detail": {
+      "title": "جزئیات اشتراک",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "subscription-detail.html"
+    },
+    "invoices": {
+      "title": "فاکتورها",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "invoices.html"
+    },
+    "billing-reports": {
+      "title": "گزارش درآمد",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "billing-reports.html"
+    },
+    "tenants": {
+      "title": "مستاجران",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "tenants.html"
+    },
+    "support": {
+      "title": "پشتیبانی",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "support.html"
+    },
+    "providers": {
+      "title": "ارائه‌دهندگان",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "providers.html"
+    },
+    "audit": {
+      "title": "حسابرسی مدیریتی",
+      "source": "local",
+      "screen": null,
+      "file": null,
+      "screenshot": null,
+      "localFile": "audit.html"
     }
   },
-  "pending": [
-    "plans",
-    "plan-new",
-    "plan-edit",
-    "subscriptions",
-    "subscription-detail",
-    "invoices",
-    "billing-reports",
-    "tenants",
-    "support",
-    "providers",
-    "audit"
-  ],
-  "note": "ساخت ۱۱ صفحهٔ باقی‌مانده به دلیل خطای مکرر ECONNRESET در generate_screen_from_text متوقف شد؛ پس از پایدارشدن سرویس Stitch با همان MASTER + PAGE BRIEF (docs/design/stitch/prompts/platform-admin-web.md) ادامه یابد."
+  "pending": [],
+  "note": "محتوای ۱۱ صفحهٔ باقی‌مانده به‌صورت محلی و دقیقاً بر اساس 00-master-style.md، prompts/platform-admin-web.md و پوستهٔ dashboard.html تولید شد؛ ابزارهای Stitch MCP در زمان تولید در دسترس نبودند و از شناسه‌های ساختگی Stitch استفاده نشده است."
 }
