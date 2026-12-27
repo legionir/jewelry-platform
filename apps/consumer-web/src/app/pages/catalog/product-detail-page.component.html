@@ -1,55 +1,100 @@
-<div class="detail-page" dir="rtl">
-  <jip-surface>
-    <jip-stack direction="column" gap="4">
-      <a class="link back-link" routerLink="/catalog">← بازگشت به کاتالوگ</a>
-      <jip-page-header [level]="1" [title]="item()?.name ?? 'جزئیات محصول'"></jip-page-header>
+<section class="page" dir="rtl">
+  <div>
+    <div class="muted">کاتالوگ / <span class="mono">{{ item()?.sku ?? '—' }}</span></div>
+    <a class="link back-link" routerLink="/catalog">← بازگشت به کاتالوگ</a>
+  </div>
 
-      @if (error()) {
-        <jip-alert variant="danger">{{ error() }}</jip-alert>
-      }
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''" actionLabel="تلاش مجدد" (action)="load()"></jip-alert>
+  }
+  @if (notice() !== null) {
+    <jip-alert variant="success" [message]="notice() ?? ''"></jip-alert>
+  }
 
-      @if (loading()) {
-        <jip-text variant="body">در حال بارگذاری…</jip-text>
-      }
+  @if (loading()) {
+    <jip-loading-state label="در حال بارگذاری محصول…"></jip-loading-state>
+  }
 
-      @if (item(); as it) {
-        <jip-text variant="body">SKU: {{ it.sku }}</jip-text>
-        @if (images().length > 0) {
-          <div class="gallery">
-            <img
-              class="main"
-              [src]="imageUrl(images()[selectedImage()] ?? images()[0])"
-              [alt]="it.name"
-            />
-            @if (images().length > 1) {
-              <div class="thumbs">
-                @for (img of images(); track img.id; let i = $index) {
-                  <jip-button
-                    variant="ghost"
-                    size="sm"
-                    class="thumb-btn"
-                    [active]="i === selectedImage()"
-                    [ariaLabel]="'نمایش تصویر ' + (i + 1)"
-                    (clicked)="selectImage(i)"
-                  >
-                    <img [src]="imageUrl(img)" [alt]="it.name + ' — تصویر ' + (i + 1)" loading="lazy" />
-                  </jip-button>
-                }
-              </div>
+  @if (item(); as it) {
+    <div class="grid2">
+      <jip-card padding="lg">
+        <jip-stack direction="column" spacing="3">
+          <div class="media-box">
+            @if (images().length > 0) {
+              <img
+                class="main"
+                [src]="imageUrl(images()[selectedImage()] ?? images()[0])"
+                [alt]="it.name"
+              />
+            } @else {
+              <span>بدون تصویر</span>
             }
           </div>
-        }
-        <jip-table [columns]="specColumns" [rows]="specRows()"></jip-table>
-        @if (it.variants !== undefined && it.variants.length > 0) {
-          <jip-text variant="heading">واریانت‌ها</jip-text>
-          <ul class="variants">
-            @for (v of it.variants; track v.attributeKey + '=' + v.attributeValue) {
-              <li>{{ v.attributeKey }}: {{ v.attributeValue }}</li>
+          @if (images().length > 1) {
+            <div class="thumbs">
+              @for (img of images(); track img.id; let i = $index) {
+                <jip-button
+                  variant="ghost"
+                  size="sm"
+                  class="thumb-btn"
+                  [active]="i === selectedImage()"
+                  [ariaLabel]="'نمایش تصویر ' + (i + 1)"
+                  (clicked)="selectImage(i)"
+                >
+                  <img [src]="imageUrl(img)" [alt]="it.name + ' — تصویر ' + (i + 1)" loading="lazy" />
+                </jip-button>
+              }
+            </div>
+          }
+        </jip-stack>
+      </jip-card>
+
+      <jip-card padding="lg">
+        <jip-stack direction="column" spacing="3">
+          <div>
+            <h1>{{ it.name }}</h1>
+            <div class="mono muted">{{ it.sku }}</div>
+          </div>
+
+          @if (it.brandName !== undefined || it.categoryName !== undefined) {
+            <div class="chips">
+              @if (it.brandName !== undefined) {
+                <jip-badge variant="info" [label]="it.brandName"></jip-badge>
+              }
+              @if (it.categoryName !== undefined) {
+                <jip-badge variant="info" [label]="it.categoryName"></jip-badge>
+              }
+            </div>
+          }
+
+          <dl class="details">
+            @for (row of specRows(); track row.label) {
+              <div class="row">
+                <dt>{{ row.label }}</dt>
+                <dd>{{ row.value }}</dd>
+              </div>
             }
-          </ul>
-        }
-        <!-- هیچ فیلد خصوصی (قیمت عمده، هزینه تمام‌شده، private listing) در این صفحه نمایش داده نمی‌شود. -->
-      }
-    </jip-stack>
-  </jip-surface>
-</div>
+          </dl>
+
+          <jip-stack direction="column" spacing="2">
+            <jip-button variant="primary" (clicked)="goInquiry()">ثبت استعلام</jip-button>
+            <jip-button variant="secondary" [disabled]="favBusy()" (clicked)="addFavorite()">افزودن به علاقه‌مندی‌ها</jip-button>
+            <a class="link" routerLink="/sellers">مشاهدهٔ فروشندگان</a>
+          </jip-stack>
+        </jip-stack>
+      </jip-card>
+    </div>
+
+    @if (it.variants !== undefined && it.variants.length > 0) {
+      <jip-card padding="lg">
+        <h2 class="section-title">واریانت‌ها</h2>
+        <div class="chips">
+          @for (v of it.variants; track v.attributeKey + '=' + v.attributeValue) {
+            <span class="chip">{{ v.attributeKey }}: {{ v.attributeValue }}</span>
+          }
+        </div>
+      </jip-card>
+    }
+    <!-- هیچ فیلد خصوصی (قیمت عمده، هزینه تمام‌شده، private listing) در این صفحه نمایش داده نمی‌شود. -->
+  }
+</section>

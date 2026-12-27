@@ -328,7 +328,7 @@ test('form field groups use the DS jip-form-row component; the legacy form-row b
       groups += (src.match(/<jip-form-row>/g) || []).length;
     }
   }
-  assert.equal(groups, 69);
+  assert.equal(groups, 70);
   assert.ok(!themeSources().includes('.form-row'), 'bridge rule .form-row must be removed from the DS theme');
   const repairs = readFileSync(join(REPO, 'apps/retailer-web/src/app/pages/repairs/repairs.component.ts'), 'utf8');
   assert.match(repairs, /<jip-form-row>[\s\S]*?<jip-input label="عنوان"[\s\S]*?<\/jip-form-row>/);

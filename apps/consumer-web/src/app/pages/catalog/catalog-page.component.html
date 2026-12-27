@@ -1,71 +1,76 @@
-<div class="catalog-page" dir="rtl">
-  <jip-surface>
-    <jip-stack direction="column" gap="4">
-      <jip-page-header [level]="1" title="کاتالوگ عمومی"></jip-page-header>
-      <jip-text variant="body">جستجو و مشاهده محصولات عمومی — بدون نمایش اطلاعات خصوصی.</jip-text>
+<section class="page" dir="rtl">
+  <jip-page-header [level]="1" title="کاتالوگ" subtitle="جست‌وجو و مرور محصولات"></jip-page-header>
 
-      <jip-form-row>
-        <jip-input
-          type="text"
-          name="catalog-q"
-          label="جستجو"
-          placeholder="جستجو بر اساس نام یا SKU"
-          [value]="q()"
-          (valueChange)="onSearchInput($event)"
-        ></jip-input>
-        <jip-select
-          name="catalog-family"
-          label="دسته‌بندی"
-          [options]="familySelectOptions"
-          [value]="familyId()"
-          (valueChange)="onFamilyChange($event)"
-        ></jip-select>
-        <jip-button variant="primary" (clicked)="onSearchSubmit()">جستجو</jip-button>
-      </jip-form-row>
+  <jip-card padding="lg">
+    <jip-form-row>
+      <jip-input
+        type="text"
+        name="catalog-q"
+        label="جست‌وجو"
+        placeholder="نام یا شناسه محصول"
+        [value]="q()"
+        (valueChange)="onSearchInput($event)"
+      ></jip-input>
+      <jip-select
+        name="catalog-family"
+        label="دسته‌بندی"
+        [options]="familySelectOptions"
+        [value]="familyId()"
+        (valueChange)="onFamilyChange($event)"
+      ></jip-select>
+      <jip-button variant="secondary" (clicked)="onSearchSubmit()">اعمال</jip-button>
+      <jip-button variant="ghost" (clicked)="clearFilters()">پاک‌کردن</jip-button>
+    </jip-form-row>
+  </jip-card>
 
-      @if (error()) {
-        <jip-alert variant="danger">{{ error() }}</jip-alert>
+  @if (error() !== null) {
+    <jip-alert variant="danger" [message]="error() ?? ''" actionLabel="تلاش مجدد" (action)="onSearchSubmit()"></jip-alert>
+  }
+
+  <p class="muted">{{ digits(total()) }} محصول</p>
+
+  @if (loading()) {
+    <div class="card-grid">
+      @for (n of skeletons; track n) {
+        <jip-card padding="md">
+          <jip-skeleton shape="rect" width="100%" height="120px"></jip-skeleton>
+          <jip-skeleton shape="rect" width="70%" height="16px"></jip-skeleton>
+          <jip-skeleton shape="rect" width="40%" height="12px"></jip-skeleton>
+        </jip-card>
       }
-
-      @if (loading()) {
-        <jip-text variant="body">در حال بارگذاری…</jip-text>
+    </div>
+  } @else if (items().length === 0) {
+    <jip-empty-state title="محصولی یافت نشد" description="فیلترها را تغییر دهید یا عبارت دیگری جست‌وجو کنید."></jip-empty-state>
+  } @else {
+    <div class="card-grid">
+      @for (item of items(); track item.sku) {
+        <a class="product-card" [routerLink]="['/catalog', item.sku]">
+          @if (item.imageUrl !== undefined) {
+            <img class="thumb" [src]="item.imageUrl" [alt]="item.name" loading="lazy" />
+          } @else {
+            <span class="thumb-empty" aria-hidden="true">بدون تصویر</span>
+          }
+          <span class="title">{{ item.name }}</span>
+          <span class="sku">{{ item.sku }}</span>
+          @if ((item.familyName ?? item.familyId) !== undefined || item.brandName !== undefined) {
+            <span class="meta">دسته: {{ item.familyName ?? item.familyId ?? '—' }} • برند: {{ item.brandName ?? '—' }}</span>
+          }
+          @if (specLabel(item).length > 0) {
+            <span class="meta">{{ specLabel(item) }}</span>
+          }
+          @if (item.variants !== undefined && item.variants.length > 0) {
+            <jip-badge variant="info" [label]="digits(item.variants.length) + ' واریانت'"></jip-badge>
+          }
+        </a>
       }
+    </div>
+  }
 
-      @if (items().length === 0 && !loading() && !error()) {
-        <jip-alert variant="info">محصولی یافت نشد.</jip-alert>
-      }
-
-      <div class="grid">
-        @for (item of items(); track item.sku) {
-          <a class="product-card" [routerLink]="['/catalog', item.sku]">
-            @if (item.imageUrl !== undefined) {
-              <img class="thumb" [src]="item.imageUrl" [alt]="item.name" loading="lazy" />
-            } @else {
-              <span class="thumb-empty" aria-hidden="true">بدون تصویر</span>
-            }
-            <span class="title">{{ item.name }}</span>
-            <span class="sku">{{ item.sku }}</span>
-            @if (item.familyName ?? item.familyId) {
-              <span class="meta">دسته: {{ item.familyName ?? item.familyId }}</span>
-            }
-            @if (item.brandName ?? item.categoryName) {
-              <span class="meta">برند: {{ item.brandName ?? '—' }} • دسته‌بندی: {{ item.categoryName ?? '—' }}</span>
-            }
-            @if (item.weightG !== undefined || item.fineness !== undefined) {
-              <span class="meta">{{ specLabel(item) }}</span>
-            }
-            @if (item.variants !== undefined && item.variants.length > 0) {
-              <span class="meta">{{ item.variants.length }} واریانت</span>
-            }
-          </a>
-        }
-      </div>
-
-      <div class="pager">
-        <jip-button variant="secondary" [disabled]="page() === 0" (click)="prevPage()">قبلی</jip-button>
-        <jip-text variant="body">{{ page() + 1 }} از {{ totalPages() }}</jip-text>
-        <jip-button variant="secondary" [disabled]="page() + 1 >= totalPages()" (click)="nextPage()">بعدی</jip-button>
-      </div>
-    </jip-stack>
-  </jip-surface>
-</div>
+  @if (total() > limit) {
+    <div class="pager">
+      <jip-button variant="secondary" [disabled]="page() === 0" (clicked)="prevPage()">قبلی</jip-button>
+      <span class="muted">{{ digits(page() + 1) }} از {{ digits(totalPages()) }}</span>
+      <jip-button variant="secondary" [disabled]="page() + 1 >= totalPages()" (clicked)="nextPage()">بعدی</jip-button>
+    </div>
+  }
+</section>

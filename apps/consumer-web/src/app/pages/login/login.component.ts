@@ -1,59 +1,77 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent } from '@jip/design-system-angular';
+import { Router, RouterLink } from '@angular/router';
+import { AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent, StackComponent } from '@jip/design-system-angular';
 import { AuthService } from '../../core/auth.service';
 
 /** صفحه ورود با شماره موبایل و کد یک‌بارمصرف. */
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent, RouterLink, StackComponent],
   template: `
     <main class="login-wrap" dir="rtl">
-      <jip-card class="login-card" padding="lg">
-        <jip-page-header [level]="1" title="ورود به سامانه" subtitle="شماره موبایل خود را وارد کنید تا کد تأیید برایتان ارسال شود."></jip-page-header>
+      <div class="auth-stack">
+        <div class="auth-brand">
+          <span class="avatar-circle avatar-circle--lg" aria-hidden="true">ج</span>
+          <span class="auth-brand__name">جواهریار</span>
+          <span class="muted">خرید و استعلام جواهرات</span>
+        </div>
 
-        @if (error() !== null) {
-          <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
-        }
+        <jip-card class="login-card" padding="lg">
+          <jip-page-header
+            [level]="1"
+            title="ورود | ثبت‌نام"
+            [subtitle]="step() === 'phone' ? 'شماره موبایل خود را وارد کنید تا کد تأیید برایتان ارسال شود.' : 'کد تأیید ارسال‌شده به شماره موبایل خود را وارد کنید.'"
+          ></jip-page-header>
 
-        @if (step() === 'phone') {
-          <form (submit)="sendOtp($event)">
-            <jip-input
-              label="شماره موبایل"
-              name="phone"
-              type="tel"
-              inputmode="numeric"
-              placeholder="09121234567"
-              [value]="phone()"
-              (valueChange)="phone.set($event)"
-            ></jip-input>
-            <jip-button variant="primary" type="submit" [disabled]="busy()">
-              {{ busy() ? 'در حال ارسال…' : 'دریافت کد' }}
-            </jip-button>
-          </form>
-        } @else {
-          <form (submit)="confirmOtp($event)">
-            <p class="muted">کد ۶ رقمی ارسال‌شده به {{ phone() }} را وارد کنید.</p>
-            @if (code() !== '') {
-              <p class="muted">کد در محیط توسعه خودکار پر شد.</p>
-            }
-            <jip-input
-              label="کد تأیید"
-              name="code"
-              inputmode="numeric"
-              [maxlength]="6"
-              placeholder="۶ رقمی"
-              [value]="code()"
-              (valueChange)="code.set($event)"
-            ></jip-input>
-            <jip-button variant="primary" type="submit" [disabled]="busy()">
-              {{ busy() ? 'در حال بررسی…' : 'ورود' }}
-            </jip-button>
-            <jip-button variant="ghost" size="sm" (clicked)="backToPhone()">تغییر شماره</jip-button>
-          </form>
-        }
-      </jip-card>
+          @if (error() !== null) {
+            <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>
+          }
+
+          @if (step() === 'phone') {
+            <form (submit)="sendOtp($event)">
+              <jip-stack direction="column" spacing="3">
+                <jip-input
+                  label="شماره موبایل"
+                  name="phone"
+                  type="tel"
+                  inputmode="tel"
+                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                  [value]="phone()"
+                  (valueChange)="phone.set($event)"
+                ></jip-input>
+                <jip-button variant="primary" type="submit" [disabled]="busy()">
+                  {{ busy() ? 'در حال ارسال…' : 'دریافت کد تأیید' }}
+                </jip-button>
+              </jip-stack>
+            </form>
+          } @else {
+            <form (submit)="confirmOtp($event)">
+              <jip-stack direction="column" spacing="3">
+                <jip-input
+                  label="کد تأیید"
+                  name="code"
+                  inputmode="numeric"
+                  [maxlength]="6"
+                  placeholder="۱۲۳۴۵۶"
+                  helperText="کد ۶ رقمی ارسال‌شده به پیامک را وارد کنید."
+                  [value]="code()"
+                  (valueChange)="code.set($event)"
+                ></jip-input>
+                @if (code() !== '') {
+                  <p class="muted">کد در محیط توسعه خودکار پر شد.</p>
+                }
+                <jip-button variant="primary" type="submit" [disabled]="busy()">
+                  {{ busy() ? 'در حال بررسی…' : 'تأیید و ورود' }}
+                </jip-button>
+                <jip-button variant="ghost" size="sm" (clicked)="backToPhone()">ویرایش شماره</jip-button>
+              </jip-stack>
+            </form>
+          }
+        </jip-card>
+
+        <a class="link" routerLink="/catalog">مشاهدهٔ کاتالوگ بدون ورود</a>
+      </div>
     </main>
   `,
 })

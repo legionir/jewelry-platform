@@ -1,19 +1,20 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import type { OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
-  PageHeaderComponent,
-  ButtonComponent,
-  InputComponent,
-  SelectComponent,
-  TextComponent,
-  StackComponent,
-  SurfaceComponent,
   AlertComponent,
+  BadgeComponent,
+  ButtonComponent,
+  CardComponent,
+  EmptyStateComponent,
   FormRowComponent,
+  InputComponent,
+  LoadingStateComponent,
+  PageHeaderComponent,
+  SelectComponent,
+  SkeletonComponent,
 } from '@jip/design-system-angular';
-import { formatKarat, formatWeight } from '@jip/formatting';
+import { formatKarat, formatWeight, toPersianDigits } from '@jip/formatting';
 import { CatalogPublicApiService } from '../../core/catalog-public-api.service';
 import type { PublicCatalogView } from '../../core/catalog-public-api.service';
 
@@ -21,7 +22,20 @@ import type { PublicCatalogView } from '../../core/catalog-public-api.service';
 @Component({
   selector: 'app-catalog-page',
   standalone: true,
-  imports: [ PageHeaderComponent, CommonModule, RouterLink, ButtonComponent, InputComponent, SelectComponent, TextComponent, StackComponent, SurfaceComponent, AlertComponent, FormRowComponent ],
+  imports: [
+    AlertComponent,
+    BadgeComponent,
+    ButtonComponent,
+    CardComponent,
+    EmptyStateComponent,
+    FormRowComponent,
+    InputComponent,
+    LoadingStateComponent,
+    PageHeaderComponent,
+    RouterLink,
+    SelectComponent,
+    SkeletonComponent,
+  ],
   templateUrl: './catalog-page.component.html',
   host: { dir: 'rtl' },
 })
@@ -37,6 +51,7 @@ export class CatalogPageComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly items = signal<PublicCatalogView[]>([]);
   readonly total = signal(0);
+  readonly skeletons = [1, 2, 3];
   readonly familyOptions = [
     { id: '', label: 'همه دسته‌ها' },
     { id: 'rings', label: 'انگشتر' },
@@ -71,6 +86,10 @@ export class CatalogPageComponent implements OnInit {
     return parts.join(' • ');
   }
 
+  digits(value: number): string {
+    return toPersianDigits(String(value));
+  }
+
   async search(): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
@@ -86,7 +105,7 @@ export class CatalogPageComponent implements OnInit {
       this.total.set(result.total);
       void this.attachThumbnails(result.items);
     } catch {
-      this.error.set('خطا در دریافت کاتالوگ؛ بعدا تلاش کنید.');
+      this.error.set('خطا در دریافت کاتالوگ. لطفاً دوباره تلاش کنید.');
     } finally {
       this.loading.set(false);
     }
@@ -129,6 +148,13 @@ export class CatalogPageComponent implements OnInit {
 
   onFamilyChange(value: string): void {
     this.familyId.set(value);
+    this.page.set(0);
+    void this.search();
+  }
+
+  clearFilters(): void {
+    this.q.set('');
+    this.familyId.set('');
     this.page.set(0);
     void this.search();
   }
