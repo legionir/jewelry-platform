@@ -1,13 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { AlertComponent, ButtonComponent, CardComponent, InputComponent } from '@jip/design-system-angular';
+import { AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent } from '@jip/design-system-angular';
 import { AuthService } from '../../core/auth.service';
 
 /** صفحه ورود با شماره موبایل و کد یک‌بارمصرف. */
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [AlertComponent, ButtonComponent, CardComponent, InputComponent],
+  imports: [AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent],
   template: `
     <main class="login-wrap" dir="rtl">
       <div class="auth-stack">
@@ -17,8 +17,11 @@ import { AuthService } from '../../core/auth.service';
         </div>
 
         <jip-card class="login-card" padding="lg">
-          <h1 class="section-title">ورود | ثبت‌نام</h1>
-          <p class="muted">شماره موبایل خود را وارد کنید تا کد تأیید برایتان ارسال شود.</p>
+          <jip-page-header
+            [level]="1"
+            title="ورود | ثبت‌نام"
+            [subtitle]="step() === 'phone' ? 'شماره موبایل خود را وارد کنید تا کد تأیید برایتان ارسال شود.' : 'کد تأیید ارسال‌شده به شماره موبایل خود را وارد کنید.'"
+          ></jip-page-header>
 
           @if (error() !== null) {
             <jip-alert variant="danger" [message]="error() ?? ''"></jip-alert>

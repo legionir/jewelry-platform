@@ -72,7 +72,7 @@ function readPages(app) {
   while ((m = re.exec(src))) {
     const body = m[3];
     const block = body.match(/```text\r?\n([\s\S]*?)\r?\n```/);
-    if (!block) fail(`page "${m[2]}" in ${app}.md has no ```text block`);
+    if (!block) fail(`page "${m[2]}" in ${app}.md has no \`\`\`text block`);
     const img = body.match(/ui-screenshots\/([a-z-]+)\/desktop\/([a-z0-9-]+)\.png/);
     pages.push({ app, slug: m[2], title: m[0].split('\n')[0].replace(/^## \d+\.\s+/, '').trim(), prompt: block[1].trim(), screenshot: img ? join(root, 'docs', 'audit', 'ui-screenshots', img[1], 'desktop', `${img[2]}.png`) : null });
   }

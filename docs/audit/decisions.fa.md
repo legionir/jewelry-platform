@@ -407,3 +407,10 @@
 - `page-utilities.scss`: `.product-card` (کارت محصول کاتالوگ با `aspect-ratio: 4/3` و `.thumb-empty`)، `.pager` space-between، `.link`/`.back-link`؛ `form-row.component.scss`: سبک مسطح مرجع Stitch (حذف پنل sunken/خط‌چین، دکمه‌ها start-aligned و موبایل تمام‌عرض).
 - کاتالوگ و جزئیات محصول مصرف‌کننده، چهار لینک خام retailer، و چهار فهرست تولیدکننده (`production-orders`/`work-orders`/`job-tickets`/`karigars`) به الگوی `jip-card` + ستون `details` داخل جدول و `jip-loading-state` مهاجرت کردند.
 - محلی: بیلد شش اپ، `check:ui` ۱۸۰/۱۸۰ با ۱۲۰ PNG بازتولیدشده، `check:colors/theme/ds/a11y/lines` و تست `check-ui.test.mjs` سبز. `stitch2` MCP در دسترس نبود؛ ۳.۶ همچنان 🟡 باز است.
+
+## D-83 — رفع قرمز CI پس از موج یکسان‌سازی صفحات (۲۰۲۶-۱۲-۳۰؛ فایل تفصیلی: `decisions/D-83.fa.md`)
+- **علت lint:** در `tools/stitch/stitch-run.mjs:75` سه بک‌تیک خام داخل تمپلیت‌لیتریال بود → خطای parse (۱ خطا/۴۳ هشدار) و توقف زودهنگام job `verify` پیش از typecheck/test/سایر `check:*`.
+- **علت `check:ui` (۱۶۶/۱۸۰، ۱۴ خطا):** چهار صفحهٔ ورود `keifi/manufacturer/retailer/wholesaler-web` هنوز `h1.section-title` (۲۰px) داشتند؛ و در `consumer-web` صفحات `product-detail` و `seller-detail` در تبلت (۷۶۸px) به‌خاطر مدیاکوئری `body.jip-app h1` در `app-theme.scss` (max-width:768px) به ۲۴px می‌افتادند.
+- **رفع:** escape بک‌تیک‌ها؛ مهاجرت چهار ورودی به `jip-page-header [level]="1"` با زیرعنوان پویا (هم‌الگوی ورود consumer/platform-admin)؛ انتقال قواعد اندازهٔ h1/h2 از مدیاکوئری ۷۶۸px به ۶۰۰px تا مقیاس DESIGN.md (۳۲px دسکتاپ/تبلت، ۲۴px موبایل) برقرار شود.
+- **راستی‌آزمایی محلی:** lint ۰ خطا/۴۳ هشدار؛ typecheck صفر؛ `pnpm test` سبز؛ همهٔ `check:*` و `test:tools` (۴۹/۴۹) سبز؛ بیلد شش اپ موفق؛ `check:ui` ۱۸۰/۱۸۰ و `check:ui --screenshots` با بازتولید ۱۲۰ PNG و `ui-audit-report.json` (۶۸۴۳ سنجش کنتراست، ۰ شکست)؛ `check:responsive` سبز.
+- **باقی‌مانده:** تأیید CI زنده روی PR؛ سپس ثبت سند D-82 (Stitch prompt pack) و موج مهاجرت ۲۷ دسامبر در گزارش؛ ۳.۶ (Stitch) و موانع عملیاتی همچنان 🟡/⛔.

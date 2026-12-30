@@ -394,8 +394,6 @@ body.jip-app .photos-row { display: flex; flex-wrap: wrap; gap: var(--space-2); 
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
   body.jip-app .page { padding: var(--space-4) var(--space-4) var(--space-10); gap: var(--space-5); }
-  body.jip-app h1 { font-size: var(--font-size-2xl); }
-  body.jip-app h2 { font-size: var(--font-size-xl); }
   body.jip-app .card,
   body.jip-app .stat-card { padding: var(--space-4); }
   body.jip-app .page-header { flex-direction: column; align-items: stretch; }
@@ -452,6 +450,9 @@ body.jip-app .photos-row { display: flex; flex-wrap: wrap; gap: var(--space-2); 
 }
 
 @media (max-width: 600px) {
+  /* مقیاس تایپ DESIGN.md: h1 دسکتاپ/تبلت ۳۲px و موبایل ۲۴px (D-79/D-83) */
+  body.jip-app h1 { font-size: var(--font-size-2xl); }
+  body.jip-app h2 { font-size: var(--font-size-xl); }
   body.jip-app .page-header {
     flex-direction: column;
     align-items: stretch;
