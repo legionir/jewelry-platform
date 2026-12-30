@@ -291,3 +291,10 @@
 | ۰.۷ | `BODY_LIMIT_BYTES` با تست ۴۱۳؛ rate-limit `/auth` و پیشوندهای عمومی؛ OTP ۵/دقیقه HTTP و ۳/۱۰دقیقه دامنه‌ای؛ ذخیره‌ساز Redis مشترک با تست یکپارچه در job `redis-shared`؛ قواعد هشدار `JipRateLimitedSpike` (D-75) | سنجش نرخ واقعی روی استیجینگ چندنمونه‌ای با Redis واقعی و تنظیم سقف‌ها بر اساس ترافیک واقعی |
 | ۱.۴ | job `pg-rls` در CI: مایگریشن دوباره (idempotency)، نقش غیر-superuser `jip_app`، همهٔ `pg.*.integration.test.ts`؛ job `rls-coverage`؛ تست قرارداد CI (D-74) نبودِ هیچ‌کدام را fail می‌کند | اجرای همین مجموعه روی Postgres واقعی staging/production-مانند (backup/restore و بار) — در CI با سرویس Postgres 16 انجام شده است |
 
+
+## به‌روزرسانی — رفع CI قرمز پس از موج یکسان‌سازی صفحات (۲۰۲۶-۱۲-۳۰، D-83)
+- master `9b7f7f6` پس از موج مهاجرت ۲۷ دسامبر قرمز بود: lint (parse error در `tools/stitch/stitch-run.mjs:75`) و `check:ui` (۱۶۶/۱۸۰).
+- رفع شد: escape بک‌تیک؛ `jip-page-header [level]="1"` در چهار صفحهٔ ورود keifi/manufacturer/retailer/wholesaler؛ انتقال مدیاکوئری h1/h2 به ۶۰۰px در `app-theme.scss`. محلی: lint ۰ خطا، typecheck/test/همهٔ `check:*`/`test:tools` ۴۹/۴۹ سبز، بیلد شش اپ، `check:ui` ۱۸۰/۱۸۰ با ۱۲۰ PNG بازتولیدشده.
+- **شمارش وضعیت بدون تغییر:** ⬜ توسعه‌ای صفر؛ 🟡 باقی‌مانده = ۲.۱ (اتصال درگاه واقعی، مانع بیرونی)، ۳.۶ (تولید صفحهٔ Stitch با MCP)، ۴.۱/۴.۲/۴.۵ بخش‌های عملیاتی (Grafana/هشدار، بار staging، DR، چرخش کلید).
+- **CI زنده (۲۰۲۶-۱۲-۳۰):** روی PR #7 (`5783953`) هر پنج workflow سبز است: CI `52763376964`، Security `52763376867`، Migrations `52763376864`، Redis `52763376985`، RLS `52763376866`. مرج PR #7 با مالک است؛ پس از مرج، `master` از `9b7f7f6` جلو می‌افتد و CI آن باید سبز شود.
+- **۳.۶:** ۴۹/۶۰ اسکرین Stitch تولید شده (۱۱ صفحهٔ platform-admin محلی)؛ `generate_screen_from_text` این دور هم `mcp.outcome_unknown` داد. باقی‌مانده: مرج PR #7، ۱۱ اسکرین Stitch ادمین، ۲.۱ درگاه واقعی، اقلام عملیاتی.
