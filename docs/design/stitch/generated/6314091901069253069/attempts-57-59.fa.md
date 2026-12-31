@@ -1,4 +1,4 @@
-# تلاش‌های ۵۷ تا ۷۸ Stitch — ثبت موقت تا به‌روزرسانی manifest.json
+# تلاش‌های ۵۷ تا ۸۲ Stitch — ثبت موقت تا به‌روزرسانی manifest.json
 
 - **تاریخ:** ۲۰۲۶-۱۲-۳۱ شبانه تا ۲۰۲۷-۰۱-۰۱ بامداد (آسیای تهران)
 - **پروژه:** `6314091901069253069`، ابزار: `generate_screen_from_text`
@@ -33,10 +33,14 @@
 | ۷۶-۲ | `Mobile Login (RTL)` (پذیرش پیشنهاد چهارم) | `MOBILE` | `GEMINI_3_8_FLASH` | `null` | `{"errorCode":"mcp.outcome_unknown"}` |
 | ۷۷ | `Orders list` | `DESKTOP` | پیش‌فرض (`MODEL_ID_UNSPECIFIED`) | `assets/1584178d8f4249c994a0a738a06d45c9` | `{"errorCode":"mcp.outcome_unknown"}` |
 | ۷۸ | `ورود` | `MOBILE` | `GEMINI_3_5_FLASH_LITE` | `assets/1584178d8f4249c994a0a738a06d45c9` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۷۹ | `Dashboard` | `MOBILE` | `GEMINI_3_8_FLASH` | `assets/1584178d8f4249c994a0a738a06d45c9` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۸۰ | `ورود طلافروش` | `DESKTOP` | `GEMINI_3_8_FLASH` | `assets/1584178d8f4249c994a0a738a06d45c9` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۸۱ | `Login` | `DESKTOP` | پیش‌فرض (`MODEL_ID_UNSPECIFIED`) | `assets/887ead6b68cc454198336255f2086fd2` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۸۲ | `فهرست سفارش‌ها` | `MOBILE` | `GEMINI_3_8_FLASH` | `assets/887ead6b68cc454198336255f2086fd2` | `{"errorCode":"mcp.outcome_unknown"}` |
 
 ## بررسی زندهٔ Stitch پس از تلاش‌ها
 
-`list_screens` روی پروژهٔ `6314091901069253069` پس از تلاش‌های ۶۵، ۶۸، ۶۹، ۷۲-۲ و ۷۳ دوباره خوانده شد و هر بار فقط همان یک سند `DESIGN.md` (`projects/6314091901069253069/screens/10070269455474474315`) برگشت؛ هیچ صفحهٔ جدیدی ساخته نشده است. `get_project` هم `updateTime` را `2026-12-31T17:02:07.394910Z` نشان می‌دهد. شمار صفحه‌های واقعی همچنان ۲ از ۶۰ است (`login-desktop`، `login-desktop-v2`). مورد ۳.۶ همچنان 🟡 باز است.
+`list_screens` روی پروژهٔ `6314091901069253069` پس از تلاش‌های ۶۵، ۶۸، ۶۹، ۷۲-۲، ۷۳ و ۸۲ دوباره خوانده شد و هر بار فقط همان یک سند `DESIGN.md` (`projects/6314091901069253069/screens/10070269455474474315`) برگشت؛ هیچ صفحهٔ جدیدی ساخته نشده است. `get_project` هم `updateTime` را `2026-12-31T17:02:07.394910Z` نشان می‌دهد. شمار صفحه‌های واقعی همچنان ۲ از ۶۰ است (`login-desktop`، `login-desktop-v2`). مورد ۳.۶ همچنان 🟡 باز است.
 
 ## تغییرات کد push‌شده
 
@@ -46,6 +50,7 @@
 
 ## CI کامیت‌های این محدوده
 
+- `44d9131` (همین فایل، تلاش‌های ۷۲–۷۸): **هر پنج workflow سبز** — CI #199 `53035974339` (4m 13s؛ شامل UI/UX gate و بیلد هر شش اپ)، Security gates #122 `53035974437` (24s)، Redis integration #124 `53035974363` (41s)، Migrations upgrade path #121 `53035974411` (49s)، RLS catalog coverage #119 `53035974442` (1m 0s).
 - `1db8e1b` (همین فایل، تلاش‌های ۶۹–۷۱): **هر پنج workflow سبز** — CI #198 `53033909101` (3m 52s؛ شامل UI/UX gate و بیلد هر شش اپ)، Security gates #121 `53033909016` (24s)، Migrations upgrade path #120 `53033909240` (45s)، RLS catalog coverage #118 `53033909142` (40s)، Redis integration #123 `53033909105` (33s).
 - `99188e4` (همین فایل، تلاش‌های ۶۵–۶۸): **هر پنج workflow سبز** — CI #197 `53031974364` (4m 16s؛ شامل UI/UX gate و بیلد هر شش اپ)، Security gates #120 `53031974334` (23s)، Redis integration #122 `53031974322` (35s)، RLS catalog coverage #117 `53031974468` (42s)، Migrations upgrade path #119 `53031974360` (42s).
 - `e77a8c1` (تست قرارداد فرم ورود): **هر پنج workflow سبز** — CI #196 `53030084343` (3m 47s؛ شامل اجرای تست جدید در `pnpm test`/`test:tools`، UI/UX gate و بیلد هر شش اپ)، Security gates #119 `53030084353` (25s)، RLS #116 `53030084344` (44s)، Redis #121 `53030084358` (39s)، Migrations #118 `53030084356` (43s).
@@ -55,5 +60,5 @@
 
 ## کارهای هنوز انجام‌نشده (نیازمند سندباکس)
 
-- ادغام تلاش‌های ۵۷ تا ۷۸ در `docs/design/stitch/generated/6314091901069253069/manifest.json` (فعلاً ۵۶ تلاش) و حذف این فایل کنارِ.
+- ادغام تلاش‌های ۵۷ تا ۸۲ در `docs/design/stitch/generated/6314091901069253069/manifest.json` (فعلاً ۵۶ تلاش) و حذف این فایل کنارِ.
 - بازتولید ۱۲۰ اسکرین‌شات `docs/audit/ui-screenshots/` با بیلد تازهٔ شش اپ و به‌روزرسانی `ui-audit-report.json`/`audit-report.fa.md`/`progress` اگر لازم است. (h1 موبایل ۲۴px در `app-theme.scss` از قبل اعمال شده و D-79 با ۳.۶ 🟡 ثبت است.)
