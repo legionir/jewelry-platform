@@ -145,6 +145,7 @@ export const tokens = {
     letterSpacing: {
       normal: '0',
       tight: '-0.01em',
+      tighter: '-0.02em',
       wide: '0.02em',
     },
   },

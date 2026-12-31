@@ -108,6 +108,7 @@
 
   --letter-spacing-normal: 0;
   --letter-spacing-tight: -0.01em;  /* Stitch headline-md */
+  --letter-spacing-tighter: -0.02em;  /* DESIGN.md headline-lg (۳۲px) */
   --letter-spacing-wide: 0.02em;
 
   /* ----------------------------------------------------------------------

@@ -144,7 +144,9 @@ test('Stitch login reference is recorded and all six login pages use the 32/24 p
     assert.ok(!/<h1[^>]*section-title/.test(login), `${app} login must not keep the 20px section-title as its h1`);
   }
   const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
-  const h1Rule = theme.indexOf('body.jip-app h1 { font-size: var(--font-size-2xl); }');
+  const h1Match = theme.match(/body\.jip-app h1 \{ font-size: var\(--font-size-2xl\); letter-spacing: var\(--letter-spacing-tight\);/);
+  assert.ok(h1Match, 'mobile h1 rule keeps 24px and headline-md tracking');
+  const h1Rule = h1Match.index;
   const media600 = theme.lastIndexOf('@media (max-width: 600px)', h1Rule);
   const media768 = theme.lastIndexOf('@media (max-width: 768px)', h1Rule);
   assert.ok(h1Rule > 0 && media600 > media768, 'mobile 24px h1 must sit in the 600px block so tablet h1 stays 32px');
@@ -525,4 +527,28 @@ test('Stitch v2 busy button dims to opacity 0.8 (v2 opacity-80 while submitting)
   assert.match(busyDisabled[1], /opacity:\s*0\.8;/);
   // قاعدهٔ busy بعد از disabled عادی می‌آید و اختصاصیت بیشتری دارد (0,3,0 در برابر 0,2,0).
   assert.ok(scss.indexOf(".jip-button[aria-busy='true']:disabled") > scss.indexOf('&:disabled,'), 'busy rule overrides plain disabled');
+});
+
+test('DESIGN.md headline-lg tracking: tighter -0.02em token in all four token files and applied to desktop h1, headline-md tight -0.01em on mobile h1', () => {
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  assert.match(css, /--letter-spacing-tighter:\s*-0\.02em;/);
+  assert.match(css, /--letter-spacing-tight:\s*-0\.01em;/);
+  const ref = readFileSync(new URL('../docs/design/reference/tokens.css', import.meta.url), 'utf8');
+  assert.match(ref, /--letter-spacing-tighter:\s*-0\.02em;/);
+  assert.match(ref, /--letter-spacing-tight:\s*-0\.01em;/);
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  assert.equal(json.typography.letterSpacing.tighter, '-0.02em');
+  assert.equal(json.typography.letterSpacing.tight, '-0.01em');
+  const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  assert.match(ts, /tighter:\s*'-0\.02em'/);
+  const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
+  const base = theme.match(/body\.jip-app h1 \{ font-size: var\(--font-size-3xl\);([^}]*)\}/);
+  assert.ok(base, 'base h1 rule');
+  assert.match(base[1], /letter-spacing:\s*var\(--letter-spacing-tighter\)/);
+  const mobile = theme.match(/@media \(max-width: 600px\)[\s\S]*?body\.jip-app h1 \{ font-size: var\(--font-size-2xl\);([^}]*)\}/);
+  assert.ok(mobile, 'mobile h1 rule');
+  assert.match(mobile[1], /letter-spacing:\s*var\(--letter-spacing-tight\)/);
+  // رفرنس هر دو توکن را دارد؛ در tokens.css فقط یک بار تعریف می‌شوند.
+  assert.equal((css.match(/--letter-spacing-tighter:/g) || []).length, 1);
+  assert.equal((css.match(/--letter-spacing-tight:/g) || []).length, 1);
 });
