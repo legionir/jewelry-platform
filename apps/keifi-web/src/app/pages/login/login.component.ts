@@ -38,7 +38,8 @@ import { AuthService } from '../../core/auth.service';
                 inputmode="numeric"
                 placeholder="۰۹۱۲۱۲۳۴۵۶۷"
                 [value]="phone()"
-                (valueChange)="phone.set($event)"
+                [errorText]="fieldError()"
+                (valueChange)="phone.set($event); fieldError.set('')"
               ></jip-input>
               <jip-button variant="primary" type="submit" [disabled]="busy()">
                 {{ busy() ? 'در حال ارسال…' : 'دریافت کد تأیید' }}
@@ -57,7 +58,8 @@ import { AuthService } from '../../core/auth.service';
                 [maxlength]="6"
                 placeholder="۱۲۳۴۵۶"
                 [value]="code()"
-                (valueChange)="code.set($event)"
+                [errorText]="fieldError()"
+                (valueChange)="code.set($event); fieldError.set('')"
               ></jip-input>
               <jip-button variant="primary" type="submit" [disabled]="busy()">
                 {{ busy() ? 'در حال بررسی…' : 'تأیید و ورود' }}
@@ -90,16 +92,20 @@ export class LoginComponent {
   readonly code = signal('');
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
+  /** خطای اعتبارسنجی زیر خود فیلد (مرجع v2: border-danger + متن خطای میدانی). */
+  readonly fieldError = signal('');
 
   async sendOtp(event: Event): Promise<void> {
     event.preventDefault();
     const phone = this.phone().trim();
     if (phone.length < 10) {
-      this.error.set('شماره موبایل معتبر نیست.');
+      this.fieldError.set('شماره موبایل معتبر نیست.');
+      this.error.set(null);
       return;
     }
     this.busy.set(true);
     this.error.set(null);
+    this.fieldError.set('');
     try {
       const devCode = await this.auth.requestOtp(phone);
       // محیط dev: کد برگشتی را خودکار در ورودی کد بگذار تا ورود بدون پیامک ممکن باشد.
@@ -118,11 +124,13 @@ export class LoginComponent {
     event.preventDefault();
     const code = this.code().trim();
     if (!/^\d{6}$/.test(code)) {
-      this.error.set('کد باید ۶ رقم باشد.');
+      this.fieldError.set('کد باید ۶ رقم باشد.');
+      this.error.set(null);
       return;
     }
     this.busy.set(true);
     this.error.set(null);
+    this.fieldError.set('');
     try {
       await this.auth.verifyOtp(this.phone().trim(), code);
       await this.router.navigateByUrl('/dashboard');
@@ -137,5 +145,6 @@ export class LoginComponent {
     this.step.set('phone');
     this.code.set('');
     this.error.set(null);
+    this.fieldError.set('');
   }
 }

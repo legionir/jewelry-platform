@@ -249,6 +249,20 @@
       "deviceType": "DESKTOP",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۲۹)",
+      "prompt": "Orders list, RTL.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۲۹، جایگزین کوتاه‌تر)",
+      "prompt": "Login",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [
@@ -432,6 +446,10 @@
     {
       "date": "2026-12-31 (اجرای ۱۹:۱۸)",
       "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۵ تلاش، ۲ صفحه."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۱۹:۲۹)",
+      "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) و جایگزین کوتاه‌تر «Login» (MOBILE) هر دو → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۶ تلاش، ۲ صفحه."
     }
   ]
 }

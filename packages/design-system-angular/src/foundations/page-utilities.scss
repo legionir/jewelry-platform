@@ -64,7 +64,6 @@ body.jip-app .back-link {
   font-size: var(--font-size-sm);
   padding-block: var(--space-1);
 }
-
 /* ---------- Auth shell ---------- */
 /* D-82 — مرجع Stitch (ورود، نسخهٔ دوم 86d27b7c): بدنهٔ صفحهٔ ورود ستونی است؛ main با px-4 py-12 (space-4 / space-12) کارت را وسط می‌گیرد و فوتر کمینه پایین صفحه می‌نشیند. */
 body.jip-app .login-shell {
@@ -159,6 +158,8 @@ body.jip-app .login-card .jip-card .jip-input-field {
 body.jip-app .login-card .jip-card .jip-input-field::placeholder { color: var(--color-on-surface-muted); opacity: 0.6; }
 /* v2: ورودی ورود حالت hover ندارد (فقط focus:border-primary)؛ `:not(:focus)` تا حلقهٔ فوکوس طلایی حفظ شود. */
 body.jip-app .login-card .jip-card .jip-input-field:hover:not(:focus) { border-color: var(--color-border-subtle); }
+/* v2: حالت خطای فیلد `border-danger` + متن خطا زیر فیلد؛ هاور روی فیلد نامعتبر هم قرمز می‌ماند، فوکوس (قاعدهٔ بعدی) طلایی را برمی‌گرداند. */
+body.jip-app .login-card .jip-card .jip-input-field[aria-invalid="true"], body.jip-app .login-card .jip-card .jip-input-field[aria-invalid="true"]:hover:not(:focus) { border-color: var(--color-danger); box-shadow: 0 0 0 3px var(--color-danger-soft); }
 /* D-82 (۱۸:۱۹) — focus مرجع v2: `focus:border-primary focus:ring-2 focus:ring-primary/20`؛ باید از قاعدهٔ بالا (۰٫۴٫۱) قوی‌تر باشد. */
 body.jip-app .login-card .jip-card .jip-input-field:focus { border-color: var(--color-primary); box-shadow: 0 0 0 var(--focus-ring-width) color-mix(in srgb, var(--color-primary) 20%, transparent); }
 body.jip-app .login-card .jip-input-label {
@@ -299,7 +300,6 @@ body.jip-app .modal-actions {
   margin-block-start: var(--space-4);
 }
 body.jip-app .modal-grid { display: grid; gap: var(--space-3); }
-
 /* ---------- Bridge: page layout utilities migrated out of page style blocks (3.4 step 8) ---------- */
 body.jip-app .catalog-page,
 body.jip-app .detail-page { padding: var(--space-4); }

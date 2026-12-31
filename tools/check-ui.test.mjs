@@ -412,3 +412,23 @@ test('login input and button transitions use the 200ms medium duration (v2 durat
   const ms = (n) => Number(css.match(new RegExp(`--motion-duration-${n}:\\s*(\\d+)ms`))[1]);
   assert.ok(ms('fast') < ms('medium') && ms('medium') < ms('normal'));
 });
+
+test('Stitch v2 field error state: invalid login input turns danger with a danger-soft ring, focus order preserved, and all six logins show inline field error instead of a top alert', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const errIdx = utilities.indexOf('.jip-input-field[aria-invalid="true"]');
+  const focusIdx = utilities.indexOf('body.jip-app .login-card .jip-card .jip-input-field:focus');
+  assert.ok(errIdx > 0, 'invalid-field rule exists');
+  assert.ok(focusIdx > errIdx, 'focus rule must come after the error rule (focus keeps the gold ring)');
+  const rule = utilities.slice(errIdx, utilities.indexOf('\n', errIdx));
+  assert.match(rule, /\.jip-input-field\[aria-invalid="true"\]:hover:not\(:focus\)/);
+  assert.match(rule, /border-color:\s*var\(--color-danger\)/);
+  assert.match(rule, /box-shadow:\s*0 0 0 3px var\(--color-danger-soft\)/);
+  for (const app of ['consumer-web', 'keifi-web', 'manufacturer-web', 'platform-admin-web', 'retailer-web', 'wholesaler-web']) {
+    const ts = readFileSync(new URL(`../apps/${app}/src/app/pages/login/login.component.ts`, import.meta.url), 'utf8');
+    assert.match(ts, /readonly fieldError = signal\(''\);/);
+    assert.equal((ts.match(/\[errorText\]="fieldError\(\)"/g) || []).length, 2, `${app}: both phone and code inputs bind errorText`);
+    assert.doesNotMatch(ts, /this\.error\.set\('(شماره موبایل معتبر نیست|کد باید ۶ رقم باشد)\.'\)/, `${app}: validation errors go inline`);
+    assert.match(ts, /this\.fieldError\.set\('شماره موبایل معتبر نیست\.'\)/);
+    assert.match(ts, /this\.fieldError\.set\('کد باید ۶ رقم باشد\.'\)/);
+  }
+});
