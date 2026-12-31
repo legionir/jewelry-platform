@@ -103,7 +103,7 @@
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     },
     {
-      "date": "2026-12-31 (آسیای شرقی/تهران، اجرای ۱۵:۴۵)",
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۴۵)",
       "prompt": "Login screen, Persian RTL, gold.",
       "deviceType": "MOBILE",
       "designSystem": null,
