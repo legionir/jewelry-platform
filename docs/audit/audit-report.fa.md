@@ -589,3 +589,6 @@
 - **تلاش‌های ناموفق (عیناً در manifest):** داشبورد دسکتاپ با دیزاین‌سیستم («Wholesaler dashboard…»، «Seller dashboard…»)، داشبورد دسکتاپ بدون آن، و سه تلاش موبایل ۱۴:۳۰ («Dashboard screen…»، «Seller dashboard…» با دیزاین‌سیستم، «Dashboard, RTL, gold.») همگی `{"errorCode":"mcp.outcome_unknown"}`.
 - **پیاده‌سازی‌شده از مرجع ورود:** سربرگ `jip-page-header [level]="1"` با تیتر ۲۴px در کارت وسط‌چین، نشان دایره‌ای برند ۵۶px در شش اپ، `h1` دسکتاپ/تبلت ۳۲px و موبایل ۲۴px (شکست ۶۰۰px).
 - **شاهد:** `check:ui --screenshots` ۱۸۰/۱۸۰ و ۱۲۰ PNG؛ تست هشتم `check-ui.test.mjs`؛ CI سبز روی `2756d11` (CI `52951787560`، Security `52951787311`، Redis `52951787391`، Migrations `52951787584`، RLS `52951787269`).
+- **اجرای ۱۴:۴۵ (ادامهٔ D-82):** دو تلاش Stitch («Products list, Persian RTL, gold.» موبایل، با و بدون دیزاین‌سیستم) → `{"errorCode":"mcp.outcome_unknown"}`؛ صفحهٔ جدید ساخته نشد (۳.۶ 🟡، ۱ از ۶۰).
+- **پیاده‌سازی متریک‌های مرجع ورود (Stitch) در `page-utilities.scss`:** کارت ورود `padding: space-8` (زیر ۶۰۰px `space-6`) و `radius-xl`؛ فیلدها و برچسب‌ها ۱۶px با حداقل ارتفاع ۴۴px و `radius-lg`؛ دکمهٔ ارسال تمام‌عرض ۴۴px نیمه‌ضخیم؛ حلقهٔ طلایی `primary-container` دور نشان ۵۶px.
+- **شاهد:** تست نهم `check-ui.test.mjs` (۵۱/۵۱ `test:tools`)؛ بیلد شش اپ؛ `check:ui --screenshots` ۱۸۰/۱۸۰ و ۱۲۰ PNG بازتولیدشده؛ lint ۰ خطا؛ CI سبز روی SHA همین کامیت.

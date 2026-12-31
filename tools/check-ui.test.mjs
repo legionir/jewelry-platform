@@ -149,3 +149,13 @@ test('Stitch login reference is recorded and all six login pages use the 32/24 p
   const media768 = theme.lastIndexOf('@media (max-width: 768px)', h1Rule);
   assert.ok(h1Rule > 0 && media600 > media768, 'mobile 24px h1 must sit in the 600px block so tablet h1 stays 32px');
 });
+
+test('login card follows the Stitch reference metrics (card padding, 44px inputs/button, gold ring)', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.login-card\s*\{[^}]*padding:\s*var\(--space-8\);[^}]*border-radius:\s*var\(--radius-xl\);/s);
+  assert.match(utilities, /\.login-card\s+\.jip-input-field\s*\{[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*font-size:\s*var\(--font-size-md\);[^}]*border-radius:\s*var\(--radius-lg\);/s);
+  assert.match(utilities, /\.login-card\s+\.jip-input-label\s*\{[^}]*font-size:\s*var\(--font-size-md\);/s);
+  assert.match(utilities, /\.login-card\s+form\s+\.jip-button\s*\{[^}]*inline-size:\s*100%;[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*font-weight:\s*var\(--font-weight-semibold\);/s);
+  assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-primary-container\);/s);
+  assert.match(utilities, /@media \(max-width: 600px\)\s*\{\s*body\.jip-app\s+\.login-card\s*\{\s*padding:\s*var\(--space-6\);/s);
+});
