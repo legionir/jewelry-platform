@@ -412,3 +412,7 @@
 - **Stitch/۳.۶:** `generate_screen_from_text` با دیزاین‌سیستم پروژه و پرامپت «Wholesaler dashboard, Persian RTL, jewelry, warm gold.» → `{"errorCode":"mcp.outcome_unknown"}`؛ تلاش جایگزین «Login screen, Persian RTL, gold.» → صفحهٔ `d5b73de86d894c24a6e76230428482e6` ساخته شد (HTML + manifest در `docs/design/stitch/generated/6314091901069253069/`). ۳.۶ هنوز 🟡 باز است: ۱ صفحه از ۶۰.
 - **رفع CI قرمز (`9b7f7f6`):** خطای نگارشی `tools/stitch/stitch-run.mjs` رفع شد؛ `h1` تبلت ۷۶۸px در `app-theme.scss` به ۳۲px برگشت (۲۴px از ۶۰۰px پایین‌تر)؛ چهار صفحهٔ ورود به `jip-page-header [level]="1"` و نشان دایره‌ای برند مهاجرت کردند؛ سربرگ کارت ورود وسط‌چین شد.
 - **محلی:** بیلد شش اپ، `check:ui --screenshots` ۱۸۰/۱۸۰ با ۱۲۰ PNG بازتولیدشده، lint ۰ خطا/۴۳ هشدار.
+
+## D-83 — ارتقای اجباری `ws` به 8.23.4 برای رفع قرمز Security gates (فایل تفصیلی: `decisions/D-83.fa.md`)
+- روی `7790312` CI سبز شد (`52950327919`: build شش اپ + lint/typecheck/تست + RLS + UI gate ۱۸۰/۱۸۰) و Redis/Migrations/RLS هم سبز؛ فقط `Security gates` (`52950327926`) با ۴ advisory high جدید `ws` (`GHSA-rx28-c24h-x234`، `GHSA-w7p6-25gg-jppr`، `GHSA-8862-65x6-997w`، `GHSA-25qv-j4h4-x525`) شکست.
+- `pnpm-workspace.yaml`: `overrides: { ws: 8.23.4 }` و به‌روزرسانی `pnpm-lock.yaml`؛ `check:audit` محلی «۱۹ مورد baseline، ۰ جدید». در انتظار CI سبز روی SHA جدید.
