@@ -222,7 +222,9 @@ test('Stitch v2 form spacing/focus: login card form keeps space-5 (no login-wrap
   const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
   const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
   const navbar = readFileSync(new URL('../packages/design-system-angular/src/navigation/navbar/navbar.component.scss', import.meta.url), 'utf8');
-  assert.ok(!/\.login-wrap\s+form\s*\{/.test(utilities), 'login-wrap must not override the card form gap');
+  const lw = utilities.match(/\.login-wrap\s+form\s*\{([^}]*)\}/);
+  assert.ok(lw, 'the shared .login-wrap form utility stays declared (DS adoption gate)');
+  assert.ok(!/gap\s*:/.test(lw[1]), 'login-wrap form must not set gap; the card form rule owns space-5');
   assert.match(utilities, /\.login-card\s+form\s*\{[^}]*gap:\s*var\(--space-5\);/s);
   const firstCardForm = utilities.search(/\.login-card\s+form\s*\{/);
   assert.ok(utilities.slice(firstCardForm).match(/\.login-card\s+form\s*\{/), 'only the card rule styles the login form');

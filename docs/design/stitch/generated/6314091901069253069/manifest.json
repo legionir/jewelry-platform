@@ -223,7 +223,7 @@
           "`.login-card` در ≥۶۴۰px padding space-10 (sm:p-10 مرجع) و در ≤۶۰۰px space-6.",
           "فوتر کمینهٔ `.auth-footer` (سطح surface-sunken، خط بالایی border، محتوای ۸۰rem با padding space-4/space-6، دو سر در دسکتاپ و عمودی/وسط‌چین زیر ۶۴۰px) در هر شش صفحهٔ ورود؛ کپی‌رایت © ۱۴۰۵ و برچسب‌های قوانین/حریم خصوصی/پشتیبانی به‌صورت متن ثابت چون صفحهٔ مقصدی در محصول نیست.",
           "تست سیزدهم `tools/check-ui.test.mjs` برای پوسته/فوتر ورود در هر شش اپ.",
-          "رفع بازنویسی فاصلهٔ فرم: قانون قدیمی `.login-wrap form { gap: space-3 }` حذف شد تا `gap: space-5` کارت (همان `space-y-5` مرجع) واقعاً اعمال شود؛ اندازه‌گیری محاسبه‌شده در Chromium: row-gap = ۲۰px.",
+          "رفع بازنویسی فاصلهٔ فرم: قانون قدیمی `.login-wrap form { gap: space-3 }` اکنون فقط `display: grid` دارد (بدون `gap`) تا `gap: space-5` کارت (همان `space-y-5` مرجع) واقعاً اعمال شود و گیت پذیرش DS نیز سبز بماند؛ اندازه‌گیری محاسبه‌شده در Chromium: row-gap = ۲۰px.",
           "حالت فوکوس فیلد در DS سراسری طبق مرجع (`ring-2 ring-primary/20`): حلقهٔ ۲px با ۲۰٪ رنگ اصلی به‌جای ۳px/۱۸٪ در `app-theme.scss` (ورودی‌ها/select/textarea) و `navbar.component.scss` (جستجوی نوار بالا)."
         ],
         "notImplemented": [
