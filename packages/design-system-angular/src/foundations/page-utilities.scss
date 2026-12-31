@@ -151,17 +151,17 @@ body.jip-app .login-card .jip-card {
   box-shadow: var(--shadow-md);
 }
 body.jip-app .login-card form { display: grid; gap: var(--space-5); }
-body.jip-app .login-card .jip-input-field {
+/* D-82 (۱۷:۳۷) — `.jip-card` اضافه شد تا (۰٫۴٫۱) بر ریست سراسری input (۰٫۳٫۳) غالب شود و px-4 py-3 + body-md 14/20 مرجع v2 بنشیند. */
+body.jip-app .login-card .jip-card .jip-input-field {
   min-block-size: var(--touch-target-min);
-  padding-block: var(--space-3);
-  padding-inline: var(--space-4);
-  font-size: var(--font-size-sm);
-  background-color: var(--color-surface);
-  border-radius: var(--radius-lg);
+  padding-block: var(--space-3); padding-inline: var(--space-4);
+  font-size: var(--font-size-sm); line-height: var(--line-height-label-lg);
+  background-color: var(--color-surface); border-radius: var(--radius-lg);
 }
 body.jip-app .login-card .jip-input-label {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-label-lg);
   margin-block-end: var(--space-2);
 }
 body.jip-app .login-card .jip-input-helper-text,
@@ -177,6 +177,7 @@ body.jip-app .login-card form .jip-button {
   padding-inline: var(--space-6);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-label-lg);
   border-radius: var(--radius-lg);
 }
 /* D-82 — مرجع Stitch ورود v2: هر دو دکمه `active:scale-[0.98]` دارند؛ بازخورد فشردن با transform و transition، و بی‌حرکت برای prefers-reduced-motion. */

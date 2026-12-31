@@ -117,6 +117,7 @@ export const tokens = {
       tight: '1.3',
       heading: '1.45',
       headingMd: '2rem',
+      labelLg: '1.25rem',
       body: '1.8',
       relaxed: '1.9',
     },

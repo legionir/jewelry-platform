@@ -154,7 +154,7 @@ test('login card follows the Stitch reference metrics (card padding, 44px inputs
   const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
   assert.match(utilities, /\.login-card\s+\.jip-card\s*\{[^}]*padding:\s*var\(--space-8\);[^}]*border-radius:\s*var\(--radius-xl\);/s);
   assert.match(utilities, /\.login-card\s+form\s*\{[^}]*gap:\s*var\(--space-5\);/s);
-  assert.match(utilities, /\.login-card\s+\.jip-input-field\s*\{[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*padding-inline:\s*var\(--space-4\);[^}]*font-size:\s*var\(--font-size-sm\);[^}]*border-radius:\s*var\(--radius-lg\);/s);
+  assert.match(utilities, /\.login-card\s+\.jip-card\s+\.jip-input-field\s*\{[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*padding-block:\s*var\(--space-3\);[^}]*padding-inline:\s*var\(--space-4\);[^}]*font-size:\s*var\(--font-size-sm\);[^}]*border-radius:\s*var\(--radius-lg\);/s);
   assert.match(utilities, /\.login-card\s+\.jip-input-label\s*\{[^}]*font-size:\s*var\(--font-size-sm\);[^}]*font-weight:\s*var\(--font-weight-medium\);[^}]*margin-block-end:\s*var\(--space-2\);/s);
   assert.match(utilities, /\.login-card\s+form\s+\.jip-button\s*\{[^}]*inline-size:\s*100%;[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*font-size:\s*var\(--font-size-sm\);[^}]*font-weight:\s*var\(--font-weight-medium\);/s);
   assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+color-mix\(in srgb, var\(--color-primary-container\) 40%, transparent\);/s);
@@ -279,4 +279,23 @@ test('login brand mark uses Stitch v2 gold diamond (28px, primary-container, mb-
   assert.match(ring[1], /margin-block-end:\s*var\(--space-4\);/);
   assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s+svg\s*\{[^}]*inline-size:\s*1\.75rem;[^}]*block-size:\s*1\.75rem;/s);
   assert.match(utilities, /\.login-card\s+\.jip-input-error-text\s*\{\s*margin-block-start:\s*var\(--space-1-5\);\s*\}/);
+});
+
+test('login card field rule outranks the global input reset and uses label-lg line-height (Stitch v2 14/20)', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
+  // the global reset has specificity (0,3,3); the login-card rule must carry four classes to win
+  assert.match(theme, /body\.jip-app input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)[^{]*\{[^}]*min-block-size:\s*2\.5rem;[^}]*padding:\s*0 var\(--space-3\);/s);
+  const field = utilities.match(/body\.jip-app \.login-card \.jip-card \.jip-input-field\s*\{([^}]*)\}/);
+  assert.ok(field, 'login-card field rule scoped under .jip-card');
+  assert.match(field[1], /line-height:\s*var\(--line-height-label-lg\);/);
+  assert.ok(!/body\.jip-app \.login-card \.jip-input-field\s*\{/.test(utilities), 'old (0,3,1) selector removed');
+  assert.match(utilities, /\.login-card\s+\.jip-input-label\s*\{[^}]*line-height:\s*var\(--line-height-label-lg\);/s);
+  assert.match(utilities, /\.login-card\s+form\s+\.jip-button\s*\{[^}]*line-height:\s*var\(--line-height-label-lg\);/s);
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  assert.match(css, /--line-height-label-lg:\s*1\.25rem;/);
+  assert.equal(json.typography.lineHeight.labelLg, '1.25rem');
+  assert.match(ts, /labelLg:\s*'1\.25rem'/);
 });

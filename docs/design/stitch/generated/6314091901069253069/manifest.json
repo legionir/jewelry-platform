@@ -186,6 +186,13 @@
       "deviceType": "MOBILE",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.unavailable\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۳۷)",
+      "prompt": "Orders list, RTL.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.unavailable\"}"
     }
   ],
   "screens": [
@@ -289,13 +296,15 @@
           "فاصلهٔ تیتر تا زیرعنوان کارت ورود طبق `mb-2` مرجع: gap ستون عنوان صفر شد تا مجموع با margin تیتر دقیقاً ۸px باشد (اندازه‌گیری Chromium: قبل ۱۲px، بعد ۸px).",
           "نشان برند طبق مرجع v2: آیکن الماس طلایی inline SVG ۲۸px با رنگ primary-container (#d4af37) داخل دایرهٔ ۵۶px primary-soft با حلقهٔ primary-container/40 (اندازه‌گیری Chromium: color rgb(212,175,55)، svg 28px).",
           "`mb-5` زیر دایرهٔ نشان: gap برند ۴px + margin-block-end space-4 (۱۶px) = ۲۰px فاصله تا نام برند (اندازه‌گیری: 20px).",
-          "پیام خطای فیلد داخل کارت ورود `mt-1.5`: margin-block-start space-1-5 (۶px) به‌جای ۴px (اندازه‌گیری Chromium: 6px)."
+          "پیام خطای فیلد داخل کارت ورود `mt-1.5`: margin-block-start space-1-5 (۶px) به‌جای ۴px (اندازه‌گیری Chromium: 6px).",
+          "اصلاح اختصاصی‌پذیری فیلد ورود طبق v2: قاعدهٔ سراسری `body.jip-app input:not([type=checkbox]):not([type=radio])` (۰٫۳٫۳) بر `.login-card .jip-input-field` (۰٫۳٫۱) غالب بود و فیلد ۴۰px با padding عمودی صفر می‌شد؛ سلکتور به `body.jip-app .login-card .jip-card .jip-input-field` (۰٫۴٫۱) تغییر کرد. اندازه‌گیری Chromium: قبل h=40/px pad 0-12-0-12/radius 6px/lh 25.2px → بعد h=46، pad 12/16، radius 8px، lh 20px (px-4 py-3 + body-md 14/20 مرجع).",
+          "توکن `--line-height-label-lg: 1.25rem` (۲۰px) در tokens.css/tokens.json/tokens.ts добавлен؛ برچسب فیلد ۱۴/۲۰ و دکمهٔ ورود ۱۴/۲۰ شد (اندازه‌گیری: label lh 20px، btn lh 20px، btn h 44px)."
         ],
         "notImplemented": [
           "جداکنندهٔ «یا» و دکمهٔ «ورود با کد یکبار مصرف (OTP)» در صفحهٔ ورود محصول وجود ندارند: جریان واقعی محصول ورود با شماره موبایل و کد یکبارمصرف بدون رمز است و دکمهٔ ارسال همان مرحلهٔ اول است.",
           "پیوند «فراموشی رمز عبور؟» و فیلد رمز عبور: محصول ورود بدون رمز (OTP) دارد."
         ],
-        "implementedAt": "2026-12-31 (اجراهای ۱۵:۳۰ تا ۱۷:۲۲)"
+        "implementedAt": "2026-12-31 (اجراهای ۱۵:۳۰ تا ۱۷:۳۷)"
       }
     }
   ],
@@ -325,6 +334,10 @@
     {
       "date": "2026-12-31 (اجرای ۱۷:۲۲)",
       "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای هر دو تلاش generate_screen_from_text (Orders list دسکتاپ، Login موبایل). صفحهٔ جدیدی ساخته نشد؛ ۲۶ تلاش، ۲ صفحه."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۱۷:۳۷)",
+      "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای generate_screen_from_text («Orders list, RTL.» دسکتاپ). صفحهٔ جدیدی ساخته نشد؛ ۲۷ تلاش، ۲ صفحه."
     }
   ]
 }
