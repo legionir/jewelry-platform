@@ -263,6 +263,28 @@
       "deviceType": "MOBILE",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۴۵)",
+      "prompt": "Orders list, RTL.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۴۵، جایگزین کوتاه‌تر)",
+      "prompt": "Dashboard",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "پاسخ Stitch: درخواست روشن‌سازی نقش/زبان (بدون تولید صفحه) — «Which role/app is this dashboard for? … Language & layout: Persian (RTL) or English (LTR)?» با پیشنهادهای Retailer/Wholesaler/Platform Admin Dashboard (Persian RTL) و Retailer Dashboard (English LTR)؛ sessionId=6336232097290692824",
+      "sessionId": "6336232097290692824"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۴۵، پذیرش پیشنهاد Stitch)",
+      "prompt": "Retailer Dashboard (Persian RTL)",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [
@@ -450,6 +472,10 @@
     {
       "date": "2026-12-31 (اجرای ۱۹:۲۹)",
       "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) و جایگزین کوتاه‌تر «Login» (MOBILE) هر دو → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۶ تلاش، ۲ صفحه."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۱۹:۴۵)",
+      "note": "Stitch پس از ۳ روز خطا این بار به prompt کوتاه «Dashboard» پاسخ متنی داد (پرسش روشن‌سازی با چهار پیشنهاد، sessionId 6336232097290692824) ولی صفحه‌ای نساخت؛ پذیرش پیشنهاد «Retailer Dashboard (Persian RTL)» → {{\"errorCode\":\"mcp.outcome_unknown\"}}. list_screens فقط DESIGN.md را برمی‌گرداند؛ ۴۰ تلاش، ۲ صفحه."
     }
   ]
 }

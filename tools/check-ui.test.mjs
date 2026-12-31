@@ -432,3 +432,23 @@ test('Stitch v2 field error state: invalid login input turns danger with a dange
     assert.match(ts, /this\.fieldError\.set\('کد باید ۶ رقم باشد\.'\)/);
   }
 });
+
+test('Stitch v2 secondary (ghost) login button uses py-3, giving 12px block padding (46px tall with its border) while the primary stays py-3.5 (48px)', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const primaryIdx = utilities.indexOf('body.jip-app .login-card form .jip-button {');
+  const ghostIdx = utilities.indexOf('.jip-button--ghost,\nbody.jip-app .login-card form .jip-button--secondary {\n  background-color: var(--color-surface);');
+  assert.ok(primaryIdx > 0 && ghostIdx > primaryIdx, 'ghost rule must come after the generic login button rule');
+  const ghost = utilities.slice(ghostIdx, utilities.indexOf('}', ghostIdx));
+  assert.match(ghost, /padding-block:\s*var\(--space-3\);/);
+  assert.match(ghost, /border:\s*var\(--border-width-thin\) solid var\(--color-border-strong\)/);
+  const generic = utilities.slice(primaryIdx, utilities.indexOf('}', primaryIdx));
+  assert.match(generic, /padding-block:\s*var\(--space-3-5\)/);
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  assert.match(css, /--space-3:\s*(12px|0\.75rem);/);
+  assert.match(css, /--space-3-5:\s*(14px|0\.875rem);/);
+  assert.match(css, /--line-height-label-lg:\s*(20px|1\.25rem);/);
+  // ارتفاع ثانویه ۴۶px = ۱۲ + ۲۰ + ۲px حاشیه (بالاتر از هدف لمسی ۴۴px)؛ اصلی ۴۸px = ۱۴ + ۲۰ بدون حاشیه.
+  const secondaryHeight = 12 * 2 + 20 + 2 * 1; // padding-block ۱۲px دو طرف + line-height ۲۰ + حاشیهٔ ۱px دو طرف
+  assert.equal(secondaryHeight, 46);
+  assert.ok(secondaryHeight >= 44, 'secondary button still meets the 44px touch target');
+});

@@ -219,8 +219,8 @@ body.jip-app .login-card form .jip-button--ghost,
 body.jip-app .login-card form .jip-button--secondary {
   background-color: var(--color-surface);
   color: var(--color-on-surface);
-  border: var(--border-width-thin) solid var(--color-border-strong);
-  font-weight: var(--font-weight-medium);
+  border: var(--border-width-thin) solid var(--color-border-strong); /* v2: py-3 → ۴۶px */
+  padding-block: var(--space-3); font-weight: var(--font-weight-medium);
 }
 body.jip-app .login-card form .jip-button--ghost:hover:not(:disabled),
 body.jip-app .login-card form .jip-button--secondary:hover:not(:disabled) {
