@@ -157,8 +157,8 @@ test('login card follows the Stitch reference metrics (card padding, 44px inputs
   assert.match(utilities, /\.login-card\s+\.jip-input-field\s*\{[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*padding-inline:\s*var\(--space-4\);[^}]*font-size:\s*var\(--font-size-sm\);[^}]*border-radius:\s*var\(--radius-lg\);/s);
   assert.match(utilities, /\.login-card\s+\.jip-input-label\s*\{[^}]*font-size:\s*var\(--font-size-sm\);[^}]*font-weight:\s*var\(--font-weight-medium\);[^}]*margin-block-end:\s*var\(--space-2\);/s);
   assert.match(utilities, /\.login-card\s+form\s+\.jip-button\s*\{[^}]*inline-size:\s*100%;[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*font-size:\s*var\(--font-size-sm\);[^}]*font-weight:\s*var\(--font-weight-medium\);/s);
-  assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-primary-container\);/s);
-  assert.match(utilities, /@media \(max-width: 600px\)\s*\{\s*body\.jip-app\s+\.login-card\s+\.jip-card\s*\{\s*padding:\s*var\(--space-6\);/s);
+  assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+color-mix\(in srgb, var\(--color-primary-container\) 40%, transparent\);/s);
+  assert.ok(!/@media \(max-width: 600px\)[^}]*\.login-card\s+\.jip-card/.test(utilities), 'no ≤600px card padding override (v2 is p-8 sm:p-10)');
 });
 
 test('login secondary action in the Stitch reference uses the outline style (white surface, gold hover ring)', () => {
@@ -241,4 +241,16 @@ test('Stitch v2 login buttons: active press scale (reduced-motion safe) and focu
   assert.match(reduced[1], /transition:[^;]*transform var\(--motion-duration-fast\) var\(--motion-easing-standard\);/s);
   assert.match(utilities, /\.login-card\s+form\s+\.jip-button--primary:focus-visible\s*\{\s*box-shadow:\s*0 0 0 var\(--focus-ring-offset\) var\(--color-surface\),\s*0 0 0 calc\(var\(--focus-ring-offset\) \+ var\(--focus-ring-width\)\) var\(--color-primary\);\s*\}/);
   assert.match(utilities, /\.login-card\s+form\s+\.jip-button--ghost:focus-visible,\s*body\.jip-app \.login-card\s+form\s+\.jip-button--secondary:focus-visible\s*\{\s*box-shadow:\s*0 0 0 var\(--focus-ring-width\) color-mix\(in srgb, var\(--color-primary\) 30%, transparent\);\s*\}/);
+});
+
+test('Stitch v2 login card padding is p-8 sm:p-10 at every width (no mobile shrink) and brand ring is border-primary-container/40', () => {
+  const ref = readFileSync(new URL('../docs/design/stitch/generated/6314091901069253069/login-desktop-v2.html', import.meta.url), 'utf8');
+  assert.ok(ref.includes('rounded-xl shadow-md border border-outline-variant/40 p-8 sm:p-10'), 'reference keeps p-8 below sm');
+  assert.ok(ref.includes('w-14 h-14 rounded-full bg-primary-soft border border-primary-container/40'), 'reference ring is primary-container/40');
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.login-card\s+\.jip-card\s*\{[^}]*padding:\s*var\(--space-8\);/s);
+  assert.match(utilities, /@media \(min-width: 640px\)\s*\{[^}]*?body\.jip-app\s+\.login-card\s+\.jip-card\s*\{\s*padding:\s*var\(--space-10\);\s*\}/s);
+  const overrides = utilities.match(/@media[^{]*\{[^@]*?\.login-card\s+\.jip-card\s*\{\s*padding:/g) || [];
+  assert.equal(overrides.length, 1, 'only the ≥640px padding override may exist');
+  assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s*\{[^}]*color-mix\(in srgb, var\(--color-primary-container\) 40%, transparent\)/s);
 });

@@ -225,16 +225,16 @@ body.jip-app .login-card form .jip-button--secondary:hover:not(:disabled) {
   color: var(--color-on-surface);
 }
 body.jip-app .auth-brand .avatar-circle--lg {
-  border: var(--border-width-thin) solid var(--color-primary-container);
+  /* مرجع ورود v2: `border-primary-container/40` — حلقهٔ ۴۰٪ رنگ طلایی با ۱px. */
+  border: var(--border-width-thin) solid color-mix(in srgb, var(--color-primary-container) 40%, transparent);
   box-shadow: var(--shadow-sm);
 }
 @media (min-width: 640px) {
   /* مرجع Stitch نسخهٔ دوم: sm:p-10 (۲.۵rem = space-10). */
   body.jip-app .login-card .jip-card { padding: var(--space-10); }
 }
-@media (max-width: 600px) {
-  body.jip-app .login-card .jip-card { padding: var(--space-6); }
-}
+/* D-82 — طبق مرجع ورود v2 کارت `p-8 sm:p-10` است: زیر ۶۴۰px padding همان space-8 (۳۲px) می‌ماند و فقط از ۶۴۰px به بالا space-10 (۴۰px) می‌شود؛
+   بازنویسی قدیمی ≤۶۰۰px (space-6) حذف شد تا موبایل هم دقیقاً مثل مرجع باشد. */
 /* D-80 — مرجع Stitch (صفحهٔ ورود): سربرگ کارت ورود وسط‌چین و بدون خط جداکننده. */
 body.jip-app .login-card .jip-page-header {
   flex-direction: column;
