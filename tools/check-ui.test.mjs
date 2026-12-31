@@ -254,3 +254,13 @@ test('Stitch v2 login card padding is p-8 sm:p-10 at every width (no mobile shri
   assert.equal(overrides.length, 1, 'only the ≥640px padding override may exist');
   assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s*\{[^}]*color-mix\(in srgb, var\(--color-primary-container\) 40%, transparent\)/s);
 });
+
+test('login card title→subtitle spacing follows Stitch v2 (h1 mb-2 = 8px total, no extra flex gap)', () => {
+  const ref = readFileSync(new URL('../docs/design/stitch/generated/6314091901069253069/login-desktop-v2.html', import.meta.url), 'utf8');
+  assert.ok(ref.includes('font-headline-md text-headline-md text-on-surface mb-2'), 'reference h1 carries mb-2');
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const rule = utilities.match(/\.login-card\s+\.jip-page-header__text\s*\{([^}]*)\}/);
+  assert.ok(rule, 'login header text rule exists');
+  assert.match(rule[1], /gap:\s*0;/);
+  assert.match(utilities, /\.login-card\s+\.jip-page-header__title\s*\{[^}]*margin-block-end:\s*var\(--space-2\);/s);
+});

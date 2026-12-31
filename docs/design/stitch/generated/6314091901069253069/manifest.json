@@ -158,6 +158,20 @@
       "deviceType": "MOBILE",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.unavailable\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۰۸)",
+      "prompt": "Orders list, RTL, gold.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.unavailable\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۰۸)",
+      "prompt": "Dashboard, RTL.",
+      "deviceType": "MOBILE",
+      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
+      "result": "{\"errorCode\":\"mcp.unavailable\"}"
     }
   ],
   "screens": [
@@ -257,14 +271,14 @@
           "بازخورد فشردن دکمه‌ها طبق مرجع (`active:scale-[0.98]`): `transform: scale(0.98)` روی `:active:not(:disabled)` هر دو دکمهٔ کارت ورود با transition روی transform، داخل `@media (prefers-reduced-motion: no-preference)`. اندازه‌گیری Chromium (retailer و consumer، دسکتاپ ۱۴۴۰px): هنگام mouse-down → `matrix(0.98, 0, 0, 0.98, 0, 0)` و transitionProperty شامل transform.",
           "حلقهٔ فوکوس دکمه‌ها طبق مرجع: دکمهٔ اصلی `ring-2 ring-primary ring-offset-2` → `box-shadow: 0 0 0 2px surface, 0 0 0 4px primary` (اندازه‌گیری: `rgb(255,255,255) 0 0 0 2px, rgb(115,92,0) 0 0 0 4px`)؛ دکمهٔ ثانویه/ghost `ring-2 ring-primary/30` → `0 0 0 2px color-mix(primary 30%)`.",
           "پدینگ کارت ورود در همهٔ عرض‌ها طبق `p-8 sm:p-10`: بازنویسی قدیمی ≤۶۰۰px حذف شد؛ زیر ۶۴۰px ۳۲px (space-8) و از ۶۴۰px ۴۰px (space-10). اندازه‌گیری Chromium: ۳۹۰px → ۳۲px با عرض کارت ۳۵۸px و بدون سرریز؛ ۶۴۰/۱۴۴۰px → ۴۰px با عرض کارت ۴۴۸px.",
-          "حلقهٔ نشان برند طبق `border-primary-container/40`: `color-mix(in srgb, var(--color-primary-container) 40%, transparent)` با ضخامت ۱px، اندازه ۵۶px و `shadow-sm`."
+          "حلقهٔ نشان برند طبق `border-primary-container/40`: `color-mix(in srgb, var(--color-primary-container) 40%, transparent)` با ضخامت ۱px، اندازه ۵۶px و `shadow-sm`.",
+          "فاصلهٔ تیتر تا زیرعنوان کارت ورود طبق `mb-2` مرجع: gap ستون عنوان صفر شد تا مجموع با margin تیتر دقیقاً ۸px باشد (اندازه‌گیری Chromium: قبل ۱۲px، بعد ۸px)."
         ],
         "notImplemented": [
           "جداکنندهٔ «یا» و دکمهٔ «ورود با کد یکبار مصرف (OTP)» در صفحهٔ ورود محصول وجود ندارند: جریان واقعی محصول ورود با شماره موبایل و کد یکبارمصرف بدون رمز است و دکمهٔ ارسال همان مرحلهٔ اول است.",
-          "پیوند «فراموشی رمز عبور؟» و فیلد رمز عبور: محصول ورود بدون رمز (OTP) دارد.",
-          "padding دسکتاپ sm:p-10 (۲.۵rem): DS روی space-8 (۲rem) ماند چون space-10 توکن ندارد؛ اختلاف ۸px و در محدودهٔ ۴px rhythm نیست (توکن space-10 اضافه نشد)."
+          "پیوند «فراموشی رمز عبور؟» و فیلد رمز عبور: محصول ورود بدون رمز (OTP) دارد."
         ],
-        "implementedAt": "2026-12-31 (اجرای ۱۵:۳۰، ۱۵:۴۵، ۱۶:۱۵، ۱۶:۳۰ و ۱۶:۵۲)"
+        "implementedAt": "2026-12-31 (اجراهای ۱۵:۳۰، ۱۵:۴۵، ۱۶:۱۵، ۱۶:۳۰، ۱۶:۵۲ و ۱۷:۰۸)"
       }
     }
   ],
@@ -286,6 +300,10 @@
     {
       "date": "2026-12-31 (اجرای ۱۶:۵۲)",
       "note": "سرویس Stitch همچنان در دسترس نیست: هر دو تلاش generate_screen_from_text (دسکتاپ و موبایل) {\"errorCode\":\"mcp.unavailable\"}. صفحهٔ جدیدی ساخته نشد."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۱۷:۰۸)",
+      "note": "سرویس Stitch همچنان در دسترس نیست: هر دو تلاش generate_screen_from_text (دسکتاپ و موبایل با DS موجود) {\"errorCode\":\"mcp.unavailable\"}. صفحهٔ جدیدی ساخته نشد؛ ۲۴ تلاش، ۲ صفحه."
     }
   ]
 }

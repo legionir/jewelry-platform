@@ -252,7 +252,8 @@ body.jip-app .login-card .jip-page-header__title {
   letter-spacing: var(--letter-spacing-tight);
   margin-block-end: var(--space-2);
 }
-body.jip-app .login-card .jip-page-header__text { align-items: center; flex: 0 1 auto; }
+/* D-82 — فاصلهٔ تیتر تا زیرعنوان در مرجع v2 فقط `mb-2` (۸px) روی h1 است: پهنای فاصلهٔ flex ستون صفر شد تا مجموع gap+margin دوبرابر (۱۲px) نشود. */
+body.jip-app .login-card .jip-page-header__text { align-items: center; flex: 0 1 auto; gap: 0; }
 /* D-82 — قانون قدیمی `.login-wrap form` فقط `display: grid` را نگه می‌دارد؛ gap را `.login-card form` (space-5 = space-y-5 مرجع) تعیین می‌کند. */
 body.jip-app .login-wrap form { display: grid; }
 body.jip-app .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
