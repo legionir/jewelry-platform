@@ -17,6 +17,20 @@
       "deviceType": "MOBILE",
       "designSystem": null,
       "result": "screen d5b73de86d894c24a6e76230428482e6 created (Stitch returned deviceType DESKTOP, 2560x2048)"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۰۰)",
+      "prompt": "Seller dashboard, Persian RTL, gold.",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۰۰)",
+      "prompt": "Dashboard, Persian RTL, gold.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [

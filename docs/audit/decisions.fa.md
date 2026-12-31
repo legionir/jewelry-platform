@@ -416,3 +416,5 @@
 ## D-83 — ارتقای اجباری `ws` به 8.23.4 برای رفع قرمز Security gates (فایل تفصیلی: `decisions/D-83.fa.md`)
 - روی `7790312` CI سبز شد (`52950327919`: build شش اپ + lint/typecheck/تست + RLS + UI gate ۱۸۰/۱۸۰) و Redis/Migrations/RLS هم سبز؛ فقط `Security gates` (`52950327926`) با ۴ advisory high جدید `ws` (`GHSA-rx28-c24h-x234`، `GHSA-w7p6-25gg-jppr`، `GHSA-8862-65x6-997w`، `GHSA-25qv-j4h4-x525`) شکست.
 - `pnpm-workspace.yaml`: `overrides: { ws: 8.23.4 }` و به‌روزرسانی `pnpm-lock.yaml`؛ `check:audit` محلی «۱۹ مورد baseline، ۰ جدید». در انتظار CI سبز روی SHA جدید.
+- **تأیید CI (D-83):** روی `e8b74fd` هر پنج workflow سبز: CI `52951139782`، Security gates `52951139845`، Redis `52951139819`، Migrations `52951139958`، RLS `52951139803`.
+- **Stitch این اجرا:** دو تلاش برای داشبورد («Seller dashboard, Persian RTL, gold.» با دیزاین‌سیستم `assets/1584178d8f4249c994a0a738a06d45c9` و «Dashboard, Persian RTL, gold.») هر دو `{"errorCode":"mcp.outcome_unknown"}`؛ `get_screen` صفحهٔ ورود `d5b73de86d894c24a6e76230428482e6` را هنوز دارد. صفحهٔ جدیدی ساخته نشد؛ ۳.۶ 🟡 باز (۱ از ۶۰).
