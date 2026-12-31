@@ -1,4 +1,4 @@
-# تلاش‌های ۵۷ تا ۷۱ Stitch — ثبت موقت تا به‌روزرسانی manifest.json
+# تلاش‌های ۵۷ تا ۷۸ Stitch — ثبت موقت تا به‌روزرسانی manifest.json
 
 - **تاریخ:** ۲۰۲۶-۱۲-۳۱ شبانه تا ۲۰۲۷-۰۱-۰۱ بامداد (آسیای تهران)
 - **پروژه:** `6314091901069253069`، ابزار: `generate_screen_from_text`
@@ -24,10 +24,19 @@
 | ۷۰ | `داشبورد مدیریت گالری` | `DESKTOP` | `GEMINI_3_5_FLASH_LITE` | `null` | `{"errorCode":"mcp.outcome_unknown"}` |
 | ۷۱-۱ | `Orders` | `MOBILE` | `GEMINI_3_8_FLASH` | `null` | پاسخ متنی (انگلیسی): «I'd be happy to design an **Orders** screen for your jewelry platform. Before I generate it, could you clarify a couple of details? 1. **App & Language**: Should this be for the **Persian (RTL) Retailer/Wholesaler panel** or the **English (LTR) Keifi** interface? 2. **Screen Type & Device**: Are you looking for an **Orders List / Table**, **Order Details**, or **New Order** form — and should it be **Desktop** or **Mobile**?»؛ پیشنهادها: «Persian (RTL) Orders List — Desktop»، «English (LTR) Orders List — Desktop»، «Persian (RTL) Order Details — Mobile»؛ sessionId `8647464254184368289`؛ صفحه‌ای ذخیره نشد |
 | ۷۱-۲ | `Persian (RTL) Orders List — Desktop` (پذیرش پیشنهاد اول) | `DESKTOP` | `GEMINI_3_8_FLASH` | `null` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۷۲-۱ | `Login` | `MOBILE` | `GEMINI_3_5_FLASH_LITE` | `null` | پاسخ متنی: «لطفاً مشخص کنید کدام صفحه ورود را نیاز دارید تا روی بوم قرار دهم یا ویرایش کنم: ۱. صفحه ورود پنل طلافروش (خرده‌فروشی) ۲. صفحه ورود پنل بنکدار (عمده‌فروشی) ۳. صفحه ورود عمومی پلتفرم»؛ پیشنهادها: «ورود طلافروش»، «ورود بنکدار»، «ورود مدیریت پلتفرم»؛ sessionId `6936808893631392414`؛ صفحه‌ای ذخیره نشد |
+| ۷۲-۲ | `ورود طلافروش` (پذیرش پیشنهاد اول) | `MOBILE` | `GEMINI_3_5_FLASH_LITE` | `null` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۷۳ | `Retailer dashboard, desktop, Persian RTL.` | `DESKTOP` | `GEMINI_3_8_FLASH` | `null` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۷۴ | `ورود مدیریت پلتفرم` | `DESKTOP` | `GEMINI_3_5_FLASH_LITE` | `null` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۷۵ | `Products table` | `DESKTOP` | پیش‌فرض (`MODEL_ID_UNSPECIFIED`) | `null` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۷۶-۱ | `Login` | `MOBILE` | `GEMINI_3_8_FLASH` | `null` | پاسخ متنی (انگلیسی): «Which app and format would you like this **Login** screen designed for? 1. **Persian (RTL) Desktop** — matching the existing **Jewelry Platform Design System** (gold `#d4af37` theme) for one of the apps (e.g., Retailer, Wholesaler, Manufacturer, Consumer, or Platform Admin). 2. **English (LTR) Desktop or Mobile** — e.g., for **Keifi** or a mobile app flow. Let me know which role/app, language, and device type you prefer, and I'll generate it right away.»؛ پیشنهادها: «Persian (RTL) Desktop — Retailer»، «Persian (RTL) Desktop — Consumer»، «English (LTR) Desktop — Keifi»، «Mobile Login (RTL)»؛ sessionId `11082338474520183399`؛ صفحه‌ای ذخیره نشد |
+| ۷۶-۲ | `Mobile Login (RTL)` (پذیرش پیشنهاد چهارم) | `MOBILE` | `GEMINI_3_8_FLASH` | `null` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۷۷ | `Orders list` | `DESKTOP` | پیش‌فرض (`MODEL_ID_UNSPECIFIED`) | `assets/1584178d8f4249c994a0a738a06d45c9` | `{"errorCode":"mcp.outcome_unknown"}` |
+| ۷۸ | `ورود` | `MOBILE` | `GEMINI_3_5_FLASH_LITE` | `assets/1584178d8f4249c994a0a738a06d45c9` | `{"errorCode":"mcp.outcome_unknown"}` |
 
 ## بررسی زندهٔ Stitch پس از تلاش‌ها
 
-`list_screens` روی پروژهٔ `6314091901069253069` پس از تلاش‌های ۶۵، ۶۸ و ۶۹ دوباره خوانده شد و هر بار فقط همان یک سند `DESIGN.md` (`projects/6314091901069253069/screens/10070269455474474315`) برگشت؛ هیچ صفحهٔ جدیدی ساخته نشده است. `get_project` هم `updateTime` را `2026-12-31T17:02:07.394910Z` نشان می‌دهد. شمار صفحه‌های واقعی همچنان ۲ از ۶۰ است (`login-desktop`، `login-desktop-v2`). مورد ۳.۶ همچنان 🟡 باز است.
+`list_screens` روی پروژهٔ `6314091901069253069` پس از تلاش‌های ۶۵، ۶۸، ۶۹، ۷۲-۲ و ۷۳ دوباره خوانده شد و هر بار فقط همان یک سند `DESIGN.md` (`projects/6314091901069253069/screens/10070269455474474315`) برگشت؛ هیچ صفحهٔ جدیدی ساخته نشده است. `get_project` هم `updateTime` را `2026-12-31T17:02:07.394910Z` نشان می‌دهد. شمار صفحه‌های واقعی همچنان ۲ از ۶۰ است (`login-desktop`، `login-desktop-v2`). مورد ۳.۶ همچنان 🟡 باز است.
 
 ## تغییرات کد push‌شده
 
@@ -37,6 +46,7 @@
 
 ## CI کامیت‌های این محدوده
 
+- `1db8e1b` (همین فایل، تلاش‌های ۶۹–۷۱): **هر پنج workflow سبز** — CI #198 `53033909101` (3m 52s؛ شامل UI/UX gate و بیلد هر شش اپ)، Security gates #121 `53033909016` (24s)، Migrations upgrade path #120 `53033909240` (45s)، RLS catalog coverage #118 `53033909142` (40s)، Redis integration #123 `53033909105` (33s).
 - `99188e4` (همین فایل، تلاش‌های ۶۵–۶۸): **هر پنج workflow سبز** — CI #197 `53031974364` (4m 16s؛ شامل UI/UX gate و بیلد هر شش اپ)، Security gates #120 `53031974334` (23s)، Redis integration #122 `53031974322` (35s)، RLS catalog coverage #117 `53031974468` (42s)، Migrations upgrade path #119 `53031974360` (42s).
 - `e77a8c1` (تست قرارداد فرم ورود): **هر پنج workflow سبز** — CI #196 `53030084343` (3m 47s؛ شامل اجرای تست جدید در `pnpm test`/`test:tools`، UI/UX gate و بیلد هر شش اپ)، Security gates #119 `53030084353` (25s)، RLS #116 `53030084344` (44s)، Redis #121 `53030084358` (39s)، Migrations #118 `53030084356` (43s).
 - `2284776` (اصلاح ورود consumer-web): **هر پنج workflow سبز** — CI #194 `53026014935` (5m 1s)، Security gates #117 `53026014924` (33s)، RLS #114 `53026015046` (51s)، Redis #119 `53026014973` (59s)، Migrations #116 `53026015023` (1m 8s).
@@ -45,5 +55,5 @@
 
 ## کارهای هنوز انجام‌نشده (نیازمند سندباکس)
 
-- ادغام تلاش‌های ۵۷ تا ۷۱ در `docs/design/stitch/generated/6314091901069253069/manifest.json` (فعلاً ۵۶ تلاش) و حذف این فایل کنارِ.
+- ادغام تلاش‌های ۵۷ تا ۷۸ در `docs/design/stitch/generated/6314091901069253069/manifest.json` (فعلاً ۵۶ تلاش) و حذف این فایل کنارِ.
 - بازتولید ۱۲۰ اسکرین‌شات `docs/audit/ui-screenshots/` با بیلد تازهٔ شش اپ و به‌روزرسانی `ui-audit-report.json`/`audit-report.fa.md`/`progress` اگر لازم است. (h1 موبایل ۲۴px در `app-theme.scss` از قبل اعمال شده و D-79 با ۳.۶ 🟡 ثبت است.)
