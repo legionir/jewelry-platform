@@ -129,6 +129,21 @@
       "deviceType": "MOBILE",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۳۰)",
+      "prompt": "Orders list, RTL, gold.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "modelId": "GEMINI_3_5_FLASH_LITE",
+      "result": "{\"errorCode\":\"mcp.unavailable\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۳۰)",
+      "prompt": "Orders, RTL.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.unavailable\"}"
     }
   ],
   "screens": [
@@ -224,14 +239,16 @@
           "فوتر کمینهٔ `.auth-footer` (سطح surface-sunken، خط بالایی border، محتوای ۸۰rem با padding space-4/space-6، دو سر در دسکتاپ و عمودی/وسط‌چین زیر ۶۴۰px) در هر شش صفحهٔ ورود؛ کپی‌رایت © ۱۴۰۵ و برچسب‌های قوانین/حریم خصوصی/پشتیبانی به‌صورت متن ثابت چون صفحهٔ مقصدی در محصول نیست.",
           "تست سیزدهم `tools/check-ui.test.mjs` برای پوسته/فوتر ورود در هر شش اپ.",
           "رفع بازنویسی فاصلهٔ فرم: قانون قدیمی `.login-wrap form { gap: space-3 }` اکنون فقط `display: grid` دارد (بدون `gap`) تا `gap: space-5` کارت (همان `space-y-5` مرجع) واقعاً اعمال شود و گیت پذیرش DS نیز سبز بماند؛ اندازه‌گیری محاسبه‌شده در Chromium: row-gap = ۲۰px.",
-          "حالت فوکوس فیلد در DS سراسری طبق مرجع (`ring-2 ring-primary/20`): حلقهٔ ۲px با ۲۰٪ رنگ اصلی به‌جای ۳px/۱۸٪ در `app-theme.scss` (ورودی‌ها/select/textarea) و `navbar.component.scss` (جستجوی نوار بالا)."
+          "حالت فوکوس فیلد در DS سراسری طبق مرجع (`ring-2 ring-primary/20`): حلقهٔ ۲px با ۲۰٪ رنگ اصلی به‌جای ۳px/۱۸٪ در `app-theme.scss` (ورودی‌ها/select/textarea) و `navbar.component.scss` (جستجوی نوار بالا).",
+          "بازخورد فشردن دکمه‌ها طبق مرجع (`active:scale-[0.98]`): `transform: scale(0.98)` روی `:active:not(:disabled)` هر دو دکمهٔ کارت ورود با transition روی transform، داخل `@media (prefers-reduced-motion: no-preference)`. اندازه‌گیری Chromium (retailer و consumer، دسکتاپ ۱۴۴۰px): هنگام mouse-down → `matrix(0.98, 0, 0, 0.98, 0, 0)` و transitionProperty شامل transform.",
+          "حلقهٔ فوکوس دکمه‌ها طبق مرجع: دکمهٔ اصلی `ring-2 ring-primary ring-offset-2` → `box-shadow: 0 0 0 2px surface, 0 0 0 4px primary` (اندازه‌گیری: `rgb(255,255,255) 0 0 0 2px, rgb(115,92,0) 0 0 0 4px`)؛ دکمهٔ ثانویه/ghost `ring-2 ring-primary/30` → `0 0 0 2px color-mix(primary 30%)`."
         ],
         "notImplemented": [
           "جداکنندهٔ «یا» و دکمهٔ «ورود با کد یکبار مصرف (OTP)» در صفحهٔ ورود محصول وجود ندارند: جریان واقعی محصول ورود با شماره موبایل و کد یکبارمصرف بدون رمز است و دکمهٔ ارسال همان مرحلهٔ اول است.",
           "پیوند «فراموشی رمز عبور؟» و فیلد رمز عبور: محصول ورود بدون رمز (OTP) دارد.",
           "padding دسکتاپ sm:p-10 (۲.۵rem): DS روی space-8 (۲rem) ماند چون space-10 توکن ندارد؛ اختلاف ۸px و در محدودهٔ ۴px rhythm نیست (توکن space-10 اضافه نشد)."
         ],
-        "implementedAt": "2026-12-31 (اجرای ۱۵:۳۰، ۱۵:۴۵ و ۱۶:۱۵)"
+        "implementedAt": "2026-12-31 (اجرای ۱۵:۳۰، ۱۵:۴۵، ۱۶:۱۵ و ۱۶:۳۰)"
       }
     }
   ],
@@ -243,6 +260,12 @@
     {
       "name": "assets/1584178d8f4249c994a0a738a06d45c9",
       "note": "Jewelry Platform Design System (ساخته‌شده توسط Stitch همراه صفحهٔ ورود)"
+    }
+  ],
+  "serviceNotes": [
+    {
+      "date": "2026-12-31 (اجرای ۱۶:۳۰)",
+      "note": "list_screens هم در این اجرا {\"errorCode\":\"mcp.unavailable\"} برگرداند؛ سرویس Stitch موقتاً در دسترس نیست (نه خطای پرامپت). ۲ تلاش این دور با مدل پیش‌فرض و GEMINI_3_5_FLASH_LITE هر دو mcp.unavailable."
     }
   ]
 }

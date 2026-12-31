@@ -232,3 +232,13 @@ test('Stitch v2 form spacing/focus: login card form keeps space-5 (no login-wrap
   assert.ok(!/0 0 0 3px color-mix\(in srgb, var\(--color-primary\) 18%/.test(theme), 'old 3px/18% ring removed');
   assert.match(navbar, /\.jip-navbar-search-input:focus\s*\{[^}]*box-shadow:\s*0 0 0 2px color-mix\(in srgb, var\(--color-primary\) 20%, transparent\);/s);
 });
+
+test('Stitch v2 login buttons: active press scale (reduced-motion safe) and focus rings (primary offset ring, secondary primary/30)', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const reduced = utilities.match(/@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n\}\n/);
+  assert.ok(reduced, 'press feedback must sit in a prefers-reduced-motion: no-preference block');
+  assert.match(reduced[1], /\.login-card\s+form\s+\.jip-button:active:not\(:disabled\)\s*\{\s*transform:\s*scale\(0\.98\);\s*\}/);
+  assert.match(reduced[1], /transition:[^;]*transform var\(--motion-duration-fast\) var\(--motion-easing-standard\);/s);
+  assert.match(utilities, /\.login-card\s+form\s+\.jip-button--primary:focus-visible\s*\{\s*box-shadow:\s*0 0 0 var\(--focus-ring-offset\) var\(--color-surface\),\s*0 0 0 calc\(var\(--focus-ring-offset\) \+ var\(--focus-ring-width\)\) var\(--color-primary\);\s*\}/);
+  assert.match(utilities, /\.login-card\s+form\s+\.jip-button--ghost:focus-visible,\s*body\.jip-app \.login-card\s+form\s+\.jip-button--secondary:focus-visible\s*\{\s*box-shadow:\s*0 0 0 var\(--focus-ring-width\) color-mix\(in srgb, var\(--color-primary\) 30%, transparent\);\s*\}/);
+});

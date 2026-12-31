@@ -177,6 +177,28 @@ body.jip-app .login-card form .jip-button {
   font-weight: var(--font-weight-medium);
   border-radius: var(--radius-lg);
 }
+/* D-82 — مرجع Stitch ورود v2: هر دو دکمه `active:scale-[0.98]` دارند؛ بازخورد فشردن با transform و transition، و بی‌حرکت برای prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  body.jip-app .login-card form .jip-button {
+    transition:
+      background-color var(--motion-duration-fast) var(--motion-easing-standard),
+      color var(--motion-duration-fast) var(--motion-easing-standard),
+      border-color var(--motion-duration-fast) var(--motion-easing-standard),
+      box-shadow var(--motion-duration-fast) var(--motion-easing-standard),
+      transform var(--motion-duration-fast) var(--motion-easing-standard);
+  }
+  body.jip-app .login-card form .jip-button:active:not(:disabled) { transform: scale(0.98); }
+}
+/* D-82 — حلقهٔ فوکوس طبق مرجع: دکمهٔ اصلی `ring-2 ring-primary ring-offset-2` (حلقه با فاصلهٔ ۲px از دکمه) و دکمهٔ ثانویه `ring-2 ring-primary/30`. */
+body.jip-app .login-card form .jip-button--primary:focus-visible {
+  box-shadow:
+    0 0 0 var(--focus-ring-offset) var(--color-surface),
+    0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--color-primary);
+}
+body.jip-app .login-card form .jip-button--ghost:focus-visible,
+body.jip-app .login-card form .jip-button--secondary:focus-visible {
+  box-shadow: 0 0 0 var(--focus-ring-width) color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
 /* دکمهٔ اصلی ورود طبق مرجع Stitch: پس‌زمینهٔ طلایی primary-container با متن on-primary-container (کنتراست ۴.۵۶ در روشن و ۸.۱۷ در تیره؛ AA). */
 body.jip-app .login-card form .jip-button--primary {
   background-color: var(--color-primary-container);
