@@ -471,3 +471,24 @@ test('Stitch v2 loading state: jip-button busy input sets aria-busy, draws an 18
     assert.equal((login.match(/<jip-button variant="primary" type="submit" \[disabled\]="busy\(\)" \[busy\]="busy\(\)">/g) || []).length, 2, `${app}: both submit buttons bind busy`);
   }
 });
+
+test('Stitch v2 selection: primary-fixed tokens (#ffe088 / #241a00) exist in CSS, JSON, TS and reference, and ::selection consumes them', () => {
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  const ref = readFileSync(new URL('../docs/design/reference/tokens.css', import.meta.url), 'utf8');
+  for (const [name, text] of [['css', css], ['ref', ref]]) {
+    assert.equal((text.match(/--color-primary-fixed:\s*#ffe088;/g) || []).length, 3, `${name}: light + data-theme dark + prefers-color-scheme dark`);
+    assert.equal((text.match(/--color-on-primary-fixed:\s*#241a00;/g) || []).length, 3, `${name}: on-primary-fixed in three blocks`);
+  }
+  assert.equal(json.color.light.primaryFixed, '#ffe088');
+  assert.equal(json.color.light.onPrimaryFixed, '#241a00');
+  assert.equal(json.color.dark.primaryFixed, '#ffe088');
+  assert.equal(json.color.dark.onPrimaryFixed, '#241a00');
+  assert.equal((ts.match(/primaryFixed:\s*'#ffe088'/g) || []).length, 2);
+  assert.equal((ts.match(/onPrimaryFixed:\s*'#241a00'/g) || []).length, 2);
+  const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
+  const sel = theme.match(/body\.jip-app ::selection \{([^}]*)\}/);
+  assert.match(sel[1], /background:\s*var\(--color-primary-fixed\);/);
+  assert.match(sel[1], /color:\s*var\(--color-on-primary-fixed\);/);
+});

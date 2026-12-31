@@ -24,6 +24,9 @@
   --color-primary-strong: #554300;
   --color-on-primary: #ffffff;
   --color-primary-soft: #fbf6e8;
+  /* D-82 (۲۰:۱۷) — primary-fixed مرجع Stitch برای انتخاب متن (`selection:bg-primary-fixed selection:text-on-primary-fixed`)؛ در هر دو تم ثابت است. */
+  --color-primary-fixed: #ffe088;
+  --color-on-primary-fixed: #241a00;
   --color-primary-container: #d4af37;
   --color-on-primary-container: #554300;
 
@@ -199,6 +202,8 @@
   --color-primary-strong: #ffe088;
   --color-on-primary: #241a00;
   --color-primary-soft: #2c2512;
+  --color-primary-fixed: #ffe088;
+  --color-on-primary-fixed: #241a00;
   --color-primary-container: #d4af37;
   --color-on-primary-container: #241a00;
 
@@ -258,6 +263,8 @@
       --color-primary-strong: #ffe088;
       --color-on-primary: #241a00;
       --color-primary-soft: #2c2512;
+      --color-primary-fixed: #ffe088;
+      --color-on-primary-fixed: #241a00;
       --color-primary-container: #d4af37;
       --color-on-primary-container: #241a00;
 

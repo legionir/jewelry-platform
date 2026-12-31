@@ -314,6 +314,28 @@
       "deviceType": "DESKTOP",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۱۷)",
+      "prompt": "Orders",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "پاسخ Stitch: درخواست روشن‌سازی (بدون تولید صفحه) — ادعای وجود صفحه‌های Orders در پروژه («لیست سفارش‌ها — طلافروش JIP» و «سفارش‌های دریافتی — پنل بنکدار»)؛ سه پیشنهاد: New Retailer Orders (RTL, Desktop) / New Wholesaler Orders (RTL, Desktop) / New Mobile Orders (RTL)؛ sessionId=7976158241820333963",
+      "sessionId": "7976158241820333963"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۱۷، پذیرش پیشنهاد Stitch)",
+      "prompt": "New Wholesaler Orders (RTL, Desktop)",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۱۷، با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9)",
+      "prompt": "Login",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [
@@ -509,6 +531,10 @@
     {
       "date": "2026-12-31 (اجرای ۲۰:۰۱)",
       "note": "«Retailer dashboard, mobile, Persian RTL» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه «Orders» (MOBILE) باز پاسخ متنی روشن‌سازی داد (دو پیشنهاد، sessionId 16500613867852442575)؛ پذیرش «Wholesaler Orders List (پنل بنکدار)» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ مسیر سوم generate_variants (یک variant از ورود v2) هم → {\"errorCode\":\"mcp.outcome_unknown\"}. صفحهٔ جدیدی ساخته نشد؛ ۴۴ تلاش، ۲ صفحه."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۲۰:۱۷)",
+      "note": "«Orders» (MOBILE) → پاسخ متنی روشن‌سازی؛ این بار Stitch ادعا کرد صفحه‌های Orders در پروژه هست («لیست سفارش‌ها — طلافروش JIP» و «سفارش‌های دریافتی — پنل بنکدار»)؛ sessionId 7976158241820333963. راستی‌آزمایی: list_screens همان یک سند DESIGN.md را داد و get_project در screenInstances فقط یک مورد (id=10070269455474474315، همان DESIGN.md) نشان داد؛ پس چنین صفحه‌هایی در این پروژه نیست و ادعا پذیرفته نشد. پذیرش پیشنهاد «New Wholesaler Orders (RTL, Desktop)» (DESKTOP) → {\"errorCode\":\"mcp.outcome_unknown\"}؛ تلاش با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 و prompt «Login» (DESKTOP) هم → {\"errorCode\":\"mcp.outcome_unknown\"}. صفحهٔ جدیدی ساخته نشد؛ ۴۷ تلاش، ۲ صفحه. updateTime پروژه 2026-12-31T16:48:03Z (۱۹:۴۸ تهران) بدون تغییر ماند."
     }
   ]
 }

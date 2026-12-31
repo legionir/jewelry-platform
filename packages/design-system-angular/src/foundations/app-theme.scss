@@ -30,9 +30,10 @@ body.jip-app :focus-visible {
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
+/* D-82 (۲۰:۱۷) — مرجع v2: `selection:bg-primary-fixed selection:text-on-primary-fixed` (توکن primary-fixed زرد روشن با متن on-primary-fixed تیره؛ در هر دو تم خوانا). */
 body.jip-app ::selection {
-  background: var(--color-primary-soft);
-  color: var(--color-on-surface);
+  background: var(--color-primary-fixed);
+  color: var(--color-on-primary-fixed);
 }
 
 /* ---------- Headings ---------- */
