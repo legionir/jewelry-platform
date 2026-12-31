@@ -31,6 +31,27 @@
       "deviceType": "DESKTOP",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۳۰)",
+      "prompt": "Dashboard screen, Persian RTL, gold.",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۳۰)",
+      "prompt": "Seller dashboard, Persian RTL, gold.",
+      "deviceType": "MOBILE",
+      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۳۰)",
+      "prompt": "Dashboard, RTL, gold.",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [
@@ -47,7 +68,24 @@
       "html": "login-desktop.html",
       "preview": "login-desktop.png",
       "previewNote": "بازتولید محلی از HTML خود Stitch با chromium (۱۴۴۰×۹۰۰)؛ اسکرین‌شات اصلی Stitch از طریق MCP download_file قابل دریافت است.",
-      "status": "generated; design aligned in shared DS auth shell + login pages (D-82)"
+      "status": "generated; design aligned in shared DS auth shell + login pages (D-82)",
+      "rules": [
+        "کارت ورود: عرض حداکثر ۴۴۰px، پس‌زمینه surface، حاشیه border، شعاع radius-xl، سایه shadow-md، padding space-xl (۲rem).",
+        "سربرگ کارت وسط‌چین: نشان دایره‌ای ۵۶px با پس‌زمینه primary-soft و حاشیه طلایی primary-container؛ تیتر ۲۴px (headline-md)؛ زیرنویس on-surface-muted.",
+        "ورودی‌ها: ارتفاع ۴۴px، عرض کامل، برچسب label-lg بالای فیلد، جهت ltr برای شماره/رمز، متن راهنما muted.",
+        "دکمهٔ اصلی: عرض کامل، ارتفاع ۴۴px؛ در پیاده‌سازی DS با variant=primary (primary #735c00 و on-primary سفید) پیاده شد. طلایی #d4af37 مرجع Stitch هنوز به‌عنوان رنگ دکمهٔ اصلی سراسری اعمال نشده است.",
+        "پیوند فراموشی رمز و دکمهٔ ثانویهٔ باز کردن با کد یکبار مصرف در جریان OTP محصول معادل ندارند و پیاده نشدند."
+      ]
+    }
+  ],
+  "designSystems": [
+    {
+      "name": "assets/887ead6b68cc454198336255f2086fd2",
+      "note": "دیزاین‌سیستم ساخته‌شده از DESIGN.md (list_design_systems این اجرا آن را برگرداند)"
+    },
+    {
+      "name": "assets/1584178d8f4249c994a0a738a06d45c9",
+      "note": "Jewelry Platform Design System (ساخته‌شده توسط Stitch همراه صفحهٔ ورود)"
     }
   ]
 }

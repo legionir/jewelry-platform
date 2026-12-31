@@ -131,3 +131,21 @@ test('all six app dashboards use the Stitch KPI grid and stat cards, and jip-gri
   const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
   assert.match(utilities, /\.kpi-grid\s*\{[^}]*repeat\(auto-fit, minmax\(min\(100%, 200px\), 1fr\)\)/s);
 });
+
+test('Stitch login reference is recorded and all six login pages use the 32/24 page header', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../docs/design/stitch/generated/6314091901069253069/manifest.json', import.meta.url), 'utf8'));
+  assert.equal(manifest.projectId, '6314091901069253069');
+  assert.ok(manifest.screens.some((s) => s.screenId === 'd5b73de86d894c24a6e76230428482e6' && s.html === 'login-desktop.html'), 'Stitch login screen must be recorded with its HTML');
+  assert.ok(manifest.attempts.some((a) => a.result === '{"errorCode":"mcp.outcome_unknown"}'), 'failed Stitch attempts must be recorded verbatim');
+  for (const f of ['login-desktop.html', 'login-desktop.png']) readFileSync(new URL(`../docs/design/stitch/generated/6314091901069253069/${f}`, import.meta.url));
+  for (const app of APPS) {
+    const login = readFileSync(new URL(`../apps/${app}/src/app/pages/login/login.component.ts`, import.meta.url), 'utf8');
+    assert.match(login, /<jip-page-header\b[^>]*\[level\]="1"/s, `${app} login must use the level-1 page header`);
+    assert.ok(!/<h1[^>]*section-title/.test(login), `${app} login must not keep the 20px section-title as its h1`);
+  }
+  const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
+  const h1Rule = theme.indexOf('body.jip-app h1 { font-size: var(--font-size-2xl); }');
+  const media600 = theme.lastIndexOf('@media (max-width: 600px)', h1Rule);
+  const media768 = theme.lastIndexOf('@media (max-width: 768px)', h1Rule);
+  assert.ok(h1Rule > 0 && media600 > media768, 'mobile 24px h1 must sit in the 600px block so tablet h1 stays 32px');
+});
