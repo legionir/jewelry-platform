@@ -206,7 +206,7 @@ test('login shell follows Stitch v2: full-height column, py-12 main, sm:p-10 car
   assert.match(utilities, /\.login-shell\s*\{[^}]*min-block-size:\s*100dvh;[^}]*display:\s*flex;[^}]*flex-direction:\s*column;/s);
   assert.match(utilities, /\.login-wrap\s*\{[^}]*padding-block:\s*var\(--space-12\);[^}]*padding-inline:\s*var\(--space-4\);/s);
   assert.match(utilities, /@media \(min-width:\s*640px\)\s*\{[^}]*\.login-card\s+\.jip-card\s*\{\s*padding:\s*var\(--space-10\);/s);
-  assert.match(utilities, /\.auth-footer\s*\{[^}]*background:\s*var\(--color-surface-sunken\);[^}]*border-block-start:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-border-subtle\);/s);
+  assert.match(utilities, /\.auth-footer\s*\{[^}]*background:\s*var\(--color-auth-footer-bg\);[^}]*border-block-start:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-auth-footer-border\);/s); /* D-82 (۲۰:۲۹): نقش‌های فوتر روشن/تیره */
   assert.match(utilities, /\.auth-footer__inner\s*\{[^}]*max-inline-size:\s*80rem;[^}]*padding:\s*var\(--space-4\)\s+var\(--space-6\);/s);
   for (const app of ['consumer-web', 'keifi-web', 'manufacturer-web', 'platform-admin-web', 'retailer-web', 'wholesaler-web']) {
     const tpl = readFileSync(new URL(`../apps/${app}/src/app/pages/login/login.component.ts`, import.meta.url), 'utf8');
@@ -363,7 +363,8 @@ test('border-subtle token (#E0E0E0, Stitch v2 border) exists in css/json/ts and 
   const field = utilities.match(/body\.jip-app \.login-card \.jip-card \.jip-input-field\s*\{([^}]*)\}/);
   assert.match(field[1], /border-color:\s*var\(--color-border-subtle\);/);
   const footer = utilities.match(/body\.jip-app \.auth-footer\s*\{([^}]*)\}/);
-  assert.match(footer[1], /border-block-start:[^;]*var\(--color-border-subtle\);/);
+  assert.match(footer[1], /border-block-start:[^;]*var\(--color-auth-footer-border\);\s*\/\*[^*]*border-subtle/); /* نقش auth-footer-border: روشن = همان #E0E0E0 */
+  assert.match(footer[1], /background:\s*var\(--color-auth-footer-bg\);/);
   const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
   const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
   const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
@@ -491,4 +492,26 @@ test('Stitch v2 selection: primary-fixed tokens (#ffe088 / #241a00) exist in CSS
   const sel = theme.match(/body\.jip-app ::selection \{([^}]*)\}/);
   assert.match(sel[1], /background:\s*var\(--color-primary-fixed\);/);
   assert.match(sel[1], /color:\s*var\(--color-on-primary-fixed\);/);
+});
+
+test('Stitch v2 auth footer dark theme: role tokens auth-footer-bg/border/fg switch (light #fbf3e5/#e0e0e0/#4d4635 → dark #343027/#d0c5af/#eae1d4) and the footer consumes them', () => {
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  const ref = readFileSync(new URL('../docs/design/reference/tokens.css', import.meta.url), 'utf8');
+  for (const [name, text] of [['css', css], ['ref', ref]]) {
+    assert.equal((text.match(/--color-auth-footer-bg:\s*#fbf3e5;/g) || []).length, 1, `${name}: light footer bg`);
+    assert.equal((text.match(/--color-auth-footer-bg:\s*#343027;/g) || []).length, 2, `${name}: dark footer bg in data-theme + prefers-color-scheme`);
+    assert.equal((text.match(/--color-auth-footer-border:\s*#d0c5af;/g) || []).length, 2, `${name}: dark footer border`);
+    assert.equal((text.match(/--color-auth-footer-fg:\s*#eae1d4;/g) || []).length, 2, `${name}: dark footer text`);
+  }
+  assert.deepEqual([json.color.light.authFooterBg, json.color.light.authFooterBorder, json.color.light.authFooterFg], ['#fbf3e5', '#e0e0e0', '#4d4635']);
+  assert.deepEqual([json.color.dark.authFooterBg, json.color.dark.authFooterBorder, json.color.dark.authFooterFg], ['#343027', '#d0c5af', '#eae1d4']);
+  assert.equal((ts.match(/authFooterBg:\s*'#343027'/g) || []).length, 1);
+  assert.equal((ts.match(/authFooterFg:\s*'#eae1d4'/g) || []).length, 1);
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  for (const sel of ['.auth-footer__copy', '.auth-footer__item']) {
+    const blk = utilities.match(new RegExp(`body\\.jip-app \\${sel}\\s*\\{([^}]*)\\}`));
+    assert.match(blk[1], /color:\s*var\(--color-auth-footer-fg\);/);
+  }
 });

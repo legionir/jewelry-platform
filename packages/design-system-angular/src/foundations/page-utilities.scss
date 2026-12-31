@@ -88,8 +88,8 @@ body.jip-app .login-shell .login-wrap {
    زیر ۶۴۰px عمودی و وسط‌چین. در محصول صفحهٔ قوانین/حریم خصوصی وجود ندارد، پس برچسب‌ها متن ثابت‌اند (پیوند مرده نساختیم). */
 body.jip-app .auth-footer {
   inline-size: 100%;
-  background: var(--color-surface-sunken);
-  border-block-start: var(--border-width-thin) solid var(--color-border-subtle); /* v2 (۱۸:۴۸): footer `border-t border-border` → توکن border-subtle */
+  background: var(--color-auth-footer-bg);
+  border-block-start: var(--border-width-thin) solid var(--color-auth-footer-border); /* v2 (۲۰:۲۹): روشن border-subtle؛ تیره dark:border-outline-variant → نقش auth-footer-border */
 }
 body.jip-app .auth-footer__inner {
   display: flex;
@@ -104,7 +104,7 @@ body.jip-app .auth-footer__inner {
 body.jip-app .auth-footer__copy {
   margin: 0;
   font-size: var(--font-size-xs); line-height: var(--line-height-body-sm);
-  color: var(--color-on-surface-muted);
+  color: var(--color-auth-footer-fg);
 }
 body.jip-app .auth-footer__list {
   display: flex;
@@ -118,7 +118,7 @@ body.jip-app .auth-footer__list {
 body.jip-app .auth-footer__item {
   font-size: var(--font-size-xs); line-height: var(--line-height-label-md);
   font-weight: var(--font-weight-medium);
-  color: var(--color-on-surface-muted);
+  color: var(--color-auth-footer-fg);
 }
 /* v2: `flex-col sm:flex-row` — sm در Tailwind یعنی ≥640px؛ پس چیدمان ستونی فقط زیر ۶۴۰px است (نه در خود ۶۴۰px). */
 @media (max-width: 639.98px) {

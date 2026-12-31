@@ -65,6 +65,10 @@
   --color-border-strong: #d0c5af;
   /* D-82 (۱۸:۴۸) — مرجع Stitch نسخهٔ دوم توکن «border» با رنگ #E0E0E0 دارد (خنثی‌تر از border گرم ما)؛ فقط فیلد ورود و خط بالای فوتر ورود. */
   --color-border-subtle: #e0e0e0;
+  /* D-82 (۲۰:۲۹) — نقش فوتر ورود طبق v2: روشن = surface-container-low/border/on-surface-variant؛ تیره = inverse-surface/outline-variant/surface-variant. */
+  --color-auth-footer-bg: #fbf3e5;
+  --color-auth-footer-border: #e0e0e0;
+  --color-auth-footer-fg: #4d4635;
   --color-muted: #666666;
   --color-overlay: rgb(0 0 0 / 0.45);
   --color-overlay-subtle: rgb(0 0 0 / 0.06);
@@ -250,6 +254,9 @@
   --color-border: #3a352b;
   --color-border-strong: #564f40;
   --color-border-subtle: #463f33;
+  --color-auth-footer-bg: #343027;
+  --color-auth-footer-border: #d0c5af;
+  --color-auth-footer-fg: #eae1d4;
   --color-muted: #a89e8a;
   --color-overlay: rgb(6 4 1 / 0.65);
 
@@ -311,6 +318,9 @@
       --color-border: #3a352b;
       --color-border-strong: #564f40;
       --color-border-subtle: #463f33;
+      --color-auth-footer-bg: #343027;
+      --color-auth-footer-border: #d0c5af;
+      --color-auth-footer-fg: #eae1d4;
       --color-muted: #a89e8a;
       --color-overlay: rgb(6 4 1 / 0.65);
 
