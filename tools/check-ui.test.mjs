@@ -318,3 +318,20 @@ test('login button uses py-3.5 and the subtitle uses leading-relaxed from the St
   assert.match(ts, /'3-5':\s*'0\.875rem'/);
   assert.match(ts, /relaxedSm:\s*1\.625/);
 });
+
+test('login footer follows Stitch v2 metrics: body-sm/label-md line-height 16px and 16px mobile gap', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.auth-footer__copy\s*\{[^}]*line-height:\s*var\(--line-height-body-sm\);/s);
+  assert.match(utilities, /\.auth-footer__item\s*\{[^}]*line-height:\s*var\(--line-height-label-md\);[^}]*font-weight:\s*var\(--font-weight-medium\);/s);
+  const mobile = utilities.slice(utilities.indexOf('@media (max-width: 640px)', utilities.indexOf('.auth-footer__inner')));
+  assert.match(mobile.slice(0, 400), /gap:\s*var\(--space-4\);/);
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  assert.match(css, /--line-height-label-md:\s*1rem;/);
+  assert.match(css, /--line-height-body-sm:\s*1rem;/);
+  assert.equal(json.typography.lineHeight.labelMd, '1rem');
+  assert.equal(json.typography.lineHeight.bodySm, '1rem');
+  assert.match(ts, /labelMd:\s*'1rem'/);
+  assert.match(ts, /bodySm:\s*'1rem'/);
+});

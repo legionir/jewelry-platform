@@ -104,7 +104,7 @@ body.jip-app .auth-footer__inner {
 }
 body.jip-app .auth-footer__copy {
   margin: 0;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-xs); line-height: var(--line-height-body-sm);
   color: var(--color-on-surface-muted);
 }
 body.jip-app .auth-footer__list {
@@ -117,17 +117,12 @@ body.jip-app .auth-footer__list {
   list-style: none;
 }
 body.jip-app .auth-footer__item {
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-xs); line-height: var(--line-height-label-md);
   font-weight: var(--font-weight-medium);
   color: var(--color-on-surface-muted);
 }
 @media (max-width: 640px) {
-  body.jip-app .auth-footer__inner {
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--space-3);
-    text-align: center;
-  }
+  body.jip-app .auth-footer__inner { flex-direction: column; justify-content: center; gap: var(--space-4); text-align: center; } /* v2: gap-4 (۱۶px) */
 }
 /* D-82 — مرجع Stitch (ورود، نسخهٔ دوم 86d27b7c): کارت max-w-md (۲۸rem = 448px) با حاشیهٔ ملایم border، شعاع xl، سایه md و padding space-8 (در ≥۶۴۰px space-10، در ≤۶۰۰px space-6)؛
    فرم با فاصلهٔ space-5؛ برچسب label-lg (۱۴px/۵۰۰، mb=۸px)؛ فیلد body-md (۱۴px، px=۱۶px، py=۱۲px، min-height=۴۴px)؛
