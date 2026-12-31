@@ -180,3 +180,22 @@ test('login primary button uses the Stitch gold container with AA foreground (li
   assert.ok(ratio('#241a00', '#d4af37') >= 4.5, 'dark gold button contrast AA');
   assert.ok(ratio('#554300', '#e0bd55') >= 4.5 && ratio('#241a00', '#e0bd55') >= 4.5, 'hover gold contrast AA');
 });
+
+test('login card header follows Stitch v2 (28rem card with soft border, 24px/32px headline-md title, header mb space-8)', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.login-card\s*\{[^}]*inline-size:\s*min\(28rem,\s*100%\);[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-border\);/s);
+  assert.match(utilities, /\.login-card\s+\.jip-page-header\s*\{[^}]*margin-block-end:\s*var\(--space-8\);/s);
+  assert.match(utilities, /\.login-card\s+\.jip-page-header__title\s*\{[^}]*font-size:\s*var\(--font-size-2xl\);[^}]*line-height:\s*var\(--line-height-heading-md\);[^}]*letter-spacing:\s*var\(--letter-spacing-tight\);[^}]*margin-block-end:\s*var\(--space-2\);/s);
+  const tokens = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  assert.match(tokens, /--line-height-heading-md:\s*2rem;/);
+  assert.match(tokens, /--letter-spacing-tight:\s*-0\.01em;/);
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  assert.equal(json.typography.lineHeight.headingMd, '2rem');
+  assert.equal(json.typography.letterSpacing.tight, '-0.01em');
+  const index = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  assert.match(index, /headingMd:\s*'2rem'/);
+  assert.match(index, /tight:\s*'-0\.01em'/);
+  // گیت: آستانهٔ ۲۴px فقط برای صفحهٔ ورود (مرجع Stitch) و بقیهٔ صفحات دسکتاپ ۲۸px.
+  const gate = readFileSync(new URL('./check-ui.mjs', import.meta.url), 'utf8');
+  assert.match(gate, /const minH1 = viewport\.width <= 480 \? 22 : \(r\.page === 'login' \? 24 : 28\);/);
+});

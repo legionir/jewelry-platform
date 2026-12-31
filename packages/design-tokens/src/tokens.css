@@ -84,6 +84,7 @@
   --line-height-none: 1;
   --line-height-tight: 1.3;
   --line-height-heading: 1.45;
+  --line-height-heading-md: 2rem;    /* 32px — Stitch headline-md (24px/32px) */
   --line-height-body: 1.8;   /* Persian body copy: 1.7–1.9 range */
   --line-height-relaxed: 1.9;
 
@@ -93,6 +94,7 @@
   --font-weight-bold: 700;
 
   --letter-spacing-normal: 0;
+  --letter-spacing-tight: -0.01em;  /* Stitch headline-md */
   --letter-spacing-wide: 0.02em;
 
   /* ----------------------------------------------------------------------

@@ -428,7 +428,9 @@ async function main() {
         const v = res.visual;
         if (v.contrastFailCount > 0) problems.push(`WCAG AA contrast failures (${v.contrastFailCount}): ${v.contrastFails.slice(0, 4).join(' | ')}`);
         if (v.tinyText.length > 0) problems.push(`text below 12px: ${v.tinyText.join(' | ')}`);
-        if (v.h1FontSize < (viewport.width <= 480 ? 22 : 28)) problems.push(`h1 font-size too small: ${v.h1FontSize}px`);
+        // مرجع Stitch کارت ورود، تیتر را headline-md (۲۴px) می‌گیرد؛ بقیهٔ صفحات دسکتاپ حداقل ۲۸px.
+        const minH1 = viewport.width <= 480 ? 22 : (r.page === 'login' ? 24 : 28);
+        if (v.h1FontSize < minH1) problems.push(`h1 font-size too small: ${v.h1FontSize}px (min ${minH1})`);
         if (v.bodyBg !== EXPECTED_BODY_BG) problems.push(`body background ${v.bodyBg} != token background ${EXPECTED_BODY_BG}`);
         if (v.fontsStatus !== 'loaded') problems.push(`fonts.status=${v.fontsStatus}`);
 

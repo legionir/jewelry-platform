@@ -116,6 +116,7 @@ export const tokens = {
       none: '1',
       tight: '1.3',
       heading: '1.45',
+      headingMd: '2rem',
       body: '1.8',
       relaxed: '1.9',
     },
@@ -127,6 +128,7 @@ export const tokens = {
     },
     letterSpacing: {
       normal: '0',
+      tight: '-0.01em',
       wide: '0.02em',
     },
   },
