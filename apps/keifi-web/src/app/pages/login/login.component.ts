@@ -13,7 +13,7 @@ import { AuthService } from '../../core/auth.service';
       <main class="login-wrap">
       <div class="auth-stack">
         <div class="auth-brand">
-          <span class="avatar-circle avatar-circle--lg" aria-hidden="true">ج</span>
+          <span class="avatar-circle avatar-circle--lg" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" focusable="false"><path d="M12 1.5 21.5 9 12 22.5 2.5 9 12 1.5Z"/></svg></span>
           <span class="auth-brand__name">جواهریار | اتحادیه</span>
           <span class="muted">پنل اتحادیهٔ کیفی</span>
         </div>

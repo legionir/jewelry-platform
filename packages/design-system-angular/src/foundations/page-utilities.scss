@@ -169,6 +169,8 @@ body.jip-app .login-card .jip-input-error-text {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular, 400);
 }
+/* مرجع ورود v2: پیام خطای فیلد `mt-1.5` (۶px) دارد نه space-1 (۴px). */
+body.jip-app .login-card .jip-input-error-text { margin-block-start: var(--space-1-5); }
 body.jip-app .login-card form .jip-button {
   inline-size: 100%;
   min-block-size: var(--touch-target-min);
@@ -228,7 +230,11 @@ body.jip-app .auth-brand .avatar-circle--lg {
   /* مرجع ورود v2: `border-primary-container/40` — حلقهٔ ۴۰٪ رنگ طلایی با ۱px. */
   border: var(--border-width-thin) solid color-mix(in srgb, var(--color-primary-container) 40%, transparent);
   box-shadow: var(--shadow-sm);
+  /* D-82 (اجرای ۱۷:۲۲) — آیکن الماس طلایی `text-primary-container text-[28px]` و `mb-5` (۲۰px) زیر نشان؛ gap برند ۴px است پس margin ۱۶px. */
+  color: var(--color-primary-container);
+  margin-block-end: var(--space-4);
 }
+body.jip-app .auth-brand .avatar-circle--lg svg { display: block; inline-size: 1.75rem; block-size: 1.75rem; }
 @media (min-width: 640px) {
   /* مرجع Stitch نسخهٔ دوم: sm:p-10 (۲.۵rem = space-10). */
   body.jip-app .login-card .jip-card { padding: var(--space-10); }

@@ -264,3 +264,19 @@ test('login card title→subtitle spacing follows Stitch v2 (h1 mb-2 = 8px total
   assert.match(rule[1], /gap:\s*0;/);
   assert.match(utilities, /\.login-card\s+\.jip-page-header__title\s*\{[^}]*margin-block-end:\s*var\(--space-2\);/s);
 });
+
+test('login brand mark uses Stitch v2 gold diamond (28px, primary-container, mb-5 total) and error text mt-1.5', () => {
+  for (const app of ['consumer-web', 'keifi-web', 'manufacturer-web', 'retailer-web', 'wholesaler-web']) {
+    const tpl = readFileSync(new URL(`../apps/${app}/src/app/pages/login/login.component.ts`, import.meta.url), 'utf8');
+    const mark = tpl.match(/<span class="avatar-circle avatar-circle--lg"[^>]*>([\s\S]*?)<\/span>/);
+    assert.ok(mark, `${app}: brand mark span exists`);
+    assert.match(mark[1], /^<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"[^>]*><path d="[^"]+"\/><\/svg>$/);
+  }
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const ring = utilities.match(/\.auth-brand\s+\.avatar-circle--lg\s*\{([^}]*)\}/);
+  assert.ok(ring);
+  assert.match(ring[1], /color:\s*var\(--color-primary-container\);/);
+  assert.match(ring[1], /margin-block-end:\s*var\(--space-4\);/);
+  assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s+svg\s*\{[^}]*inline-size:\s*1\.75rem;[^}]*block-size:\s*1\.75rem;/s);
+  assert.match(utilities, /\.login-card\s+\.jip-input-error-text\s*\{\s*margin-block-start:\s*var\(--space-1-5\);\s*\}/);
+});
