@@ -238,7 +238,7 @@ test('Stitch v2 login buttons: active press scale (reduced-motion safe) and focu
   const reduced = utilities.match(/@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n\}\n/);
   assert.ok(reduced, 'press feedback must sit in a prefers-reduced-motion: no-preference block');
   assert.match(reduced[1], /\.login-card\s+form\s+\.jip-button:active:not\(:disabled\)\s*\{\s*transform:\s*scale\(0\.98\);\s*\}/);
-  assert.match(reduced[1], /transition:[^;]*transform var\(--motion-duration-fast\) var\(--motion-easing-standard\);/s);
+  assert.match(reduced[1], /transition:[^;]*transform var\(--motion-duration-medium\) var\(--motion-easing-standard\);/s);
   assert.match(utilities, /\.login-card\s+form\s+\.jip-button--primary:focus-visible\s*\{\s*box-shadow:\s*0 0 0 var\(--focus-ring-offset\) var\(--color-surface\),\s*0 0 0 calc\(var\(--focus-ring-offset\) \+ var\(--focus-ring-width\)\) var\(--color-primary\);\s*\}/);
   assert.match(utilities, /\.login-card\s+form\s+\.jip-button--ghost:focus-visible,\s*body\.jip-app \.login-card\s+form\s+\.jip-button--secondary:focus-visible\s*\{\s*box-shadow:\s*0 0 0 var\(--focus-ring-width\) color-mix\(in srgb, var\(--color-primary\) 30%, transparent\);\s*\}/);
 });
@@ -385,4 +385,30 @@ test('footer stacks only below 640px (Tailwind sm:flex-row boundary) and is a ro
   assert.ok(mq, 'stacking media query present');
   assert.equal(mq[1], '639.98');
   assert.ok(!/@media \(max-width: 640px\)[^@]*?auth-footer__inner/.test(utilities), 'no off-by-one 640px footer query');
+});
+
+test('login input and button transitions use the 200ms medium duration (v2 duration-200) and hover keeps the button shadow', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const field = utilities.match(/body\.jip-app \.login-card \.jip-card \.jip-input-field\s*\{([^}]*)\}/);
+  assert.match(field[1], /transition-duration:\s*var\(--motion-duration-medium\)/);
+  const btn = utilities.match(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*body\.jip-app \.login-card form \.jip-button\s*\{([^}]*)\}/);
+  assert.ok(btn, 'login button transition block');
+  assert.match(btn[1], /box-shadow\s+var\(--motion-duration-medium\)/);
+  assert.doesNotMatch(btn[1], /motion-duration-fast/);
+  const hover = utilities.match(/\.jip-button--primary:hover:not\(:disabled\),\s*body\.jip-app \.login-card form \.jip-button--primary:active:not\(:disabled\)\s*\{([^}]*)\}/);
+  assert.match(hover[1], /box-shadow:\s*var\(--shadow-sm\)/);
+  assert.doesNotMatch(hover[1], /box-shadow:\s*none/);
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  const ref = readFileSync(new URL('../docs/design/reference/tokens.css', import.meta.url), 'utf8');
+  assert.match(css, /--motion-duration-medium:\s*200ms;/);
+  assert.equal(json.motion.duration.medium, '200ms');
+  assert.match(ts, /medium:\s*'200ms'/);
+  assert.match(ref, /--motion-duration-medium:\s*200ms;/);
+  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reduced.slice(0, 400), /--motion-duration-medium:\s*0ms;/);
+  // ترتیب مقیاس: fast < medium < normal
+  const ms = (n) => Number(css.match(new RegExp(`--motion-duration-${n}:\\s*(\\d+)ms`))[1]);
+  assert.ok(ms('fast') < ms('medium') && ms('medium') < ms('normal'));
 });

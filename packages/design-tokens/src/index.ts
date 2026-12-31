@@ -192,6 +192,7 @@ export const tokens = {
     duration: {
       instant: '0ms',
       fast: '150ms',
+      medium: '200ms',
       normal: '250ms',
       slow: '400ms',
     },

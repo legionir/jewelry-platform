@@ -164,6 +164,7 @@
    * -------------------------------------------------------------------- */
   --motion-duration-instant: 0ms;
   --motion-duration-fast: 150ms;
+  --motion-duration-medium: 200ms; /* D-82 (۱۹:۱۸): مرجع Stitch v2 برای ورود `duration-200` دارد و بین fast (۱۵۰) و normal (۲۵۰) جا می‌شود. */
   --motion-duration-normal: 250ms;
   --motion-duration-slow: 400ms;
   --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -319,6 +320,7 @@
   :root {
     --motion-duration-instant: 0ms;
     --motion-duration-fast: 0ms;
+    --motion-duration-medium: 0ms;
     --motion-duration-normal: 0ms;
     --motion-duration-slow: 0ms;
   }
