@@ -93,7 +93,8 @@
 }
 
 /* وضعیت loading (مرجع Stitch ورود v2: اسپینر `animate-spin text-[18px]` کنار متن وضعیت). */
-.jip-button[aria-busy='true'] { cursor: progress; }
+.jip-button[aria-busy='true'] { cursor: progress; } /* منتظر می‌مانیم تا پاسخ برسد؛ cursor پیشرفت (انحراف آگاهانه از cursor-not-allowed مرجع v2). */
+.jip-button[aria-busy='true']:disabled { opacity: 0.8; } /* D-82 (۲۰:۴۱) — مرجع v2 هنگام ارسال opacity-80 دارد؛ disabled عادی ۰٫۶ می‌ماند. */
 .jip-button[aria-busy='true']::after {
   content: '';
   inline-size: calc(var(--space-4) + var(--space-0-5));

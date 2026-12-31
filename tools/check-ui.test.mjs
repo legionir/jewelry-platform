@@ -515,3 +515,14 @@ test('Stitch v2 auth footer dark theme: role tokens auth-footer-bg/border/fg swi
     assert.match(blk[1], /color:\s*var\(--color-auth-footer-fg\);/);
   }
 });
+
+test('Stitch v2 busy button dims to opacity 0.8 (v2 opacity-80 while submitting) instead of the plain disabled 0.6; ordinary disabled buttons stay 0.6', () => {
+  const scss = readFileSync(new URL('../packages/design-system-angular/src/primitives/button/button.component.scss', import.meta.url), 'utf8');
+  const plain = scss.match(/&:disabled,\s*&\.disabled\s*\{([^}]*)\}/);
+  assert.match(plain[1], /opacity:\s*0\.6;/);
+  const busyDisabled = scss.match(/\.jip-button\[aria-busy='true'\]:disabled\s*\{([^}]*)\}/);
+  assert.ok(busyDisabled, 'busy + disabled rule exists');
+  assert.match(busyDisabled[1], /opacity:\s*0\.8;/);
+  // قاعدهٔ busy بعد از disabled عادی می‌آید و اختصاصیت بیشتری دارد (0,3,0 در برابر 0,2,0).
+  assert.ok(scss.indexOf(".jip-button[aria-busy='true']:disabled") > scss.indexOf('&:disabled,'), 'busy rule overrides plain disabled');
+});

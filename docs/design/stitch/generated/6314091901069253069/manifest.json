@@ -358,6 +358,20 @@
       "deviceType": "DESKTOP",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۴۱)",
+      "prompt": "Retailer Orders list, Persian RTL desktop",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۴۱، با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 و prompt کوتاه‌تر)",
+      "prompt": "Orders table",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [
@@ -561,6 +575,10 @@
     {
       "date": "2026-12-31 (اجرای ۲۰:۲۹)",
       "note": "«New Retailer Orders (RTL, Desktop)» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه «Dashboard» (DESKTOP) → پاسخ متنی روشن‌سازی با سه گزینه (sessionId 14095931797694639323)؛ پذیرش «Retailer Dashboard (Persian RTL)» → {\"errorCode\":\"mcp.outcome_unknown\"}. get_project پس از آن: screenInstances هنوز فقط یک مورد (DESIGN.md، id=10070269455474474315)؛ updateTime پروژه 2026-12-31T17:00:14Z. صفحهٔ جدیدی ساخته نشد؛ ۵۰ تلاش، ۲ صفحه."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۲۰:۴۱)",
+      "note": "«Retailer Orders list, Persian RTL desktop» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه‌تر «Orders table» با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 → {\"errorCode\":\"mcp.outcome_unknown\"}. list_screens بلافاصله بعد: هنوز فقط یک مورد (DESIGN.md، id=10070269455474474315). صفحهٔ جدیدی ساخته نشد؛ ۵۲ تلاش، ۲ صفحه."
     }
   ]
 }
