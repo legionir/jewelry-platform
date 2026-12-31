@@ -26,7 +26,8 @@
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-on-surface);
-  line-height: var(--line-height-heading);
+  line-height: var(--line-height-headline-lg); /* D-82 (۲۱:۰۲): DESIGN.md headline-lg ۳۲/۴۰ */
+  letter-spacing: var(--letter-spacing-tighter);
   overflow-wrap: anywhere;
 }
 
@@ -68,5 +69,7 @@
   }
   .jip-page-header__title {
     font-size: var(--font-size-2xl);
+    line-height: var(--line-height-heading-md);
+    letter-spacing: var(--letter-spacing-tight);
   }
 }

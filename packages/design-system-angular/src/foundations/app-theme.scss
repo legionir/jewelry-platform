@@ -47,9 +47,10 @@ body.jip-app h4 {
   letter-spacing: var(--letter-spacing-normal);
   color: var(--color-on-surface);
 }
-body.jip-app h1 { font-size: var(--font-size-3xl); letter-spacing: var(--letter-spacing-tighter); /* DESIGN.md headline-lg: ۳۲px/۴۰px/۷۰۰ با letterSpacing ‎-0.02em */ }
-body.jip-app h2 { font-size: var(--font-size-2xl); }
-body.jip-app h3 { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); color: var(--color-on-surface); }
+/* D-82 (۲۱:۰۲) — line-height تیترها طبق DESIGN.md: headline-lg ۳۲/۴۰، headline-md ۲۴/۳۲، headline-sm ۲۰/۲۸. */
+body.jip-app h1 { font-size: var(--font-size-3xl); line-height: var(--line-height-headline-lg); letter-spacing: var(--letter-spacing-tighter); }
+body.jip-app h2 { font-size: var(--font-size-2xl); line-height: var(--line-height-heading-md); }
+body.jip-app h3 { font-size: var(--font-size-xl); line-height: var(--line-height-headline-sm); font-weight: var(--font-weight-semibold); color: var(--color-on-surface); }
 body.jip-app h4 { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
 body.jip-app p { margin: 0; }
 
@@ -397,7 +398,7 @@ body.jip-app .photos-row { display: flex; flex-wrap: wrap; gap: var(--space-2); 
 @media (max-width: 768px) {
   body.jip-app .page { padding: var(--space-4) var(--space-4) var(--space-10); gap: var(--space-5); }
   /* h1 تا ۶۰۰px روی ۳۲px می‌ماند (هم‌تراز با jip-page-header) و از آن پایین‌تر ۲۴px می‌شود. */
-  body.jip-app h2 { font-size: var(--font-size-xl); }
+  body.jip-app h2 { font-size: var(--font-size-xl); line-height: var(--line-height-headline-sm); /* headline-sm ۲۰/۲۸ */ }
   body.jip-app .card,
   body.jip-app .stat-card { padding: var(--space-4); }
   body.jip-app .page-header { flex-direction: column; align-items: stretch; }
@@ -459,7 +460,7 @@ body.jip-app .photos-row { display: flex; flex-wrap: wrap; gap: var(--space-2); 
     align-items: stretch;
   }
   /* D-79: عنوان اصلی در موبایل ۲۴px (DESIGN.md headline-md) — هم‌تراز با .jip-page-header__title. */
-  body.jip-app h1 { font-size: var(--font-size-2xl); letter-spacing: var(--letter-spacing-tight); /* headline-md ‎-0.01em */ }
+  body.jip-app h1 { font-size: var(--font-size-2xl); line-height: var(--line-height-heading-md); letter-spacing: var(--letter-spacing-tight); /* headline-md ۲۴/۳۲ با ‎-0.01em */ }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -5,383 +5,65 @@
   "createdByStitch": "assets/1584178d8f4249c994a0a738a06d45c9 (Jewelry Platform Design System, Vazirmatn, #d4af37 fidelity, LIGHT)",
   "generatedAt": "2026-12-31",
   "tool": "generate_screen_from_text (Stitch MCP, project 6314091901069253069)",
-  "attempts": [
-    {
-      "prompt": "Wholesaler dashboard, Persian RTL, jewelry, warm gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": "assets/887ead6b68cc454198336255f2086fd2",
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "prompt": "Login screen, Persian RTL, gold.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "screen d5b73de86d894c24a6e76230428482e6 created (Stitch returned deviceType DESKTOP, 2560x2048)"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۰۰)",
-      "prompt": "Seller dashboard, Persian RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۰۰)",
-      "prompt": "Dashboard, Persian RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۳۰)",
-      "prompt": "Dashboard screen, Persian RTL, gold.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۳۰)",
-      "prompt": "Seller dashboard, Persian RTL, gold.",
-      "deviceType": "MOBILE",
-      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۳۰)",
-      "prompt": "Dashboard, RTL, gold.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۴۵)",
-      "prompt": "Products list, Persian RTL, gold.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۴۵)",
-      "prompt": "Products list, Persian RTL, gold.",
-      "deviceType": "MOBILE",
-      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۰۰)",
-      "prompt": "Products list screen, Persian RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۰۰)",
-      "prompt": "Login screen, Persian RTL, gold.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۲۱)",
-      "prompt": "Login screen, Persian RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "screen 86d27b7cdbe84292851e991520f88cf0 created (DESKTOP 2560x2048, designSystem assets/1584178d8f4249c994a0a738a06d45c9)"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۳۰)",
-      "prompt": "Dashboard screen, Persian RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۳۰)",
-      "prompt": "Orders table, Persian RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۴۵)",
-      "prompt": "Login screen, Persian RTL, gold.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۴۵)",
-      "prompt": "Dashboard, RTL.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۱۵)",
-      "prompt": "Dashboard, Persian RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۱۵)",
-      "prompt": "Table, RTL.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۳۰)",
-      "prompt": "Orders list, RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "modelId": "GEMINI_3_5_FLASH_LITE",
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۳۰)",
-      "prompt": "Orders, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۵۲)",
-      "prompt": "Orders list, RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۵۲)",
-      "prompt": "Dashboard, RTL.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۰۸)",
-      "prompt": "Orders list, RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۰۸)",
-      "prompt": "Dashboard, RTL.",
-      "deviceType": "MOBILE",
-      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۲۲)",
-      "prompt": "Orders list, RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۲۲)",
-      "prompt": "Login, RTL.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۳۷)",
-      "prompt": "Orders list, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۵۱)",
-      "prompt": "Orders list, RTL, gold.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۰۴)",
-      "prompt": "Orders list, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۰۴)",
-      "prompt": "Dashboard, RTL.",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۱۹)",
-      "prompt": "Orders list, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۳۵)",
-      "prompt": "Orders list, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.unavailable\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۴۸)",
-      "prompt": "Orders list, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۰۳)",
-      "prompt": "Orders list, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۱۸)",
-      "prompt": "Orders list, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۲۹)",
-      "prompt": "Orders list, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۲۹، جایگزین کوتاه‌تر)",
-      "prompt": "Login",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۴۵)",
-      "prompt": "Orders list, RTL.",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۴۵، جایگزین کوتاه‌تر)",
-      "prompt": "Dashboard",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "پاسخ Stitch: درخواست روشن‌سازی نقش/زبان (بدون تولید صفحه) — «Which role/app is this dashboard for? … Language & layout: Persian (RTL) or English (LTR)?» با پیشنهادهای Retailer/Wholesaler/Platform Admin Dashboard (Persian RTL) و Retailer Dashboard (English LTR)؛ sessionId=6336232097290692824",
-      "sessionId": "6336232097290692824"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۴۵، پذیرش پیشنهاد Stitch)",
-      "prompt": "Retailer Dashboard (Persian RTL)",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱)",
-      "prompt": "Retailer dashboard, mobile, Persian RTL",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱، جایگزین کوتاه‌تر)",
-      "prompt": "Orders",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "پاسخ Stitch: درخواست روشن‌سازی (بدون تولید صفحه) — «Wholesaler Orders List (پنل بنکدار)» یا «Retailer Order Details / Create Order (طلافروش JIP)»؛ sessionId=16500613867852442575",
-      "sessionId": "16500613867852442575"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱، پذیرش پیشنهاد Stitch)",
-      "prompt": "Wholesaler Orders List (پنل بنکدار)",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱، مسیر جایگزین generate_variants روی صفحهٔ ورود v2)",
-      "prompt": "Orders list, RTL (generate_variants از screen 86d27b7cdbe84292851e991520f88cf0، variantCount=1، REFINE، LAYOUT+TEXT_CONTENT)",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۱۷)",
-      "prompt": "Orders",
-      "deviceType": "MOBILE",
-      "designSystem": null,
-      "result": "پاسخ Stitch: درخواست روشن‌سازی (بدون تولید صفحه) — ادعای وجود صفحه‌های Orders در پروژه («لیست سفارش‌ها — طلافروش JIP» و «سفارش‌های دریافتی — پنل بنکدار»)؛ سه پیشنهاد: New Retailer Orders (RTL, Desktop) / New Wholesaler Orders (RTL, Desktop) / New Mobile Orders (RTL)؛ sessionId=7976158241820333963",
-      "sessionId": "7976158241820333963"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۱۷، پذیرش پیشنهاد Stitch)",
-      "prompt": "New Wholesaler Orders (RTL, Desktop)",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۱۷، با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9)",
-      "prompt": "Login",
-      "deviceType": "DESKTOP",
-      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۲۹)",
-      "prompt": "New Retailer Orders (RTL, Desktop)",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۲۹، جایگزین کوتاه‌تر)",
-      "prompt": "Dashboard",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "پاسخ Stitch: درخواست روشن‌سازی (بدون تولید صفحه) — سه داشبورد پیشنهادی: Wholesaler / Retailer (طلافروش JIP) / Manufacturer-Admin؛ sessionId=14095931797694639323",
-      "sessionId": "14095931797694639323"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۲۹، پذیرش پیشنهاد Stitch)",
-      "prompt": "Retailer Dashboard (Persian RTL)",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۴۱)",
-      "prompt": "Retailer Orders list, Persian RTL desktop",
-      "deviceType": "DESKTOP",
-      "designSystem": null,
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۴۱، با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 و prompt کوتاه‌تر)",
-      "prompt": "Orders table",
-      "deviceType": "DESKTOP",
-      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    },
-    {
-      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۵۲)",
-      "prompt": "Retailer Dashboard mobile, Persian RTL",
-      "deviceType": "MOBILE",
-      "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
-      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
-    }
+  "attempts": 
+[
+    {"prompt": "Wholesaler dashboard, Persian RTL, jewelry, warm gold.", "deviceType": "DESKTOP", "designSystem": "assets/887ead6b68cc454198336255f2086fd2", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"prompt": "Login screen, Persian RTL, gold.", "deviceType": "MOBILE", "designSystem": null, "result": "screen d5b73de86d894c24a6e76230428482e6 created (Stitch returned deviceType DESKTOP, 2560x2048)"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۰۰)", "prompt": "Seller dashboard, Persian RTL, gold.", "deviceType": "DESKTOP", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۰۰)", "prompt": "Dashboard, Persian RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۳۰)", "prompt": "Dashboard screen, Persian RTL, gold.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۳۰)", "prompt": "Seller dashboard, Persian RTL, gold.", "deviceType": "MOBILE", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۳۰)", "prompt": "Dashboard, RTL, gold.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۴۵)", "prompt": "Products list, Persian RTL, gold.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۴:۴۵)", "prompt": "Products list, Persian RTL, gold.", "deviceType": "MOBILE", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۰۰)", "prompt": "Products list screen, Persian RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۰۰)", "prompt": "Login screen, Persian RTL, gold.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۲۱)", "prompt": "Login screen, Persian RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "result": "screen 86d27b7cdbe84292851e991520f88cf0 created (DESKTOP 2560x2048, designSystem assets/1584178d8f4249c994a0a738a06d45c9)"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۳۰)", "prompt": "Dashboard screen, Persian RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۳۰)", "prompt": "Orders table, Persian RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۴۵)", "prompt": "Login screen, Persian RTL, gold.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۴۵)", "prompt": "Dashboard, RTL.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۱۵)", "prompt": "Dashboard, Persian RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۱۵)", "prompt": "Table, RTL.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۳۰)", "prompt": "Orders list, RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "modelId": "GEMINI_3_5_FLASH_LITE", "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۳۰)", "prompt": "Orders, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۵۲)", "prompt": "Orders list, RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۵۲)", "prompt": "Dashboard, RTL.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۰۸)", "prompt": "Orders list, RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۰۸)", "prompt": "Dashboard, RTL.", "deviceType": "MOBILE", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۲۲)", "prompt": "Orders list, RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۲۲)", "prompt": "Login, RTL.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۳۷)", "prompt": "Orders list, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۵۱)", "prompt": "Orders list, RTL, gold.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۰۴)", "prompt": "Orders list, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۰۴)", "prompt": "Dashboard, RTL.", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۱۹)", "prompt": "Orders list, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۳۵)", "prompt": "Orders list, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.unavailable\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۴۸)", "prompt": "Orders list, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۰۳)", "prompt": "Orders list, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۱۸)", "prompt": "Orders list, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۲۹)", "prompt": "Orders list, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۲۹، جایگزین کوتاه‌تر)", "prompt": "Login", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۴۵)", "prompt": "Orders list, RTL.", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۴۵، جایگزین کوتاه‌تر)", "prompt": "Dashboard", "deviceType": "MOBILE", "designSystem": null, "result": "پاسخ Stitch: درخواست روشن‌سازی نقش/زبان (بدون تولید صفحه) — «Which role/app is this dashboard for? … Language & layout: Persian (RTL) or English (LTR)?» با پیشنهادهای Retailer/Wholesaler/Platform Admin Dashboard (Persian RTL) و Retailer Dashboard (English LTR)؛ sessionId=6336232097290692824", "sessionId": "6336232097290692824"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۴۵، پذیرش پیشنهاد Stitch)", "prompt": "Retailer Dashboard (Persian RTL)", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱)", "prompt": "Retailer dashboard, mobile, Persian RTL", "deviceType": "MOBILE", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱، جایگزین کوتاه‌تر)", "prompt": "Orders", "deviceType": "MOBILE", "designSystem": null, "result": "پاسخ Stitch: درخواست روشن‌سازی (بدون تولید صفحه) — «Wholesaler Orders List (پنل بنکدار)» یا «Retailer Order Details / Create Order (طلافروش JIP)»؛ sessionId=16500613867852442575", "sessionId": "16500613867852442575"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱، پذیرش پیشنهاد Stitch)", "prompt": "Wholesaler Orders List (پنل بنکدار)", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱، مسیر جایگزین generate_variants روی صفحهٔ ورود v2)", "prompt": "Orders list, RTL (generate_variants از screen 86d27b7cdbe84292851e991520f88cf0، variantCount=1، REFINE، LAYOUT+TEXT_CONTENT)", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۱۷)", "prompt": "Orders", "deviceType": "MOBILE", "designSystem": null, "result": "پاسخ Stitch: درخواست روشن‌سازی (بدون تولید صفحه) — ادعای وجود صفحه‌های Orders در پروژه («لیست سفارش‌ها — طلافروش JIP» و «سفارش‌های دریافتی — پنل بنکدار»)؛ سه پیشنهاد: New Retailer Orders (RTL, Desktop) / New Wholesaler Orders (RTL, Desktop) / New Mobile Orders (RTL)؛ sessionId=7976158241820333963", "sessionId": "7976158241820333963"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۱۷، پذیرش پیشنهاد Stitch)", "prompt": "New Wholesaler Orders (RTL, Desktop)", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۱۷، با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9)", "prompt": "Login", "deviceType": "DESKTOP", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۲۹)", "prompt": "New Retailer Orders (RTL, Desktop)", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۲۹، جایگزین کوتاه‌تر)", "prompt": "Dashboard", "deviceType": "DESKTOP", "designSystem": null, "result": "پاسخ Stitch: درخواست روشن‌سازی (بدون تولید صفحه) — سه داشبورد پیشنهادی: Wholesaler / Retailer (طلافروش JIP) / Manufacturer-Admin؛ sessionId=14095931797694639323", "sessionId": "14095931797694639323"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۲۹، پذیرش پیشنهاد Stitch)", "prompt": "Retailer Dashboard (Persian RTL)", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۴۱)", "prompt": "Retailer Orders list, Persian RTL desktop", "deviceType": "DESKTOP", "designSystem": null, "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۴۱، با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 و prompt کوتاه‌تر)", "prompt": "Orders table", "deviceType": "DESKTOP", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۵۲)", "prompt": "Retailer Dashboard mobile, Persian RTL", "deviceType": "MOBILE", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۱:۰۲)", "prompt": "Orders list RTL", "deviceType": "DESKTOP", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"}
   ],
-  "screens": [
+  "screens": 
+[
     {
       "slug": "login-desktop",
       "title": "صفحه ورود — تم طلایی (RTL)",
@@ -396,19 +78,23 @@
       "preview": "login-desktop.png",
       "previewNote": "بازتولید محلی از HTML خود Stitch با chromium (۱۴۴۰×۹۰۰)؛ اسکرین‌شات اصلی Stitch از طریق MCP download_file قابل دریافت است.",
       "status": "generated; design aligned in shared DS auth shell + login pages (D-82)",
-      "rules": [
+      "rules": 
+[
         "کارت ورود: عرض حداکثر ۴۴۰px، پس‌زمینه surface، حاشیه border، شعاع radius-xl، سایه shadow-md، padding space-xl (۲rem).",
         "سربرگ کارت وسط‌چین: نشان دایره‌ای ۵۶px با پس‌زمینه primary-soft و حاشیه طلایی primary-container؛ تیتر ۲۴px (headline-md)؛ زیرنویس on-surface-muted.",
         "ورودی‌ها: ارتفاع ۴۴px، عرض کامل، برچسب label-lg بالای فیلد، جهت ltr برای شماره/رمز، متن راهنما muted.",
         "دکمهٔ اصلی: عرض کامل، ارتفاع ۴۴px؛ در پیاده‌سازی DS با variant=primary (primary #735c00 و on-primary سفید) پیاده شد. طلایی #d4af37 مرجع Stitch هنوز به‌عنوان رنگ دکمهٔ اصلی سراسری اعمال نشده است.",
         "پیوند فراموشی رمز و دکمهٔ ثانویهٔ باز کردن با کد یکبار مصرف در جریان OTP محصول معادل ندارند و پیاده نشدند."
       ],
-      "implementation": {
+      "implementation": 
+{
         "date": "2026-12-31",
-        "files": [
+        "files": 
+[
           "packages/design-system-angular/src/foundations/page-utilities.scss"
         ],
-        "implemented": [
+        "implemented": 
+[
           "کارت ورود: padding space-8 (۲rem) روی دسکتاپ و space-6 (۱.۵rem) زیر ۶۰۰px، شعاع radius-xl (۱۲px)، سایه shadow-md، عرض min(440px,100%).",
           "فیلدهای ورودی داخل کارت ورود: min-block-size برابر توکن --touch-target-min (۴۴px)، فونت ۱۶px (font-size-md)، شعاع radius-lg (۸px)، padding افقی space-3.",
           "برچسب فیلدها داخل کارت ورود: فونت ۱۶px (font-size-md) — معادل label-lg مرجع.",
@@ -416,7 +102,8 @@
           "نشان دایره‌ای ۵۶px بالای کارت: حلقهٔ طلایی primary-container + shadow-sm.",
           "دکمهٔ اصلی ورود (variant=primary) طبق مرجع Stitch: پس‌زمینهٔ طلایی primary-container #d4af37 با متن on-primary-container (#554300 روشن، #241a00 تیره) — کنتراست ۴.۵۶ روشن و ۸.۱۷ تیره؛ hover با توکن تازهٔ --color-primary-container-hover #e0bd55 (کنتراست ۵.۲۹/۹.۴۷)."
         ],
-        "notImplemented": [
+        "notImplemented": 
+[
           "پیوند «فراموشی رمز عبور؟» و دکمهٔ «ورود با کد یکبار مصرف»: جریان محصول OTP است و فرم رمز ندارد."
         ]
       }
@@ -439,7 +126,8 @@
       "prompt": "Login screen, Persian RTL, gold.",
       "requestedDeviceType": "DESKTOP",
       "designSystemUsed": "assets/1584178d8f4249c994a0a738a06d45c9 (خودکار توسط Stitch)",
-      "rules": [
+      "rules": 
+[
         "کارت ورود: max-w-md (۴۴۸px) با rounded-xl، border ملایم outline-variant/40، shadow-md، padding p-8 (زیر ۶۴۰px) و sm:p-10 (۲.۵rem).",
         "نشان دایره‌ای ۵۶px: bg-primary-soft، border primary-container/40، shadow-sm، آیکن الماس طلایی primary-container.",
         "فرم: فاصلهٔ عمودی space-y-5 (۱.۲۵rem = space-5).",
@@ -451,12 +139,15 @@
         "دکمهٔ ثانویهٔ OTP: تمام‌عرض، سطح سفید surface-container-lowest، متن on-surface، border outline-variant، hover: bg-primary-soft + border primary-container، آیکن ۲۰px با رنگ primary، label-lg ۱۴px، py-3.",
         "فوتر: bg-surface-container-low با border-t border-border؛ متن body-sm ۱۲px on-surface-variant؛ لینک‌ها label-md ۱۲px با hover:text-primary."
       ],
-      "implementation": {
+      "implementation": 
+{
         "date": "2026-12-31",
-        "files": [
+        "files": 
+[
           "packages/design-system-angular/src/foundations/page-utilities.scss"
         ],
-        "implemented": [
+        "implemented": 
+[
           "`.login-card form` → display:grid; gap: space-5 (۱.۲۵rem) مطابق space-y-5.",
           "`.login-card .jip-input-label` → ۱۴px (font-size-sm)، وزن medium (۵۰۰)، margin-block-end space-2 (۸px) مطابق label-lg/mb-2.",
           "`.login-card .jip-input-field` → ۱۴px (font-size-sm)، padding-block space-3 (۱۲px)، padding-inline space-4 (۱۶px)، پس‌زمینهٔ سفید surface، شعاع radius-lg، حداقل ارتفاع ۴۴px.",
@@ -496,7 +187,8 @@
           "حاشیهٔ فیلد ورود و خط بالای فوتر طبق توکن «border» مرجع v2 (#E0E0E0): توکن معنایی جدید `--color-border-subtle` (روشن #e0e0e0، تیره #463f33) در tokens.css/tokens.json/index.ts و reference/tokens.css؛ فیلد در حالت عادی و hover و خط بالای فوتر از آن استفاده می‌کنند (فوکوس همان primary/20 می‌ماند).",
           "مرز ریسپانسیو فوتر ورود با Tailwind `sm:flex-row` هم‌تراز شد: media query از `max-width: 640px` به `max-width: 639.98px` تغییر کرد تا در خود ۶۴۰px فوتر ردیفی باشد (زیر ۶۴۰ ستونی)."
         ],
-        "notImplemented": [
+        "notImplemented": 
+[
           "جداکنندهٔ «یا» و دکمهٔ «ورود با کد یکبار مصرف (OTP)» در صفحهٔ ورود محصول وجود ندارند: جریان واقعی محصول ورود با شماره موبایل و کد یکبارمصرف بدون رمز است و دکمهٔ ارسال همان مرحلهٔ اول است.",
           "پیوند «فراموشی رمز عبور؟» و فیلد رمز عبور: محصول ورود بدون رمز (OTP) دارد."
         ],
@@ -504,92 +196,32 @@
       }
     }
   ],
-  "designSystems": [
-    {
-      "name": "assets/887ead6b68cc454198336255f2086fd2",
-      "note": "دیزاین‌سیستم ساخته‌شده از DESIGN.md (list_design_systems این اجرا آن را برگرداند)"
-    },
-    {
-      "name": "assets/1584178d8f4249c994a0a738a06d45c9",
-      "note": "Jewelry Platform Design System (ساخته‌شده توسط Stitch همراه صفحهٔ ورود)"
-    }
+  "designSystems": 
+[
+    {"name": "assets/887ead6b68cc454198336255f2086fd2", "note": "دیزاین‌سیستم ساخته‌شده از DESIGN.md (list_design_systems این اجرا آن را برگرداند)"},
+    {"name": "assets/1584178d8f4249c994a0a738a06d45c9", "note": "Jewelry Platform Design System (ساخته‌شده توسط Stitch همراه صفحهٔ ورود)"}
   ],
-  "serviceNotes": [
-    {
-      "date": "2026-12-31 (اجرای ۱۶:۳۰)",
-      "note": "list_screens هم در این اجرا {\"errorCode\":\"mcp.unavailable\"} برگرداند؛ سرویس Stitch موقتاً در دسترس نیست (نه خطای پرامپت). ۲ تلاش این دور با مدل پیش‌فرض و GEMINI_3_5_FLASH_LITE هر دو mcp.unavailable."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۶:۵۲)",
-      "note": "سرویس Stitch همچنان در دسترس نیست: هر دو تلاش generate_screen_from_text (دسکتاپ و موبایل) {\"errorCode\":\"mcp.unavailable\"}. صفحهٔ جدیدی ساخته نشد."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۷:۰۸)",
-      "note": "سرویس Stitch همچنان در دسترس نیست: هر دو تلاش generate_screen_from_text (دسکتاپ و موبایل با DS موجود) {\"errorCode\":\"mcp.unavailable\"}. صفحهٔ جدیدی ساخته نشد؛ ۲۴ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۷:۲۲)",
-      "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای هر دو تلاش generate_screen_from_text (Orders list دسکتاپ، Login موبایل). صفحهٔ جدیدی ساخته نشد؛ ۲۶ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۷:۳۷)",
-      "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای generate_screen_from_text («Orders list, RTL.» دسکتاپ). صفحهٔ جدیدی ساخته نشد؛ ۲۷ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۷:۵۱)",
-      "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای generate_screen_from_text («Orders list, RTL, gold.» دسکتاپ). صفحهٔ جدیدی ساخته نشد؛ ۲۸ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۸:۰۴)",
-      "note": "Stitch برای generate_screen_from_text دو خطای متفاوت داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}} و راه جایگزین «Dashboard, RTL.» (MOBILE) → {{\"errorCode\":\"mcp.unavailable\"}}. هیچ صفحه‌ای ساخته نشد؛ ۳۰ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۸:۱۹)",
-      "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۱ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۸:۳۵)",
-      "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.unavailable\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۲ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۸:۴۸)",
-      "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۳ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۹:۰۳)",
-      "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۴ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۹:۱۸)",
-      "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۵ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۹:۲۹)",
-      "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) و جایگزین کوتاه‌تر «Login» (MOBILE) هر دو → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۶ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۱۹:۴۵)",
-      "note": "Stitch پس از ۳ روز خطا این بار به prompt کوتاه «Dashboard» پاسخ متنی داد (پرسش روشن‌سازی با چهار پیشنهاد، sessionId 6336232097290692824) ولی صفحه‌ای نساخت؛ پذیرش پیشنهاد «Retailer Dashboard (Persian RTL)» → {{\"errorCode\":\"mcp.outcome_unknown\"}}. list_screens فقط DESIGN.md را برمی‌گرداند؛ ۴۰ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۲۰:۰۱)",
-      "note": "«Retailer dashboard, mobile, Persian RTL» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه «Orders» (MOBILE) باز پاسخ متنی روشن‌سازی داد (دو پیشنهاد، sessionId 16500613867852442575)؛ پذیرش «Wholesaler Orders List (پنل بنکدار)» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ مسیر سوم generate_variants (یک variant از ورود v2) هم → {\"errorCode\":\"mcp.outcome_unknown\"}. صفحهٔ جدیدی ساخته نشد؛ ۴۴ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۲۰:۱۷)",
-      "note": "«Orders» (MOBILE) → پاسخ متنی روشن‌سازی؛ این بار Stitch ادعا کرد صفحه‌های Orders در پروژه هست («لیست سفارش‌ها — طلافروش JIP» و «سفارش‌های دریافتی — پنل بنکدار»)؛ sessionId 7976158241820333963. راستی‌آزمایی: list_screens همان یک سند DESIGN.md را داد و get_project در screenInstances فقط یک مورد (id=10070269455474474315، همان DESIGN.md) نشان داد؛ پس چنین صفحه‌هایی در این پروژه نیست و ادعا پذیرفته نشد. پذیرش پیشنهاد «New Wholesaler Orders (RTL, Desktop)» (DESKTOP) → {\"errorCode\":\"mcp.outcome_unknown\"}؛ تلاش با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 و prompt «Login» (DESKTOP) هم → {\"errorCode\":\"mcp.outcome_unknown\"}. صفحهٔ جدیدی ساخته نشد؛ ۴۷ تلاش، ۲ صفحه. updateTime پروژه 2026-12-31T16:48:03Z (۱۹:۴۸ تهران) بدون تغییر ماند."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۲۰:۲۹)",
-      "note": "«New Retailer Orders (RTL, Desktop)» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه «Dashboard» (DESKTOP) → پاسخ متنی روشن‌سازی با سه گزینه (sessionId 14095931797694639323)؛ پذیرش «Retailer Dashboard (Persian RTL)» → {\"errorCode\":\"mcp.outcome_unknown\"}. get_project پس از آن: screenInstances هنوز فقط یک مورد (DESIGN.md، id=10070269455474474315)؛ updateTime پروژه 2026-12-31T17:00:14Z. صفحهٔ جدیدی ساخته نشد؛ ۵۰ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۲۰:۴۱)",
-      "note": "«Retailer Orders list, Persian RTL desktop» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه‌تر «Orders table» با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 → {\"errorCode\":\"mcp.outcome_unknown\"}. list_screens بلافاصله بعد: هنوز فقط یک مورد (DESIGN.md، id=10070269455474474315). صفحهٔ جدیدی ساخته نشد؛ ۵۲ تلاش، ۲ صفحه."
-    },
-    {
-      "date": "2026-12-31 (اجرای ۲۰:۵۲)",
-      "note": "«Retailer Dashboard mobile, Persian RTL» (MOBILE، designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9) → {\"errorCode\":\"mcp.outcome_unknown\"}. get_project بلافاصله بعد: updateTime=2026-12-31T17:21:56.695023Z ولی screenInstances هنوز فقط همان یک مورد DESIGN.md (id=10070269455474474315). ۵۳ تلاش، ۲ صفحه."
-    }
+  "serviceNotes": 
+[
+    {"date": "2026-12-31 (اجرای ۱۶:۳۰)", "note": "list_screens هم در این اجرا {\"errorCode\":\"mcp.unavailable\"} برگرداند؛ سرویس Stitch موقتاً در دسترس نیست (نه خطای پرامپت). ۲ تلاش این دور با مدل پیش‌فرض و GEMINI_3_5_FLASH_LITE هر دو mcp.unavailable."},
+    {"date": "2026-12-31 (اجرای ۱۶:۵۲)", "note": "سرویس Stitch همچنان در دسترس نیست: هر دو تلاش generate_screen_from_text (دسکتاپ و موبایل) {\"errorCode\":\"mcp.unavailable\"}. صفحهٔ جدیدی ساخته نشد."},
+    {"date": "2026-12-31 (اجرای ۱۷:۰۸)", "note": "سرویس Stitch همچنان در دسترس نیست: هر دو تلاش generate_screen_from_text (دسکتاپ و موبایل با DS موجود) {\"errorCode\":\"mcp.unavailable\"}. صفحهٔ جدیدی ساخته نشد؛ ۲۴ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۷:۲۲)", "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای هر دو تلاش generate_screen_from_text (Orders list دسکتاپ، Login موبایل). صفحهٔ جدیدی ساخته نشد؛ ۲۶ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۷:۳۷)", "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای generate_screen_from_text («Orders list, RTL.» دسکتاپ). صفحهٔ جدیدی ساخته نشد؛ ۲۷ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۷:۵۱)", "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای generate_screen_from_text («Orders list, RTL, gold.» دسکتاپ). صفحهٔ جدیدی ساخته نشد؛ ۲۸ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۸:۰۴)", "note": "Stitch برای generate_screen_from_text دو خطای متفاوت داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}} و راه جایگزین «Dashboard, RTL.» (MOBILE) → {{\"errorCode\":\"mcp.unavailable\"}}. هیچ صفحه‌ای ساخته نشد؛ ۳۰ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۸:۱۹)", "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۱ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۸:۳۵)", "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.unavailable\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۲ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۸:۴۸)", "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۳ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۹:۰۳)", "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۴ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۹:۱۸)", "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۵ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۹:۲۹)", "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) و جایگزین کوتاه‌تر «Login» (MOBILE) هر دو → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۶ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۱۹:۴۵)", "note": "Stitch پس از ۳ روز خطا این بار به prompt کوتاه «Dashboard» پاسخ متنی داد (پرسش روشن‌سازی با چهار پیشنهاد، sessionId 6336232097290692824) ولی صفحه‌ای نساخت؛ پذیرش پیشنهاد «Retailer Dashboard (Persian RTL)» → {{\"errorCode\":\"mcp.outcome_unknown\"}}. list_screens فقط DESIGN.md را برمی‌گرداند؛ ۴۰ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۲۰:۰۱)", "note": "«Retailer dashboard, mobile, Persian RTL» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه «Orders» (MOBILE) باز پاسخ متنی روشن‌سازی داد (دو پیشنهاد، sessionId 16500613867852442575)؛ پذیرش «Wholesaler Orders List (پنل بنکدار)» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ مسیر سوم generate_variants (یک variant از ورود v2) هم → {\"errorCode\":\"mcp.outcome_unknown\"}. صفحهٔ جدیدی ساخته نشد؛ ۴۴ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۲۰:۱۷)", "note": "«Orders» (MOBILE) → پاسخ متنی روشن‌سازی؛ این بار Stitch ادعا کرد صفحه‌های Orders در پروژه هست («لیست سفارش‌ها — طلافروش JIP» و «سفارش‌های دریافتی — پنل بنکدار»)؛ sessionId 7976158241820333963. راستی‌آزمایی: list_screens همان یک سند DESIGN.md را داد و get_project در screenInstances فقط یک مورد (id=10070269455474474315، همان DESIGN.md) نشان داد؛ پس چنین صفحه‌هایی در این پروژه نیست و ادعا پذیرفته نشد. پذیرش پیشنهاد «New Wholesaler Orders (RTL, Desktop)» (DESKTOP) → {\"errorCode\":\"mcp.outcome_unknown\"}؛ تلاش با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 و prompt «Login» (DESKTOP) هم → {\"errorCode\":\"mcp.outcome_unknown\"}. صفحهٔ جدیدی ساخته نشد؛ ۴۷ تلاش، ۲ صفحه. updateTime پروژه 2026-12-31T16:48:03Z (۱۹:۴۸ تهران) بدون تغییر ماند."},
+    {"date": "2026-12-31 (اجرای ۲۰:۲۹)", "note": "«New Retailer Orders (RTL, Desktop)» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه «Dashboard» (DESKTOP) → پاسخ متنی روشن‌سازی با سه گزینه (sessionId 14095931797694639323)؛ پذیرش «Retailer Dashboard (Persian RTL)» → {\"errorCode\":\"mcp.outcome_unknown\"}. get_project پس از آن: screenInstances هنوز فقط یک مورد (DESIGN.md، id=10070269455474474315)؛ updateTime پروژه 2026-12-31T17:00:14Z. صفحهٔ جدیدی ساخته نشد؛ ۵۰ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۲۰:۴۱)", "note": "«Retailer Orders list, Persian RTL desktop» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه‌تر «Orders table» با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 → {\"errorCode\":\"mcp.outcome_unknown\"}. list_screens بلافاصله بعد: هنوز فقط یک مورد (DESIGN.md، id=10070269455474474315). صفحهٔ جدیدی ساخته نشد؛ ۵۲ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۲۰:۵۲)", "note": "«Retailer Dashboard mobile, Persian RTL» (MOBILE، designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9) → {\"errorCode\":\"mcp.outcome_unknown\"}. get_project بلافاصله بعد: updateTime=2026-12-31T17:21:56.695023Z ولی screenInstances هنوز فقط همان یک مورد DESIGN.md (id=10070269455474474315). ۵۳ تلاش، ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۲۱:۰۲)", "note": "«Orders list RTL» (DESKTOP، designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9) → {\"errorCode\":\"mcp.outcome_unknown\"}. ۵۴ تلاش، همان ۲ صفحه."}
   ]
 }

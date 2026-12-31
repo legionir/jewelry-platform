@@ -144,7 +144,7 @@ test('Stitch login reference is recorded and all six login pages use the 32/24 p
     assert.ok(!/<h1[^>]*section-title/.test(login), `${app} login must not keep the 20px section-title as its h1`);
   }
   const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
-  const h1Match = theme.match(/body\.jip-app h1 \{ font-size: var\(--font-size-2xl\); letter-spacing: var\(--letter-spacing-tight\);/);
+  const h1Match = theme.match(/body\.jip-app h1 \{ font-size: var\(--font-size-2xl\); line-height: var\(--line-height-heading-md\); letter-spacing: var\(--letter-spacing-tight\);/);
   assert.ok(h1Match, 'mobile h1 rule keeps 24px and headline-md tracking');
   const h1Rule = h1Match.index;
   const media600 = theme.lastIndexOf('@media (max-width: 600px)', h1Rule);
@@ -551,4 +551,30 @@ test('DESIGN.md headline-lg tracking: tighter -0.02em token in all four token fi
   // رفرنس هر دو توکن را دارد؛ در tokens.css فقط یک بار تعریف می‌شوند.
   assert.equal((css.match(/--letter-spacing-tighter:/g) || []).length, 1);
   assert.equal((css.match(/--letter-spacing-tight:/g) || []).length, 1);
+});
+
+test('DESIGN.md heading line-heights: headline-lg 32/40 on h1 and page-header title, headline-md 24/32 on h2 and mobile h1, headline-sm 20/28 on h3 and mobile h2', () => {
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  assert.match(css, /--line-height-headline-lg:\s*2\.5rem;/);
+  assert.match(css, /--line-height-headline-sm:\s*1\.75rem;/);
+  const ref = readFileSync(new URL('../docs/design/reference/tokens.css', import.meta.url), 'utf8');
+  assert.match(ref, /--line-height-headline-lg:\s*2\.5rem;/);
+  assert.match(ref, /--line-height-headline-sm:\s*1\.75rem;/);
+  assert.match(ref, /--line-height-heading-md:\s*2rem;/);
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  assert.equal(json.typography.lineHeight.headlineLg, '2.5rem');
+  assert.equal(json.typography.lineHeight.headlineSm, '1.75rem');
+  assert.equal(json.typography.lineHeight.headingMd, '2rem');
+  const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  assert.match(ts, /headlineLg:\s*'2\.5rem'/);
+  assert.match(ts, /headlineSm:\s*'1\.75rem'/);
+  const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
+  assert.match(theme, /body\.jip-app h1 \{ font-size: var\(--font-size-3xl\); line-height: var\(--line-height-headline-lg\);/);
+  assert.match(theme, /body\.jip-app h2 \{ font-size: var\(--font-size-2xl\); line-height: var\(--line-height-heading-md\);/);
+  assert.match(theme, /body\.jip-app h3 \{ font-size: var\(--font-size-xl\); line-height: var\(--line-height-headline-sm\);/);
+  assert.match(theme, /@media \(max-width: 600px\)[\s\S]*?body\.jip-app h1 \{ font-size: var\(--font-size-2xl\); line-height: var\(--line-height-heading-md\);/);
+  assert.match(theme, /@media \(max-width: 768px\)[\s\S]*?body\.jip-app h2 \{ font-size: var\(--font-size-xl\); line-height: var\(--line-height-headline-sm\);/);
+  const ph = readFileSync(new URL('../packages/design-system-angular/src/navigation/page-header/page-header.component.scss', import.meta.url), 'utf8');
+  assert.match(ph, /\.jip-page-header__title \{[^}]*line-height: var\(--line-height-headline-lg\);/s);
+  assert.match(ph, /\.jip-page-header__title \{\s*font-size: var\(--font-size-2xl\);\s*line-height: var\(--line-height-heading-md\);\s*letter-spacing: var\(--letter-spacing-tight\);/);
 });

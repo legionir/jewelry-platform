@@ -11,7 +11,7 @@ a { color: inherit; text-decoration: none; }
 .nav a:hover { background: var(--color-primary-soft); color: var(--color-primary-strong); }
 .nav a[aria-current="page"] { background: var(--color-primary-soft); color: var(--color-primary-strong); font-weight: var(--font-weight-bold); }
 .page-header { display: grid; gap: var(--space-1); }
-.page-header h1 { margin: 0; font-size: var(--font-size-2xl); line-height: var(--line-height-heading); }
+.page-header h1 { margin: 0; font-size: var(--font-size-2xl); line-height: var(--line-height-heading-md); }
 .page-header p { margin: 0; color: var(--color-on-surface-muted); max-width: 72ch; }
 .grid-kpi { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); display: grid; gap: var(--space-3); box-shadow: var(--shadow-sm); }
