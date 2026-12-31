@@ -452,3 +452,22 @@ test('Stitch v2 secondary (ghost) login button uses py-3, giving 12px block padd
   assert.equal(secondaryHeight, 46);
   assert.ok(secondaryHeight >= 44, 'secondary button still meets the 44px touch target');
 });
+
+test('Stitch v2 loading state: jip-button busy input sets aria-busy, draws an 18px rotating spinner (currentColor ring, 2px) after the status text, and stops spinning under prefers-reduced-motion; six login submits bind busy', () => {
+  const ts = readFileSync(new URL('../packages/design-system-angular/src/primitives/button/button.component.ts', import.meta.url), 'utf8');
+  assert.match(ts, /readonly busy = input\(false\);/);
+  const html = readFileSync(new URL('../packages/design-system-angular/src/primitives/button/button.component.html', import.meta.url), 'utf8');
+  assert.match(html, /\[attr\.aria-busy\]="busy\(\) \? 'true' : null"/);
+  const scss = readFileSync(new URL('../packages/design-system-angular/src/primitives/button/button.component.scss', import.meta.url), 'utf8');
+  const spinRule = scss.slice(scss.indexOf(".jip-button[aria-busy='true']::after {"));
+  assert.match(spinRule, /inline-size:\s*calc\(var\(--space-4\) \+ var\(--space-0-5\)\)/);
+  assert.match(spinRule, /border:\s*var\(--border-width-thick\) solid color-mix\(in srgb, currentColor 30%, transparent\)/);
+  assert.match(spinRule, /border-block-start-color:\s*currentColor/);
+  assert.match(spinRule, /animation:\s*jip-button-spin 1s linear infinite/);
+  assert.match(scss, /@keyframes jip-button-spin \{\s*to \{ transform: rotate\(360deg\); \}\s*\}/);
+  assert.match(scss, /@media \(prefers-reduced-motion: reduce\) \{\s*\.jip-button\[aria-busy='true'\]::after \{ animation: none; \}\s*\}/);
+  for (const app of ['consumer-web', 'keifi-web', 'manufacturer-web', 'platform-admin-web', 'retailer-web', 'wholesaler-web']) {
+    const login = readFileSync(new URL(`../apps/${app}/src/app/pages/login/login.component.ts`, import.meta.url), 'utf8');
+    assert.equal((login.match(/<jip-button variant="primary" type="submit" \[disabled\]="busy\(\)" \[busy\]="busy\(\)">/g) || []).length, 2, `${app}: both submit buttons bind busy`);
+  }
+});

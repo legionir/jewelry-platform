@@ -41,7 +41,7 @@ import { AuthService } from '../../core/auth.service';
                 [errorText]="fieldError()"
                 (valueChange)="phone.set($event); fieldError.set('')"
               ></jip-input>
-              <jip-button variant="primary" type="submit" [disabled]="busy()">
+              <jip-button variant="primary" type="submit" [disabled]="busy()" [busy]="busy()">
                 {{ busy() ? 'در حال ارسال…' : 'دریافت کد تأیید' }}
               </jip-button>
             </form>
@@ -61,7 +61,7 @@ import { AuthService } from '../../core/auth.service';
                 [errorText]="fieldError()"
                 (valueChange)="code.set($event); fieldError.set('')"
               ></jip-input>
-              <jip-button variant="primary" type="submit" [disabled]="busy()">
+              <jip-button variant="primary" type="submit" [disabled]="busy()" [busy]="busy()">
                 {{ busy() ? 'در حال بررسی…' : 'تأیید و ورود' }}
               </jip-button>
               <jip-button variant="ghost" size="sm" (clicked)="backToPhone()">ویرایش شماره</jip-button>

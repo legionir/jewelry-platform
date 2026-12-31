@@ -285,6 +285,35 @@
       "deviceType": "MOBILE",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱)",
+      "prompt": "Retailer dashboard, mobile, Persian RTL",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱، جایگزین کوتاه‌تر)",
+      "prompt": "Orders",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "پاسخ Stitch: درخواست روشن‌سازی (بدون تولید صفحه) — «Wholesaler Orders List (پنل بنکدار)» یا «Retailer Order Details / Create Order (طلافروش JIP)»؛ sessionId=16500613867852442575",
+      "sessionId": "16500613867852442575"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱، پذیرش پیشنهاد Stitch)",
+      "prompt": "Wholesaler Orders List (پنل بنکدار)",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۰۱، مسیر جایگزین generate_variants روی صفحهٔ ورود v2)",
+      "prompt": "Orders list, RTL (generate_variants از screen 86d27b7cdbe84292851e991520f88cf0، variantCount=1، REFINE، LAYOUT+TEXT_CONTENT)",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [
@@ -476,6 +505,10 @@
     {
       "date": "2026-12-31 (اجرای ۱۹:۴۵)",
       "note": "Stitch پس از ۳ روز خطا این بار به prompt کوتاه «Dashboard» پاسخ متنی داد (پرسش روشن‌سازی با چهار پیشنهاد، sessionId 6336232097290692824) ولی صفحه‌ای نساخت؛ پذیرش پیشنهاد «Retailer Dashboard (Persian RTL)» → {{\"errorCode\":\"mcp.outcome_unknown\"}}. list_screens فقط DESIGN.md را برمی‌گرداند؛ ۴۰ تلاش، ۲ صفحه."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۲۰:۰۱)",
+      "note": "«Retailer dashboard, mobile, Persian RTL» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه «Orders» (MOBILE) باز پاسخ متنی روشن‌سازی داد (دو پیشنهاد، sessionId 16500613867852442575)؛ پذیرش «Wholesaler Orders List (پنل بنکدار)» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ مسیر سوم generate_variants (یک variant از ورود v2) هم → {\"errorCode\":\"mcp.outcome_unknown\"}. صفحهٔ جدیدی ساخته نشد؛ ۴۴ تلاش، ۲ صفحه."
     }
   ]
 }

@@ -22,6 +22,8 @@ export class ButtonComponent {
   readonly disabled = input(false);
   /** نوع نوع رندر HTML دکمه؛ برای دکمه‌های ارسال فرم `submit` بدهید. */
   readonly type = input<'button' | 'submit' | 'reset'>('button');
+  /** وضعیت در حال انجام (loading): با aria-busy اعلام و اسپینر کنار متن وضعیت نشان داده می‌شود (مرجع Stitch v2: animate-spin). */
+  readonly busy = input(false);
   /** حالت انتخاب‌شده (toggle) برای دکمه‌های فیلتر/انتخاب؛ با aria-pressed اعلام می‌شود. */
   readonly active = input(false);
   /** برچسب دسترس‌پذیری دکمه‌های صرفاً آیکونی (مثل بندانگشتی تصویر). */

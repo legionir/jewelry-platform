@@ -91,3 +91,22 @@
 @media (max-width: 900px) {
   button.jip-button { min-block-size: var(--touch-target-min); }
 }
+
+/* وضعیت loading (مرجع Stitch ورود v2: اسپینر `animate-spin text-[18px]` کنار متن وضعیت). */
+.jip-button[aria-busy='true'] { cursor: progress; }
+.jip-button[aria-busy='true']::after {
+  content: '';
+  inline-size: calc(var(--space-4) + var(--space-0-5));
+  block-size: calc(var(--space-4) + var(--space-0-5));
+  margin-inline-start: var(--space-2);
+  border: var(--border-width-thick) solid color-mix(in srgb, currentColor 30%, transparent);
+  border-block-start-color: currentColor;
+  border-radius: var(--radius-full);
+  animation: jip-button-spin 1s linear infinite;
+}
+@keyframes jip-button-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jip-button[aria-busy='true']::after { animation: none; }
+}
