@@ -235,6 +235,13 @@
       "deviceType": "DESKTOP",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۹:۰۳)",
+      "prompt": "Orders list, RTL.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [
@@ -349,7 +356,8 @@
           "متن راهنما/خطای فیلد ورود `body-sm` ۱۲/۱۶ (افزودن line-height: var(--line-height-body-sm)).",
           "placeholder فیلد ورود طبق مرجع v2 `placeholder:text-on-surface-muted/60`: رنگ muted با opacity 0.6 (قبل on-surface با opacity 1).",
           "فیلد ورود `tabular-nums` طبق مرجع v2 (font-variant-numeric: tabular-nums).",
-          "حاشیهٔ فیلد ورود و خط بالای فوتر طبق توکن «border» مرجع v2 (#E0E0E0): توکن معنایی جدید `--color-border-subtle` (روشن #e0e0e0، تیره #463f33) در tokens.css/tokens.json/index.ts و reference/tokens.css؛ فیلد در حالت عادی و hover و خط بالای فوتر از آن استفاده می‌کنند (فوکوس همان primary/20 می‌ماند)."
+          "حاشیهٔ فیلد ورود و خط بالای فوتر طبق توکن «border» مرجع v2 (#E0E0E0): توکن معنایی جدید `--color-border-subtle` (روشن #e0e0e0، تیره #463f33) در tokens.css/tokens.json/index.ts و reference/tokens.css؛ فیلد در حالت عادی و hover و خط بالای فوتر از آن استفاده می‌کنند (فوکوس همان primary/20 می‌ماند).",
+          "مرز ریسپانسیو فوتر ورود با Tailwind `sm:flex-row` هم‌تراز شد: media query از `max-width: 640px` به `max-width: 639.98px` تغییر کرد تا در خود ۶۴۰px فوتر ردیفی باشد (زیر ۶۴۰ ستونی)."
         ],
         "notImplemented": [
           "جداکنندهٔ «یا» و دکمهٔ «ورود با کد یکبار مصرف (OTP)» در صفحهٔ ورود محصول وجود ندارند: جریان واقعی محصول ورود با شماره موبایل و کد یکبارمصرف بدون رمز است و دکمهٔ ارسال همان مرحلهٔ اول است.",
@@ -409,6 +417,10 @@
     {
       "date": "2026-12-31 (اجرای ۱۸:۴۸)",
       "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۳ تلاش، ۲ صفحه."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۱۹:۰۳)",
+      "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۴ تلاش، ۲ صفحه."
     }
   ]
 }

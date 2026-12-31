@@ -323,7 +323,7 @@ test('login footer follows Stitch v2 metrics: body-sm/label-md line-height 16px 
   const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
   assert.match(utilities, /\.auth-footer__copy\s*\{[^}]*line-height:\s*var\(--line-height-body-sm\);/s);
   assert.match(utilities, /\.auth-footer__item\s*\{[^}]*line-height:\s*var\(--line-height-label-md\);[^}]*font-weight:\s*var\(--font-weight-medium\);/s);
-  const mobile = utilities.slice(utilities.indexOf('@media (max-width: 640px)', utilities.indexOf('.auth-footer__inner')));
+  const mobile = utilities.slice(utilities.indexOf('@media (max-width: 639.98px)', utilities.indexOf('.auth-footer__inner')));
   assert.match(mobile.slice(0, 400), /gap:\s*var\(--space-4\);/);
   const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
   const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
@@ -375,4 +375,14 @@ test('border-subtle token (#E0E0E0, Stitch v2 border) exists in css/json/ts and 
   assert.match(ref, /--jip-border-subtle:\s*var\(--color-border-subtle\);/);
   // توکن گرم قبلی دست‌نخورده می‌ماند (بقیهٔ صفحات و اپ‌ها وابسته‌اند).
   assert.match(css, /--color-border:\s*#e7dfce;/);
+});
+
+test('footer stacks only below 640px (Tailwind sm:flex-row boundary) and is a row at exactly 640px', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const idx = utilities.indexOf('.auth-footer__inner');
+  const block = utilities.slice(idx, idx + 1200);
+  const mq = block.match(/@media \(max-width: ([0-9.]+)px\)\s*\{[^@]*?auth-footer__inner/);
+  assert.ok(mq, 'stacking media query present');
+  assert.equal(mq[1], '639.98');
+  assert.ok(!/@media \(max-width: 640px\)[^@]*?auth-footer__inner/.test(utilities), 'no off-by-one 640px footer query');
 });
