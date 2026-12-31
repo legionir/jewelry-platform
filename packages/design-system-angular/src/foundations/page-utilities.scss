@@ -152,7 +152,7 @@ body.jip-app .login-card .jip-card .jip-input-field {
   padding-block: var(--space-3); padding-inline: var(--space-4);
   font-size: var(--font-size-sm); line-height: var(--line-height-label-lg);
   background-color: var(--color-surface); border-radius: var(--radius-lg);
-  border-color: var(--color-border-subtle); font-variant-numeric: tabular-nums; transition-duration: var(--motion-duration-medium); /* v2: duration-200 */
+  border-color: var(--color-border-subtle); font-variant-numeric: tabular-nums; transition-duration: var(--motion-duration-medium); direction: ltr; text-align: right; /* v2: duration-200؛ dir="ltr" + text-right — شماره/کد چپ‌به‌راست، کنار لبهٔ راست */
 }
 /* D-82 (۱۸:۳۵) — placeholder مرجع v2: `placeholder:text-on-surface-muted/60` (رنگ muted با شفافیت ۰٫۶). */
 body.jip-app .login-card .jip-card .jip-input-field::placeholder { color: var(--color-on-surface-muted); opacity: 0.6; }

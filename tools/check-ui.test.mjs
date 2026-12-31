@@ -555,19 +555,13 @@ test('DESIGN.md headline-lg tracking: tighter -0.02em token in all four token fi
 
 test('DESIGN.md heading line-heights: headline-lg 32/40 on h1 and page-header title, headline-md 24/32 on h2 and mobile h1, headline-sm 20/28 on h3 and mobile h2', () => {
   const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
-  assert.match(css, /--line-height-headline-lg:\s*2\.5rem;/);
-  assert.match(css, /--line-height-headline-sm:\s*1\.75rem;/);
+  assert.match(css, /--line-height-headline-lg:\s*2\.5rem;/); assert.match(css, /--line-height-headline-sm:\s*1\.75rem;/);
   const ref = readFileSync(new URL('../docs/design/reference/tokens.css', import.meta.url), 'utf8');
-  assert.match(ref, /--line-height-headline-lg:\s*2\.5rem;/);
-  assert.match(ref, /--line-height-headline-sm:\s*1\.75rem;/);
-  assert.match(ref, /--line-height-heading-md:\s*2rem;/);
+  assert.match(ref, /--line-height-headline-lg:\s*2\.5rem;/); assert.match(ref, /--line-height-headline-sm:\s*1\.75rem;/); assert.match(ref, /--line-height-heading-md:\s*2rem;/);
   const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
-  assert.equal(json.typography.lineHeight.headlineLg, '2.5rem');
-  assert.equal(json.typography.lineHeight.headlineSm, '1.75rem');
-  assert.equal(json.typography.lineHeight.headingMd, '2rem');
+  assert.equal(json.typography.lineHeight.headlineLg, '2.5rem'); assert.equal(json.typography.lineHeight.headlineSm, '1.75rem'); assert.equal(json.typography.lineHeight.headingMd, '2rem');
   const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
-  assert.match(ts, /headlineLg:\s*'2\.5rem'/);
-  assert.match(ts, /headlineSm:\s*'1\.75rem'/);
+  assert.match(ts, /headlineLg:\s*'2\.5rem'/); assert.match(ts, /headlineSm:\s*'1\.75rem'/);
   const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
   assert.match(theme, /body\.jip-app h1 \{ font-size: var\(--font-size-3xl\); line-height: var\(--line-height-headline-lg\);/);
   assert.match(theme, /body\.jip-app h2 \{ font-size: var\(--font-size-2xl\); line-height: var\(--line-height-heading-md\);/);
@@ -585,15 +579,21 @@ test('login card surface follows Stitch v2 bg-surface-raised (white in light, el
   const tokens = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
   const darkIdx = tokens.indexOf('\n[data-theme="dark"] {');
   assert.ok(darkIdx > 0, 'dark theme block exists');
-  const light = tokens.slice(0, darkIdx);
-  const dark = tokens.slice(darkIdx);
-  assert.match(light, /--color-surface-raised:\s*#ffffff;/);
-  assert.match(light, /--color-surface:\s*#ffffff;/);
-  const raised = dark.match(/--color-surface-raised:\s*(#[0-9a-f]{6});/);
-  assert.ok(raised, 'dark surface-raised token');
+  const light = tokens.slice(0, darkIdx); const dark = tokens.slice(darkIdx);
+  assert.match(light, /--color-surface-raised:\s*#ffffff;/); assert.match(light, /--color-surface:\s*#ffffff;/);
+  const raised = dark.match(/--color-surface-raised:\s*(#[0-9a-f]{6});/); assert.ok(raised, 'dark surface-raised token');
   assert.notEqual(raised[1], '#1a1814', 'dark raised surface must differ from base surface for elevation');
-  // نسبت روشنایی: raised تیره باید از surface تیره روشن‌تر باشد.
   const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const base = dark.match(/--color-surface:\s*(#[0-9a-f]{6});/)[1];
-  assert.ok(lum(raised[1]) > lum(base), 'dark raised surface is lighter than dark surface');
+  assert.ok(lum(raised[1]) > lum(dark.match(/--color-surface:\s*(#[0-9a-f]{6});/)[1]), 'dark raised surface is lighter than dark surface');
+});
+
+test('login inputs follow Stitch v2 direction: dir=ltr with text-right so phone/OTP read left-to-right but hug the right edge', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.login-card\s+\.jip-card\s+\.jip-input-field\s*\{[^}]*direction:\s*ltr;[^}]*text-align:\s*right;/s);
+  // فیلد نباید با text-align:left یا center بازنویسی شود (لبهٔ راست در RTL).
+  assert.doesNotMatch(utilities, /\.login-card\s+\.jip-card\s+\.jip-input-field[^{]*\{[^}]*text-align:\s*(left|center)/s);
+  for (const app of ['consumer', 'keifi', 'manufacturer', 'platform-admin', 'retailer', 'wholesaler']) {
+    const login = readFileSync(new URL(`../apps/${app}-web/src/app/pages/login/login.component.ts`, import.meta.url), 'utf8');
+    assert.match(login, /<jip-input[\s\S]*?name="phone"/); assert.match(login, /<jip-input[\s\S]*?name="code"/);
+  }
 });

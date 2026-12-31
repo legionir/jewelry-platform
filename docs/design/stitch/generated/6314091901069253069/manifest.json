@@ -61,7 +61,8 @@
     {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۴۱، با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 و prompt کوتاه‌تر)", "prompt": "Orders table", "deviceType": "DESKTOP", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
     {"date": "2026-12-31 (آسیای تهران، اجرای ۲۰:۵۲)", "prompt": "Retailer Dashboard mobile, Persian RTL", "deviceType": "MOBILE", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
     {"date": "2026-12-31 (آسیای تهران، اجرای ۲۱:۰۲)", "prompt": "Orders list RTL", "deviceType": "DESKTOP", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
-    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۱:۱۲)", "prompt": "Orders list mobile, RTL", "deviceType": "MOBILE", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"}
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۱:۱۲)", "prompt": "Orders list mobile, RTL", "deviceType": "MOBILE", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"},
+    {"date": "2026-12-31 (آسیای تهران، اجرای ۲۱:۱۵)", "prompt": "Retailer dashboard desktop RTL", "deviceType": "DESKTOP", "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9", "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"}
   ],
   "screens": 
 [
@@ -224,6 +225,7 @@
     {"date": "2026-12-31 (اجرای ۲۰:۴۱)", "note": "«Retailer Orders list, Persian RTL desktop» → {\"errorCode\":\"mcp.outcome_unknown\"}؛ جایگزین کوتاه‌تر «Orders table» با designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9 → {\"errorCode\":\"mcp.outcome_unknown\"}. list_screens بلافاصله بعد: هنوز فقط یک مورد (DESIGN.md، id=10070269455474474315). صفحهٔ جدیدی ساخته نشد؛ ۵۲ تلاش، ۲ صفحه."},
     {"date": "2026-12-31 (اجرای ۲۰:۵۲)", "note": "«Retailer Dashboard mobile, Persian RTL» (MOBILE، designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9) → {\"errorCode\":\"mcp.outcome_unknown\"}. get_project بلافاصله بعد: updateTime=2026-12-31T17:21:56.695023Z ولی screenInstances هنوز فقط همان یک مورد DESIGN.md (id=10070269455474474315). ۵۳ تلاش، ۲ صفحه."},
     {"date": "2026-12-31 (اجرای ۲۱:۰۲)", "note": "«Orders list RTL» (DESKTOP، designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9) → {\"errorCode\":\"mcp.outcome_unknown\"}. ۵۴ تلاش، همان ۲ صفحه."},
-    {"date": "2026-12-31 (اجرای ۲۱:۱۲)", "note": "«Orders list mobile, RTL» (MOBILE، designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9) → {\"errorCode\":\"mcp.outcome_unknown\"}. ۵۵ تلاش، همان ۲ صفحه."}
+    {"date": "2026-12-31 (اجرای ۲۱:۱۲)", "note": "«Orders list mobile, RTL» (MOBILE، designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9) → {\"errorCode\":\"mcp.outcome_unknown\"}. ۵۵ تلاش، همان ۲ صفحه."},
+    {"date": "2026-12-31 (اجرای ۲۱:۱۵)", "note": "«Retailer dashboard desktop RTL» (DESKTOP، designSystem صریح assets/1584178d8f4249c994a0a738a06d45c9) → {\"errorCode\":\"mcp.outcome_unknown\"}. ۵۶ تلاش، همان ۲ صفحه."}
   ]
 }
