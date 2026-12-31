@@ -217,3 +217,16 @@ test('login shell follows Stitch v2: full-height column, py-12 main, sm:p-10 car
     assert.ok(!/auth-footer__item"[^>]*href/.test(tpl) && !/<a [^>]*auth-footer/.test(tpl), `${app}: no dead footer links`);
   }
 });
+
+test('Stitch v2 form spacing/focus: login card form keeps space-5 (no login-wrap override) and inputs use a 2px/20% focus ring', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const theme = readFileSync(new URL('../packages/design-system-angular/src/foundations/app-theme.scss', import.meta.url), 'utf8');
+  const navbar = readFileSync(new URL('../packages/design-system-angular/src/navigation/navbar/navbar.component.scss', import.meta.url), 'utf8');
+  assert.ok(!/\.login-wrap\s+form\s*\{/.test(utilities), 'login-wrap must not override the card form gap');
+  assert.match(utilities, /\.login-card\s+form\s*\{[^}]*gap:\s*var\(--space-5\);/s);
+  const firstCardForm = utilities.search(/\.login-card\s+form\s*\{/);
+  assert.ok(utilities.slice(firstCardForm).match(/\.login-card\s+form\s*\{/), 'only the card rule styles the login form');
+  assert.match(theme, /input:focus,\s*body\.jip-app select:focus,\s*body\.jip-app textarea:focus\s*\{[^}]*border-color:\s*var\(--color-primary\);[^}]*box-shadow:\s*0 0 0 2px color-mix\(in srgb, var\(--color-primary\) 20%, transparent\);/s);
+  assert.ok(!/0 0 0 3px color-mix\(in srgb, var\(--color-primary\) 18%/.test(theme), 'old 3px/18% ring removed');
+  assert.match(navbar, /\.jip-navbar-search-input:focus\s*\{[^}]*box-shadow:\s*0 0 0 2px color-mix\(in srgb, var\(--color-primary\) 20%, transparent\);/s);
+});

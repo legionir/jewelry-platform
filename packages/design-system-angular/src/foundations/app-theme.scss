@@ -207,12 +207,13 @@ body.jip-app textarea::placeholder { color: var(--color-muted); }
 body.jip-app input:hover,
 body.jip-app select:hover,
 body.jip-app textarea:hover { border-color: var(--color-primary); }
+/* D-82 — مرجع Stitch (ورود v2 86d27b7c): حالت فوکوس فیلد `focus:border-primary focus:ring-2 focus:ring-primary/20` → حلقهٔ ۲px با ۲۰٪ رنگ اصلی. */
 body.jip-app input:focus,
 body.jip-app select:focus,
 body.jip-app textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent);
 }
 body.jip-app input:disabled,
 body.jip-app select:disabled,

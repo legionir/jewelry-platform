@@ -115,6 +115,20 @@
       "deviceType": "MOBILE",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۱۵)",
+      "prompt": "Dashboard, Persian RTL, gold.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۶:۱۵)",
+      "prompt": "Table, RTL.",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [
@@ -208,14 +222,16 @@
           "پوستهٔ صفحهٔ ورود `.login-shell` (ستون flex با min-block-size 100dvh) و `main.login-wrap` با padding-block space-12 و padding-inline space-4 (px-4 py-12 مرجع).",
           "`.login-card` در ≥۶۴۰px padding space-10 (sm:p-10 مرجع) و در ≤۶۰۰px space-6.",
           "فوتر کمینهٔ `.auth-footer` (سطح surface-sunken، خط بالایی border، محتوای ۸۰rem با padding space-4/space-6، دو سر در دسکتاپ و عمودی/وسط‌چین زیر ۶۴۰px) در هر شش صفحهٔ ورود؛ کپی‌رایت © ۱۴۰۵ و برچسب‌های قوانین/حریم خصوصی/پشتیبانی به‌صورت متن ثابت چون صفحهٔ مقصدی در محصول نیست.",
-          "تست سیزدهم `tools/check-ui.test.mjs` برای پوسته/فوتر ورود در هر شش اپ."
+          "تست سیزدهم `tools/check-ui.test.mjs` برای پوسته/فوتر ورود در هر شش اپ.",
+          "رفع بازنویسی فاصلهٔ فرم: قانون قدیمی `.login-wrap form { gap: space-3 }` حذف شد تا `gap: space-5` کارت (همان `space-y-5` مرجع) واقعاً اعمال شود؛ اندازه‌گیری محاسبه‌شده در Chromium: row-gap = ۲۰px.",
+          "حالت فوکوس فیلد در DS سراسری طبق مرجع (`ring-2 ring-primary/20`): حلقهٔ ۲px با ۲۰٪ رنگ اصلی به‌جای ۳px/۱۸٪ در `app-theme.scss` (ورودی‌ها/select/textarea) و `navbar.component.scss` (جستجوی نوار بالا)."
         ],
         "notImplemented": [
           "جداکنندهٔ «یا» و دکمهٔ «ورود با کد یکبار مصرف (OTP)» در صفحهٔ ورود محصول وجود ندارند: جریان واقعی محصول ورود با شماره موبایل و کد یکبارمصرف بدون رمز است و دکمهٔ ارسال همان مرحلهٔ اول است.",
           "پیوند «فراموشی رمز عبور؟» و فیلد رمز عبور: محصول ورود بدون رمز (OTP) دارد.",
           "padding دسکتاپ sm:p-10 (۲.۵rem): DS روی space-8 (۲rem) ماند چون space-10 توکن ندارد؛ اختلاف ۸px و در محدودهٔ ۴px rhythm نیست (توکن space-10 اضافه نشد)."
         ],
-        "implementedAt": "2026-12-31 (اجرای ۱۵:۳۰ و ۱۵:۴۵)"
+        "implementedAt": "2026-12-31 (اجرای ۱۵:۳۰، ۱۵:۴۵ و ۱۶:۱۵)"
       }
     }
   ],
