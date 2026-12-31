@@ -206,7 +206,7 @@ test('login shell follows Stitch v2: full-height column, py-12 main, sm:p-10 car
   assert.match(utilities, /\.login-shell\s*\{[^}]*min-block-size:\s*100dvh;[^}]*display:\s*flex;[^}]*flex-direction:\s*column;/s);
   assert.match(utilities, /\.login-wrap\s*\{[^}]*padding-block:\s*var\(--space-12\);[^}]*padding-inline:\s*var\(--space-4\);/s);
   assert.match(utilities, /@media \(min-width:\s*640px\)\s*\{[^}]*\.login-card\s+\.jip-card\s*\{\s*padding:\s*var\(--space-10\);/s);
-  assert.match(utilities, /\.auth-footer\s*\{[^}]*background:\s*var\(--color-surface-sunken\);[^}]*border-block-start:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-border\);/s);
+  assert.match(utilities, /\.auth-footer\s*\{[^}]*background:\s*var\(--color-surface-sunken\);[^}]*border-block-start:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-border-subtle\);/s);
   assert.match(utilities, /\.auth-footer__inner\s*\{[^}]*max-inline-size:\s*80rem;[^}]*padding:\s*var\(--space-4\)\s+var\(--space-6\);/s);
   for (const app of ['consumer-web', 'keifi-web', 'manufacturer-web', 'platform-admin-web', 'retailer-web', 'wholesaler-web']) {
     const tpl = readFileSync(new URL(`../apps/${app}/src/app/pages/login/login.component.ts`, import.meta.url), 'utf8');
@@ -342,8 +342,8 @@ test('login card border is outline-variant/40 and the login field keeps border-b
   assert.ok(card, 'login card rule present');
   assert.match(card[1], /border:[^;]*color-mix\(in srgb, var\(--color-border-strong\) 40%, transparent\)/);
   const field = utilities.slice(utilities.indexOf('body.jip-app .login-card .jip-card .jip-input-field {'));
-  assert.match(field.slice(0, 700), /border-color:\s*var\(--color-border\);/);
-  assert.match(utilities, /\.login-card \.jip-card \.jip-input-field:hover:not\(:focus\)\s*\{[^}]*border-color:\s*var\(--color-border\);/);
+  assert.match(field.slice(0, 700), /border-color:\s*var\(--color-border-subtle\);/);
+  assert.match(utilities, /\.login-card \.jip-card \.jip-input-field:hover:not\(:focus\)\s*\{[^}]*border-color:\s*var\(--color-border-subtle\);/);
   assert.match(utilities, /\.login-card \.jip-card \.jip-input-field:focus\s*\{[^}]*border-color:\s*var\(--color-primary\);[^}]*box-shadow:[^;]*var\(--focus-ring-width\)[^;]*var\(--color-primary\) 20%/);
   const helper = utilities.match(/\.login-card \.jip-input-helper-text,\s*[\s\S]{0,200}?jip-input-error-text\s*\{([^}]*)\}/);
   assert.ok(helper, 'login helper/error rule present');
@@ -356,4 +356,23 @@ test('login field uses tabular-nums and the v2 placeholder color (on-surface-mut
   assert.ok(field, 'login field rule present');
   assert.match(field[1], /font-variant-numeric:\s*tabular-nums;/);
   assert.match(utilities, /\.login-card \.jip-card \.jip-input-field::placeholder\s*\{[^}]*color:\s*var\(--color-on-surface-muted\);[^}]*opacity:\s*0\.6;/);
+});
+
+test('border-subtle token (#E0E0E0, Stitch v2 border) exists in css/json/ts and drives the login field and footer hairline', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const field = utilities.match(/body\.jip-app \.login-card \.jip-card \.jip-input-field\s*\{([^}]*)\}/);
+  assert.match(field[1], /border-color:\s*var\(--color-border-subtle\);/);
+  const footer = utilities.match(/body\.jip-app \.auth-footer\s*\{([^}]*)\}/);
+  assert.match(footer[1], /border-block-start:[^;]*var\(--color-border-subtle\);/);
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  const ref = readFileSync(new URL('../docs/design/reference/tokens.css', import.meta.url), 'utf8');
+  assert.match(css, /--color-border-subtle:\s*#e0e0e0;/);
+  assert.equal(json.color.light.borderSubtle, '#e0e0e0');
+  assert.match(ts, /borderSubtle:\s*'#e0e0e0'/);
+  assert.match(ref, /--color-border-subtle:\s*#e0e0e0;/);
+  assert.match(ref, /--jip-border-subtle:\s*var\(--color-border-subtle\);/);
+  // توکن گرم قبلی دست‌نخورده می‌ماند (بقیهٔ صفحات و اپ‌ها وابسته‌اند).
+  assert.match(css, /--color-border:\s*#e7dfce;/);
 });

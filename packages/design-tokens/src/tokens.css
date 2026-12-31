@@ -60,6 +60,8 @@
 
   --color-border: #e7dfce;
   --color-border-strong: #d0c5af;
+  /* D-82 (۱۸:۴۸) — مرجع Stitch نسخهٔ دوم توکن «border» با رنگ #E0E0E0 دارد (خنثی‌تر از border گرم ما)؛ فقط فیلد ورود و خط بالای فوتر ورود. */
+  --color-border-subtle: #e0e0e0;
   --color-muted: #666666;
   --color-overlay: rgb(0 0 0 / 0.45);
   --color-overlay-subtle: rgb(0 0 0 / 0.06);
@@ -241,6 +243,7 @@
 
   --color-border: #3a352b;
   --color-border-strong: #564f40;
+  --color-border-subtle: #463f33;
   --color-muted: #a89e8a;
   --color-overlay: rgb(6 4 1 / 0.65);
 
@@ -299,6 +302,7 @@
 
       --color-border: #3a352b;
       --color-border-strong: #564f40;
+      --color-border-subtle: #463f33;
       --color-muted: #a89e8a;
       --color-overlay: rgb(6 4 1 / 0.65);
 

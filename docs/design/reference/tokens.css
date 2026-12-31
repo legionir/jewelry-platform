@@ -58,6 +58,7 @@
 
   --color-border: #e7dfce;
   --color-border-strong: #d0c5af;
+  --color-border-subtle: #e0e0e0;
   --color-muted: #666666;
   --color-overlay: rgb(0 0 0 / 0.45);
   --color-overlay-subtle: rgb(0 0 0 / 0.06);
@@ -231,6 +232,7 @@
 
   --color-border: #3a352b;
   --color-border-strong: #564f40;
+  --color-border-subtle: #463f33;
   --color-muted: #a89e8a;
   --color-overlay: rgb(6 4 1 / 0.65);
 
@@ -289,6 +291,7 @@
 
       --color-border: #3a352b;
       --color-border-strong: #564f40;
+      --color-border-subtle: #463f33;
       --color-muted: #a89e8a;
       --color-overlay: rgb(6 4 1 / 0.65);
 
@@ -329,6 +332,7 @@
   --jip-surface-muted: var(--color-surface-sunken);
   --jip-border: var(--color-border);
   --jip-border-strong: var(--color-border-strong);
+  --jip-border-subtle: var(--color-border-subtle);
   --jip-text: var(--color-on-surface);
   --jip-text-muted: var(--color-on-surface-muted);
   --jip-color-on-surface: var(--color-on-surface);
