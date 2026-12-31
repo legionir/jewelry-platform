@@ -80,6 +80,13 @@
       "deviceType": "MOBILE",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۲۱)",
+      "prompt": "Login screen, Persian RTL, gold.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "screen 86d27b7cdbe84292851e991520f88cf0 created (DESKTOP 2560x2048, designSystem assets/1584178d8f4249c994a0a738a06d45c9)"
     }
   ],
   "screens": [
@@ -119,6 +126,57 @@
         ],
         "notImplemented": [
           "پیوند «فراموشی رمز عبور؟» و دکمهٔ «ورود با کد یکبار مصرف»: جریان محصول OTP است و فرم رمز ندارد."
+        ]
+      }
+    },
+    {
+      "slug": "login-desktop-v2",
+      "title": "صفحه ورود — تم طلایی (RTL) — نسخهٔ دوم",
+      "screen": "projects/6314091901069253069/screens/86d27b7cdbe84292851e991520f88cf0",
+      "screenId": "86d27b7cdbe84292851e991520f88cf0",
+      "deviceType": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "htmlFile": "projects/6314091901069253069/files/ea4bcf9faa814b22a780e62186b98038",
+      "screenshotFile": "projects/6314091901069253069/files/1876f398e26e42c68e032f5846299bf2",
+      "html": "login-desktop-v2.html",
+      "preview": "login-desktop-v2.png",
+      "previewNote": "بازتولید محلی از HTML خود Stitch با chromium (۱۴۴۰×۹۰۰)؛ اسکرین‌شات اصلی Stitch از طریق MCP download_file قابل دریافت است.",
+      "status": "generated; design aligned in shared DS auth shell + login pages (D-82)",
+      "generatedAt": "2026-12-31 (اجرای ۱۵:۲۱)",
+      "prompt": "Login screen, Persian RTL, gold.",
+      "requestedDeviceType": "DESKTOP",
+      "designSystemUsed": "assets/1584178d8f4249c994a0a738a06d45c9 (خودکار توسط Stitch)",
+      "rules": [
+        "کارت ورود: max-w-md (۴۴۸px) با rounded-xl، border ملایم outline-variant/40، shadow-md، padding p-8 (زیر ۶۴۰px) و sm:p-10 (۲.۵rem).",
+        "نشان دایره‌ای ۵۶px: bg-primary-soft، border primary-container/40، shadow-sm، آیکن الماس طلایی primary-container.",
+        "فرم: فاصلهٔ عمودی space-y-5 (۱.۲۵rem = space-5).",
+        "برچسب فیلد: label-lg = ۱۴px / وزن ۵۰۰ / line-height ۲۰px، mb-2 (۸px).",
+        "فیلد ورودی: bg-surface-container-lowest (#fff)، border border-border، rounded-lg، px-4 (۱۶px) و py-3 (۱۲px) → ارتفاع ~۴۴px، متن body-md = ۱۴px، placeholder با کدری ۶۰٪، جهت ltr برای شماره/ایمیل.",
+        "پیام خطای فیلد: body-sm = ۱۲px، وزن ۴۰۰، رنگ danger، فاصلهٔ بالا mt-1.5.",
+        "دکمهٔ اصلی: تمام‌عرض، bg-primary (طلایی #d4af37 با override)، متن on-primary، label-lg = ۱۴px / وزن ۵۰۰، py-3.5 px-6 (ارتفاع ≥۴۴px)، rounded-lg، shadow-sm، آیکن چرخان در حالت ارسال.",
+        "جداکننده «یا»: خط border در دو طرف، متن body-sm ۱۲px روی-surface-muted، فاصلهٔ عمودی my-6.",
+        "دکمهٔ ثانویهٔ OTP: تمام‌عرض، سطح سفید surface-container-lowest، متن on-surface، border outline-variant، hover: bg-primary-soft + border primary-container، آیکن ۲۰px با رنگ primary، label-lg ۱۴px، py-3.",
+        "فوتر: bg-surface-container-low با border-t border-border؛ متن body-sm ۱۲px on-surface-variant؛ لینک‌ها label-md ۱۲px با hover:text-primary."
+      ],
+      "implementation": {
+        "date": "2026-12-31",
+        "files": [
+          "packages/design-system-angular/src/foundations/page-utilities.scss"
+        ],
+        "implemented": [
+          "`.login-card form` → display:grid; gap: space-5 (۱.۲۵rem) مطابق space-y-5.",
+          "`.login-card .jip-input-label` → ۱۴px (font-size-sm)، وزن medium (۵۰۰)، margin-block-end space-2 (۸px) مطابق label-lg/mb-2.",
+          "`.login-card .jip-input-field` → ۱۴px (font-size-sm)، padding-block space-3 (۱۲px)، padding-inline space-4 (۱۶px)، پس‌زمینهٔ سفید surface، شعاع radius-lg، حداقل ارتفاع ۴۴px.",
+          "متن راهنما/خطای فیلد داخل کارت ورود → ۱۲px (font-size-xs) با وزن ۴۰۰ مطابق body-sm.",
+          "`.login-card form .jip-button` → ۱۴px (font-size-sm)، وزن medium (۵۰۰)، padding افقی space-6 (۲۴px)، حداقل ارتفاع ۴۴px مطابق label-lg/py-3.5 px-6.",
+          "دکمهٔ ثانویه (variant=ghost یا secondary) داخل کارت ورود → سطح سفید surface، حاشیهٔ border-strong (#d0c5af = outline-variant مرجع)، متن on-surface، هاور: پس‌زمینهٔ primary-soft و حاشیهٔ primary-container (طلایی).",
+          "نشان دایره‌ای ۵۶px با حلقهٔ طلایی primary-container و shadow-sm (از دور قبل)."
+        ],
+        "notImplemented": [
+          "جداکنندهٔ «یا» و دکمهٔ «ورود با کد یکبار مصرف (OTP)» در صفحهٔ ورود محصول وجود ندارند: جریان واقعی محصول ورود با شماره موبایل و کد یکبارمصرف بدون رمز است و دکمهٔ ارسال همان مرحلهٔ اول است.",
+          "پیوند «فراموشی رمز عبور؟» و فیلد رمز عبور: محصول ورود بدون رمز (OTP) دارد.",
+          "padding دسکتاپ sm:p-10 (۲.۵rem): DS روی space-8 (۲rem) ماند چون space-10 توکن ندارد؛ اختلاف ۸px و در محدودهٔ ۴px rhythm نیست (توکن space-10 اضافه نشد)."
         ]
       }
     }

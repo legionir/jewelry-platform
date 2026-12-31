@@ -153,11 +153,18 @@ test('Stitch login reference is recorded and all six login pages use the 32/24 p
 test('login card follows the Stitch reference metrics (card padding, 44px inputs/button, gold ring)', () => {
   const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
   assert.match(utilities, /\.login-card\s*\{[^}]*padding:\s*var\(--space-8\);[^}]*border-radius:\s*var\(--radius-xl\);/s);
-  assert.match(utilities, /\.login-card\s+\.jip-input-field\s*\{[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*font-size:\s*var\(--font-size-md\);[^}]*border-radius:\s*var\(--radius-lg\);/s);
-  assert.match(utilities, /\.login-card\s+\.jip-input-label\s*\{[^}]*font-size:\s*var\(--font-size-md\);/s);
-  assert.match(utilities, /\.login-card\s+form\s+\.jip-button\s*\{[^}]*inline-size:\s*100%;[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*font-weight:\s*var\(--font-weight-semibold\);/s);
+  assert.match(utilities, /\.login-card\s+form\s*\{[^}]*gap:\s*var\(--space-5\);/s);
+  assert.match(utilities, /\.login-card\s+\.jip-input-field\s*\{[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*padding-inline:\s*var\(--space-4\);[^}]*font-size:\s*var\(--font-size-sm\);[^}]*border-radius:\s*var\(--radius-lg\);/s);
+  assert.match(utilities, /\.login-card\s+\.jip-input-label\s*\{[^}]*font-size:\s*var\(--font-size-sm\);[^}]*font-weight:\s*var\(--font-weight-medium\);[^}]*margin-block-end:\s*var\(--space-2\);/s);
+  assert.match(utilities, /\.login-card\s+form\s+\.jip-button\s*\{[^}]*inline-size:\s*100%;[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*font-size:\s*var\(--font-size-sm\);[^}]*font-weight:\s*var\(--font-weight-medium\);/s);
   assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-primary-container\);/s);
   assert.match(utilities, /@media \(max-width: 600px\)\s*\{\s*body\.jip-app\s+\.login-card\s*\{\s*padding:\s*var\(--space-6\);/s);
+});
+
+test('login secondary action in the Stitch reference uses the outline style (white surface, gold hover ring)', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.login-card\s+form\s+\.jip-button--ghost,\s*body\.jip-app\s+\.login-card\s+form\s+\.jip-button--secondary\s*\{[^}]*background-color:\s*var\(--color-surface\);[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-border-strong\);/s);
+  assert.match(utilities, /\.login-card\s+form\s+\.jip-button--ghost:hover:not\(:disabled\)[^{]*\{[^}]*background-color:\s*var\(--color-primary-soft\);[^}]*border-color:\s*var\(--color-primary-container\);/s);
 });
 
 test('login primary button uses the Stitch gold container with AA foreground (light and dark)', () => {

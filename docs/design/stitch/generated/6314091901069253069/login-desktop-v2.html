@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ورود به پنل کاربری | پلتفرم جواهرات</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#d4af37",
+            "on-background": "#1f1b13",
+            "border-strong": "#CCCCCC",
+            "surface-container-low": "#fbf3e5",
+            "warning": "#CA8A04",
+            "inverse-primary": "#e9c349",
+            "tertiary-container": "#97b0ff",
+            "outline": "#7f7663",
+            "primary-fixed": "#ffe088",
+            "error": "#ba1a1a",
+            "surface-sunken": "#F0F0F0",
+            "surface": "#FAFAFA",
+            "secondary-container": "#e2dfde",
+            "on-primary-fixed": "#241a00",
+            "on-tertiary-fixed-variant": "#27438a",
+            "outline-variant": "#d0c5af",
+            "on-tertiary-fixed": "#00174b",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#efe7da",
+            "background": "#fff8f0",
+            "on-primary-fixed-variant": "#574500",
+            "surface-raised": "#FFFFFF",
+            "on-primary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-dim": "#e1d9cc",
+            "on-secondary-fixed-variant": "#474746",
+            "on-surface": "#1f1b13",
+            "primary-fixed-dim": "#e9c349",
+            "on-secondary-fixed": "#1c1b1b",
+            "primary-soft": "#FBF6E8",
+            "surface-container-highest": "#eae1d4",
+            "error-container": "#ffdad6",
+            "secondary": "#5f5e5e",
+            "inverse-on-surface": "#f8f0e2",
+            "success": "#16A34A",
+            "surface-container": "#f5eddf",
+            "on-surface-variant": "#4d4635",
+            "secondary-fixed-dim": "#c8c6c5",
+            "primary-strong": "#B3922E",
+            "tertiary": "#415ba4",
+            "surface-bright": "#fff8f0",
+            "on-primary-container": "#554300",
+            "on-secondary-container": "#636262",
+            "surface-variant": "#eae1d4",
+            "tertiary-fixed-dim": "#b4c5ff",
+            "on-secondary": "#ffffff",
+            "on-error": "#ffffff",
+            "danger": "#DC2626",
+            "info": "#2563EB",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#e5e2e1",
+            "surface-tint": "#735c00",
+            "border": "#E0E0E0",
+            "primary": "#735c00",
+            "inverse-surface": "#343027",
+            "on-tertiary-container": "#254188",
+            "tertiary-fixed": "#dbe1ff",
+            "on-surface-muted": "#666666"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Vazirmatn"],
+            "body-sm": ["Vazirmatn"],
+            "headline-sm": ["Vazirmatn"],
+            "headline-md": ["Vazirmatn"],
+            "headline-lg": ["Vazirmatn"],
+            "label-md": ["Vazirmatn"],
+            "body-lg": ["Vazirmatn"],
+            "label-sm": ["Vazirmatn"],
+            "body-md": ["Vazirmatn"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col justify-between antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Main Centered Login Section -->
+<main class="flex-1 flex items-center justify-center px-4 py-12">
+<div class="w-full max-w-md bg-surface-raised rounded-xl shadow-md border border-outline-variant/40 p-8 sm:p-10">
+<!-- Brand Logo & Header -->
+<div class="flex flex-col items-center text-center mb-8">
+<div class="w-14 h-14 rounded-full bg-primary-soft border border-primary-container/40 flex items-center justify-center mb-5 shadow-sm">
+<span class="material-symbols-outlined text-primary-container text-[28px]" style="font-variation-settings: 'FILL' 1;">diamond</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface mb-2">
+          ورود به پنل کاربری
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          برای دسترسی به پلتفرم، شماره موبایل یا ایمیل خود را وارد کنید
+        </p>
+</div>
+<!-- Login Form -->
+<form class="space-y-5" id="loginForm" novalidate="">
+<!-- Mobile or Email Field -->
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-2" for="identifier">
+            شماره موبایل یا ایمیل
+          </label>
+<div class="relative">
+<input aria-describedby="identifierError" class="w-full rounded-lg border border-border bg-surface-container-lowest px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-muted/60 text-right tabular-nums focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-200" dir="ltr" id="identifier" name="identifier" placeholder="۰۹۱۲۳۴۵۶۷۸۹ یا name@example.com" required="" type="text"/>
+</div>
+<p class="hidden mt-1.5 font-body-sm text-body-sm text-danger" id="identifierError">
+            لطفاً شماره موبایل یا ایمیل معتبر وارد کنید.
+          </p>
+</div>
+<!-- Password Field -->
+<div>
+<div class="flex items-center justify-between mb-2">
+<label class="font-label-lg text-label-lg text-on-surface" for="password">
+              رمز عبور
+            </label>
+<a class="font-label-md text-label-md text-primary hover:text-primary-strong transition-colors duration-200" href="#">
+              فراموشی رمز عبور؟
+            </a>
+</div>
+<div class="relative">
+<input aria-describedby="passwordError" class="w-full rounded-lg border border-border bg-surface-container-lowest pl-11 pr-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all duration-200" id="password" name="password" placeholder="رمز عبور خود را وارد کنید" required="" type="password"/>
+<button aria-label="نمایش یا عدم نمایش رمز عبور" class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-on-surface-variant hover:text-primary transition-colors duration-200 focus:outline-none" id="togglePassword" type="button">
+<span class="material-symbols-outlined text-[20px]" id="toggleIcon">visibility</span>
+</button>
+</div>
+<p class="hidden mt-1.5 font-body-sm text-body-sm text-danger" id="passwordError">
+            لطفاً رمز عبور خود را وارد کنید.
+          </p>
+</div>
+<!-- Primary Submit Button -->
+<button class="w-full bg-primary hover:bg-primary-strong text-on-primary font-label-lg text-label-lg py-3.5 px-6 rounded-lg shadow-sm hover:shadow transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" id="submitBtn" type="submit">
+<span id="submitText">ورود به حساب کاربری</span>
+<span class="hidden material-symbols-outlined text-[18px] animate-spin" id="submitSpinner">progress_activity</span>
+</button>
+</form>
+<!-- Divider -->
+<div class="relative my-6 flex items-center">
+<div class="flex-grow border-t border-border"></div>
+<span class="mx-4 font-body-sm text-body-sm text-on-surface-muted">یا</span>
+<div class="flex-grow border-t border-border"></div>
+</div>
+<!-- Secondary OTP Button -->
+<button class="w-full bg-surface-container-lowest hover:bg-primary-soft text-on-surface border border-outline-variant hover:border-primary-container font-label-lg text-label-lg py-3 px-6 rounded-lg transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-primary/30" id="otpBtn" type="button">
+<span class="material-symbols-outlined text-primary text-[20px]">sms</span>
+<span>ورود با کد یکبار مصرف (OTP)</span>
+</button>
+</div>
+</main>
+<!-- Minimal Footer -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface border-t border-border dark:border-outline-variant w-full">
+<div class="flex flex-col sm:flex-row justify-between items-center gap-4 w-full max-w-7xl mx-auto px-6 py-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">
+        © ۱۴۰۳ پلتفرم جواهرات. تمامی حقوق محفوظ است.
+      </p>
+<nav aria-label="لینک‌های فوتر" class="flex items-center gap-6">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200 active:scale-[0.98]" href="#">قوانین و مقررات</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200 active:scale-[0.98]" href="#">حریم خصوصی</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200 active:scale-[0.98]" href="#">پشتیبانی</a>
+</nav>
+</div>
+</footer>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const togglePassword = document.getElementById('togglePassword');
+      const passwordInput = document.getElementById('password');
+      const toggleIcon = document.getElementById('toggleIcon');
+      const loginForm = document.getElementById('loginForm');
+      const identifierInput = document.getElementById('identifier');
+      const identifierError = document.getElementById('identifierError');
+      const passwordError = document.getElementById('passwordError');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitText = document.getElementById('submitText');
+      const submitSpinner = document.getElementById('submitSpinner');
+
+      togglePassword.addEventListener('click', () => {
+        const isPassword = passwordInput.getAttribute('type') === 'password';
+        passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+        toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+      });
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let isValid = true;
+
+        if (!identifierInput.value.trim()) {
+          identifierInput.setAttribute('aria-invalid', 'true');
+          identifierInput.classList.add('border-danger');
+          identifierError.classList.remove('hidden');
+          isValid = false;
+        } else {
+          identifierInput.removeAttribute('aria-invalid');
+          identifierInput.classList.remove('border-danger');
+          identifierError.classList.add('hidden');
+        }
+
+        if (!passwordInput.value.trim()) {
+          passwordInput.setAttribute('aria-invalid', 'true');
+          passwordInput.classList.add('border-danger');
+          passwordError.classList.remove('hidden');
+          isValid = false;
+        } else {
+          passwordInput.removeAttribute('aria-invalid');
+          passwordInput.classList.remove('border-danger');
+          passwordError.classList.add('hidden');
+        }
+
+        if (isValid) {
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+          submitText.textContent = 'در حال بررسی...';
+          submitSpinner.classList.remove('hidden');
+
+          setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+            submitText.textContent = 'ورود به حساب کاربری';
+            submitSpinner.classList.add('hidden');
+          }, 1200);
+        }
+      });
+    });
+  </script>
+</body></html>
