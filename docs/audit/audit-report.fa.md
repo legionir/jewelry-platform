@@ -592,3 +592,6 @@
 - **اجرای ۱۴:۴۵ (ادامهٔ D-82):** دو تلاش Stitch («Products list, Persian RTL, gold.» موبایل، با و بدون دیزاین‌سیستم) → `{"errorCode":"mcp.outcome_unknown"}`؛ صفحهٔ جدید ساخته نشد (۳.۶ 🟡، ۱ از ۶۰).
 - **پیاده‌سازی متریک‌های مرجع ورود (Stitch) در `page-utilities.scss`:** کارت ورود `padding: space-8` (زیر ۶۰۰px `space-6`) و `radius-xl`؛ فیلدها و برچسب‌ها ۱۶px با حداقل ارتفاع ۴۴px و `radius-lg`؛ دکمهٔ ارسال تمام‌عرض ۴۴px نیمه‌ضخیم؛ حلقهٔ طلایی `primary-container` دور نشان ۵۶px.
 - **شاهد:** تست نهم `check-ui.test.mjs` (۵۱/۵۱ `test:tools`)؛ بیلد شش اپ؛ `check:ui --screenshots` ۱۸۰/۱۸۰ و ۱۲۰ PNG بازتولیدشده؛ lint ۰ خطا؛ CI سبز روی SHA همین کامیت.
+- **اجرای ۱۵:۰۰ (ادامهٔ D-82):** «Products list screen, Persian RTL, gold.» (دسکتاپ) و «Login screen, Persian RTL, gold.» (موبایل) → هر دو `{"errorCode":"mcp.outcome_unknown"}`؛ صفحهٔ جدید ساخته نشد (۳.۶ 🟡، ۱ از ۶۰).
+- **دکمهٔ اصلی ورود طلایی شد (مرجع Stitch):** در `.login-card` پس‌زمینه `primary-container #d4af37` با متن `on-primary-container` (#554300 روشن/‏#241a00 تیره؛ کنتراست ۴.۵۶/۸.۱۷) و hover با توکن تازهٔ `--color-primary-container-hover: #e0bd55` (کنتراست ۵.۲۹/۹.۴۷)؛ `--color-primary` سراسری دست‌نخورده (#735c00).
+- **شاهد:** تست دهم `check-ui.test.mjs` (۵۲/۵۲)؛ بیلد شش اپ؛ `check:ui --screenshots` ۱۸۰/۱۸۰ و ۱۲۰ PNG بازتولیدشده؛ `check:colors` و `check:theme` سبز؛ lint ۰ خطا؛ CI سبز روی SHA همین کامیت.

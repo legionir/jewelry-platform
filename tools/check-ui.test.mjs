@@ -159,3 +159,17 @@ test('login card follows the Stitch reference metrics (card padding, 44px inputs
   assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-primary-container\);/s);
   assert.match(utilities, /@media \(max-width: 600px\)\s*\{\s*body\.jip-app\s+\.login-card\s*\{\s*padding:\s*var\(--space-6\);/s);
 });
+
+test('login primary button uses the Stitch gold container with AA foreground (light and dark)', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.login-card\s+form\s+\.jip-button--primary\s*\{[^}]*background-color:\s*var\(--color-primary-container\);[^}]*color:\s*var\(--color-on-primary-container\);/s);
+  assert.match(utilities, /\.login-card\s+form\s+\.jip-button--primary:hover:not\(:disabled\)[^{]*\{[^}]*background-color:\s*var\(--color-primary-container-hover\);/s);
+  const tokens = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  assert.match(tokens, /--color-primary-container:\s*#d4af37;/);
+  assert.ok((tokens.match(/--color-primary-container-hover:\s*#e0bd55;/g) || []).length >= 2, 'hover token defined for light and dark');
+  const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  assert.ok(ratio('#554300', '#d4af37') >= 4.5, 'light gold button contrast AA');
+  assert.ok(ratio('#241a00', '#d4af37') >= 4.5, 'dark gold button contrast AA');
+  assert.ok(ratio('#554300', '#e0bd55') >= 4.5 && ratio('#241a00', '#e0bd55') >= 4.5, 'hover gold contrast AA');
+});

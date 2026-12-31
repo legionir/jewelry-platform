@@ -26,6 +26,8 @@
   --color-primary-soft: #fbf6e8;
   --color-primary-container: #d4af37;
   --color-on-primary-container: #554300;
+  /* D-82 — حالت hover دکمهٔ طلایی مرجع Stitch (کنتراست ۵.۲۹ با متن on-primary-container). */
+  --color-primary-container-hover: #e0bd55;
 
   --color-secondary: #5f5e5e;
   --color-secondary-strong: #474746;
@@ -199,6 +201,7 @@
   --color-primary-soft: #2c2512;
   --color-primary-container: #d4af37;
   --color-on-primary-container: #241a00;
+  --color-primary-container-hover: #e0bd55;
 
   --color-secondary: #c8c6c5;
   --color-secondary-strong: #e5e2e1;

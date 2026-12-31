@@ -66,6 +66,20 @@
       "deviceType": "MOBILE",
       "designSystem": "assets/1584178d8f4249c994a0a738a06d45c9",
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۰۰)",
+      "prompt": "Products list screen, Persian RTL, gold.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۵:۰۰)",
+      "prompt": "Login screen, Persian RTL, gold.",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
     }
   ],
   "screens": [
@@ -100,10 +114,10 @@
           "فیلدهای ورودی داخل کارت ورود: min-block-size برابر توکن --touch-target-min (۴۴px)، فونت ۱۶px (font-size-md)، شعاع radius-lg (۸px)، padding افقی space-3.",
           "برچسب فیلدها داخل کارت ورود: فونت ۱۶px (font-size-md) — معادل label-lg مرجع.",
           "دکمهٔ ارسال داخل فرم ورود: تمام‌عرض (inline-size:100%)، حداقل ارتفاع ۴۴px، فونت ۱۶px، وزن نیمه‌ضخیم (۶۰۰)، شعاع radius-lg.",
-          "نشان دایره‌ای ۵۶px بالای کارت: حلقهٔ طلایی primary-container + shadow-sm."
+          "نشان دایره‌ای ۵۶px بالای کارت: حلقهٔ طلایی primary-container + shadow-sm.",
+          "دکمهٔ اصلی ورود (variant=primary) طبق مرجع Stitch: پس‌زمینهٔ طلایی primary-container #d4af37 با متن on-primary-container (#554300 روشن، #241a00 تیره) — کنتراست ۴.۵۶ روشن و ۸.۱۷ تیره؛ hover با توکن تازهٔ --color-primary-container-hover #e0bd55 (کنتراست ۵.۲۹/۹.۴۷)."
         ],
         "notImplemented": [
-          "رنگ دکمهٔ اصلی طلایی #d4af37: دکمه با variant=primary (primary #735c00) پیاده شد چون متن روی طلایی روشن کنتراست AA ندارد؛ تغییر سراسری دکمهٔ اصلی نیاز به بازبینی کنتراست و ۱۲۰ اسکرین‌شات دارد.",
           "پیوند «فراموشی رمز عبور؟» و دکمهٔ «ورود با کد یکبار مصرف»: جریان محصول OTP است و فرم رمز ندارد."
         ]
       }

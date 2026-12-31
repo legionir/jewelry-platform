@@ -98,6 +98,17 @@ body.jip-app .login-card form .jip-button {
   font-weight: var(--font-weight-semibold);
   border-radius: var(--radius-lg);
 }
+/* دکمهٔ اصلی ورود طبق مرجع Stitch: پس‌زمینهٔ طلایی primary-container با متن on-primary-container (کنتراست ۴.۵۶ در روشن و ۸.۱۷ در تیره؛ AA). */
+body.jip-app .login-card form .jip-button--primary {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  box-shadow: var(--shadow-sm);
+}
+body.jip-app .login-card form .jip-button--primary:hover:not(:disabled),
+body.jip-app .login-card form .jip-button--primary:active:not(:disabled) {
+  background-color: var(--color-primary-container-hover);
+  box-shadow: none;
+}
 body.jip-app .auth-brand .avatar-circle--lg {
   border: var(--border-width-thin) solid var(--color-primary-container);
   box-shadow: var(--shadow-sm);
