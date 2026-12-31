@@ -142,7 +142,7 @@ body.jip-app .login-card .jip-card {
   padding: var(--space-8);
   border: var(--border-width-thin) solid color-mix(in srgb, var(--color-border-strong) 40%, transparent); /* v2: outline-variant/40 */
   border-radius: var(--radius-xl);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-raised); /* D-82 (۲۱:۱۲): v2 کارت ورود bg-surface-raised — روشن همان سفید، تیره سطح برجسته برای جدایی از پس‌زمینه */
   box-shadow: var(--shadow-md);
 }
 body.jip-app .login-card form { display: grid; gap: var(--space-5); }

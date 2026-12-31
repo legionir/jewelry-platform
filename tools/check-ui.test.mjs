@@ -578,3 +578,22 @@ test('DESIGN.md heading line-heights: headline-lg 32/40 on h1 and page-header ti
   assert.match(ph, /\.jip-page-header__title \{[^}]*line-height: var\(--line-height-headline-lg\);/s);
   assert.match(ph, /\.jip-page-header__title \{\s*font-size: var\(--font-size-2xl\);\s*line-height: var\(--line-height-heading-md\);\s*letter-spacing: var\(--letter-spacing-tight\);/);
 });
+
+test('login card surface follows Stitch v2 bg-surface-raised (white in light, elevated in dark)', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.login-card\s+\.jip-card\s*\{[^}]*background-color:\s*var\(--color-surface-raised\);[^}]*box-shadow:\s*var\(--shadow-md\);/s);
+  const tokens = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  const darkIdx = tokens.indexOf('\n[data-theme="dark"] {');
+  assert.ok(darkIdx > 0, 'dark theme block exists');
+  const light = tokens.slice(0, darkIdx);
+  const dark = tokens.slice(darkIdx);
+  assert.match(light, /--color-surface-raised:\s*#ffffff;/);
+  assert.match(light, /--color-surface:\s*#ffffff;/);
+  const raised = dark.match(/--color-surface-raised:\s*(#[0-9a-f]{6});/);
+  assert.ok(raised, 'dark surface-raised token');
+  assert.notEqual(raised[1], '#1a1814', 'dark raised surface must differ from base surface for elevation');
+  // نسبت روشنایی: raised تیره باید از surface تیره روشن‌تر باشد.
+  const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const base = dark.match(/--color-surface:\s*(#[0-9a-f]{6});/)[1];
+  assert.ok(lum(raised[1]) > lum(base), 'dark raised surface is lighter than dark surface');
+});
