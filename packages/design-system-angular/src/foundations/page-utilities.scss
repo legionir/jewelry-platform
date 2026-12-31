@@ -140,7 +140,7 @@ body.jip-app .login-card .jip-card {
   display: block;
   inline-size: 100%;
   padding: var(--space-8);
-  border: var(--border-width-thin) solid var(--color-border);
+  border: var(--border-width-thin) solid color-mix(in srgb, var(--color-border-strong) 40%, transparent); /* v2: outline-variant/40 */
   border-radius: var(--radius-xl);
   background-color: var(--color-surface);
   box-shadow: var(--shadow-md);
@@ -152,7 +152,12 @@ body.jip-app .login-card .jip-card .jip-input-field {
   padding-block: var(--space-3); padding-inline: var(--space-4);
   font-size: var(--font-size-sm); line-height: var(--line-height-label-lg);
   background-color: var(--color-surface); border-radius: var(--radius-lg);
+  border-color: var(--color-border); /* v2: border-border (reset سراسری border-strong می‌داد) */
 }
+/* v2: ورودی ورود حالت hover ندارد (فقط focus:border-primary)؛ `:not(:focus)` تا حلقهٔ فوکوس طلایی حفظ شود. */
+body.jip-app .login-card .jip-card .jip-input-field:hover:not(:focus) { border-color: var(--color-border); }
+/* D-82 (۱۸:۱۹) — focus مرجع v2: `focus:border-primary focus:ring-2 focus:ring-primary/20`؛ باید از قاعدهٔ بالا (۰٫۴٫۱) قوی‌تر باشد. */
+body.jip-app .login-card .jip-card .jip-input-field:focus { border-color: var(--color-primary); box-shadow: 0 0 0 var(--focus-ring-width) color-mix(in srgb, var(--color-primary) 20%, transparent); }
 body.jip-app .login-card .jip-input-label {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -160,10 +165,7 @@ body.jip-app .login-card .jip-input-label {
   margin-block-end: var(--space-2);
 }
 body.jip-app .login-card .jip-input-helper-text,
-body.jip-app .login-card .jip-input-error-text {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-regular, 400);
-}
+body.jip-app .login-card .jip-input-error-text { font-size: var(--font-size-xs); line-height: var(--line-height-body-sm); font-weight: var(--font-weight-regular, 400); } /* v2: body-sm 12/16 */
 body.jip-app .login-card .jip-input-error-text { margin-block-start: var(--space-1-5); } /* v2: mt-1.5 */
 body.jip-app .login-card form .jip-button {
   inline-size: 100%;

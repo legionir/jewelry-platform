@@ -184,7 +184,7 @@ test('login primary button uses the Stitch gold container with AA foreground (li
 test('login card header follows Stitch v2 (28rem card with soft border, 24px/32px headline-md title, header mb space-8)', () => {
   const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
   assert.match(utilities, /\.login-card\s*\{[^}]*inline-size:\s*min\(28rem,\s*100%\);[^}]*padding:\s*0;[^}]*border:\s*0;/s);
-  assert.match(utilities, /\.login-card\s+\.jip-card\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-border\);[^}]*box-shadow:\s*var\(--shadow-md\);/s);
+  assert.match(utilities, /\.login-card\s+\.jip-card\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+color-mix\(in srgb, var\(--color-border-strong\) 40%, transparent\);[^}]*box-shadow:\s*var\(--shadow-md\);/s);
   assert.match(utilities, /\.login-card\s+\.jip-page-header\s*\{[^}]*margin-block-end:\s*var\(--space-8\);/s);
   assert.match(utilities, /\.login-card\s+\.jip-page-header__title\s*\{[^}]*font-size:\s*var\(--font-size-2xl\);[^}]*line-height:\s*var\(--line-height-heading-md\);[^}]*letter-spacing:\s*var\(--letter-spacing-tight\);[^}]*margin-block-end:\s*var\(--space-2\);/s);
   const tokens = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
@@ -334,4 +334,18 @@ test('login footer follows Stitch v2 metrics: body-sm/label-md line-height 16px 
   assert.equal(json.typography.lineHeight.bodySm, '1rem');
   assert.match(ts, /labelMd:\s*'1rem'/);
   assert.match(ts, /bodySm:\s*'1rem'/);
+});
+
+test('login card border is outline-variant/40 and the login field keeps border-border without hover/focus regressions', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const card = utilities.match(/body\.jip-app \.login-card \.jip-card\s*\{([^}]*)\}/);
+  assert.ok(card, 'login card rule present');
+  assert.match(card[1], /border:[^;]*color-mix\(in srgb, var\(--color-border-strong\) 40%, transparent\)/);
+  const field = utilities.slice(utilities.indexOf('body.jip-app .login-card .jip-card .jip-input-field {'));
+  assert.match(field.slice(0, 700), /border-color:\s*var\(--color-border\);/);
+  assert.match(utilities, /\.login-card \.jip-card \.jip-input-field:hover:not\(:focus\)\s*\{[^}]*border-color:\s*var\(--color-border\);/);
+  assert.match(utilities, /\.login-card \.jip-card \.jip-input-field:focus\s*\{[^}]*border-color:\s*var\(--color-primary\);[^}]*box-shadow:[^;]*var\(--focus-ring-width\)[^;]*var\(--color-primary\) 20%/);
+  const helper = utilities.match(/\.login-card \.jip-input-helper-text,\s*[\s\S]{0,200}?jip-input-error-text\s*\{([^}]*)\}/);
+  assert.ok(helper, 'login helper/error rule present');
+  assert.match(helper[1], /line-height:\s*var\(--line-height-body-sm\);/);
 });
