@@ -152,13 +152,13 @@ test('Stitch login reference is recorded and all six login pages use the 32/24 p
 
 test('login card follows the Stitch reference metrics (card padding, 44px inputs/button, gold ring)', () => {
   const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
-  assert.match(utilities, /\.login-card\s*\{[^}]*padding:\s*var\(--space-8\);[^}]*border-radius:\s*var\(--radius-xl\);/s);
+  assert.match(utilities, /\.login-card\s+\.jip-card\s*\{[^}]*padding:\s*var\(--space-8\);[^}]*border-radius:\s*var\(--radius-xl\);/s);
   assert.match(utilities, /\.login-card\s+form\s*\{[^}]*gap:\s*var\(--space-5\);/s);
   assert.match(utilities, /\.login-card\s+\.jip-input-field\s*\{[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*padding-inline:\s*var\(--space-4\);[^}]*font-size:\s*var\(--font-size-sm\);[^}]*border-radius:\s*var\(--radius-lg\);/s);
   assert.match(utilities, /\.login-card\s+\.jip-input-label\s*\{[^}]*font-size:\s*var\(--font-size-sm\);[^}]*font-weight:\s*var\(--font-weight-medium\);[^}]*margin-block-end:\s*var\(--space-2\);/s);
   assert.match(utilities, /\.login-card\s+form\s+\.jip-button\s*\{[^}]*inline-size:\s*100%;[^}]*min-block-size:\s*var\(--touch-target-min\);[^}]*font-size:\s*var\(--font-size-sm\);[^}]*font-weight:\s*var\(--font-weight-medium\);/s);
   assert.match(utilities, /\.auth-brand\s+\.avatar-circle--lg\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-primary-container\);/s);
-  assert.match(utilities, /@media \(max-width: 600px\)\s*\{\s*body\.jip-app\s+\.login-card\s*\{\s*padding:\s*var\(--space-6\);/s);
+  assert.match(utilities, /@media \(max-width: 600px\)\s*\{\s*body\.jip-app\s+\.login-card\s+\.jip-card\s*\{\s*padding:\s*var\(--space-6\);/s);
 });
 
 test('login secondary action in the Stitch reference uses the outline style (white surface, gold hover ring)', () => {
@@ -183,7 +183,8 @@ test('login primary button uses the Stitch gold container with AA foreground (li
 
 test('login card header follows Stitch v2 (28rem card with soft border, 24px/32px headline-md title, header mb space-8)', () => {
   const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
-  assert.match(utilities, /\.login-card\s*\{[^}]*inline-size:\s*min\(28rem,\s*100%\);[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-border\);/s);
+  assert.match(utilities, /\.login-card\s*\{[^}]*inline-size:\s*min\(28rem,\s*100%\);[^}]*padding:\s*0;[^}]*border:\s*0;/s);
+  assert.match(utilities, /\.login-card\s+\.jip-card\s*\{[^}]*border:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-border\);[^}]*box-shadow:\s*var\(--shadow-md\);/s);
   assert.match(utilities, /\.login-card\s+\.jip-page-header\s*\{[^}]*margin-block-end:\s*var\(--space-8\);/s);
   assert.match(utilities, /\.login-card\s+\.jip-page-header__title\s*\{[^}]*font-size:\s*var\(--font-size-2xl\);[^}]*line-height:\s*var\(--line-height-heading-md\);[^}]*letter-spacing:\s*var\(--letter-spacing-tight\);[^}]*margin-block-end:\s*var\(--space-2\);/s);
   const tokens = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
@@ -198,4 +199,21 @@ test('login card header follows Stitch v2 (28rem card with soft border, 24px/32p
   // گیت: آستانهٔ ۲۴px فقط برای صفحهٔ ورود (مرجع Stitch) و بقیهٔ صفحات دسکتاپ ۲۸px.
   const gate = readFileSync(new URL('./check-ui.mjs', import.meta.url), 'utf8');
   assert.match(gate, /const minH1 = viewport\.width <= 480 \? 22 : \(r\.page === 'login' \? 24 : 28\);/);
+});
+
+test('login shell follows Stitch v2: full-height column, py-12 main, sm:p-10 card, minimal footer in all six apps', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  assert.match(utilities, /\.login-shell\s*\{[^}]*min-block-size:\s*100dvh;[^}]*display:\s*flex;[^}]*flex-direction:\s*column;/s);
+  assert.match(utilities, /\.login-wrap\s*\{[^}]*padding-block:\s*var\(--space-12\);[^}]*padding-inline:\s*var\(--space-4\);/s);
+  assert.match(utilities, /@media \(min-width:\s*640px\)\s*\{[^}]*\.login-card\s+\.jip-card\s*\{\s*padding:\s*var\(--space-10\);/s);
+  assert.match(utilities, /\.auth-footer\s*\{[^}]*background:\s*var\(--color-surface-sunken\);[^}]*border-block-start:\s*var\(--border-width-thin\)\s+solid\s+var\(--color-border\);/s);
+  assert.match(utilities, /\.auth-footer__inner\s*\{[^}]*max-inline-size:\s*80rem;[^}]*padding:\s*var\(--space-4\)\s+var\(--space-6\);/s);
+  for (const app of ['consumer-web', 'keifi-web', 'manufacturer-web', 'platform-admin-web', 'retailer-web', 'wholesaler-web']) {
+    const tpl = readFileSync(new URL(`../apps/${app}/src/app/pages/login/login.component.ts`, import.meta.url), 'utf8');
+    assert.match(tpl, /<div class="login-shell" dir="rtl">\s*<main class="login-wrap">/, `${app}: login shell wraps main`);
+    assert.match(tpl, /<\/main>\s*<footer class="auth-footer">/, `${app}: footer after main`);
+    assert.match(tpl, /© ۱۴۰۵ پلتفرم جواهرات\. تمامی حقوق محفوظ است\./, `${app}: Stitch footer copyright`);
+    for (const label of ['قوانین و مقررات', 'حریم خصوصی', 'پشتیبانی']) assert.ok(tpl.includes(label), `${app}: footer label ${label}`);
+    assert.ok(!/auth-footer__item"[^>]*href/.test(tpl) && !/<a [^>]*auth-footer/.test(tpl), `${app}: no dead footer links`);
+  }
 });

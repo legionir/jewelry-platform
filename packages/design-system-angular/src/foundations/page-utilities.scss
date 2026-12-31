@@ -66,22 +66,88 @@ body.jip-app .back-link {
 }
 
 /* ---------- Auth shell ---------- */
+/* D-82 — مرجع Stitch (ورود، نسخهٔ دوم 86d27b7c): بدنهٔ صفحهٔ ورود ستونی است؛ main با px-4 py-12 (space-4 / space-12) کارت را وسط می‌گیرد و فوتر کمینه پایین صفحه می‌نشیند. */
+body.jip-app .login-shell {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+}
 body.jip-app .login-wrap {
   min-block-size: 100dvh;
   display: grid;
   place-items: center;
-  padding: var(--space-4);
+  padding-block: var(--space-12);
+  padding-inline: var(--space-4);
   background: var(--color-background);
 }
-body.jip-app .login-card { display: block; inline-size: min(28rem, 100%); box-shadow: var(--shadow-md); }
-/* D-82 — مرجع Stitch (ورود، نسخهٔ دوم 86d27b7c): کارت max-w-md (۲۸rem = ۴۴۸px) با حاشیهٔ ملایم border، شعاع xl و padding space-8 (زیر ۶۰۰px space-6)؛
+body.jip-app .login-shell .login-wrap {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+/* فوتر کمینهٔ صفحهٔ ورود (مرجع Stitch نسخهٔ دوم): نوار تمام‌عرض surface-sunken با خط بالایی border؛ محتوای max-w-7xl (۸۰rem) با padding space-4/space-6؛
+   زیر ۶۴۰px عمودی و وسط‌چین. در محصول صفحهٔ قوانین/حریم خصوصی وجود ندارد، پس برچسب‌ها متن ثابت‌اند (پیوند مرده نساختیم). */
+body.jip-app .auth-footer {
+  inline-size: 100%;
+  background: var(--color-surface-sunken);
+  border-block-start: var(--border-width-thin) solid var(--color-border);
+}
+body.jip-app .auth-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-6);
+}
+body.jip-app .auth-footer__copy {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-on-surface-muted);
+}
+body.jip-app .auth-footer__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.jip-app .auth-footer__item {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-on-surface-muted);
+}
+@media (max-width: 640px) {
+  body.jip-app .auth-footer__inner {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-3);
+    text-align: center;
+  }
+}
+/* D-82 — مرجع Stitch (ورود، نسخهٔ دوم 86d27b7c): کارت max-w-md (۲۸rem = 448px) با حاشیهٔ ملایم border، شعاع xl، سایه md و padding space-8 (در ≥۶۴۰px space-10، در ≤۶۰۰px space-6)؛
    فرم با فاصلهٔ space-5؛ برچسب label-lg (۱۴px/۵۰۰، mb=۸px)؛ فیلد body-md (۱۴px، px=۱۶px، py=۱۲px، min-height=۴۴px)؛
-   دکمهٔ ارسال تمام‌عرض ۴۴px با label-lg؛ دکمهٔ ثانویهٔ outline برای اقدام جایگزین (OTP). */
+   دکمهٔ ارسال تمام‌عرض ۴۴px با label-lg؛ دکمهٔ ثانویهٔ outline برای اقدام جایگزین (OTP).
+   مهم: <jip-card class="login-card"> یک میزبان است و ظاهر کارت روی div درونی «.jip-card» می‌نشیند؛ پس میزبان بدون padding/حاشیه/سایه است تا کارت دوگانه (جعبهٔ سفید تودرتو) نداشته باشیم. */
 body.jip-app .login-card {
+  display: block;
   inline-size: min(28rem, 100%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.jip-app .login-card .jip-card {
+  display: block;
+  inline-size: 100%;
   padding: var(--space-8);
   border: var(--border-width-thin) solid var(--color-border);
   border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
   box-shadow: var(--shadow-md);
 }
 body.jip-app .login-card form { display: grid; gap: var(--space-5); }
@@ -140,8 +206,12 @@ body.jip-app .auth-brand .avatar-circle--lg {
   border: var(--border-width-thin) solid var(--color-primary-container);
   box-shadow: var(--shadow-sm);
 }
+@media (min-width: 640px) {
+  /* مرجع Stitch نسخهٔ دوم: sm:p-10 (۲.۵rem = space-10). */
+  body.jip-app .login-card .jip-card { padding: var(--space-10); }
+}
 @media (max-width: 600px) {
-  body.jip-app .login-card { padding: var(--space-6); }
+  body.jip-app .login-card .jip-card { padding: var(--space-6); }
 }
 /* D-80 — مرجع Stitch (صفحهٔ ورود): سربرگ کارت ورود وسط‌چین و بدون خط جداکننده. */
 body.jip-app .login-card .jip-page-header {

@@ -9,7 +9,8 @@ import { AuthService } from '../../core/auth.service';
   standalone: true,
   imports: [AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent],
   template: `
-    <main class="login-wrap" dir="rtl">
+    <div class="login-shell" dir="rtl">
+      <main class="login-wrap">
       <div class="auth-stack">
         <div class="auth-brand">
           <span class="avatar-circle avatar-circle--lg" aria-hidden="true">ج</span>
@@ -66,7 +67,18 @@ import { AuthService } from '../../core/auth.service';
           }
         </jip-card>
       </div>
-    </main>
+      </main>
+    <footer class="auth-footer">
+      <div class="auth-footer__inner">
+        <p class="auth-footer__copy">© ۱۴۰۵ پلتفرم جواهرات. تمامی حقوق محفوظ است.</p>
+        <ul class="auth-footer__list">
+          <li class="auth-footer__item">قوانین و مقررات</li>
+          <li class="auth-footer__item">حریم خصوصی</li>
+          <li class="auth-footer__item">پشتیبانی</li>
+        </ul>
+      </div>
+    </footer>
+    </div>
   `,
 })
 export class LoginComponent {

@@ -9,7 +9,8 @@ import { AuthService } from '../../core/auth.service';
   standalone: true,
   imports: [AlertComponent, ButtonComponent, CardComponent, InputComponent, PageHeaderComponent],
   template: `
-    <main class="login-wrap" dir="rtl">
+    <div class="login-shell" dir="rtl">
+      <main class="login-wrap">
       <jip-card class="login-card" padding="lg">
         <jip-page-header [level]="1" title="ورود به سامانه" subtitle="شماره موبایل خود را وارد کنید تا کد تأیید برایتان ارسال شود."></jip-page-header>
 
@@ -54,7 +55,18 @@ import { AuthService } from '../../core/auth.service';
           </form>
         }
       </jip-card>
-    </main>
+      </main>
+    <footer class="auth-footer">
+      <div class="auth-footer__inner">
+        <p class="auth-footer__copy">© ۱۴۰۵ پلتفرم جواهرات. تمامی حقوق محفوظ است.</p>
+        <ul class="auth-footer__list">
+          <li class="auth-footer__item">قوانین و مقررات</li>
+          <li class="auth-footer__item">حریم خصوصی</li>
+          <li class="auth-footer__item">پشتیبانی</li>
+        </ul>
+      </div>
+    </footer>
+    </div>
   `,
 })
 export class LoginComponent {
