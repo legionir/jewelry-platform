@@ -193,6 +193,13 @@
       "deviceType": "DESKTOP",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.unavailable\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۷:۵۱)",
+      "prompt": "Orders list, RTL, gold.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.unavailable\"}"
     }
   ],
   "screens": [
@@ -298,7 +305,9 @@
           "`mb-5` زیر دایرهٔ نشان: gap برند ۴px + margin-block-end space-4 (۱۶px) = ۲۰px فاصله تا نام برند (اندازه‌گیری: 20px).",
           "پیام خطای فیلد داخل کارت ورود `mt-1.5`: margin-block-start space-1-5 (۶px) به‌جای ۴px (اندازه‌گیری Chromium: 6px).",
           "اصلاح اختصاصی‌پذیری فیلد ورود طبق v2: قاعدهٔ سراسری `body.jip-app input:not([type=checkbox]):not([type=radio])` (۰٫۳٫۳) بر `.login-card .jip-input-field` (۰٫۳٫۱) غالب بود و فیلد ۴۰px با padding عمودی صفر می‌شد؛ سلکتور به `body.jip-app .login-card .jip-card .jip-input-field` (۰٫۴٫۱) تغییر کرد. اندازه‌گیری Chromium: قبل h=40/px pad 0-12-0-12/radius 6px/lh 25.2px → بعد h=46، pad 12/16، radius 8px، lh 20px (px-4 py-3 + body-md 14/20 مرجع).",
-          "توکن `--line-height-label-lg: 1.25rem` (۲۰px) در tokens.css/tokens.json/tokens.ts добавлен؛ برچسب فیلد ۱۴/۲۰ و دکمهٔ ورود ۱۴/۲۰ شد (اندازه‌گیری: label lh 20px، btn lh 20px، btn h 44px)."
+          "توکن `--line-height-label-lg: 1.25rem` (۲۰px) در tokens.css/tokens.json/tokens.ts добавлен؛ برچسب فیلد ۱۴/۲۰ و دکمهٔ ورود ۱۴/۲۰ شد (اندازه‌گیری: label lh 20px، btn lh 20px، btn h 44px).",
+          "دکمهٔ ورود طبق `py-3.5` مرجع v2: توکن `--space-3-5: 0.875rem` (۱۴px) اضافه شد و `padding-block: var(--space-3-5)` + `px-6` → ارتفاع دکمه ۴۴→۴۸px (اندازه‌گیری Chromium: h=48، padding 14/14، lh 20px، fs 14px).",
+          "زیرعنوان کارت ورود طبق `leading-relaxed` مرجع v2: توکن `--line-height-relaxed-sm: 1.625` → line-height زیرعنوان 25.2→22.75px (اندازه‌گیری Chromium: 14px/22.75px)."
         ],
         "notImplemented": [
           "جداکنندهٔ «یا» و دکمهٔ «ورود با کد یکبار مصرف (OTP)» در صفحهٔ ورود محصول وجود ندارند: جریان واقعی محصول ورود با شماره موبایل و کد یکبارمصرف بدون رمز است و دکمهٔ ارسال همان مرحلهٔ اول است.",
@@ -338,6 +347,10 @@
     {
       "date": "2026-12-31 (اجرای ۱۷:۳۷)",
       "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای generate_screen_from_text («Orders list, RTL.» دسکتاپ). صفحهٔ جدیدی ساخته نشد؛ ۲۷ تلاش، ۲ صفحه."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۱۷:۵۱)",
+      "note": "Stitch همچنان {{\"errorCode\":\"mcp.unavailable\"}} برای generate_screen_from_text («Orders list, RTL, gold.» دسکتاپ). صفحهٔ جدیدی ساخته نشد؛ ۲۸ تلاش، ۲ صفحه."
     }
   ]
 }

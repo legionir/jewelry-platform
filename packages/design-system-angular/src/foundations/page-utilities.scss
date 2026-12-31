@@ -169,17 +169,17 @@ body.jip-app .login-card .jip-input-error-text {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular, 400);
 }
-/* مرجع ورود v2: پیام خطای فیلد `mt-1.5` (۶px) دارد نه space-1 (۴px). */
-body.jip-app .login-card .jip-input-error-text { margin-block-start: var(--space-1-5); }
+body.jip-app .login-card .jip-input-error-text { margin-block-start: var(--space-1-5); } /* v2: mt-1.5 */
 body.jip-app .login-card form .jip-button {
   inline-size: 100%;
   min-block-size: var(--touch-target-min);
-  padding-inline: var(--space-6);
-  font-size: var(--font-size-sm);
+  padding-block: var(--space-3-5); padding-inline: var(--space-6);
+  font-size: var(--font-size-sm); line-height: var(--line-height-label-lg);
   font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-label-lg);
   border-radius: var(--radius-lg);
 }
+/* D-82 (۱۷:۵۱) — زیرعنوان کارت ورود طبق `leading-relaxed` مرجع v2 (۱٫۶۲۵ → ۲۲٫۷۵px با body-md ۱۴px). */
+body.jip-app .login-card .jip-page-header__subtitle { line-height: var(--line-height-relaxed-sm); }
 /* D-82 — مرجع Stitch ورود v2: هر دو دکمه `active:scale-[0.98]` دارند؛ بازخورد فشردن با transform و transition، و بی‌حرکت برای prefers-reduced-motion. */
 @media (prefers-reduced-motion: no-preference) {
   body.jip-app .login-card form .jip-button {

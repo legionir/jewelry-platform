@@ -299,3 +299,22 @@ test('login card field rule outranks the global input reset and uses label-lg li
   assert.equal(json.typography.lineHeight.labelLg, '1.25rem');
   assert.match(ts, /labelLg:\s*'1\.25rem'/);
 });
+
+test('login button uses py-3.5 and the subtitle uses leading-relaxed from the Stitch v2 reference', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const btn = utilities.match(/body\.jip-app \.login-card form \.jip-button\s*\{([^}]*)\}/);
+  assert.ok(btn, 'login button rule present');
+  assert.match(btn[1], /padding-block:\s*var\(--space-3-5\);/);
+  assert.match(btn[1], /padding-inline:\s*var\(--space-6\);/);
+  assert.match(btn[1], /line-height:\s*var\(--line-height-label-lg\);/);
+  assert.match(utilities, /\.login-card\s+\.jip-page-header__subtitle\s*\{[^}]*line-height:\s*var\(--line-height-relaxed-sm\);/);
+  const css = readFileSync(new URL('../packages/design-tokens/src/tokens.css', import.meta.url), 'utf8');
+  const json = JSON.parse(readFileSync(new URL('../packages/design-tokens/src/tokens.json', import.meta.url), 'utf8'));
+  const ts = readFileSync(new URL('../packages/design-tokens/src/index.ts', import.meta.url), 'utf8');
+  assert.match(css, /--space-3-5:\s*0\.875rem;/);
+  assert.match(css, /--line-height-relaxed-sm:\s*1\.625;/);
+  assert.equal(json.spacing['3-5'], '0.875rem');
+  assert.equal(json.typography.lineHeight.relaxedSm, '1.625');
+  assert.match(ts, /'3-5':\s*'0\.875rem'/);
+  assert.match(ts, /relaxedSm:\s*1\.625/);
+});
