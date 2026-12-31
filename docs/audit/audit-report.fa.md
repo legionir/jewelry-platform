@@ -583,7 +583,6 @@
 - **محدودیت:** داوری بصری انسانی/کیبورد در این محیط ممکن نیست؛ سنجش‌ها محاسباتی و بر پایهٔ فیکسچرهای محلی است.
 - **CI و بازیابی اسکرین‌شات‌ها:** در `2ab741f` (هم‌زمان با اجرای محلی `check:ui`) README و چهار PNG موبایل wholesaler از ایندکس جا افتادند؛ `28cd624` هر شش فایل را بازگرداند و اکنون ۱۲۰ PNG + README کامل ردیابی می‌شود. روی `28cd624` هر پنج workflow زنده سبز است: CI `51689870016` (شامل UI/UX audit gate با ۱۸۰ بررسی)، Security gates `51689870005`، Redis `51689869988`، RLS `51689870015`، Migrations `51689870063`. CI روی `2ab741f` (`51689400150`) با push جدیدتر cancelled شد و چهار workflow دیگرش success بودند. محلی هم `pnpm test` ۷۴۳ موفق/۲۹ skip/۰ شکست و `check:responsive` سبز.
 - **وضعیت ۳.۱/۳.۲/UI:** ✅ کد/تست/گیت‌ها/CI سبز روی `28cd624`. **وضعیت ۳.۶:** 🟡 باز (تولید صفحهٔ Stitch نشده).
-
 ## ۳۳) وضعیت ۳.۶ پس از نخستین صفحهٔ Stitch (۲۰۲۶-۱۲-۳۱، D-82/D-83)
 - **۳.۶ 🟡 باز — ۱ صفحه از ۶۰:** تنها صفحهٔ ساخته‌شده `projects/6314091901069253069/screens/d5b73de86d894c24a6e76230428482e6` («صفحه ورود — تم طلایی (RTL)») است؛ HTML/پیش‌نمایش/`manifest.json` در `docs/design/stitch/generated/6314091901069253069/`.
 - **تلاش‌های ناموفق (عیناً در manifest):** داشبورد دسکتاپ با دیزاین‌سیستم («Wholesaler dashboard…»، «Seller dashboard…»)، داشبورد دسکتاپ بدون آن، و سه تلاش موبایل ۱۴:۳۰ («Dashboard screen…»، «Seller dashboard…» با دیزاین‌سیستم، «Dashboard, RTL, gold.») همگی `{"errorCode":"mcp.outcome_unknown"}`.
@@ -595,3 +594,7 @@
 - **اجرای ۱۵:۰۰ (ادامهٔ D-82):** «Products list screen, Persian RTL, gold.» (دسکتاپ) و «Login screen, Persian RTL, gold.» (موبایل) → هر دو `{"errorCode":"mcp.outcome_unknown"}`؛ صفحهٔ جدید ساخته نشد (۳.۶ 🟡، ۱ از ۶۰).
 - **دکمهٔ اصلی ورود طلایی شد (مرجع Stitch):** در `.login-card` پس‌زمینه `primary-container #d4af37` با متن `on-primary-container` (#554300 روشن/‏#241a00 تیره؛ کنتراست ۴.۵۶/۸.۱۷) و hover با توکن تازهٔ `--color-primary-container-hover: #e0bd55` (کنتراست ۵.۲۹/۹.۴۷)؛ `--color-primary` سراسری دست‌نخورده (#735c00).
 - **شاهد:** تست دهم `check-ui.test.mjs` (۵۲/۵۲)؛ بیلد شش اپ؛ `check:ui --screenshots` ۱۸۰/۱۸۰ و ۱۲۰ PNG بازتولیدشده؛ `check:colors` و `check:theme` سبز؛ lint ۰ خطا؛ CI سبز روی SHA همین کامیت.
+## ۳۴) دومین صفحهٔ Stitch و هم‌ترازی متریک‌های نسخهٔ دوم ورود (۲۰۲۶-۱۲-۳۱، D-82)
+- **۳.۶ 🟡 باز — ۲ صفحه از ۶۰:** `screens/86d27b7cdbe84292851e991520f88cf0` («صفحه ورود — تم طلایی (RTL)») با prompt «Login screen, Persian RTL, gold.» (DESKTOP) ساخته شد؛ HTML/پیش‌نمایش/`manifest.json` در `docs/design/stitch/generated/6314091901069253069/` (`login-desktop-v2.html`، `login-desktop-v2.png`).
+- **پیاده‌سازی نسخهٔ دوم در `.login-card` (`page-utilities.scss`):** فاصلهٔ فرم `space-5`؛ برچسب ۱۴px/۵۰۰ با `margin-block-end: space-2`؛ فیلد ۱۴px با `padding-block: space-3` و `padding-inline: space-4`؛ متن خطا/راهنما ۱۲px/۴۰۰؛ دکمهٔ ارسال ۱۴px/۵۰۰ با `padding-inline: space-6` و حداقل ۴۴px؛ دکمهٔ ثانویهٔ outline (سطح سفید، حاشیهٔ `border-strong`، هاور `primary-soft` + حلقهٔ طلایی).
+- **شاهد:** تست یازدهم `tools/check-ui.test.mjs`؛ بیلد شش اپ؛ `check:ui --screenshots` ۱۸۰/۱۸۰ و ۱۲۰ PNG بازتولیدشده؛ lint ۰ خطا؛ در ادامهٔ D-82 در `decisions/D-82.fa.md`.
