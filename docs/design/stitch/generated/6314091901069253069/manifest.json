@@ -221,6 +221,13 @@
       "deviceType": "DESKTOP",
       "designSystem": null,
       "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "date": "2026-12-31 (آسیای تهران، اجرای ۱۸:۳۵)",
+      "prompt": "Orders list, RTL.",
+      "deviceType": "DESKTOP",
+      "designSystem": null,
+      "result": "{\"errorCode\":\"mcp.unavailable\"}"
     }
   ],
   "screens": [
@@ -332,7 +339,9 @@
           "فوتر ورود طبق مرجع v2: کپی `body-sm` (۱۲/۱۶ وزن ۴۰۰) با توکن `--line-height-body-sm: 1rem` و برچسب‌ها `label-md` (۱۲/۱۶ وزن ۵۰۰) با توکن `--line-height-label-md: 1rem` (قبل ۲۱٫۶px از line-height 1.8)؛ فاصلهٔ عمودی موبایل `gap-4` (۱۲→۱۶px). اندازه‌گیری Chromium ۱۴۴۰px و ۳۹۰px: copy 12/16/400، item 12/16/500، gap 16px؛ بدون سرریز.",
           "حاشیهٔ کارت ورود طبق مرجع v2 `border-outline-variant/40`: color-mix(in srgb, border-strong 40%, transparent) به‌جای border یکدست (اندازه‌گیری Chromium: srgb 0.816/0.773/0.686 با آلفا 0.4).",
           "حاشیهٔ فیلد ورود طبق مرجع v2 `border-border` (#e7dfce) و بدون تغییر در hover؛ حالت focus دقیقاً `focus:border-primary focus:ring-2 focus:ring-primary/20` (اندازه‌گیری: پیش‌فرض/hover rgb(231,223,206)، فوکوس rgb(115,92,0) با حلقهٔ 2px از primary 20%).",
-          "متن راهنما/خطای فیلد ورود `body-sm` ۱۲/۱۶ (افزودن line-height: var(--line-height-body-sm))."
+          "متن راهنما/خطای فیلد ورود `body-sm` ۱۲/۱۶ (افزودن line-height: var(--line-height-body-sm)).",
+          "placeholder فیلد ورود طبق مرجع v2 `placeholder:text-on-surface-muted/60`: رنگ muted با opacity 0.6 (قبل on-surface با opacity 1).",
+          "فیلد ورود `tabular-nums` طبق مرجع v2 (font-variant-numeric: tabular-nums)."
         ],
         "notImplemented": [
           "جداکنندهٔ «یا» و دکمهٔ «ورود با کد یکبار مصرف (OTP)» در صفحهٔ ورود محصول وجود ندارند: جریان واقعی محصول ورود با شماره موبایل و کد یکبارمصرف بدون رمز است و دکمهٔ ارسال همان مرحلهٔ اول است.",
@@ -384,6 +393,10 @@
     {
       "date": "2026-12-31 (اجرای ۱۸:۱۹)",
       "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.outcome_unknown\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۱ تلاش، ۲ صفحه."
+    },
+    {
+      "date": "2026-12-31 (اجرای ۱۸:۳۵)",
+      "note": "Stitch باز هم خطا داد: «Orders list, RTL.» (DESKTOP) → {{\"errorCode\":\"mcp.unavailable\"}}. صفحهٔ جدیدی ساخته نشد؛ ۳۲ تلاش، ۲ صفحه."
     }
   ]
 }

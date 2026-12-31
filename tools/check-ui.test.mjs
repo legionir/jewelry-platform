@@ -349,3 +349,11 @@ test('login card border is outline-variant/40 and the login field keeps border-b
   assert.ok(helper, 'login helper/error rule present');
   assert.match(helper[1], /line-height:\s*var\(--line-height-body-sm\);/);
 });
+
+test('login field uses tabular-nums and the v2 placeholder color (on-surface-muted at 60%)', () => {
+  const utilities = readFileSync(new URL('../packages/design-system-angular/src/foundations/page-utilities.scss', import.meta.url), 'utf8');
+  const field = utilities.match(/body\.jip-app \.login-card \.jip-card \.jip-input-field\s*\{([^}]*)\}/);
+  assert.ok(field, 'login field rule present');
+  assert.match(field[1], /font-variant-numeric:\s*tabular-nums;/);
+  assert.match(utilities, /\.login-card \.jip-card \.jip-input-field::placeholder\s*\{[^}]*color:\s*var\(--color-on-surface-muted\);[^}]*opacity:\s*0\.6;/);
+});

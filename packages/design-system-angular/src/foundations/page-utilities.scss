@@ -153,7 +153,10 @@ body.jip-app .login-card .jip-card .jip-input-field {
   font-size: var(--font-size-sm); line-height: var(--line-height-label-lg);
   background-color: var(--color-surface); border-radius: var(--radius-lg);
   border-color: var(--color-border); /* v2: border-border (reset سراسری border-strong می‌داد) */
+  font-variant-numeric: tabular-nums; /* v2: tabular-nums */
 }
+/* D-82 (۱۸:۳۵) — placeholder مرجع v2: `placeholder:text-on-surface-muted/60` (رنگ muted با شفافیت ۰٫۶). */
+body.jip-app .login-card .jip-card .jip-input-field::placeholder { color: var(--color-on-surface-muted); opacity: 0.6; }
 /* v2: ورودی ورود حالت hover ندارد (فقط focus:border-primary)؛ `:not(:focus)` تا حلقهٔ فوکوس طلایی حفظ شود. */
 body.jip-app .login-card .jip-card .jip-input-field:hover:not(:focus) { border-color: var(--color-border); }
 /* D-82 (۱۸:۱۹) — focus مرجع v2: `focus:border-primary focus:ring-2 focus:ring-primary/20`؛ باید از قاعدهٔ بالا (۰٫۴٫۱) قوی‌تر باشد. */
