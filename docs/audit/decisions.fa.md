@@ -407,3 +407,8 @@
 - `page-utilities.scss`: `.product-card` (کارت محصول کاتالوگ با `aspect-ratio: 4/3` و `.thumb-empty`)، `.pager` space-between، `.link`/`.back-link`؛ `form-row.component.scss`: سبک مسطح مرجع Stitch (حذف پنل sunken/خط‌چین، دکمه‌ها start-aligned و موبایل تمام‌عرض).
 - کاتالوگ و جزئیات محصول مصرف‌کننده، چهار لینک خام retailer، و چهار فهرست تولیدکننده (`production-orders`/`work-orders`/`job-tickets`/`karigars`) به الگوی `jip-card` + ستون `details` داخل جدول و `jip-loading-state` مهاجرت کردند.
 - محلی: بیلد شش اپ، `check:ui` ۱۸۰/۱۸۰ با ۱۲۰ PNG بازتولیدشده، `check:colors/theme/ds/a11y/lines` و تست `check-ui.test.mjs` سبز. `stitch2` MCP در دسترس نبود؛ ۳.۶ همچنان 🟡 باز است.
+
+## D-82 — نخستین صفحهٔ واقعی Stitch (ورود) و بازیابی CI سبز روی master (فایل تفصیلی: `decisions/D-82.fa.md`)
+- **Stitch/۳.۶:** `generate_screen_from_text` با دیزاین‌سیستم پروژه و پرامپت «Wholesaler dashboard, Persian RTL, jewelry, warm gold.» → `{"errorCode":"mcp.outcome_unknown"}`؛ تلاش جایگزین «Login screen, Persian RTL, gold.» → صفحهٔ `d5b73de86d894c24a6e76230428482e6` ساخته شد (HTML + manifest در `docs/design/stitch/generated/6314091901069253069/`). ۳.۶ هنوز 🟡 باز است: ۱ صفحه از ۶۰.
+- **رفع CI قرمز (`9b7f7f6`):** خطای نگارشی `tools/stitch/stitch-run.mjs` رفع شد؛ `h1` تبلت ۷۶۸px در `app-theme.scss` به ۳۲px برگشت (۲۴px از ۶۰۰px پایین‌تر)؛ چهار صفحهٔ ورود به `jip-page-header [level]="1"` و نشان دایره‌ای برند مهاجرت کردند؛ سربرگ کارت ورود وسط‌چین شد.
+- **محلی:** بیلد شش اپ، `check:ui --screenshots` ۱۸۰/۱۸۰ با ۱۲۰ PNG بازتولیدشده، lint ۰ خطا/۴۳ هشدار.

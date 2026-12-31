@@ -1,0 +1,39 @@
+{
+  "projectId": "6314091901069253069",
+  "projectTitle": "jewelry-platform design",
+  "requestedDesignSystem": "assets/887ead6b68cc454198336255f2086fd2",
+  "createdByStitch": "assets/1584178d8f4249c994a0a738a06d45c9 (Jewelry Platform Design System, Vazirmatn, #d4af37 fidelity, LIGHT)",
+  "generatedAt": "2026-12-31",
+  "tool": "generate_screen_from_text (Stitch MCP, project 6314091901069253069)",
+  "attempts": [
+    {
+      "prompt": "Wholesaler dashboard, Persian RTL, jewelry, warm gold.",
+      "deviceType": "DESKTOP",
+      "designSystem": "assets/887ead6b68cc454198336255f2086fd2",
+      "result": "{\"errorCode\":\"mcp.outcome_unknown\"}"
+    },
+    {
+      "prompt": "Login screen, Persian RTL, gold.",
+      "deviceType": "MOBILE",
+      "designSystem": null,
+      "result": "screen d5b73de86d894c24a6e76230428482e6 created (Stitch returned deviceType DESKTOP, 2560x2048)"
+    }
+  ],
+  "screens": [
+    {
+      "slug": "login-desktop",
+      "title": "صفحه ورود — تم طلایی (RTL)",
+      "screen": "projects/6314091901069253069/screens/d5b73de86d894c24a6e76230428482e6",
+      "screenId": "d5b73de86d894c24a6e76230428482e6",
+      "deviceType": "DESKTOP",
+      "width": "2560",
+      "height": "2048",
+      "htmlFile": "projects/6314091901069253069/files/8f9a319015fe4881ab4268d2438f14a9",
+      "screenshotFile": "projects/6314091901069253069/files/29a650b4e51f49a6949fffcd16a76c41",
+      "html": "login-desktop.html",
+      "preview": "login-desktop.png",
+      "previewNote": "بازتولید محلی از HTML خود Stitch با chromium (۱۴۴۰×۹۰۰)؛ اسکرین‌شات اصلی Stitch از طریق MCP download_file قابل دریافت است.",
+      "status": "generated; design aligned in shared DS auth shell + login pages (D-82)"
+    }
+  ]
+}

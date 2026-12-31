@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ورود به پنل کاربری | پنل بنکدار</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error-container": "#93000a",
+            "tertiary": "#415ba4",
+            "surface-raised": "#FFFFFF",
+            "on-primary-fixed": "#241a00",
+            "primary": "#735c00",
+            "tertiary-container": "#97b0ff",
+            "tertiary-fixed": "#dbe1ff",
+            "on-primary": "#ffffff",
+            "on-surface": "#1A1A1A",
+            "tertiary-fixed-dim": "#b4c5ff",
+            "on-surface-muted": "#666666",
+            "on-error": "#ffffff",
+            "danger": "#DC2626",
+            "success": "#16A34A",
+            "surface-bright": "#fff8f0",
+            "secondary-container": "#e2dfde",
+            "on-secondary-container": "#636262",
+            "on-tertiary-container": "#254188",
+            "surface-dim": "#e1d9cc",
+            "secondary": "#5f5e5e",
+            "inverse-on-surface": "#f8f0e2",
+            "surface-variant": "#eae1d4",
+            "warning": "#CA8A04",
+            "border": "#E0E0E0",
+            "primary-fixed": "#ffe088",
+            "on-primary-container": "#554300",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#fbf3e5",
+            "primary-container": "#d4af37",
+            "surface-container": "#f5eddf",
+            "on-surface-variant": "#4d4635",
+            "primary-strong": "#B3922E",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#27438a",
+            "on-secondary-fixed": "#1c1b1b",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#e5e2e1",
+            "on-secondary-fixed-variant": "#474746",
+            "surface-sunken": "#F0F0F0",
+            "inverse-primary": "#e9c349",
+            "primary-soft": "#FBF6E8",
+            "background": "#fff8f0",
+            "error-container": "#ffdad6",
+            "info": "#2563EB",
+            "surface-tint": "#735c00",
+            "surface": "#FAFAFA",
+            "outline-variant": "#d0c5af",
+            "on-background": "#1f1b13",
+            "border-strong": "#CCCCCC",
+            "on-primary-fixed-variant": "#574500",
+            "surface-container-highest": "#eae1d4",
+            "on-tertiary": "#ffffff",
+            "primary-fixed-dim": "#e9c349",
+            "outline": "#7f7663",
+            "on-tertiary-fixed": "#00174b",
+            "inverse-surface": "#343027",
+            "surface-container-high": "#efe7da",
+            "secondary-fixed-dim": "#c8c6c5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-md": ["Vazirmatn"],
+            "headline-sm": ["Vazirmatn"],
+            "headline-lg": ["Vazirmatn"],
+            "body-md": ["Vazirmatn"],
+            "body-sm": ["Vazirmatn"],
+            "body-lg": ["Vazirmatn"],
+            "label-sm": ["Vazirmatn"],
+            "headline-md": ["Vazirmatn"],
+            "label-lg": ["Vazirmatn"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-background text-on-background font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<main class="flex-1 flex items-center justify-center px-space-lg py-space-xl">
+<div class="w-full max-w-[440px] bg-surface-raised border border-border rounded-xl shadow-md p-space-xl">
+<div class="flex flex-col items-center text-center mb-space-xl">
+<div class="w-14 h-14 rounded-full bg-primary-soft border border-primary-container flex items-center justify-center mb-space-lg shadow-sm">
+<span class="material-symbols-outlined text-primary text-[28px]" data-icon="diamond" style="font-variation-settings: 'FILL' 0, 'wght' 300;">diamond</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface mb-space-sm">ورود به پنل کاربری</h1>
+<p class="font-body-md text-body-md text-on-surface-muted leading-relaxed">برای دسترسی به پلتفرم، شماره موبایل یا ایمیل و رمز عبور خود را وارد کنید</p>
+</div>
+<form class="space-y-space-lg" id="loginForm" novalidate="">
+<div>
+<label class="block font-label-lg text-label-lg text-on-surface mb-space-xs" for="identifier">شماره موبایل یا ایمیل</label>
+<input autocomplete="username" class="w-full h-11 px-space-md bg-surface-raised border border-border rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-muted/60 text-left tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors" dir="ltr" id="identifier" name="identifier" placeholder="09123456789" required="" type="text"/>
+</div>
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<label class="block font-label-lg text-label-lg text-on-surface" for="password">رمز عبور</label>
+<a class="font-label-md text-label-md text-primary hover:text-primary-strong transition-colors" href="#">فراموشی رمز عبور؟</a>
+</div>
+<div class="relative">
+<input autocomplete="current-password" class="w-full h-11 ps-space-md pe-11 bg-surface-raised border border-border rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-muted/60 text-left focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors" dir="ltr" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+<button aria-label="نمایش یا مخفی کردن رمز عبور" class="absolute inset-y-0 end-0 flex items-center justify-center w-11 text-on-surface-muted hover:text-on-surface transition-colors focus:outline-none" id="togglePassword" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility" id="toggleIcon">visibility</span>
+</button>
+</div>
+</div>
+<button class="w-full h-11 bg-primary-container hover:bg-primary-strong active:scale-[0.99] text-on-primary-fixed font-label-lg text-label-lg font-semibold rounded-lg shadow-sm transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" type="submit">
+          ورود به حساب کاربری
+        </button>
+</form>
+<div class="relative flex items-center my-space-lg">
+<div class="flex-grow border-t border-border"></div>
+<span class="px-space-md font-body-sm text-body-sm text-on-surface-muted">یا</span>
+<div class="flex-grow border-t border-border"></div>
+</div>
+<button class="w-full h-11 bg-surface-raised hover:bg-surface-container-low active:scale-[0.99] border border-border-strong text-on-surface font-label-lg text-label-lg rounded-lg transition-all duration-150 flex items-center justify-center gap-space-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="sms">sms</span>
+<span>ورود با کد یکبار مصرف</span>
+</button>
+</div>
+</main>
+<footer class="w-full bg-surface-container-low dark:bg-inverse-surface">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-7xl mx-auto px-space-lg py-space-md gap-space-sm">
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-surface-variant">© ۱۴۰۳ پنل بنکدار - تمامی حقوق محفوظ است</p>
+<nav class="flex items-center gap-space-lg">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">قوانین و مقررات</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">پشتیبانی</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors" href="#">تماس با ما</a>
+</nav>
+</div>
+</footer>
+<script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    togglePassword.addEventListener('click', () => {
+      const isPassword = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+      toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+    });
+  </script>
+</body></html>
